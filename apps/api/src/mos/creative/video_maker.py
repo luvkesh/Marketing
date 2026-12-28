@@ -31,7 +31,7 @@ engine like any other.
 import hashlib
 import json
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Final
 from uuid import UUID
 
@@ -43,7 +43,16 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.core.storage import ObjectStore
-from mos.creative import assets, generations, licences, video_cut, video_plan, videos, voices
+from mos.creative import (
+    assets,
+    generations,
+    licences,
+    video_cut,
+    video_plan,
+    video_script,
+    videos,
+    voices,
+)
 from mos.creative.models import AssetVersion, CreativeAsset
 from mos.creative.video_maker_models import (
     FORMAT_IDS,
@@ -614,6 +623,106 @@ async def create_project(
         {"brand_id": str(brand_id), "formats": row.formats, "seconds": target_seconds},
     )
     return row
+
+
+MAX_WEEK: Final = 7
+
+
+async def plan_week(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    *,
+    scripts: list[str],
+    presenter_id: UUID,
+    formats: list[str],
+    start_on: date,
+    language: str = "en-IN",
+) -> list[VideoProject]:
+    """One talking video a day from the person's scripts (``video_script.from_script``),
+    each a draft planned for its day, starring ``presenter_id``. Nothing is made yet: each
+    plan is checked like any other, and made from its page or with ``make_week``."""
+    kept = [" ".join(s.split()) for s in scripts if s.strip()]
+    if not 1 <= len(kept) <= MAX_WEEK:
+        raise ProblemError(422, "validation_failed", f"give 1 to {MAX_WEEK} scripts")
+    if language not in voices.LANGUAGES:
+        raise ProblemError(422, "validation_failed", "voice-overs are not made in that language")
+    person = await get_presenter(session, brand_id, presenter_id)
+    if person.status != "active":
+        raise ProblemError(409, "presenter_archived", "choose a person who is still in use")
+    plans: list[tuple[str, video_plan.Storyboard, int]] = []
+    for i, script in enumerate(kept):
+        try:
+            board, seconds = video_script.from_script(script, language=language)
+        except video_script.ScriptTooLongError as exc:
+            raise ProblemError(
+                422,
+                "script_too_long",
+                f"script {i + 1} is too long for one video ({exc}); split it in two",
+                {"index": i},
+            ) from None
+        except ValueError:
+            raise ProblemError(
+                422, "validation_failed", f"script {i + 1} needs a few words", {"index": i}
+            ) from None
+        plans.append((script, board, seconds))
+    made: list[VideoProject] = []
+    for i, (script, board, seconds) in enumerate(plans):
+        day = start_on + timedelta(days=i)
+        row = await create_project(
+            session, ctx, brand_id,
+            title=video_script.title_of(script),
+            target_seconds=seconds, formats=formats, storyboard=board, presenter_id=presenter_id,
+        )  # fmt: skip
+        row.planned_for = day
+        made.append(row)
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "video_project.week_planned",
+        "brand",
+        brand_id,
+        {
+            "projects": [str(r.id) for r in made],
+            "presenter_id": str(presenter_id),
+            "start_on": start_on.isoformat(),
+        },
+    )
+    return made
+
+
+@dataclass(frozen=True)
+class WeekMade:
+    started: list[UUID]
+    # Each video that did not start, with the reason's code.
+    held: list[tuple[UUID, str]]
+
+
+async def make_week(
+    session: AsyncSession,
+    ctx: OrgContext,
+    media: MediaGateway | None,
+    brand_id: UUID,
+    project_ids: list[UUID],
+) -> WeekMade:
+    """Starts making each video whose plan nothing blocks; the rest are held with the
+    reason, and nothing of a held one is changed."""
+    if not 1 <= len(set(project_ids)) <= MAX_WEEK:
+        raise ProblemError(422, "validation_failed", f"give 1 to {MAX_WEEK} videos")
+    started: list[UUID] = []
+    held: list[tuple[UUID, str]] = []
+    for project_id in dict.fromkeys(project_ids):
+        try:
+            async with session.begin_nested():
+                await make(session, ctx, media, brand_id, project_id)
+        except ProblemError as problem:
+            if problem.status == 404:
+                raise
+            held.append((project_id, problem.code))
+            continue
+        started.append(project_id)
+    return WeekMade(started, held)
 
 
 async def get_project(session: AsyncSession, brand_id: UUID, project_id: UUID) -> VideoProject:

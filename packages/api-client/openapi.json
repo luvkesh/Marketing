@@ -58740,6 +58740,25 @@
         "title": "VideoGenerationOut",
         "type": "object"
       },
+      "VideoHeldOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "code"
+        ],
+        "title": "VideoHeldOut",
+        "type": "object"
+      },
       "VideoJobOut": {
         "properties": {
           "asset_id": {
@@ -59993,6 +60012,18 @@
             ],
             "title": "Made At"
           },
+          "planned_for": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned For"
+          },
           "seconds": {
             "description": "What the shots add up to.",
             "title": "Seconds",
@@ -60166,6 +60197,108 @@
           "languages"
         ],
         "title": "VideoVoiceOut",
+        "type": "object"
+      },
+      "VideoWeekIn": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "tiktok",
+                "post",
+                "linkedin",
+                "square"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Formats",
+            "type": "array"
+          },
+          "language": {
+            "default": "en-IN",
+            "maxLength": 10,
+            "title": "Language",
+            "type": "string"
+          },
+          "presenter_id": {
+            "format": "uuid",
+            "title": "Presenter Id",
+            "type": "string"
+          },
+          "scripts": {
+            "description": "What is said, one a day.",
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Scripts",
+            "type": "array"
+          },
+          "start_on": {
+            "format": "date",
+            "title": "Start On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scripts",
+          "presenter_id",
+          "formats",
+          "start_on"
+        ],
+        "title": "VideoWeekIn",
+        "type": "object"
+      },
+      "VideoWeekMadeOut": {
+        "properties": {
+          "held": {
+            "items": {
+              "$ref": "#/components/schemas/VideoHeldOut"
+            },
+            "title": "Held",
+            "type": "array"
+          },
+          "started": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Started",
+            "type": "array"
+          }
+        },
+        "required": [
+          "started",
+          "held"
+        ],
+        "title": "VideoWeekMadeOut",
+        "type": "object"
+      },
+      "VideoWeekMakeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "project_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Project Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project_ids"
+        ],
+        "title": "VideoWeekMakeIn",
         "type": "object"
       },
       "VitalsAccountOut": {
@@ -117678,6 +117811,148 @@
           }
         ],
         "summary": "Plan Project",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week": {
+      "post": {
+        "description": "A talking video a day from each script, starring the person, as drafts planned for\ntheir days (201). 422 ``script_too_long`` names the script.",
+        "operationId": "plan_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoWeekIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VideoProjectSummaryOut"
+                  },
+                  "title": "Response Plan Week Api V1 Orgs  Org Id  Brands  Brand Id  Video Projects Week Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Week",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week/make": {
+      "post": {
+        "description": "Starts every video whose plan nothing blocks (202); the others are held with the\nreason's code (``plan_not_ready``, ``over_budget``...).",
+        "operationId": "make_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_make_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoWeekMakeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoWeekMadeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Week",
         "tags": [
           "video maker"
         ]

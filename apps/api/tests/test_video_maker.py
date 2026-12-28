@@ -534,6 +534,61 @@ async def test_own_people_need_consent_and_ai_people_are_made(
 
 
 @pytest.mark.integration
+async def test_a_week_of_talking_videos_is_planned_from_scripts_and_made_in_one_press(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    from tests.test_video_script import SCRIPTS
+
+    photo = await kept_picture(t, test_db, s3_store, _png((180, 140, 120)))
+    person = (
+        await t.call(
+            "marketer",
+            "POST",
+            "/presenters",
+            {"kind": "own_photos", "name": "Asha", "photo_version_ids": [photo], "consent": True},
+        )
+    ).json()["presenter"]
+    body = {
+        "scripts": [SCRIPTS[0], " ", SCRIPTS[1]],
+        "presenter_id": person["id"],
+        "formats": ["tiktok", "linkedin"],
+        "start_on": "2027-01-04",
+    }
+    too_long = {**body, "scripts": [SCRIPTS[1], " ".join([SCRIPTS[0]] * 4)]}
+    refused = await t.call("marketer", "POST", "/video-projects/week", too_long)
+    assert problem(refused) == (422, "script_too_long")
+    assert refused.json()["detail"] == {"index": 1}
+    assert (await t.call("viewer", "POST", "/video-projects/week", body)).status_code == 403
+    assert (await t.call("viewer", "GET", "/video-projects")).json() == []
+    planned = await t.call("marketer", "POST", "/video-projects/week", body)
+    assert planned.status_code == 201, planned.text
+    week = planned.json()
+    # The blank script is left out; one video a day from the first day.
+    assert [v["planned_for"] for v in week] == ["2027-01-04", "2027-01-05"]
+    assert [v["status"] for v in week] == ["draft", "draft"]
+    assert week[0]["title"] == "Most people buy pickle that sat on…"
+    first = (await t.call("viewer", "GET", f"/video-projects/{week[0]['id']}")).json()
+    assert first["presenter_id"] == person["id"] and first["formats"] == ["tiktok", "linkedin"]
+    board = first["storyboard"]
+    said = [
+        board["hook"]["voice"],
+        *[sc["voice"] for sc in board["scenes"]],
+        board["ending"]["voice"],
+    ]
+    assert " ".join(said).split() == SCRIPTS[0].split()
+    ids = [v["id"] for v in week]
+    made = await t.call("marketer", "POST", "/video-projects/week/make", {"project_ids": ids})
+    assert made.status_code == 202, made.text
+    assert (made.json()["started"], made.json()["held"]) == (ids, [])
+    statuses = {
+        v["id"]: v["status"] for v in (await t.call("viewer", "GET", "/video-projects")).json()
+    }
+    assert {statuses[i] for i in ids} == {"making"}
+    again = await t.call("marketer", "POST", "/video-projects/week/make", {"project_ids": ids})
+    assert again.json()["started"] == ids  # already being made: nothing new starts
+
+
+@pytest.mark.integration
 async def test_a_plan_is_checked_priced_and_only_made_when_nothing_blocks(
     t: Team, test_db: DbHandles
 ) -> None:
@@ -902,13 +957,16 @@ async def test_you_star_only_as_yourself_with_spoken_consent_and_can_erase_it(
     )
     assert problem(
         await t.call(
-            "marketer", "POST", "/starring-you",
+            "marketer",
+            "POST",
+            "/starring-you",
             {**body, "consent": True, "recording_version_id": short},
         )  # fmt: skip
     ) == (422, "recording_unusable")
-    assert problem(await t.call("viewer", "POST", "/starring-you", {**body, "consent": True}))[
-        0
-    ] == 403
+    assert (
+        problem(await t.call("viewer", "POST", "/starring-you", {**body, "consent": True}))[0]
+        == 403
+    )
     made = await t.call("marketer", "POST", "/starring-you", {**body, "consent": True})
     assert made.status_code == 201, made.text
     me = made.json()
@@ -959,9 +1017,15 @@ async def test_a_video_starring_you_speaks_in_your_voice_with_your_lips_in_time(
     voice = await kept_recording(t, test_db, s3_store)
     me = (
         await t.call(
-            "marketer", "POST", "/starring-you",
-            {"name": "Asha", "photo_version_ids": [face], "recording_version_id": voice,
-             "consent": True},
+            "marketer",
+            "POST",
+            "/starring-you",
+            {
+                "name": "Asha",
+                "photo_version_ids": [face],
+                "recording_version_id": voice,
+                "consent": True,
+            },
         )  # fmt: skip
     ).json()
     board = {

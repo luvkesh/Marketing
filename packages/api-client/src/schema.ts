@@ -11269,6 +11269,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Week
+         * @description A talking video a day from each script, starring the person, as drafts planned for
+         *     their days (201). 422 ``script_too_long`` names the script.
+         */
+        post: operations["plan_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week/make": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Week
+         * @description Starts every video whose plan nothing blocks (202); the others are held with the
+         *     reason's code (``plan_not_ready``, ``over_budget``...).
+         */
+        post: operations["make_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_make_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}": {
         parameters: {
             query?: never;
@@ -36700,6 +36742,16 @@ export interface components {
             /** @description The version kept, when reused. */
             version: components["schemas"]["AssetVersionOut"] | null;
         };
+        /** VideoHeldOut */
+        VideoHeldOut: {
+            /** Code */
+            code: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+        };
         /** VideoJobOut */
         VideoJobOut: {
             /**
@@ -37086,6 +37138,8 @@ export interface components {
             id: string;
             /** Made At */
             made_at: string | null;
+            /** Planned For */
+            planned_for?: string | null;
             /**
              * Seconds
              * @description What the shots add up to.
@@ -37144,6 +37198,43 @@ export interface components {
             languages: string[];
             /** Name */
             name: string;
+        };
+        /** VideoWeekIn */
+        VideoWeekIn: {
+            /** Formats */
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
+            /**
+             * Language
+             * @default en-IN
+             */
+            language: string;
+            /**
+             * Presenter Id
+             * Format: uuid
+             */
+            presenter_id: string;
+            /**
+             * Scripts
+             * @description What is said, one a day.
+             */
+            scripts: string[];
+            /**
+             * Start On
+             * Format: date
+             */
+            start_on: string;
+        };
+        /** VideoWeekMadeOut */
+        VideoWeekMadeOut: {
+            /** Held */
+            held: components["schemas"]["VideoHeldOut"][];
+            /** Started */
+            started: string[];
+        };
+        /** VideoWeekMakeIn */
+        VideoWeekMakeIn: {
+            /** Project Ids */
+            project_ids: string[];
         };
         /** VitalsAccountOut */
         VitalsAccountOut: {
@@ -63192,6 +63283,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VideoProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoWeekIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectSummaryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_make_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoWeekMakeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoWeekMadeOut"];
                 };
             };
             /** @description Validation Error */

@@ -1,10 +1,11 @@
-"""Starring You part 2 (ADR-045): a cover picture and captions for each cut, and the TikTok
-and LinkedIn sizes.
+"""Starring You part 2 (ADR-045): a cover picture and captions for each cut, the TikTok
+and LinkedIn sizes, and the day a video is planned for.
 
 ``video_cut`` gains ``cover_asset_id`` and ``cover_version_id`` (the cover is its own image
 asset, checked like any file) and ``captions`` (the spoken lines' caption cues). The size
 checks widen: ``video_cut.format`` takes ``tiktok`` and ``linkedin``, and a project may ask
-for up to six sizes. Expand only; the downgrade needs no cut of the new sizes and no
+for up to six sizes. ``video_project.planned_for``: the day a video of a week planned from
+scripts is meant to go out. Expand only; the downgrade needs no cut of the new sizes and no
 project with more than four.
 
 Revision ID: 0441
@@ -27,6 +28,7 @@ NEW_SIZES = "jsonb_typeof(formats) = 'array' AND jsonb_array_length(formats) BET
 
 
 def upgrade() -> None:
+    op.add_column("video_project", sa.Column("planned_for", sa.Date(), nullable=True))
     op.add_column("video_cut", sa.Column("cover_asset_id", sa.Uuid(), nullable=True))
     op.add_column("video_cut", sa.Column("cover_version_id", sa.Uuid(), nullable=True))
     op.add_column(
@@ -68,3 +70,4 @@ def downgrade() -> None:
     op.drop_constraint("fk_video_cut_cover_asset", "video_cut", type_="foreignkey")
     for column in ("captions", "cover_version_id", "cover_asset_id"):
         op.drop_column("video_cut", column)
+    op.drop_column("video_project", "planned_for")

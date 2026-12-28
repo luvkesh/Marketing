@@ -334,3 +334,27 @@ export const UNWRITTEN = "Planned by the AI";
 export function wordsOnScreen(words: string | null | undefined): string {
   return !words || words.trim() === UNWRITTEN ? "" : words;
 }
+
+/** Why a video of a planned week did not start, in words (codes from POST /video-projects/week/make). */
+export function heldReason(code: string): string {
+  switch (code) {
+    case "plan_not_ready":
+      return "a check stops the plan";
+    case "no_video_provider":
+    case "no_talking_provider":
+    case "no_own_voice_provider":
+    case "no_voice_provider":
+      return "video making is not turned on here yet";
+    case "presenter_archived":
+      return "the person in it is no longer in use";
+    default:
+      return "it could not be started";
+  }
+}
+
+/** A planned day (YYYY-MM-DD) in words: "Tuesday, 29 Dec". */
+export function plannedDay(iso: string): string {
+  return new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
+}

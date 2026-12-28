@@ -1,7 +1,7 @@
 """The video maker (backlog 4.2.7): people in the brand's videos, planned videos with their
 checks, making them, and their sizes (``mos.creative.video_maker``)."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -19,6 +19,7 @@ from mos.creative import (
     video_director,
     video_maker,
     video_plan,
+    video_script,
     voices,
 )
 from mos.creative.video_maker_models import MAX_PHOTOS, Presenter, VideoCut, VideoProject
@@ -470,6 +471,7 @@ class VideoProjectSummaryOut(BaseModel):
     formats: list[FormatId]
     created_at: datetime
     made_at: datetime | None
+    planned_for: date | None = None
 
 
 def _summary(row: VideoProject) -> VideoProjectSummaryOut:
@@ -481,6 +483,7 @@ def _summary(row: VideoProject) -> VideoProjectSummaryOut:
         seconds=video_plan.length(video_maker.board_of(row)),
         formats=row.formats,
         created_at=row.created_at,
+        planned_for=row.planned_for,
         made_at=row.made_at,
     )
 
@@ -572,6 +575,58 @@ class VideoMakeIn(BaseModel):
 class VideoSizesIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     formats: list[FormatId] = Field(min_length=1, max_length=6)
+
+
+class VideoWeekIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    scripts: list[Annotated[str, Field(max_length=video_script.MAX_SCRIPT)]] = Field(
+        min_length=1, max_length=video_maker.MAX_WEEK, description="What is said, one a day."
+    )
+    presenter_id: UUID
+    formats: list[FormatId] = Field(min_length=1, max_length=6)
+    start_on: date
+    language: str = Field(default="en-IN", max_length=10)
+
+
+class VideoWeekMakeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    project_ids: list[UUID] = Field(min_length=1, max_length=video_maker.MAX_WEEK)
+
+
+class VideoHeldOut(BaseModel):
+    project_id: UUID
+    code: str
+
+
+class VideoWeekMadeOut(BaseModel):
+    started: list[UUID]
+    held: list[VideoHeldOut]
+
+
+@router.post("/video-projects/week", response_model=list[VideoProjectSummaryOut], status_code=201)
+async def plan_week(body: VideoWeekIn, s: Write, maker: Maker) -> list[VideoProjectSummaryOut]:
+    """A talking video a day from each script, starring the person, as drafts planned for
+    their days (201). 422 ``script_too_long`` names the script."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await video_maker.plan_week(
+            session, s.ctx, s.brand_id, scripts=body.scripts, presenter_id=body.presenter_id,
+            formats=list(body.formats), start_on=body.start_on, language=body.language,
+        )  # fmt: skip
+        return [_summary(row) for row in rows]
+
+
+@router.post("/video-projects/week/make", response_model=VideoWeekMadeOut, status_code=202)
+async def make_week(
+    body: VideoWeekMakeIn, s: Write, maker: Maker, media: Media
+) -> VideoWeekMadeOut:
+    """Starts every video whose plan nothing blocks (202); the others are held with the
+    reason's code (``plan_not_ready``, ``over_budget``...)."""
+    async with tenant_session(s.ctx, maker) as session:
+        done = await video_maker.make_week(session, s.ctx, media, s.brand_id, body.project_ids)
+    return VideoWeekMadeOut(
+        started=done.started,
+        held=[VideoHeldOut(project_id=p, code=c) for p, c in done.held],
+    )
 
 
 @router.get("/video-projects", response_model=list[VideoProjectSummaryOut])

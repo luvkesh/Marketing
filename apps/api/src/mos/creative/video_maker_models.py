@@ -18,13 +18,14 @@ workflow run).
 ``video_cut``: one size of a project, kept as versions of its own video asset.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKeyConstraint,
     Index,
@@ -177,6 +178,8 @@ class VideoProject(IdMixin, TimestampMixin, Base):
     created_by_type: Mapped[str] = mapped_column(String(10))
     created_by_id: Mapped[UUID | None]
     made_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The day it is meant to go out (a week planned from scripts, ADR-045).
+    planned_for: Mapped[date | None] = mapped_column(Date)
 
 
 class VideoCut(IdMixin, TimestampMixin, Base):

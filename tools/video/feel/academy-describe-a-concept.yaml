@@ -1,0 +1,55 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "inviting, a skill anyone can learn"
+hook:
+  - ["storytelling, a cold winter", "excited parents, a big treat"]
+room:
+  - "uneasy, a hint of trouble"
+  - ["reporting, disbelief", "tense, it boils over"]
+  - "sad, almost laughing"
+  - ["thoughtful", "warm advice", "firm, the line to remember"]
+sunrise:
+  - ["bright, a fresh start", "tired of the same"]
+  - "honest, the hard limits"
+  - ["determined", "naming it", "confident, short", "pleased"]
+six:
+  - ["clear, a checklist", "counting", "counting"]
+  - ["counting", "calm, early morning", "flat, harsh noon"]
+  - "practical"
+  - ["careful", "firm", "sensible, you can check"]
+moment:
+  - ["leaning in", "bored, every brochure"]
+  - ["hushed, look at this", "dreamy, a misty morning", "warm, almost touching it"]
+  - ["sure, the line to remember", "warm"]
+library:
+  - ["clear and helpful", "impressed, just words", "honest, a quick note"]
+  - ["clear", "firm, practice only", "a small lift, good news"]
+generate:
+  - ["clear and helpful", "clear"]
+  - ["clear", "listing, calm"]
+  - ["clear", "listing, crisp"]
+  - ["clear", "easy"]
+result:
+  - ["proud, the reveal", "slow, savouring it"]
+  - ["relieved", "satisfied, an honest picture"]
+  - ["clear", "plain label"]
+judge:
+  - ["careful advice", "sharp-eyed"]
+  - "a real question"
+  - ["knowing, a callback", "serious, asking"]
+  - ["firm, a warning", "plain", "firm"]
+refine:
+  - ["encouraging", "patient", "helpful", "pleased, no cost"]
+retry:
+  - "clear and helpful"
+  - "simple"
+  - "a gentle warning"
+look:
+  - "leaning in, a secret"
+  - "clear and helpful"
+  - ["easy", "picturing it, warm", "satisfied, done once"]
+next-steps:
+  - "friendly, homework"
+  - ["brisk", "asking", "firm, the line to remember"]
+teaser:
+  - ["warm, the line to remember", "firm, a promise"]
+  - ["intriguing, a costly mistake", "dreamy, a photo you love", "a real question, uneasy"]

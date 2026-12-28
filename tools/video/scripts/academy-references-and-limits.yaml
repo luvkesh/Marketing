@@ -13,9 +13,11 @@ fixture: academy-own-pictures
 music: bright
 narrator: bella
 icon: paintbrush
+title_after: court
 sources:
-  - { title: "In landmark copyright case, photographer awarded $1.2 million from media companies that lifted images off Twitter (PBS NewsHour, 25 November 2013: Agence France-Presse and Getty Images ordered \"to pay $1.2 million to freelance photographer Daniel Morel\" for \"eight photos he'd taken and posted to his Twitter feed\" of the 2010 Haiti earthquake; the judge found Twitter's policies do not grant third parties their use for commercial purposes; read 22 Dec 2026)", url: "https://www.pbs.org/newshour/nation/in-landmark-copyright-case-photographer-awarded-12-million-from-media-companies-that-lifted-images-o" }
+  - { title: "In landmark copyright case, photographer awarded $1.2 million from media companies that lifted images off Twitter (PBS NewsHour, 25 November 2013: Agence France-Presse and Getty Images ordered \"to pay $1.2 million to freelance photographer Daniel Morel\" for \"eight photos he'd taken and posted to his Twitter feed\" of the 2010 Haiti earthquake; the judge found Twitter's policies do not grant third parties their use for commercial purposes; read 22 Dec 2026, read again 27 Dec 2026)", url: "https://www.pbs.org/newshour/nation/in-landmark-copyright-case-photographer-awarded-12-million-from-media-companies-that-lifted-images-o" }
   - { title: "AutoGrow X Studio Inspirations and Media library (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+
 
 chapters:
   - id: challenge
@@ -24,70 +26,114 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "A New York jury, 2013", hi: "न्यूयॉर्क की एक जूरी, 2013" }
-            title: { en: "Eight photos, taken from Twitter", hi: "Twitter से ली गईं आठ फ़ोटो" }
-            prefix: { en: "$", hi: "$" }
-            value: 1.2
-            decimals: 1
-            suffix: { en: " million", hi: " मिलियन" }
-            label: { en: "to be paid to the photographer by two media companies", hi: "दो मीडिया कंपनियों को फ़ोटोग्राफ़र को चुकाने पड़े" }
-            accent: { en: to the photographer, hi: फ़ोटोग्राफ़र को }
-            source: "PBS NewsHour, 25 November 2013 (AFP and Getty Images; photographer Daniel Morel)"
-            line: 0
+            set: control-room
+            tag: { en: "A true story · PBS NewsHour, November 2013", hi: "एक सच्ची कहानी · PBS NewsHour, नवंबर 2013" }
+            camera:
+              - { x: 50, y: 44, zoom: 1.25, narrow: { x: 50, y: 46, zoom: 1.1 } }
+              - { line: 0, word: { en: One point two, hi: एक पॉइंट दो }, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: phone-big, x: 22, y: 96, h: 70, enter: pop, idle: none, acts: [{ do: hop, line: 0, word: { en: Eight photos, hi: आठ फ़ोटो }, amt: 3 }],
+                  tall: { x: 50, y: 92, h: 34 }, square: { x: 22, y: 98, h: 56 } }
+            words:
+              - { kind: line, line: 0, word: { en: One point two, hi: एक पॉइंट दो }, after: 1.5, text: { en: "Posted on Twitter", hi: "Twitter पर पोस्ट" }, x: 22, y: 60, w: 26, size: 4.4,
+                  tall: { x: 50, y: 76, w: 16, size: 3 }, square: { x: 22, y: 70, w: 22, size: 3.6 } }
+              - { kind: count, line: 0, word: { en: Eight photos, hi: आठ फ़ोटो }, after: -0.2, to: 8, dur: 0.6, label: { en: photos, hi: फ़ोटो }, x: 40, y: 30,
+                  tall: { x: 50, y: 32 }, square: { x: 34, y: 30 } }
+              - { kind: count, tone: gold, line: 0, word: { en: One point two, hi: एक पॉइंट दो }, after: -0.2, to: 1.2, decimals: 1, dur: 1.0, prefix: "$", label: { en: "million", hi: "मिलियन" }, x: 70, y: 30,
+                  tall: { x: 50, y: 50 }, square: { x: 70, y: 30 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: Eight photos, hi: आठ फ़ोटो }, after: 0.0, n: 8, dur: 1.4, from: [22, 60], wall: [40, 44, 54, 40], cols: 4,
+                  tall: { from: [50, 80], wall: [8, 60, 84, 20] }, square: { from: [22, 64], wall: [38, 44, 58, 40] } }
+              - { fx: coins, line: 0, word: { en: ordered, hi: आदेश }, after: 0.2, n: 18, dur: 1.2, from: [90, 20], to: [74, 30], tall: { from: [96, 10], to: [70, 26] }, square: { from: [96, 10], to: [74, 28] } }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: Eight photos. One point two million dollars. That is what a New York jury ordered two famous media companies to pay one photographer.
-            hi: आठ फ़ोटो। एक पॉइंट दो मिलियन डॉलर, यानी बारह लाख डॉलर। न्यूयॉर्क की एक जूरी ने दो मशहूर मीडिया कंपनियों को एक फ़ोटोग्राफ़र को इतना चुकाने का आदेश दिया।
+            hi: "आठ फ़ोटो। एक पॉइंट दो मिलियन डॉलर, यानी बारह लाख डॉलर। न्यूयॉर्क की एक जूरी ने दो मशहूर मीडिया कंपनियों को एक फ़ोटोग्राफ़र को इतना चुकाने का आदेश दिया।"
       - id: court
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "The Haiti earthquake photos", hi: "हैती भूकंप की तस्वीरें" }
-            lines:
-              - { text: { en: "He posted them on Twitter.", hi: "उसने तस्वीरें Twitter पर डालीं।" }, line: 0 }
-              - { text: { en: "One said the terms allowed it.", hi: "एक ने कहा: शर्तें इजाज़त देती हैं।" }, line: 1 }
-              - { text: { en: "The court said no.", hi: "अदालत ने कहा: नहीं।" }, accent: { en: "no", hi: "नहीं" }, line: 1 }
-              - { text: { en: "Online does not mean free.", hi: "इंटरनेट पर है। मुफ़्त नहीं है।" }, accent: { en: "not mean free", hi: "मुफ़्त नहीं है" }, line: 2 }
+            set: library
+            tag: { en: "A true story · PBS NewsHour, November 2013", hi: "एक सच्ची कहानी · PBS NewsHour, नवंबर 2013" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: did not agree, hi: अदालत }, x: 66, y: 50, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.04 } }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: lawyer, x: 18, y: 98, h: 70, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: allowed it, hi: इजाज़त }, amt: 4 }, { do: leave, line: 2, after: -0.3, to: left }],
+                  tall: { x: 22, y: 94, h: 46 }, square: { x: 16, y: 99, h: 54 } }
+              - { art: judge, x: 82, y: 100, h: 78, line: 1, word: { en: did not agree, hi: अदालत }, after: -0.5, enter: right, shadow: false, mirror: false,
+                  tall: { x: 76, y: 94, h: 50 }, square: { x: 82, y: 100, h: 62 } }
+              - { art: gavel, x: 60, y: 96, h: 22, line: 1, word: { en: did not agree, hi: अदालत }, after: 0.0, enter: drop, idle: none, front: true,
+                  tall: { x: 56, y: 92, h: 14 }, square: { x: 60, y: 98, h: 18 } }
+            words:
+              - { kind: line, line: 0, word: { en: Haiti, hi: हैती }, after: -0.2, text: { en: "Haiti earthquake photos, posted on Twitter.", hi: "हैती के भूकंप की तस्वीरें, Twitter पर।" }, accent: { en: on Twitter, hi: Twitter पर }, x: 50, y: 24, w: 110, size: 5.6, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 22, w: 84, size: 5.6 }, square: { x: 50, y: 20, w: 76, size: 4.6 } }
+              - { kind: bubble, line: 1, word: { en: Twitter's terms, hi: शर्तें }, after: -0.3, side: left, text: { en: "Twitter's terms allowed it.", hi: "Twitter की शर्तें इजाज़त देती हैं।" }, x: 40, y: 26, w: 56, size: 5, dur: 0.8, until: { line: 2, after: -0.2 },
+                  tall: { x: 44, y: 26, w: 70, size: 5 }, square: { x: 40, y: 24, w: 56, size: 4.2 } }
+              - { kind: stamp, style: board, line: 1, word: { en: did not agree, hi: अदालत }, after: 0.2, text: { en: "Court: no", hi: "अदालत: नहीं" }, x: 62, y: 50, size: 4.7, until: { line: 2, after: -0.2 },
+                  tall: { x: 56, y: 46, size: 4.4 }, square: { x: 54, y: 44, size: 3.7 } }
+              - { kind: line, line: 2, word: { en: Online, hi: इंटरनेट }, after: -0.2, text: { en: "Online does not mean free.", hi: "इंटरनेट पर है, तो मुफ़्त नहीं।" }, accent: { en: not mean free, hi: मुफ़्त नहीं }, x: 36, y: 30, w: 84, size: 7,
+                  tall: { x: 50, y: 32, w: 86, size: 8 }, square: { x: 48, y: 30, w: 74, size: 6.2 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: posted, hi: डाली }, after: -0.3, n: 8, dur: 1.2, from: [50, 110], wall: [30, 40, 40, 30], cols: 4, gone: { line: 1, after: -0.3 },
+                  tall: { wall: [10, 36, 80, 24] }, square: { wall: [24, 40, 52, 30] } }
+              - { fx: quake, line: 1, word: { en: did not agree, hi: अदालत }, after: 0.15, amt: 0.8 }
+              - { fx: spot, line: 2, word: { en: Online, hi: इंटरनेट }, at: [46, 40], size: 46, tall: { at: [50, 38] }, square: { at: [48, 36] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: He had posted his pictures of the Haiti earthquake on Twitter. The companies used them.
-            say_as: { used: verb }
-            hi: उसने हैती के भूकंप की अपनी तस्वीरें Twitter पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया।
-            speak: { hi: "उसने हैती के भूकंप की अपनी तस्वीरें ट्विटर पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया।" }
+            hi: "उसने हैती के भूकंप की अपनी तस्वीरें Twitter पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया।"
+            say_as: {"used": "verb"}
+            speak: {"hi": "उसने हैती के भूकंप की अपनी तस्वीरें ट्विटर पर डाली थीं। कंपनियों ने उन्हें इस्तेमाल कर लिया।"}
           - en: One argued that Twitter's terms allowed it. The court did not agree.
-            hi: एक ने दलील दी कि Twitter की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।
-            speak: { hi: "एक ने दलील दी कि ट्विटर की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।" }
+            hi: "एक ने दलील दी कि Twitter की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।"
+            speak: {"hi": "एक ने दलील दी कि ट्विटर की शर्तें इसकी इजाज़त देती हैं। अदालत ने यह नहीं माना।"}
           - en: Online does not mean free! So how do you show your AI a picture you love, without taking it?
-            hi: इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है! तो जो तस्वीर आपको पसंद है, उसे लिए बिना अपने AI को कैसे दिखाएँ?
-            speak: { hi: "इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है! तो जो तस्वीर आपको पसंद है, उसे लिए बिना अपने ए आई को कैसे दिखाएँ?" }
+            hi: "इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है! तो जो तस्वीर आपको पसंद है, उसे लिए बिना अपने AI को कैसे दिखाएँ?"
+            speak: {"hi": "इंटरनेट पर होने का मतलब मुफ़्त होना नहीं है! तो जो तस्वीर आपको पसंद है, उसे लिए बिना अपने ए आई को कैसे दिखाएँ?"}
       - id: rival
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: instagram
-            format: post
-            side: right
-            kicker: { en: "Example post", hi: "उदाहरण पोस्ट" }
-            title: { en: "A rival's post you love", hi: "किसी और की पोस्ट, जो आपको पसंद है" }
-            image: hills
-            overlay: { en: "LEVEL 1: ESCAPE THE CITY", hi: "LEVEL 1: शहर से निकलो" }
-            handle: rival.travels
-            likes: "48,210"
-            caption: { en: "New quest unlocked. Tap to start.", hi: "नया मिशन खुल गया। शुरू करने के लिए टैप कीजिए।" }
-            callouts:
-              - { icon: lightbulb, text: { en: "The idea: a game-style caption", hi: "आइडिया: गेम जैसा कैप्शन" }, accent: { en: The idea, hi: आइडिया }, line: 1 }
-              - { icon: circle-pause, text: { en: "Their photo, their words, their logo", hi: "उनकी फ़ोटो, उनके शब्द, उनका लोगो" }, line: 2 }
-            source: "Example post"
+            set: bedroom
+            tag: { en: "Example post", hi: "उदाहरण पोस्ट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya-happy, x: 16, y: 98, h: 68, enter: left, acts: [{ do: hop, line: 0, word: { en: loves, hi: पसंद }, amt: 5 }, { do: swap, line: 2, word: { en: not hers, hi: हक़ }, art: priya-worried }],
+                  tall: { x: 20, y: 94, h: 44 }, square: { x: 14, y: 99, h: 52 } }
+            words:
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: Good instinct, hi: नज़र अच्छी }, after: -0.1, text: { en: "Good instinct", hi: "नज़र अच्छी है" }, x: 82, y: 26, size: 4.3, rot: 3, until: { line: 2, after: -0.2 },
+                  tall: { x: 66, y: 60, size: 4.1 }, square: { x: 76, y: 24, size: 3.3 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: their photo, hi: उनकी फ़ोटो }, after: -0.1, text: { en: "Their photo", hi: "उनकी फ़ोटो" }, x: 82, y: 26, size: 4.0, rot: -3,
+                  tall: { x: 66, y: 56, size: 3.8 }, square: { x: 78, y: 24, size: 3.1 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: their words, hi: उनके शब्द }, after: -0.1, text: { en: "Their words", hi: "उनके शब्द" }, x: 84, y: 44, size: 4.0, rot: 3,
+                  tall: { x: 64, y: 64.5, size: 3.8 }, square: { x: 78, y: 40, size: 3.1 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: their logo, hi: उनका लोगो }, after: -0.1, text: { en: "Their logo", hi: "उनका लोगो" }, x: 82, y: 62, size: 4.0, rot: -3,
+                  tall: { x: 66, y: 73, size: 3.8 }, square: { x: 78, y: 56, size: 3.1 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: rival's post, hi: पोस्ट }, after: -0.3, n: 1, dur: 0.4, from: [52, 110], wall: [44, 40, 20, 30], cols: 1, keep: 0,
+                  choose: { line: 0, word: { en: loves, hi: पसंद }, after: -0.1 }, hold: [52, 46], big: 46,
+                  post: { art: set-road, text: { en: "LEVEL 1:\nESCAPE THE CITY", hi: "लेवल 1:\nशहर से निकलिए" } },
+                  tall: { wall: [36, 30, 28, 20], hold: [50, 36], big: 64 }, square: { wall: [40, 36, 28, 28], hold: [52, 44], big: 44 } }
+              - { fx: quake, line: 2, word: { en: not hers, hi: हक़ }, after: 0.1, amt: 0.5 }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: At Sunrise Holidays, Priya has found a rival's post she loves. An empty hill road, and a bold caption, like a video game. Level one, escape the city.
-            hi: Sunrise Holidays में प्रिया को किसी और एजेंसी की एक पोस्ट बहुत पसंद आई है। एक ख़ाली पहाड़ी सड़क, और वीडियो गेम जैसा दमदार कैप्शन। लेवल वन, शहर से निकलो।
-            speak: { en: "At Sunrise Holidays, [Priya](/pɹˈiə/) has found a rival's post she loves. An empty hill road, and a bold caption, like a video game. Level one, escape the city.", hi: "सनराइज़ हॉलिडेज़ में प्रिया को किसी और एजेंसी की एक पोस्ट बहुत पसंद आई है। एक ख़ाली पहाड़ी सड़क, और वीडियो गेम जैसा दमदार कैप्शन। लेवल वन, शहर से निकलो।" }
+            hi: "Sunrise Holidays में प्रिया को किसी और एजेंसी की एक पोस्ट बहुत पसंद आई है। एक ख़ाली पहाड़ी सड़क, और वीडियो गेम जैसा दमदार कैप्शन। लेवल वन, शहर से निकलो।"
+            speak: {"en": "At Sunrise Holidays, [Priya](/pɹˈiə/) has found a rival's post she loves. An empty hill road, and a bold caption, like a video game. Level one, escape the city.", "hi": "सनराइज़ हॉलिडेज़ में प्रिया को किसी और एजेंसी की एक पोस्ट बहुत पसंद आई है। एक ख़ाली पहाड़ी सड़क, और वीडियो गेम जैसा दमदार कैप्शन। लेवल वन, शहर से निकलो।"}
           - en: Good instinct. The idea is worth learning from.
-            hi: नज़र अच्छी है। इस आइडिया से सीखा जा सकता है।
+            hi: "नज़र अच्छी है। इस आइडिया से सीखा जा सकता है।"
           - en: But their photo, their words and their logo are not hers to take.
-            hi: पर उनकी फ़ोटो, उनके शब्द और उनका लोगो लेने का हक़ प्रिया को नहीं है।
+            hi: "पर उनकी फ़ोटो, उनके शब्द और उनका लोगो लेने का हक़ प्रिया को नहीं है।"
 
   - id: concept
     title: { en: "Borrow, don't copy", hi: "उधार लीजिए, नक़ल मत कीजिए" }
@@ -95,38 +141,85 @@ chapters:
       - id: take-leave
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "From a post you love", hi: "जो पोस्ट आपको पसंद है, उससे" }
-            items:
-              - { icon: lightbulb, text: { en: "Take the idea", hi: "आइडिया लीजिए" }, accent: { en: idea, hi: आइडिया }, tone: do, line: 0 }
-              - { icon: list-checks, text: { en: "Take the format or the hook", hi: "फ़ॉर्मैट या हुक लीजिए" }, tone: do, line: 0 }
-              - { icon: images, text: { en: "Their photo", hi: "उनकी फ़ोटो" }, tone: dont, line: 1 }
-              - { icon: message-quote, text: { en: "Their words", hi: "उनके शब्द" }, tone: dont, line: 1 }
-              - { icon: badge-check, text: { en: "Their logo or characters", hi: "उनका लोगो या किरदार" }, tone: dont, line: 1 }
+            set: pub
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-shopping-bag, x: 18, y: 94, h: 40, enter: pop, idle: none, acts: [{ do: hop, line: 0, word: { en: joke, hi: मज़ा }, after: 0.4, amt: 5 }],
+                  tall: { x: 24, y: 92, h: 28 }, square: { x: 16, y: 96, h: 34 } }
+              - { art: icon-clapperboard, x: 44, y: 56, h: 24, line: 0, word: { en: format, hi: फ़ॉर्मैट }, after: -0.3, enter: pop, idle: none, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.0, x: 18, y: 76, h: 8, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.5, to: down, dur: 0.3 }],
+                  tall: { x: 30, y: 52, h: 20, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.0, x: 24, y: 78, h: 5, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.5, to: down, dur: 0.3 }] },
+                  square: { x: 42, y: 58, h: 20, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.0, x: 16, y: 80, h: 7, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.5, to: down, dur: 0.3 }] } }
+              - { art: icon-magnet, x: 58, y: 56, h: 24, line: 0, word: { en: hook, hi: हुक }, after: -0.3, enter: pop, idle: none, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.15, x: 18, y: 76, h: 8, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.65, to: down, dur: 0.3 }],
+                  tall: { x: 50, y: 52, h: 20, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.15, x: 24, y: 78, h: 5, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.65, to: down, dur: 0.3 }] },
+                  square: { x: 58, y: 58, h: 20, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.15, x: 16, y: 80, h: 7, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.65, to: down, dur: 0.3 }] } }
+              - { art: icon-party-popper, x: 72, y: 56, h: 24, line: 0, word: { en: joke, hi: मज़ा }, after: -0.4, enter: pop, idle: none, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.3, x: 18, y: 76, h: 8, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.8, to: down, dur: 0.3 }],
+                  tall: { x: 70, y: 52, h: 20, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.3, x: 24, y: 78, h: 5, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.8, to: down, dur: 0.3 }] },
+                  square: { x: 74, y: 58, h: 20, acts: [{ do: move, line: 0, word: { en: joke, hi: मज़ा }, after: 0.3, x: 16, y: 80, h: 7, dur: 0.6 }, { do: leave, line: 0, word: { en: joke, hi: मज़ा }, after: 0.8, to: down, dur: 0.3 }] } }
+              - { art: icon-images, x: 46, y: 90, h: 30, line: 1, word: { en: their photo, hi: फ़ोटो }, after: -0.3, enter: pop, idle: none, acts: [{ do: shake, line: 1, word: { en: belong, hi: किसी }, amt: 4 }, { do: dim, line: 1, word: { en: belong, hi: किसी }, after: 0.4, to: 0.4 }],
+                  tall: { x: 30, y: 80, h: 22 }, square: { x: 44, y: 92, h: 26 } }
+              - { art: icon-message-quote, x: 64, y: 90, h: 30, line: 1, word: { en: their words, hi: शब्द }, after: -0.3, enter: pop, idle: none, acts: [{ do: shake, line: 1, word: { en: belong, hi: किसी }, amt: 4 }, { do: dim, line: 1, word: { en: belong, hi: किसी }, after: 0.4, to: 0.4 }],
+                  tall: { x: 52, y: 80, h: 22 }, square: { x: 62, y: 92, h: 26 } }
+              - { art: icon-star, x: 82, y: 90, h: 30, line: 1, word: { en: logo, hi: लोगो }, after: -0.3, enter: pop, idle: none, acts: [{ do: shake, line: 1, word: { en: belong, hi: किसी }, amt: 4 }, { do: dim, line: 1, word: { en: belong, hi: किसी }, after: 0.4, to: 0.4 }],
+                  tall: { x: 74, y: 80, h: 22 }, square: { x: 80, y: 92, h: 26 } }
+            words:
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: take the idea, hi: आइडिया }, after: 0.0, text: { en: "Take: the idea", hi: "लीजिए: आइडिया" }, x: 58, y: 30, size: 4.9, rot: -3,
+                  tall: { x: 50, y: 30, size: 4.5 }, square: { x: 58, y: 30, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: leave, hi: छोड़ }, after: 0.0, text: { en: "Leave: photo, words, logo", hi: "छोड़िए: फ़ोटो, शब्द, लोगो" }, x: 64, y: 54, size: 4.3, rot: 3,
+                  tall: { x: 50, y: 62, size: 4.0 }, square: { x: 62, y: 54, size: 3.2 } }
+            fx:
+              - { fx: spot, line: 0, after: -2, at: [50, 70], size: 70, tall: { at: [50, 70] }, square: { at: [50, 72] } }
+              - { fx: burst, line: 0, word: { en: joke, hi: मज़ा }, after: 0.9, at: [18, 82], size: 24, over: true, tall: { at: [24, 84] }, square: { at: [16, 86] } }
+              - { fx: quake, line: 1, word: { en: belong, hi: किसी }, after: 0.1, amt: 0.4 }
+            shade:
+              - { side: all, amt: 0.2 }
         say:
           - en: Here is the line. You may take the idea. The format, the hook, the kind of joke.
-            hi: लकीर यहाँ खींचिए। आइडिया आप ले सकते हैं। फ़ॉर्मैट, हुक, मज़ाक़ का अंदाज़।
+            hi: "लकीर यहाँ खींचिए। आइडिया आप ले सकते हैं। फ़ॉर्मैट, हुक, मज़ाक़ का अंदाज़।"
           - en: You leave their photo, their words, and their logo or characters. Those belong to someone.
-            hi: उनकी फ़ोटो, उनके शब्द, और उनका लोगो या किरदार आप छोड़ देते हैं। ये किसी की मिल्कियत हैं।
+            hi: "उनकी फ़ोटो, उनके शब्द, और उनका लोगो या किरदार आप छोड़ देते हैं। ये किसी की मिल्कियत हैं।"
       - id: priyas-test
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Priya's test", hi: "प्रिया की कसौटी" }
-            lines:
-              - { text: { en: "The game-style caption? Take it.", hi: "गेम जैसा कैप्शन? ले लीजिए।" }, accent: { en: Take it, hi: ले लीजिए }, line: 0 }
-              - { text: { en: "The road photo? Leave it.", hi: "सड़क की फ़ोटो? छोड़ दीजिए।" }, accent: { en: Leave it, hi: छोड़ दीजिए }, line: 1 }
-              - { text: { en: "Take the idea. Make the rest yours.", hi: "आइडिया लीजिए। बाक़ी सब अपना।" }, small: true, line: 2 }
+            set: road
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 14, y: 98, h: 64, acts: [{ do: hop, line: 0, word: { en: Take it, hi: ले लीजिए }, amt: 5 }, { do: tilt, line: 1, word: { en: Leave it, hi: छोड़ }, rot: -6 }, { do: hop, line: 2, word: { en: yours, hi: अपना }, amt: 6 }],
+                  tall: { x: 18, y: 94, h: 42 }, square: { x: 12, y: 99, h: 50 } }
+              - { art: minibus, x: 104, y: 97, h: 16, line: 2, after: -0.3, idle: none, acts: [{ do: move, line: 2, word: { en: yours, hi: अपना }, after: -0.6, x: 80, dur: 1.2, steps: 2 }],
+                  tall: { x: 110, y: 92, h: 14, acts: [{ do: move, line: 2, word: { en: yours, hi: अपना }, after: -0.6, x: 78, dur: 1.2, steps: 2 }] }, square: { x: 106, y: 96, h: 18, acts: [{ do: move, line: 2, word: { en: yours, hi: अपना }, after: -0.6, x: 80, dur: 1.2, steps: 2 }] } }
+            words:
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Take it, hi: ले लीजिए }, after: -0.1, text: { en: "Caption idea: take it", hi: "कैप्शन का आइडिया: लीजिए" }, x: 56, y: 22, size: 4.3, rot: -3,
+                  tall: { x: 50, y: 18, size: 4.1 }, square: { x: 56, y: 18, size: 3.3 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: Leave it, hi: छोड़ }, after: -0.1, text: { en: "Their photo: leave it", hi: "उनकी फ़ोटो: छोड़िए" }, x: 56, y: 74, size: 4.3, rot: 3, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 64, size: 2.9 }, square: { x: 56, y: 74, size: 3.3 } }
+              - { kind: line, line: 2, word: { en: Take the idea, hi: आइडिया लीजिए }, after: -0.1, text: { en: "Take the idea. Make everything else yours.", hi: "आइडिया लीजिए। बाक़ी सब अपना बनाइए।" }, accent: { en: everything else yours, hi: बाक़ी सब अपना }, x: 56, y: 76, w: 110, size: 5.6,
+                  tall: { x: 50, y: 70, w: 84, size: 5.6 }, square: { x: 56, y: 76, w: 76, size: 4.4 } }
+            fx:
+              - { fx: posts, line: 0, after: -0.3, n: 1, dur: 0.4, from: [56, 110], wall: [48, 40, 20, 30], cols: 1, keep: 0,
+                  choose: { line: 0, after: 0.0 }, hold: [56, 46], big: 40, gone: { line: 1, word: { en: Leave it, hi: छोड़ }, after: 0.4 },
+                  post: { art: set-road, text: { en: "LEVEL 1:\nESCAPE THE CITY", hi: "लेवल 1:\nशहर से निकलिए" } },
+                  tall: { wall: [40, 30, 20, 16], hold: [50, 40], big: 60 }, square: { wall: [46, 36, 24, 26], hold: [56, 46], big: 40 } }
+              - { fx: posts, line: 2, word: { en: Take the idea, hi: आइडिया लीजिए }, after: -0.2, n: 1, dur: 0.4, from: [56, 110], wall: [48, 40, 20, 30], cols: 1, keep: 0,
+                  choose: { line: 2, word: { en: Take the idea, hi: आइडिया लीजिए }, after: 0.1 }, hold: [56, 44], big: 40,
+                  post: { art: set-shop, with: minibus, text: { en: "LEVEL 1:\nLEAVE PUNE BY 6 AM", hi: "लेवल 1:\nसुबह 6 बजे पुणे से निकलिए" } },
+                  tall: { wall: [40, 30, 20, 16], hold: [50, 38], big: 60 }, square: { wall: [46, 36, 24, 26], hold: [56, 44], big: 40 } }
+              - { fx: confetti, line: 2, word: { en: yours, hi: अपना }, at: [56, 44], n: 60, over: true }
+            shade:
+              - { side: all, amt: 0.3 }
         say:
           - en: So Priya's test is simple. The game-style caption? Take it.
-            hi: तो प्रिया की कसौटी सीधी है। गेम जैसा कैप्शन? ले लीजिए।
-            speak: { en: "So [Priya](/pɹˈiə/)'s test is simple. The game-style caption? Take it." }
+            hi: "तो प्रिया की कसौटी सीधी है। गेम जैसा कैप्शन? ले लीजिए।"
+            speak: {"en": "So [Priya](/pɹˈiə/)'s test is simple. The game-style caption? Take it."}
           - en: The photo of the road? Leave it.
-            hi: सड़क की फ़ोटो? छोड़ दीजिए।
+            hi: "सड़क की फ़ोटो? छोड़ दीजिए।"
           - en: Take the idea. Make everything else yours.
-            hi: आइडिया लीजिए। बाक़ी सब अपना बनाइए।
+            hi: "आइडिया लीजिए। बाक़ी सब अपना बनाइए।"
 
   - id: direct
     title: { en: "Show the AI, and say what to take", hi: "AI को दिखाइए, और बताइए क्या लेना है" }
@@ -192,28 +285,40 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two notes on the same reference", hi: "एक ही रेफ़रेंस पर दो नोट" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“Make one like this.”", hi: "“ऐसी ही एक बना दीजिए।”" }
-              note: { en: "An invitation to copy", hi: "नक़ल का न्योता" }
-              line: 0
-            right:
-              label: { en: Directed, hi: दिशा के साथ }
-              text: { en: "“Take only the bold, game-style caption. Make it with Munnar, our own picture and our voice. Leave their photo, their words and their logo.”", hi: "“सिर्फ़ गेम जैसा दमदार कैप्शन लीजिए। उसे मुन्नार, हमारी अपनी तस्वीर और हमारी आवाज़ के साथ बनाइए। उनकी फ़ोटो, उनके शब्द और उनका लोगो छोड़ दीजिए।”" }
-              accent: { en: "Leave their photo, their words and their logo", hi: "उनकी फ़ोटो, उनके शब्द और उनका लोगो छोड़ दीजिए" }
-              line: 1
-            verdict: { text: { en: "Say what to take. Say what to leave.", hi: "बताइए क्या लेना है। बताइए क्या छोड़ना है।" }, line: 2 }
-            source: "Example notes"
+            set: office
+            tag: { en: "Example notes", hi: "उदाहरण नोट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 84, y: 98, h: 62, acts: [{ do: shake, line: 0, word: { en: copy, hi: नक़ल }, amt: 3 }, { do: hop, line: 1, word: { en: your voice, hi: आवाज़ }, amt: 6 }],
+                  tall: { x: 80, y: 94, h: 42 }, square: { x: 86, y: 99, h: 48 } }
+              - { art: priya, x: 14, y: 98, h: 64, acts: [{ do: hop, line: 1, word: { en: directed note, hi: दिशा वाला }, amt: 4 }],
+                  tall: { x: 18, y: 94, h: 42 }, square: { x: 12, y: 99, h: 50 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Make one like this, hi: ऐसी ही }, after: -0.2, side: left, text: { en: "Make one like this.", hi: "ऐसी ही एक बना दीजिए।" }, x: 44, y: 26, w: 56, size: 5.6, dur: 0.6, until: { line: 1, after: -0.2 },
+                  tall: { x: 44, y: 26, w: 70, size: 5.6 }, square: { x: 44, y: 24, w: 56, size: 4.6 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: invitation, hi: न्योता }, after: -0.1, text: { en: "An invitation to copy", hi: "नक़ल का न्योता" }, x: 50, y: 50, size: 4.8, rot: -3, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 44, size: 4.6 }, square: { x: 50, y: 48, size: 3.8 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: game-style caption, hi: गेम जैसा }, after: -0.1, text: { en: "Take: the game-style caption", hi: "लीजिए: गेम जैसा कैप्शन" }, x: 50, y: 22, size: 4.1, rot: -3,
+                  tall: { x: 50, y: 22, size: 3.8 }, square: { x: 50, y: 20, size: 3.1 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: your own picture, hi: अपनी तस्वीर }, after: -0.1, text: { en: "Our picture, our voice", hi: "अपनी तस्वीर, अपनी आवाज़" }, x: 50, y: 40, size: 4.1, rot: 3,
+                  tall: { x: 50, y: 34, size: 3.8 }, square: { x: 50, y: 34, size: 3.1 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: what to leave, hi: क्या छोड़ना }, after: -0.1, text: { en: "Leave: their photo, words, logo", hi: "छोड़िए: उनकी फ़ोटो, शब्द, लोगो" }, x: 50, y: 58, size: 4.1, rot: -3,
+                  tall: { x: 50, y: 46, size: 3.5 }, square: { x: 50, y: 48, size: 3.1 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: invitation, hi: न्योता }, after: 0.15, amt: 0.5 }
+              - { fx: arrow, line: 1, word: { en: your voice, hi: आवाज़ }, after: 0.1, from: [30, 60], to: [76, 64], size: 20, arc: -10, tall: { from: [26, 60], to: [72, 66] }, square: { from: [28, 62], to: [76, 66] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: The note decides everything. Make one like this, is an invitation to copy.
-            hi: सब कुछ नोट पर टिका है। ऐसी ही एक बना दीजिए, यह तो नक़ल का न्योता है।
+            hi: "सब कुछ नोट पर टिका है। ऐसी ही एक बना दीजिए, यह तो नक़ल का न्योता है।"
           - en: A directed note names the one thing to take, the bold, game-style caption. And what to make it with. Munnar, your own picture, your voice.
-            hi: दिशा वाला नोट वह एक चीज़ बताता है जो लेनी है, गेम जैसा दमदार कैप्शन। और यह भी कि उसे किससे बनाना है। मुन्नार, आपकी अपनी तस्वीर, आपकी आवाज़।
+            hi: "दिशा वाला नोट वह एक चीज़ बताता है जो लेनी है, गेम जैसा दमदार कैप्शन। और यह भी कि उसे किससे बनाना है। मुन्नार, आपकी अपनी तस्वीर, आपकी आवाज़।"
           - en: And it says out loud what to leave.
-            hi: और वह साफ़ शब्दों में बताता है कि क्या छोड़ना है।
+            hi: "और वह साफ़ शब्दों में बताता है कि क्या छोड़ना है।"
       - id: tick
         type: app
         route: /studio
@@ -278,25 +383,47 @@ chapters:
       - id: judge
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before the post goes out", hi: "पोस्ट जाने से पहले" }
-            items:
-              - { icon: search, text: { en: "Side by side: would a stranger call it a copy?", hi: "साथ रखकर देखिए: क्या कोई अनजान इसे नक़ल कहेगा?" }, accent: { en: Side by side, hi: साथ रखकर देखिए }, tone: do, line: 0 }
-              - { icon: badge-check, text: { en: "No logo, character or brand that is not yours", hi: "ऐसा कोई लोगो, किरदार या ब्रांड नहीं जो आपका न हो" }, tone: do, line: 1 }
-              - { icon: shield-check, text: { en: "Every picture has a right to use", hi: "हर तस्वीर का right to use दर्ज है" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "A real person shown without their yes", hi: "किसी असली इंसान को उसकी हाँ के बिना दिखाना" }, tone: dont, line: 3 }
+            set: bank
+            tag: { en: "Side by side", hi: "साथ रखकर" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: scales, x: 50, y: 96, h: 40, enter: drop, idle: none, acts: [{ do: tilt, line: 0, word: { en: copy, hi: नक़ल }, rot: -4 }, { do: tilt, line: 1, rot: 0 }],
+                  tall: { x: 50, y: 92, h: 26 }, square: { x: 50, y: 98, h: 34 } }
+            words:
+              - { kind: stamp, style: luggage, line: 0, word: { en: send it back, hi: वापस }, after: -0.1, text: { en: "A copy? Send it back", hi: "नक़ल? वापस भेजिए" }, x: 50, y: 22, size: 4.3, rot: -3, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 60, size: 4.1 }, square: { x: 50, y: 18, size: 3.4 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: logo, hi: लोगो }, after: -0.1, text: { en: "No logo that isn't yours", hi: "पराया लोगो नहीं" }, x: 50, y: 22, size: 4.3, rot: 3, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 60, size: 4.1 }, square: { x: 50, y: 18, size: 3.4 } }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: right to use, hi: right to use }, after: -0.1, text: { en: "Every picture: right to use", hi: "हर तस्वीर: right to use" }, x: 50, y: 22, size: 4.3, rot: -3, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 60, size: 4.1 }, square: { x: 50, y: 18, size: 3.4 } }
+              - { kind: stamp, style: luggage, line: 3, word: { en: without their yes, hi: हाँ के }, after: -0.1, text: { en: "No real person without a yes", hi: "हाँ के बिना कोई असली इंसान नहीं" }, x: 50, y: 22, size: 4.3, rot: 3,
+                  tall: { x: 50, y: 60, size: 3.8 }, square: { x: 50, y: 18, size: 3.1 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: reference, hi: रेफ़रेंस }, after: -0.4, n: 1, dur: 0.4, from: [30, 110], wall: [22, 40, 16, 30], cols: 1, keep: 0,
+                  choose: { line: 0, word: { en: reference, hi: रेफ़रेंस }, after: -0.2 }, hold: [30, 52], big: 30,
+                  post: { art: set-road, text: { en: "Their post", hi: "उनकी पोस्ट" } },
+                  tall: { wall: [16, 30, 20, 16], hold: [28, 44], big: 40 }, square: { wall: [22, 36, 20, 26], hold: [28, 52], big: 30 } }
+              - { fx: posts, line: 0, word: { en: post comes back, hi: बनकर आए }, after: -0.4, n: 1, dur: 0.4, from: [70, 110], wall: [62, 40, 16, 30], cols: 1, keep: 0,
+                  choose: { line: 0, word: { en: post comes back, hi: बनकर आए }, after: -0.2 }, hold: [70, 52], big: 30,
+                  post: { art: set-shop, with: minibus, text: { en: "Our post", hi: "हमारी पोस्ट" } },
+                  tall: { wall: [64, 30, 20, 16], hold: [72, 44], big: 40 }, square: { wall: [62, 36, 20, 26], hold: [72, 52], big: 30 } }
+              - { fx: quake, line: 3, word: { en: without their yes, hi: हाँ के }, after: 0.15, amt: 0.4 }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: When the post comes back, put it next to the reference. If a stranger would call it a copy, send it back.
-            hi: जब पोस्ट बनकर आए, उसे रेफ़रेंस के साथ रखकर देखिए। अगर कोई अनजान इसे नक़ल कहेगा, तो वापस भेजिए।
+            hi: "जब पोस्ट बनकर आए, उसे रेफ़रेंस के साथ रखकर देखिए। अगर कोई अनजान इसे नक़ल कहेगा, तो वापस भेजिए।"
           - en: Look for any logo, character or brand that is not yours.
-            hi: देखिए कि इसमें ऐसा कोई लोगो, किरदार या ब्रांड तो नहीं जो आपका न हो।
+            hi: "देखिए कि इसमें ऐसा कोई लोगो, किरदार या ब्रांड तो नहीं जो आपका न हो।"
           - en: Every picture in it needs its right to use.
-            say_as: { use: noun }
-            hi: इसकी हर तस्वीर का right to use दर्ज होना चाहिए।
-            speak: { hi: "इसकी हर तस्वीर का राइट टू यूज़ दर्ज होना चाहिए।" }
+            hi: "इसकी हर तस्वीर का right to use दर्ज होना चाहिए।"
+            say_as: {"use": "noun"}
+            speak: {"hi": "इसकी हर तस्वीर का राइट टू यूज़ दर्ज होना चाहिए।"}
           - en: And never show a real person, a customer or a stranger, without their yes.
-            hi: और किसी असली इंसान को, चाहे ग्राहक हो या अनजान, उसकी हाँ के बिना कभी मत दिखाइए।
+            hi: "और किसी असली इंसान को, चाहे ग्राहक हो या अनजान, उसकी हाँ के बिना कभी मत दिखाइए।"
 
   - id: apply
     title: { en: "Your safe creative routine", hi: "आपका सुरक्षित क्रिएटिव रूटीन" }
@@ -304,36 +431,65 @@ chapters:
       - id: next-steps
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "This week: one borrowed idea", hi: "इस हफ़्ते: एक उधार का आइडिया" }
-            steps:
-              - { icon: lightbulb, title: { en: "Add one inspiration", hi: "एक inspiration जोड़ें" }, note: { en: "With what to take", hi: "क्या लेना है, यह लिखकर" }, line: 0 }
-              - { icon: list-checks, title: { en: "Tick it for a post", hi: "पोस्ट के लिए टिक लगाएँ" }, note: { en: "Make it cover", hi: "Make it cover" }, line: 0 }
-              - { icon: search, title: { en: "Check side by side", hi: "साथ रखकर जाँचें" }, note: { en: "Idea yes, copy no", hi: "आइडिया हाँ, नक़ल नहीं" }, line: 1 }
-              - { icon: trending-up, title: { en: "Compare the numbers", hi: "आँकड़े मिलाएँ" }, note: { en: "Against your usual posts", hi: "अपनी आम पोस्ट से" }, best: true, line: 2 }
-            source: "Example plan"
+            set: night-desk
+            tag: { en: "This week", hi: "इस हफ़्ते" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya-happy, x: 14, y: 98, h: 64, enter: left, acts: [{ do: hop, line: 0, word: { en: tick it, hi: टिक }, amt: 5 }, { do: hop, line: 2, word: { en: wins, hi: जीत }, amt: 7 }],
+                  tall: { x: 18, y: 94, h: 42 }, square: { x: 12, y: 99, h: 50 } }
+              - { art: icon-lightbulb, x: 56, y: 80, h: 26, line: 0, word: { en: one inspiration, hi: एक inspiration }, after: -0.3, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.3, to: up, dur: 0.4 }],
+                  tall: { x: 50, y: 70, h: 16, acts: [{ do: leave, line: 1, after: -0.3, to: up, dur: 0.4 }] }, square: { x: 56, y: 82, h: 22, acts: [{ do: leave, line: 1, after: -0.3, to: up, dur: 0.4 }] } }
+            words:
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: tick it, hi: टिक }, after: -0.1, text: { en: "Add it. Note it. Tick it.", hi: "जोड़िए। नोट लिखिए। टिक कीजिए।" }, x: 56, y: 26, size: 4.5, rot: -3, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 24, size: 4.1 }, square: { x: 56, y: 22, size: 3.4 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: side by side, hi: रेफ़रेंस के साथ }, after: -0.1, text: { en: "Side by side", hi: "साथ रखकर" }, x: 56, y: 24, size: 4.5, rot: 3, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 22, size: 4.3 }, square: { x: 56, y: 22, size: 3.4 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: wins, hi: जीत }, after: -0.1, text: { en: "It wins? It's your style now", hi: "जीत गया? अब आपका स्टाइल" }, x: 56, y: 24, size: 4.5, rot: -3,
+                  tall: { x: 50, y: 22, size: 4.1 }, square: { x: 56, y: 22, size: 3.4 } }
+            fx:
+              - { fx: posts, line: 1, word: { en: side by side, hi: रेफ़रेंस के साथ }, after: -0.4, n: 2, dur: 0.8, from: [56, 110], wall: [34, 44, 46, 36], cols: 2, gone: { line: 2, after: -0.3 },
+                  tall: { wall: [24, 40, 60, 24] }, square: { wall: [30, 44, 52, 36] } }
+              - { fx: dial, line: 2, word: { en: number, hi: आँकड़े }, after: -0.3, at: [56, 56], size: 28, from: 0.3, color: "#3ddc97", steps: [{ line: 2, word: { en: wins, hi: जीत }, to: 0.8, dur: 1.0 }], over: true,
+                  tall: { at: [50, 48], size: 28 }, square: { at: [56, 54], size: 24 } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: So this week, add one inspiration, with what to take from it, and tick it when you ask for a post.
-            hi: तो इस हफ़्ते, एक inspiration जोड़िए, यह लिखकर कि उससे क्या लेना है, और पोस्ट बनवाते समय उस पर टिक लगाइए।
-            speak: { hi: "तो इस हफ़्ते, एक इंस्पिरेशन जोड़िए, यह लिखकर कि उससे क्या लेना है, और पोस्ट बनवाते समय उस पर टिक लगाइए।" }
+            hi: "तो इस हफ़्ते, एक inspiration जोड़िए, यह लिखकर कि उससे क्या लेना है, और पोस्ट बनवाते समय उस पर टिक लगाइए।"
+            speak: {"hi": "तो इस हफ़्ते, एक इंस्पिरेशन जोड़िए, यह लिखकर कि उससे क्या लेना है, और पोस्ट बनवाते समय उस पर टिक लगाइए।"}
           - en: Check the result side by side with the reference.
-            hi: जो बनकर आए, उसे रेफ़रेंस के साथ रखकर जाँचिए।
+            hi: "जो बनकर आए, उसे रेफ़रेंस के साथ रखकर जाँचिए।"
           - en: Then compare it with your usual posts, on the number that post was meant to move. If the borrowed idea wins, it becomes part of your own style.
-            hi: फिर उसे अपनी आम पोस्ट से मिलाइए, उसी आँकड़े पर जिसे बढ़ाना उस पोस्ट का काम था। अगर उधार का आइडिया जीतता है, तो वह आपके अपने स्टाइल का हिस्सा बन जाता है।
+            hi: "फिर उसे अपनी आम पोस्ट से मिलाइए, उसी आँकड़े पर जिसे बढ़ाना उस पोस्ट का काम था। अगर उधार का आइडिया जीतता है, तो वह आपके अपने स्टाइल का हिस्सा बन जाता है।"
       - id: teaser
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "Borrow the idea.", hi: "आइडिया उधार लीजिए।" }, line: 0 }
-              - { text: { en: "Never the picture.", hi: "तस्वीर कभी नहीं।" }, accent: { en: "Never", hi: "कभी नहीं" }, line: 0 }
-              - { text: { en: "Next: which video suits your goal?", hi: "आगे: आपके लक्ष्य के लिए कौन-सा वीडियो?" }, small: true, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-clapperboard, x: 50, y: 90, h: 30, line: 1, word: { en: pictures start to move, hi: चलने }, after: -0.3, enter: drop, idle: float, acts: [{ do: flip, line: 1, word: { en: video, hi: वीडियो }, dur: 0.6 }],
+                  tall: { x: 50, y: 84, h: 20 }, square: { x: 50, y: 92, h: 26 } }
+            words:
+              - { kind: line, line: 0, word: { en: Borrow the idea, hi: आइडिया उधार }, after: -0.1, text: { en: "Borrow the idea. Never the picture.", hi: "आइडिया उधार लीजिए। तस्वीर कभी नहीं।" }, accent: { en: Never the picture., hi: तस्वीर कभी नहीं। }, x: 50, y: 30, w: 120, size: 8, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 86, size: 8 }, square: { x: 50, y: 28, w: 80, size: 6.4 } }
+              - { kind: count, tone: gold, line: 0, word: { en: one point two, hi: बारह लाख }, after: -0.2, to: 1.2, decimals: 1, dur: 0.8, prefix: "$", label: { en: "million, for eight photos", hi: "मिलियन, आठ फ़ोटो के" }, x: 50, y: 62, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 54 }, square: { x: 50, y: 60 } }
+              - { kind: line, line: 1, after: 0.0, text: { en: "Next: which video suits your goal?", hi: "आगे: किस तरह का वीडियो आपके लक्ष्य के लिए?" }, accent: { en: which video, hi: किस तरह का वीडियो }, x: 50, y: 34, w: 120, size: 7,
+                  tall: { x: 50, y: 30, w: 86, size: 7 }, square: { x: 50, y: 30, w: 80, size: 5.6 } }
+            fx:
+              - { fx: spot, line: 1, word: { en: pictures start to move, hi: चलने }, at: [50, 76], size: 40, tall: { at: [50, 72] }, square: { at: [50, 78] } }
+              - { fx: confetti, line: 1, word: { en: which kind of video, hi: किस तरह }, at: [50, 40], n: 60, over: true }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: Borrow the idea. Never the picture. Eight photos once cost one point two million dollars.
-            hi: आइडिया उधार लीजिए। तस्वीर कभी नहीं। आठ फ़ोटो एक बार बारह लाख डॉलर की पड़ी थीं।
+            hi: "आइडिया उधार लीजिए। तस्वीर कभी नहीं। आठ फ़ोटो एक बार बारह लाख डॉलर की पड़ी थीं।"
           - en: Next, pictures start to move. You will ask AI which kind of video suits your goal, before anyone films a single second.
-            hi: आगे, तस्वीरें चलने लगती हैं। आप AI से पूछेंगे कि आपके लक्ष्य के लिए किस तरह का वीडियो सही है, इससे पहले कि कोई एक सेकंड भी शूट करे।
-            speak: { hi: "आगे, तस्वीरें चलने लगती हैं। आप ए आई से पूछेंगे कि आपके लक्ष्य के लिए किस तरह का वीडियो सही है, इससे पहले कि कोई एक सेकंड भी शूट करे।" }
+            hi: "आगे, तस्वीरें चलने लगती हैं। आप AI से पूछेंगे कि आपके लक्ष्य के लिए किस तरह का वीडियो सही है, इससे पहले कि कोई एक सेकंड भी शूट करे।"
+            speak: {"hi": "आगे, तस्वीरें चलने लगती हैं। आप ए आई से पूछेंगे कि आपके लक्ष्य के लिए किस तरह का वीडियो सही है, इससे पहले कि कोई एक सेकंड भी शूट करे।"}

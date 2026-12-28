@@ -1,0 +1,54 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright, a craft to learn"
+hook:
+  - ["storytelling, fond", "amused, a funny name", "simple, a smile"]
+  - ["impressed, a big leap", "light, no camera", "firm, the line to remember"]
+sunrise:
+  - ["warm", "clear"]
+  - ["proud, a promise", "excited, picturing it", "delighted", "curious, the real question"]
+four-parts:
+  - ["clear, a recipe", "counting, one", "calm"]
+  - ["counting, two", "urgent, seconds count"]
+  - ["counting, three", "clear"]
+  - ["counting, four", "firm", "short, not three"]
+shot-not-mood:
+  - ["leaning in, a common mistake", "a little sorry", "vague, waving a hand", "dry, it guesses"]
+  - ["bright, the fix", "vivid, slow, a sunrise"]
+  - ["counting, brisk", "satisfied", "warm, yours"]
+plan-open:
+  - "clear and helpful"
+  - "clear, a small lift"
+  - "thoughtful"
+  - "clear"
+plan-idea:
+  - ["clear", "clear"]
+  - ["clear, on to the hook", "plain", "firm", "practical"]
+  - ["clear", "careful, it films this"]
+one-scene:
+  - ["clear, the scenes", "clear", "counting, first", "helpful", "playful, kids in waves"]
+  - ["counting, second", "easy", "warm, the promise"]
+  - ["clear", "reassuring, leave it"]
+checks:
+  - ["clear", "leaning in", "surprised, three to fix"]
+  - ["counting, one", "clear, too long"]
+  - ["counting, two", "clear, short of time"]
+  - ["counting, three", "careful", "firm, code not opinion"]
+fix:
+  - ["determined", "clear", "pleased, short"]
+  - ["clear", "picturing it, relaxed", "clear", "warm, the promise"]
+  - ["picturing it, golden", "satisfied, it adds up"]
+outright:
+  - ["clear, the last one", "clear and helpful", "curious"]
+  - ["confident", "decisive"]
+only-you:
+  - ["thoughtful", "serious", "firm, keep it"]
+  - ["serious", "a warning"]
+  - ["serious", "firm, one ask"]
+  - ["stern, never", "warm, the line to remember"]
+ready:
+  - ["clear", "pleased, all fixed"]
+  - ["a small lift", "careful, then exciting"]
+  - ["clear", "clear", "reassuring, nothing yet"]
+remember:
+  - ["counting, the four", "confident, it films what you meant"]
+  - ["steady", "curious, next", "inviting, a real question"]

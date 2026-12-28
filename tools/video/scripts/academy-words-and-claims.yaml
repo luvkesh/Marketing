@@ -7,64 +7,188 @@ title:
 title_speak: { hi: "वह एक वाक्य, जो आपका ए आई कभी न लिखे" }
 summary:
   en: "A toothpaste called itself the world's No.1. India's consumer protection authority asked for proof, stopped the ads and set a ₹10 lakh penalty. Your AI writes just as confidently. Give it a never list and a short list of statements you can prove, then watch the rule checks refuse a draft that breaks them."
-  hi: "एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर 1 बताया। भारत की उपभोक्ता संरक्षण अथॉरिटी ने सबूत माँगा, विज्ञापन रुकवाए और ₹10 लाख का जुर्माना लगाया। आपका AI भी उतने ही भरोसे से लिखता है। उसे “कभी नहीं” वाली लिस्ट दीजिए, और उन बातों की छोटी लिस्ट जिन्हें आप साबित कर सकते हैं। फिर देखिए, नियम तोड़ने वाले ड्राफ़्ट को जाँच कैसे रोकती है।"
+  hi: "एक टूथपेस्ट ने ख़ुद को दुनिया का नंबर 1 बताया। भारत की उपभोक्ता संरक्षण अथॉरिटी ने सबूत माँगा, विज्ञापन रुकवाए और ₹10 लाख का जुर्माना लगाया। आपका AI भी उतने ही भरोसे से लिखता है। उसे “कभी नहीं” वाली एक लिस्ट और साबित की जा सकने वाली बातों की एक छोटी लिस्ट दीजिए, फिर देखिए कि rule checks नियम तोड़ने वाले ड्राफ़्ट को कैसे रोकते हैं।"
 languages: [en, hi]
 formats: [uhd, vertical, square]
 fixture: academy-checked-claims
 music: bright
 narrator: fenrir
 icon: shield-check
+title_after: promise
 sources:
-  - { title: "Central Consumer Protection Authority passes order against advertisements of Sensodyne products (Press Information Bureau, 22 March 2022: the claims \"Recommended by dentists worldwide\" and \"World's No.1 sensitivity toothpaste\" to be discontinued within seven days, penalty of ₹10,00,000; the two market surveys were conducted only with dentists in India; read 22 Dec 2026)", url: "https://pib.gov.in/PressReleasePage.aspx?PRID=1808129" }
+  - { title: "Central Consumer Protection Authority passes order against advertisements of Sensodyne products (Press Information Bureau, 22 March 2022: the claims \"Recommended by dentists worldwide\" and \"World's No.1 sensitivity toothpaste\" to be discontinued within seven days, penalty of ₹10,00,000; the two market surveys were conducted only with dentists in India; the ads showed dentists practising in the United Kingdom; read 22 Dec 2026 and again 27 Dec 2026)", url: "https://pib.gov.in/PressReleasePage.aspx?PRID=1808129" }
   - { title: "The ASCI Code, Chapter I: Truthful and honest representation (ascionline.in; Chapter I, item 1, read 22 Dec 2026)", url: "https://www.ascionline.in/the-asci-code/" }
 
 chapters:
   - id: challenge
     title: { en: "What your AI writes, you have promised", hi: "AI ने जो लिखा, वह वादा आपका है" }
     scenes:
-      - id: hook
+      - id: open
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            # Four lines is the most a kinetic card holds, so the source sits in the kicker.
-            kicker: { en: "True story: consumer protection authority order, March 2022", hi: "सच्ची घटना: उपभोक्ता संरक्षण प्राधिकरण का आदेश, मार्च 2022" }
-            lines:
-              - { text: { en: "“World's No.1 sensitivity toothpaste.”", hi: "“World's No.1 sensitivity toothpaste.”" }, accent: { en: "No.1", hi: "No.1" }, line: 0 }
-              - { text: { en: "Where is the proof?", hi: "सबूत कहाँ है?" }, accent: { en: "proof", hi: "सबूत" }, line: 1 }
-              - { text: { en: "Ads stopped. Penalty: ₹10 lakh.", hi: "विज्ञापन बंद। जुर्माना: ₹10 लाख।" }, accent: { en: "₹10 lakh", hi: "₹10 लाख" }, line: 2 }
-              - { text: { en: "What your AI writes, you have promised.", hi: "AI ने जो लिखा, वह वादा आपका है।" }, accent: { en: you have promised, hi: वादा आपका है }, line: 3 }
+            set: shelves
+            tag: { en: "A true story · Press Information Bureau, March 2022", hi: "एक सच्ची कहानी · पीआईबी, मार्च 2022" }
+            camera:
+              - { x: 62, y: 46, zoom: 1.2, narrow: { x: 50, y: 52, zoom: 1.06 } }
+              - { line: 0, word: { en: cost, hi: लाख }, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 0.7 }
+            cast:
+              - { art: salesman, x: 74, y: 98, h: 86, acts: [{ do: hop, line: 0, after: -0.3, amt: 4 }, { do: shake, line: 0, word: { en: cost, hi: लाख }, after: 0.3, amt: 1.4 }],
+                  tall: { x: 64, y: 88, h: 60 }, square: { x: 72, y: 99, h: 70 } }
+            words:
+              - { kind: stamp, style: luggage, tone: gold, line: 0, after: -0.4, text: { en: "“World's No.1”", hi: "“World's No.1”" }, x: 46, y: 80, size: 6.9, rot: -3,
+                  tall: { x: 34, y: 60, size: 5 }, square: { x: 66, y: 22, size: 4.3 } }
+              - { kind: line, line: 0, after: -0.3, text: { en: "These words are about to cost ₹10 lakh.", hi: "ये शब्द ₹10 लाख का नुक़सान करवाने वाले हैं।" }, accent: { en: "₹10 lakh", hi: "₹10 लाख" }, x: 5.5, y: 46, at: left, style: left, w: 80, size: 9,
+                  tall: { x: 50, y: 25, at: center, w: 88, size: 8.6 }, square: { x: 6, y: 52, w: 56, size: 7 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: cost, hi: लाख }, after: 0.3, amt: 1.1 }
+              - { fx: coins, line: 0, word: { en: cost, hi: लाख }, after: 0.35, from: [70, 60], to: [20, 104], n: 22, dur: 1.4, arc: 10, tall: { from: [58, 64], to: [20, 104] } }
+            shade:
+              - { side: left, amt: 0.6, reach: 66, tall: { side: top, amt: 0.6, reach: 60 } }
         say:
-          - en: World's number one sensitivity toothpaste. That was the claim in Sensodyne's ads.
-            hi: World's No.1 sensitivity toothpaste। यानी, सेंसिटिविटी का दुनिया का नंबर वन टूथपेस्ट। Sensodyne के विज्ञापन यही कहते थे।
-            speak: { en: "World's number one sensitivity toothpaste. That was the claim in [Sensodyne](/sˈɛnsədˌIn/)'s ads.", hi: "वर्ल्ड्स नंबर वन सेंसिटिविटी टूथपेस्ट। यानी, सेंसिटिविटी का दुनिया का नंबर वन टूथपेस्ट। सेंसोडाइन के विज्ञापन यही कहते थे।" }
+          - en: Four little words are about to cost a toothpaste maker ten lakh rupees.
+            hi: चार छोटे शब्द, एक टूथपेस्ट कंपनी को दस लाख रुपये का नुक़सान करवाने वाले हैं।
+      - id: proof
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shelves
+            tag: { en: "A true story · Press Information Bureau, March 2022", hi: "एक सच्ची कहानी · पीआईबी, मार्च 2022" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: Where, hi: सबूत }, after: -0.3, x: 40, y: 50, zoom: 1.08, dur: 0.8, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: salesman, x: 74, y: 98, h: 76, acts: [{ do: hop, line: 0, word: { en: the claim, hi: यही }, amt: 4 }, { do: tilt, line: 1, word: { en: Where, hi: सबूत }, rot: 5 }, { do: shake, line: 2, word: { en: United Kingdom, hi: ब्रिटेन }, amt: 1.2 }],
+                  tall: { x: 70, y: 88, h: 58 }, square: { x: 74, y: 99, h: 62 } }
+              - { art: inspector, x: 22, y: 98, h: 76, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: Where, hi: सबूत }, amt: 3 }, { do: move, line: 2, x: 26, dur: 0.9, steps: 2 }],
+                  tall: { x: 28, y: 88, h: 58, acts: [{ do: hop, line: 1, word: { en: Where, hi: सबूत }, amt: 3 }] }, square: { x: 22, y: 99, h: 62 } }
+            words:
+              - { kind: bubble, line: 0, after: 0.1, side: right, text: { en: "World's No.1 sensitivity toothpaste. Recommended by dentists worldwide.", hi: "World's No.1 sensitivity toothpaste. Recommended by dentists worldwide." }, accent: { en: "World's No.1", hi: "World's No.1" }, x: 40, y: 32, w: 64, size: 4.8, dur: 2.6, until: { line: 1, word: { en: Where, hi: सबूत }, after: -0.3 },
+                  tall: { x: 50, y: 24, w: 84, size: 5 }, square: { x: 46, y: 22, w: 76, size: 4.4 } }
+              - { kind: bubble, line: 1, word: { en: Where, hi: सबूत }, after: -0.35, side: left, text: { en: "Where is the proof?", hi: "सबूत कहाँ है?" }, accent: { en: proof, hi: सबूत }, x: 50, y: 25.5, w: 56, size: 7, dur: 0.8,
+                  tall: { x: 44, y: 26, w: 70, size: 7.4 }, square: { x: 40, y: 22, w: 60, size: 5.8 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: dentists in India, hi: भारत के }, after: -0.2, rot: -3, text: { en: "Surveys: India only", hi: "सर्वे: सिर्फ़ भारत" }, x: 48, y: 58, w: 50, size: 4.1,
+                  tall: { x: 50, y: 40, w: 82, size: 4.1 }, square: { x: 52, y: 44, w: 34, size: 2.6 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: dentists in the ads, hi: विज्ञापन वाले }, after: -0.1, rot: -3, text: { en: "Dentists in the ads: UK", hi: "विज्ञापन के डेंटिस्ट: ब्रिटेन" }, x: 48, y: 74, w: 50, size: 4.1,
+                  tall: { x: 50, y: 49, w: 82, size: 4.1 }, square: { x: 52, y: 66, w: 34, size: 2.6 } }
+            fx:
+              - { fx: spot, line: 1, word: { en: Where, hi: सबूत }, at: [26, 70], size: 40, tall: { at: [28, 72] }, square: { at: [24, 74] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
+        say:
+          - en: World's number one sensitivity toothpaste. Recommended by dentists worldwide. That was the claim in Sensodyne's ads.
+            hi: World's No.1 sensitivity toothpaste। Recommended by dentists worldwide। Sensodyne के विज्ञापन ठीक यही कहते थे।
+            speak: { hi: "वर्ल्ड्स नंबर वन सेंसिटिविटी टूथपेस्ट। रेकमेंडेड बाय डेंटिस्ट्स वर्ल्डवाइड। सेंसोडाइन के विज्ञापन ठीक यही कहते थे।" }
           - en: Then India's consumer protection authority asked one question. Where is the proof?
             hi: फिर भारत की कंज़्यूमर प्रोटेक्शन अथॉरिटी ने एक ही सवाल पूछा। सबूत कहाँ है?
-          - en: In twenty twenty-two, the order came. Stop the ads within seven days, and pay a penalty of ten lakh rupees. The company's surveys had asked only dentists in India.
-            hi: साल दो हज़ार बाईस में आदेश आया। सात दिन में विज्ञापन बंद, और दस लाख रुपये का जुर्माना। कंपनी ने जो सर्वे दिखाए थे, उनमें सिर्फ़ भारत के डेंटिस्टों से पूछा गया था।
-          - en: Remember the airline that paid for its chatbot's answer? The rule is the same. What your AI writes, your business has promised!
-            hi: वह एयरलाइन याद है, जिसे अपने चैटबॉट के जवाब की क़ीमत चुकानी पड़ी थी? नियम वही है। आपका AI जो लिखता है, वह वादा आपके कारोबार का है!
-            speak: { hi: "वह एयरलाइन याद है, जिसे अपने चैटबॉट के जवाब की क़ीमत चुकानी पड़ी थी? नियम वही है। आपका ए आई जो लिखता है, वह वादा आपके कारोबार का है!" }
+          - en: The company's two surveys had asked only dentists in India. And the dentists in the ads were practising in the United Kingdom.
+            hi: कंपनी के दोनों सर्वे सिर्फ़ भारत के डेंटिस्टों से किए गए थे। और विज्ञापन वाले डेंटिस्ट ब्रिटेन में प्रैक्टिस करते थे।
+      - id: order
+        type: motion
+        motion:
+          template: story
+          data:
+            set: shelves
+            tag: { en: "The order · Press Information Bureau, 22 March 2022", hi: "आदेश · पीआईबी, 22 मार्च 2022" }
+            camera:
+              - { x: 50, y: 44, zoom: 1.12, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 0, word: { en: Stop, hi: विज्ञापन बंद }, x: 50, y: 50, zoom: 1.0, dur: 0.6 }
+            cast:
+              - { art: salesman, x: 76, y: 98, h: 76, acts: [{ do: move, line: 0, word: { en: ten lakh, hi: दस लाख }, after: -0.7, x: 93, dur: 0.6 }, { do: shake, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, after: 0.2, amt: 1.6 }, { do: dim, line: 0, word: { en: ten lakh, hi: दस लाख }, to: 0.4 }],
+                  tall: { x: 70, y: 98, h: 40 }, square: { x: 76, y: 99, h: 52, acts: [{ do: move, line: 0, word: { en: ten lakh, hi: दस लाख }, after: -0.7, x: 92, dur: 0.6 }, { do: shake, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, after: 0.2, amt: 1.6 }, { do: dim, line: 0, word: { en: ten lakh, hi: दस लाख }, to: 0.4 }] } }
+              - { art: inspector, x: 24, y: 98, h: 76, acts: [{ do: move, line: 0, word: { en: seven days, hi: सात दिन }, after: -0.6, x: 8, dur: 0.6 }, { do: hop, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, amt: 3 }],
+                  tall: { x: 28, y: 98, h: 40 }, square: { x: 20, y: 99, h: 54, acts: [{ do: move, line: 0, word: { en: seven days, hi: सात दिन }, after: -0.6, x: 7, dur: 0.6 }, { do: hop, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, amt: 3 }] } }
+            words:
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, after: 0.1, text: { en: "Ads stopped", hi: "विज्ञापन बंद" }, x: 50, y: 30, size: 8,
+                  tall: { x: 50, y: 30, size: 7 }, square: { x: 50, y: 28, size: 6 } }
+              - { kind: count, line: 0, word: { en: seven days, hi: सात दिन }, after: -0.2, to: 7, dur: 0.6, label: { en: days to stop them, hi: दिन में बंद }, x: 30, y: 56,
+                  tall: { x: 50, y: 48 }, square: { x: 30, y: 52, size: 3.4 } }
+              - { kind: count, line: 0, word: { en: ten lakh, hi: दस लाख }, after: -0.2, to: 10, prefix: "₹", dur: 1.0, label: { en: lakh penalty, hi: लाख जुर्माना }, accent: { en: penalty, hi: जुर्माना }, x: 70, y: 56,
+                  tall: { x: 50, y: 64 }, square: { x: 69, y: 52, size: 3.4 } }
+              - { kind: line, line: 1, text: { en: "Confident words. No proof.", hi: "पक्के शब्द। सबूत नहीं।" }, accent: { en: No proof., hi: सबूत नहीं। }, x: 50, y: 78, w: 120, size: 7,
+                  tall: { x: 50, y: 78, w: 86, size: 7.4 }, square: { x: 50, y: 74, w: 70, size: 5.8 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, after: 0.25, amt: 1.3 }
+              - { fx: burst, line: 0, word: { en: Stop, hi: विज्ञापन बंद }, after: 0.25, at: [50, 24], size: 40, over: true, color: "#ff8a70", square: { at: [50, 20] } }
+              - { fx: coins, line: 0, word: { en: ten lakh, hi: दस लाख }, after: 0.2, from: [76, 60], to: [24, 70], n: 26, dur: 1.4, arc: 14, tall: { from: [70, 66], to: [28, 66] } }
+            shade:
+              - { side: all, line: 0, amt: 0.45 }
+        say:
+          - en: In March twenty twenty-two, the order came. Stop the ads within seven days. And pay a penalty of ten lakh rupees.
+            hi: मार्च दो हज़ार बाईस में आदेश आया। सात दिन के अंदर विज्ञापन बंद। और दस लाख रुपये का जुर्माना।
+          - en: Confident words, and no proof behind them.
+            hi: पक्के शब्द, और उनके पीछे कोई सबूत नहीं।
+      - id: promise
+        type: motion
+        motion:
+          template: story
+          data:
+            set: office
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chatbot-worried, x: 20, y: 97, h: 56, line: 0, enter: pop, acts: [{ do: shake, line: 0, word: { en: chatbot, hi: चैटबॉट }, amt: 1.2 }, { do: leave, line: 1, after: -0.3, to: left }],
+                  tall: { x: 26, y: 88, h: 46 }, square: { x: 20, y: 99, h: 46 } }
+              - { art: hero-copywriter, x: 22, y: 97, h: 66, line: 1, enter: rise, acts: [{ do: hop, line: 2, word: { en: writes, hi: लिखता }, amt: 5 }],
+                  tall: { x: 28, y: 88, h: 54 }, square: { x: 22, y: 99, h: 54 } }
+              - { art: director-chair, x: 78, y: 95, h: 58, line: 2, word: { en: your business, hi: कारोबार }, after: -0.3, enter: drop, idle: none, acts: [{ do: glow, line: 2, word: { en: promised, hi: वादा }, to: 0.8 }],
+                  tall: { x: 72, y: 88, h: 46 }, square: { x: 78, y: 97, h: 46 } }
+            words:
+              - { kind: count, line: 0, word: { en: paid, hi: क़ीमत }, after: -0.1, to: 812, prefix: "$", dur: 1.0, label: { en: "The airline paid", hi: "एयरलाइन ने भरे" }, x: 62, y: 46, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 36 }, square: { x: 62, y: 44 } }
+              - { kind: line, line: 1, text: { en: "Same rule here.", hi: "यहाँ भी वही नियम।" }, accent: { en: Same rule, hi: वही नियम }, x: 58, y: 26, size: 8, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 26, size: 9 }, square: { x: 58, y: 24, size: 7 } }
+              - { kind: line, line: 2, word: { en: What your AI, hi: आपका AI }, after: -0.1, text: { en: "What your AI writes, you have promised.", hi: "AI ने जो लिखा, वह वादा आपका है।" }, accent: { en: you have promised, hi: वादा आपका है }, x: 50, y: 24, w: 140, size: 8,
+                  tall: { x: 50, y: 28, w: 88, size: 8.6 }, square: { x: 50, y: 22, w: 88, size: 6.6 } }
+            fx:
+              - { fx: coins, line: 0, word: { en: paid, hi: क़ीमत }, after: 0.1, from: [22, 70], to: [62, 54], n: 14, dur: 1.0, arc: 10, tall: { from: [26, 72], to: [50, 42] } }
+              - { fx: spot, line: 2, word: { en: your business, hi: कारोबार }, at: [78, 70], size: 38, tall: { at: [72, 72] }, square: { at: [78, 74] } }
+              - { fx: burst, line: 2, word: { en: promised, hi: वादा }, after: 0.3, at: [78, 62], size: 30, tall: { at: [72, 66] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
+        say:
+          - en: Remember the airline that paid for its chatbot's answer?
+            hi: वह एयरलाइन याद है, जिसे अपने चैटबॉट के जवाब की क़ीमत चुकानी पड़ी थी?
+          - en: The rule is the same here.
+            hi: यहाँ भी नियम वही है।
+          - en: What your AI writes, your business has promised!
+            hi: आपका AI जो लिखता है, वह वादा आपके कारोबार का है!
+            speak: { hi: "आपका ए आई जो लिखता है, वह वादा आपके कारोबार का है!" }
       - id: draft
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: instagram
-            format: post
-            side: right
-            kicker: { en: "Example draft", hi: "उदाहरण ड्राफ़्ट" }
-            title: { en: "Three promises nobody can keep", hi: "तीन वादे, जो कोई निभा नहीं सकता" }
-            image: beach
-            overlay: { en: "India's No. 1 family holidays", hi: "भारत की नंबर 1 फ़ैमिली हॉलिडे" }
-            handle: sunriseholidays
-            likes: "2,031"
-            caption: { en: "Lowest prices guaranteed. Up to 50% off Goa this May. Book today.", hi: "सबसे कम दाम की गारंटी। इस मई गोवा पर 50% तक की छूट। आज ही बुक कीजिए।" }
-            callouts:
-              - { icon: search, text: { en: "Who says No. 1?", hi: "नंबर 1 किसने कहा?" }, accent: { en: No. 1, hi: नंबर 1 }, line: 0 }
-              - { icon: shield-check, text: { en: "Guaranteed by whom?", hi: "गारंटी किसकी?" }, accent: { en: Guaranteed, hi: गारंटी }, line: 1 }
-              - { icon: circle-pause, text: { en: "50% off? The rule is 10%", hi: "50% छूट? नियम तो 10% का है" }, accent: { en: 10%, hi: 10% }, line: 2 }
-            source: "Example draft"
+            set: beach
+            tag: { en: "Example draft", hi: "उदाहरण ड्राफ़्ट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 14, y: 97, h: 60, acts: [{ do: hop, line: 0, word: { en: confident, hi: भरोसे }, amt: 5 }, { do: tilt, line: 2, word: { en: Three, hi: तीन }, rot: -6 }],
+                  tall: { x: 22, y: 88, h: 44 }, square: { x: 13, y: 99, h: 48 } }
+              - { art: phone-big, x: 46, y: 94, h: 82, line: 0, word: { en: this, hi: यह भी }, after: -0.4, enter: rise, idle: none, front: true,
+                  tall: { x: 58, y: 84, h: 66 }, square: { x: 46, y: 96, h: 70 } }
+            words:
+              - { kind: card, line: 0, word: { en: this, hi: यह भी }, after: -0.1, text: { en: "India's No. 1 family holidays", hi: "भारत की नंबर 1 फ़ैमिली हॉलिडे" }, accent: { en: No. 1, hi: नंबर 1 }, x: 46, y: 26, w: 38, size: 4.2,
+                  tall: { x: 58, y: 32, w: 52, size: 4.6 }, square: { x: 46, y: 32, w: 38, size: 3.9 } }
+              - { kind: card, line: 1, after: -0.1, text: { en: "Lowest prices guaranteed", hi: "सबसे कम दाम की गारंटी" }, accent: { en: guaranteed, hi: गारंटी }, x: 46, y: 49, w: 38, size: 4.2,
+                  tall: { x: 58, y: 44, w: 52, size: 4.6 }, square: { x: 46, y: 50, w: 38, size: 3.9 } }
+              - { kind: card, line: 2, word: { en: fifty, hi: पचास }, after: -0.2, text: { en: "Up to 50% off Goa", hi: "गोवा पर 50% तक छूट" }, accent: { en: "50%", hi: "50%" }, x: 46, y: 72, w: 38, size: 4.2,
+                  tall: { x: 58, y: 56, w: 52, size: 4.6 }, square: { x: 46, y: 68, w: 38, size: 3.9 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: Who measured, hi: किसने मापा }, after: -0.1, text: { en: "Who measured that?", hi: "किसने मापा?" }, x: 86, y: 26, size: 3.4, rot: 3,
+                  tall: { x: 50, y: 20, size: 4.3 }, square: { x: 83, y: 26, size: 2.2 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: That is a promise, hi: ऐसा वादा }, after: -0.1, text: { en: "A promise", hi: "एक वादा" }, x: 87, y: 50, size: 4.4, rot: -3, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 76, size: 4.5 }, square: { x: 84, y: 46, size: 3.4 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: ten percent, hi: दस प्रतिशत }, text: { en: "Rule: 10% at most", hi: "नियम: 10% तक" }, x: 87, y: 74, size: 3.6, rot: 3,
+                  tall: { x: 50, y: 76, size: 4.3 }, square: { x: 83, y: 68, size: 2.4 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: this, hi: यह भी }, after: 0.4, at: [46, 94], size: 28, tall: { at: [58, 84] } }
+              - { fx: quake, line: 2, word: { en: Three, hi: तीन }, after: 0.2, amt: 0.9 }
+            shade:
+              - { side: all, line: 0, amt: 0.3 }
         say:
           - en: Your AI now has a voice. And a confident voice can write this. India's number one family holidays. Who measured that? Nobody.
             hi: अब आपके AI के पास एक आवाज़ है। और भरोसे से भरी आवाज़ यह भी लिख सकती है। भारत की नंबर वन फ़ैमिली हॉलिडे। यह किसने मापा? किसी ने नहीं।
@@ -81,27 +205,55 @@ chapters:
       - id: asci
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "All descriptions, claims and comparisons, which relate to matters of objectively ascertainable fact, should be capable of substantiation.", hi: "All descriptions, claims and comparisons, which relate to matters of objectively ascertainable fact, should be capable of substantiation." }
-            accent: { en: "capable of substantiation", hi: "capable of substantiation" }
-            who: "The ASCI Code"
-            role: { en: "India's advertising code, Chapter I", hi: "भारत का विज्ञापन कोड, अध्याय I" }
-            source: "ascionline.in, The ASCI Code"
-            line: 0
+            set: library
+            tag: { en: "The ASCI Code, Chapter I", hi: "ASCI कोड, अध्याय I" }
+            camera:
+              - { x: 50, y: 44, zoom: 1.1, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 0, x: 50, y: 50, zoom: 1.0, dur: 1.4 }
+            cast:
+              - { art: lawyer, x: 82, y: 98, h: 76, acts: [{ do: hop, line: 0, word: { en: one line, hi: एक लाइन }, amt: 3 }, { do: hop, line: 1, word: { en: prove it, hi: सबूत }, amt: 5 }],
+                  tall: { x: 80, y: 88, h: 50 }, square: { x: 82, y: 99, h: 62 } }
+            words:
+              - { kind: line, line: 0, word: { en: one line, hi: एक लाइन }, after: -0.2, text: { en: "“All descriptions, claims and comparisons, which relate to matters of objectively ascertainable fact, should be capable of substantiation.”", hi: "“All descriptions, claims and comparisons, which relate to matters of objectively ascertainable fact, should be capable of substantiation.”" }, accent: { en: capable of substantiation, hi: capable of substantiation }, x: 5.5, y: 42, at: left, style: left, w: 92, size: 5.6,
+                  tall: { x: 50, y: 30, at: center, w: 86, size: 5.4 }, square: { x: 6, y: 34, w: 62, size: 4.6 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: you must, hi: सीधे शब्दों }, after: -0.1, text: { en: "You must be able to prove it", hi: "आपके पास सबूत होना चाहिए" }, x: 40, y: 82, size: 5.2, rot: -3,
+                  tall: { x: 42, y: 56, size: 3.6 }, square: { x: 38, y: 82, size: 3.2 } }
+            fx:
+              - { fx: burst, line: 1, word: { en: prove it, hi: सबूत }, after: 0.2, at: [40, 82], size: 30, over: true, tall: { at: [50, 56] }, square: { at: [36, 82] } }
+            shade:
+              - { side: left, amt: 0.75, reach: 75, tall: { side: top, amt: 0.7, reach: 66 }, square: { side: left, reach: 85 } }
         say:
-          - en: India's advertising code, from ASCI, says it in one line. A claim about a fact should be capable of substantiation. In plain words, you must be able to prove it.
-            hi: भारत का विज्ञापन कोड, ASCI का, यह बात एक लाइन में कहता है। किसी तथ्य के बारे में किया गया दावा साबित करने लायक़ होना चाहिए। सीधे शब्दों में, आपके पास उसका सबूत होना चाहिए।
-            speak: { hi: "भारत का विज्ञापन कोड, आस्की का, यह बात एक लाइन में कहता है। किसी तथ्य के बारे में किया गया दावा साबित करने लायक़ होना चाहिए। सीधे शब्दों में, आपके पास उसका सबूत होना चाहिए।" }
+          - en: India's advertising code, from ASCI, says it in one line. A claim about a fact should be capable of substantiation.
+            hi: भारत का विज्ञापन कोड, ASCI का, यह बात एक लाइन में कहता है। किसी तथ्य के बारे में किया गया दावा साबित करने लायक़ होना चाहिए।
+            speak: { hi: "भारत का विज्ञापन कोड, ए एस सी आई का, यह बात एक लाइन में कहता है। किसी तथ्य के बारे में किया गया दावा साबित करने लायक़ होना चाहिए।" }
+          - en: In plain words, you must be able to prove it.
+            hi: सीधे शब्दों में, आपके पास उसका सबूत होना चाहिए।
       - id: proof-test
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "The test for every sentence", hi: "हर वाक्य की कसौटी" }
-            lines:
-              - { text: { en: "Not “does it sound good?”", hi: "यह नहीं: “सुनने में कैसा है?”" }, small: true, line: 0 }
-              - { text: { en: "“Can we prove it?”", hi: "“क्या हम इसे साबित कर सकते हैं?”" }, accent: { en: "prove it", hi: "साबित कर सकते हैं" }, line: 1 }
+            set: lab
+            tag: { en: "The test for every sentence", hi: "हर वाक्य की कसौटी" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: scientist, x: 50, y: 98, h: 70, acts: [{ do: tilt, line: 0, word: { en: sound good, hi: अच्छा }, rot: -6 }, { do: tilt, line: 1, rot: 6 }, { do: hop, line: 1, word: { en: prove it, hi: साबित }, amt: 6 }],
+                  tall: { x: 50, y: 88, h: 54 }, square: { x: 50, y: 99, h: 58 } }
+            words:
+              - { kind: line, line: 0, word: { en: sound good, hi: अच्छा }, after: -0.3, text: { en: "Does it sound good?", hi: "सुनने में अच्छा है?" }, x: 22, y: 40, w: 46, size: 5,
+                  tall: { x: 50, y: 22, w: 78, size: 4.8 }, square: { x: 24, y: 34, w: 42, size: 4 } }
+              - { kind: stamp, style: luggage, line: 1, after: 0.1, text: { en: Wrong test, hi: ग़लत कसौटी }, x: 22, y: 58, size: 4.8, rot: -3,
+                  tall: { x: 50, y: 31, size: 4.5 }, square: { x: 24, y: 52, size: 3.8 } }
+              - { kind: line, line: 1, word: { en: prove it, hi: साबित }, after: -0.3, text: { en: "Can we prove it?", hi: "क्या हम साबित कर सकते हैं?" }, accent: { en: prove it, hi: साबित }, x: 78, y: 40, w: 46, size: 5,
+                  tall: { x: 50, y: 42, w: 78, size: 4.8 }, square: { x: 76, y: 34, w: 42, size: 4 } }
+            fx:
+              - { fx: lamp, line: 1, word: { en: prove it, hi: साबित }, at: [78, 40], size: 30, tall: { at: [50, 42] }, square: { at: [76, 34] } }
+              - { fx: confetti, line: 1, word: { en: prove it, hi: साबित }, after: 0.3, at: [78, 50], n: 60, over: true, tall: { at: [50, 50] } }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: So the test for every sentence is not, does it sound good.
             hi: तो हर वाक्य की कसौटी यह नहीं कि वह सुनने में अच्छा है या नहीं।
@@ -110,14 +262,44 @@ chapters:
       - id: lists
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Give your AI lists, not warnings", hi: "AI को चेतावनी नहीं, लिस्ट दीजिए" }
-            items:
-              - { icon: circle-pause, text: { en: "“Be careful with claims”", hi: "“दावों में सावधानी रखो”" }, tone: dont, line: 0 }
-              - { icon: shield-check, text: { en: "A never list: words you never use", hi: "“कभी नहीं” वाली लिस्ट: जो शब्द आप नहीं बोलते" }, accent: { en: A never list, hi: “कभी नहीं” वाली लिस्ट }, tone: do, line: 1 }
-              - { icon: badge-check, text: { en: "A proof list: what you can prove", hi: "सबूत वाली लिस्ट: जो आप साबित कर सकें" }, accent: { en: A proof list, hi: सबूत वाली लिस्ट }, tone: do, line: 2 }
-              - { icon: notebook-pen, text: { en: "Small print that travels with the promise", hi: "बारीक शर्त, जो वादे के साथ चलती है" }, accent: { en: Small print, hi: बारीक शर्त }, tone: do, line: 3 }
+            set: office
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 16, y: 98, h: 72, acts: [{ do: hop, line: 1, word: { en: never list, hi: “कभी नहीं” }, amt: 4 }, { do: hop, line: 2, word: { en: proof list, hi: सबूत वाली }, amt: 4 }],
+                  tall: { x: 16, y: 88, h: 44 }, square: { x: 15, y: 99, h: 58 } }
+              - { art: hero-copywriter, x: 86, y: 97, h: 60, acts: [{ do: tilt, line: 0, word: { en: does nothing, hi: किसी काम }, rot: -6 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 3, word: { en: travels, hi: साथ चलती }, amt: 5 }],
+                  tall: { x: 86, y: 88, h: 40 }, square: { x: 86, y: 99, h: 48 } }
+              - { art: icon-shield-check, x: 38, y: 66, h: 22, line: 1, word: { en: never list, hi: “कभी नहीं” }, after: -0.3, enter: drop, idle: none,
+                  tall: { x: 42, y: 66, h: 14 }, square: { x: 38, y: 68, h: 20 } }
+              - { art: icon-badge-check, x: 60, y: 66, h: 22, line: 2, word: { en: proof list, hi: सबूत वाली }, after: -0.3, enter: drop, idle: none, acts: [{ do: hop, line: 3, word: { en: travels, hi: साथ चलती }, after: 0.3, amt: 4 }],
+                  tall: { x: 62, y: 66, h: 14 }, square: { x: 60, y: 68, h: 20 } }
+              - { art: icon-receipt, x: 74, y: 46, h: 24, line: 3, word: { en: small print, hi: बारीक शर्त }, after: -0.3, enter: pop, idle: none, acts: [{ do: move, line: 3, word: { en: travels, hi: साथ चलती }, after: -0.3, x: 68, y: 66, h: 13, dur: 0.6 }],
+                  tall: { x: 74, y: 52, h: 16, acts: [{ do: move, line: 3, word: { en: travels, hi: साथ चलती }, after: -0.3, x: 68, y: 66, h: 9, dur: 0.6 }] },
+                  square: { x: 76, y: 48, h: 14, acts: [{ do: move, line: 3, word: { en: travels, hi: साथ चलती }, after: -0.3, x: 70, y: 68, h: 12, dur: 0.6 }] } }
+            words:
+              - { kind: bubble, line: 0, side: left, text: { en: "Be careful with claims.", hi: "दावों में सावधानी रखो।" }, x: 34, y: 34, w: 50, size: 5.4, dur: 1.0, until: { line: 1, after: -0.2 },
+                  tall: { x: 44, y: 30, w: 66, size: 5.2 }, square: { x: 36, y: 30, w: 50, size: 4.4 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: does nothing, hi: किसी काम }, text: { en: "Nothing to check", hi: "जाँचने को कुछ नहीं" }, x: 58, y: 57, size: 5.4, rot: 3, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 44, size: 5.4 }, square: { x: 56, y: 52, size: 4.3 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: never list, hi: “कभी नहीं” }, after: 0.1, text: { en: "Never list", hi: "“कभी नहीं” लिस्ट" }, x: 38, y: 74, size: 4.0, rot: -3,
+                  tall: { x: 42, y: 72, size: 3.6 }, square: { x: 34, y: 76, size: 2.7 } }
+              - { kind: line, line: 1, word: { en: Cheapest, hi: सबसे सस्ता }, after: -0.1, text: { en: "Cheapest. Guaranteed. No. 1.", hi: "सबसे सस्ता। गारंटी। नंबर वन।" }, accent: { en: Cheapest. Guaranteed. No. 1., hi: सबसे सस्ता। गारंटी। नंबर वन। }, x: 50, y: 28, w: 110, size: 6, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 84, size: 6 }, square: { x: 50, y: 24, w: 84, size: 4.8 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: proof list, hi: सबूत वाली }, after: 0.1, text: { en: "Proof list", hi: "सबूत वाली लिस्ट" }, x: 60, y: 74, size: 4.0, rot: 3,
+                  tall: { x: 60, y: 80, size: 3.6 }, square: { x: 60, y: 76, size: 2.7 } }
+              - { kind: line, line: 2, word: { en: word for word, hi: शब्द-दर-शब्द }, after: -0.2, text: { en: "Exact words, each with its evidence.", hi: "पक्के शब्द, हर एक सबूत के साथ।" }, accent: { en: its evidence, hi: सबूत के साथ }, x: 50, y: 28, w: 110, size: 6, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 84, size: 6 }, square: { x: 50, y: 24, w: 84, size: 4.8 } }
+              - { kind: line, line: 3, word: { en: travels, hi: साथ चलती }, after: -0.1, text: { en: "The small print travels with it.", hi: "बारीक शर्त उसके साथ चलती है।" }, accent: { en: small print, hi: बारीक शर्त }, x: 50, y: 28, w: 110, size: 6,
+                  tall: { x: 50, y: 28, w: 84, size: 6 }, square: { x: 50, y: 24, w: 84, size: 4.8 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: does nothing, hi: किसी काम }, after: 0.18, amt: 0.6 }
+              - { fx: dust, line: 1, word: { en: never list, hi: “कभी नहीं” }, after: 0.1, at: [38, 66], size: 20, tall: { at: [30, 66] }, square: { at: [38, 68] } }
+              - { fx: dust, line: 2, word: { en: proof list, hi: सबूत वाली }, after: 0.1, at: [60, 66], size: 20, tall: { at: [58, 66] }, square: { at: [60, 68] } }
+            shade:
+              - { side: all, line: 0, amt: 0.4 }
         say:
           - en: Telling an AI, be careful with claims, does nothing. There is nothing to check a draft against.
             hi: AI से यह कहना कि दावों में सावधानी रखो, किसी काम का नहीं। ड्राफ़्ट को मिलाकर देखने के लिए कुछ है ही नहीं।
@@ -158,21 +340,33 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to write a promise", hi: "वादा लिखने के दो तरीक़े" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“We have great cancellation terms.”", hi: "“हमारी कैंसिलेशन शर्तें बहुत अच्छी हैं।”" }
-              note: { en: "What exactly did you promise?", hi: "आपने ठीक-ठीक क्या वादा किया?" }
-              line: 0
-            right:
-              label: { en: Checkable, hi: जाँचने लायक़ }
-              text: { en: "“Free cancellation up to 7 days before travel.” Small print: T&Cs apply. Evidence: booking policy, page 2.", hi: "“यात्रा से 7 दिन पहले तक मुफ़्त कैंसिलेशन।” बारीक शर्त: T&Cs apply। सबूत: बुकिंग पॉलिसी, पेज 2।" }
-              accent: { en: "Evidence: booking policy, page 2", hi: "सबूत: बुकिंग पॉलिसी, पेज 2" }
-              line: 1
-            verdict: { text: { en: "Exact words. Small print. Proof.", hi: "पक्के शब्द। बारीक शर्त। सबूत।" }, line: 2 }
-            source: "Example statements"
+            set: bank
+            tag: { en: "Example statements", hi: "उदाहरण वाली बातें" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: banker, x: 84, y: 98, h: 76, acts: [{ do: tilt, line: 0, word: { en: what exactly, hi: ठीक-ठीक }, rot: 6 }, { do: tilt, line: 1, rot: 0 }, { do: hop, line: 2, word: { en: a machine, hi: मशीन }, amt: 5 }],
+                  tall: { x: 76, y: 88, h: 56 }, square: { x: 84, y: 99, h: 60 } }
+              - { art: stamp, x: 64, y: 86, h: 18, line: 2, word: { en: Exact words, hi: पक्के शब्द }, after: -0.3, enter: drop, idle: none, front: true,
+                  tall: { x: 50, y: 74, h: 14 }, square: { x: 64, y: 88, h: 14 } }
+            words:
+              - { kind: bubble, side: right, line: 0, word: { en: great, hi: बहुत अच्छी }, after: -0.3, text: { en: "“We have great cancellation terms.”", hi: "“हमारी कैंसिलेशन शर्तें बहुत अच्छी हैं।”" }, note: { en: "What exactly did you promise?", hi: "आपने ठीक-ठीक क्या वादा किया?" }, x: 36, y: 25, w: 80, size: 4.6,
+                  tall: { x: 50, y: 22, w: 84, size: 4.6 }, square: { x: 38, y: 22, w: 68, size: 3.9 } }
+              - { kind: bubble, side: right, line: 1, after: -0.1, text: { en: "“Free cancellation up to 7 days before travel.”", hi: "“यात्रा से 7 दिन पहले तक मुफ़्त कैंसिलेशन।”" }, accent: { en: "7 days", hi: "7 दिन" }, note: { en: "Small print: T&Cs apply · Evidence: booking policy, page 2", hi: "बारीक शर्त: T&Cs apply · सबूत: बुकिंग पॉलिसी, पेज 2" }, x: 36, y: 50, w: 80, size: 4.6,
+                  tall: { x: 50, y: 36, w: 84, size: 4.6 }, square: { x: 38, y: 46, w: 68, size: 3.9 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: what exactly, hi: ठीक-ठीक }, after: -0.1, text: { en: "What exactly?", hi: "ठीक-ठीक क्या?" }, x: 36, y: 44, size: 4.3, rot: 3, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 36, size: 4.3 }, square: { x: 36, y: 40, size: 3.4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: small print, hi: बारीक शर्त }, after: -0.1, text: { en: "Small print + proof", hi: "बारीक शर्त + सबूत" }, x: 36, y: 68, size: 4.3, rot: -3, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 56, size: 4.3 }, square: { x: 36, y: 60, size: 3.4 } }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: a machine, hi: मशीन }, text: { en: "Checkable", hi: "जाँचने लायक़" }, x: 36, y: 80, size: 6.0, rot: -3,
+                  tall: { x: 50, y: 52, size: 6.9 }, square: { x: 38, y: 72, size: 5.5 } }
+            fx:
+              - { fx: dust, line: 2, word: { en: Exact words, hi: पक्के शब्द }, after: 0.15, at: [64, 86], size: 18, tall: { at: [50, 74] } }
+              - { fx: burst, line: 2, word: { en: a machine, hi: मशीन }, after: 0.15, at: [36, 80], size: 34, over: true, tall: { at: [50, 52] }, square: { at: [38, 72] } }
+            shade:
+              - { side: left, amt: 0.6, reach: 75, tall: { side: top, amt: 0.6, reach: 62 }, square: { side: left, reach: 85 } }
         say:
           - en: Now the proof list. Compare two ways to write a promise. We have great cancellation terms. Nice. But what exactly did you promise?
             hi: अब सबूत वाली लिस्ट। वादा लिखने के दो तरीक़े देखिए। हमारी कैंसिलेशन शर्तें बहुत अच्छी हैं। सुनने में अच्छा है। पर आपने ठीक-ठीक वादा क्या किया?
@@ -253,14 +447,38 @@ chapters:
       - id: judge
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you approve a statement", hi: "किसी बात को मंज़ूरी देने से पहले" }
-            items:
-              - { icon: search, text: { en: "Open the evidence. Does it say this?", hi: "सबूत खोलिए। क्या उसमें यही लिखा है?" }, tone: do, line: 0 }
-              - { icon: calendar, text: { en: "Is it still true, and until when?", hi: "क्या यह अब भी सच है, और कब तक?" }, tone: do, line: 1 }
-              - { icon: notebook-pen, text: { en: "Does it need small print?", hi: "क्या इसे बारीक शर्त चाहिए?" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Approving what you wrote yourself", hi: "अपनी ही लिखी बात को मंज़ूरी देना" }, tone: dont, line: 3 }
+            set: office
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: director-chair, x: 16, y: 95, h: 56, idle: none, acts: [{ do: glow, line: 0, word: { en: your yes, hi: आपकी हाँ }, to: 0.8 }, { do: glow, line: 3, to: 0 }],
+                  tall: { x: 24, y: 88, h: 42 }, square: { x: 15, y: 97, h: 44 } }
+              - { art: priya, x: 86, y: 98, h: 72, line: 3, after: -0.3, enter: right, acts: [{ do: hop, line: 3, word: { en: second pair, hi: दूसरी नज़र }, amt: 5 }],
+                  tall: { x: 78, y: 88, h: 52 }, square: { x: 86, y: 99, h: 58 } }
+              - { art: icon-search, x: 52, y: 80, h: 26, front: true, line: 0, word: { en: open its evidence, hi: सबूत खोलिए }, after: -0.3, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.3, to: up, dur: 0.4 }],
+                  tall: { x: 50, y: 74, h: 18, acts: [{ do: leave, line: 1, after: -0.3, to: up, dur: 0.4 }] }, square: { x: 52, y: 84, h: 24, acts: [{ do: leave, line: 1, after: -0.3, to: up, dur: 0.4 }] } }
+              - { art: icon-calendar, x: 52, y: 80, h: 26, front: true, line: 1, after: -0.1, enter: pop, idle: float, acts: [{ do: leave, line: 2, after: -0.3, to: up, dur: 0.4 }],
+                  tall: { x: 50, y: 74, h: 18, acts: [{ do: leave, line: 2, after: -0.3, to: up, dur: 0.4 }] }, square: { x: 52, y: 84, h: 24, acts: [{ do: leave, line: 2, after: -0.3, to: up, dur: 0.4 }] } }
+              - { art: icon-notebook-pen, x: 52, y: 80, h: 26, front: true, line: 2, after: -0.1, enter: pop, idle: float, acts: [{ do: leave, line: 3, after: -0.3, to: up, dur: 0.4 }],
+                  tall: { x: 50, y: 74, h: 18, acts: [{ do: leave, line: 3, after: -0.3, to: up, dur: 0.4 }] }, square: { x: 52, y: 84, h: 24, acts: [{ do: leave, line: 3, after: -0.3, to: up, dur: 0.4 }] } }
+            words:
+              - { kind: line, line: 0, word: { en: open its evidence, hi: सबूत खोलिए }, after: -0.2, text: { en: "Open the evidence. Does it say this?", hi: "सबूत खोलिए। क्या उसमें यही लिखा है?" }, accent: { en: "Does it say this?", hi: यही लिखा है }, x: 52, y: 28, w: 110, size: 6, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 84, size: 6 }, square: { x: 52, y: 24, w: 80, size: 4.8 } }
+              - { kind: line, line: 1, after: -0.1, text: { en: "Still true? Until when?", hi: "अब भी सच? कब तक?" }, accent: { en: "Until when?", hi: "कब तक?" }, x: 52, y: 28, w: 110, size: 6.4, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 84, size: 6.4 }, square: { x: 52, y: 24, w: 80, size: 5 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: fifteenth, hi: पंद्रह }, after: -0.1, text: { en: "Ends 15 April", hi: "15 अप्रैल तक" }, x: 52, y: 48, size: 4.3, rot: -3, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 44, size: 4.3 }, square: { x: 52, y: 44, size: 3.4 } }
+              - { kind: line, line: 2, after: -0.1, text: { en: "Does it need small print?", hi: "क्या बारीक शर्त चाहिए?" }, accent: { en: small print, hi: बारीक शर्त }, x: 52, y: 28, w: 110, size: 6.4, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 84, size: 6.4 }, square: { x: 52, y: 24, w: 80, size: 5 } }
+              - { kind: stamp, style: luggage, line: 3, word: { en: yourself, hi: ख़ुद }, after: -0.1, text: { en: "Not your own", hi: "अपनी लिखी नहीं" }, x: 52, y: 40, size: 6.0, rot: -3,
+                  tall: { x: 50, y: 40, size: 5.7 }, square: { x: 52, y: 40, size: 4.5 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: your yes, hi: आपकी हाँ }, at: [16, 70], size: 36, until: { line: 3 }, tall: { at: [24, 74] }, square: { at: [15, 74] } }
+              - { fx: burst, line: 3, word: { en: yourself, hi: ख़ुद }, after: 0.15, at: [52, 40], size: 30, over: true, color: "#ff8a70", tall: { at: [50, 40] }, square: { at: [52, 40] } }
+            shade:
+              - { side: all, line: 0, amt: 0.45 }
         say:
           - en: The checks only know what you approved. So your yes matters. Before you approve a statement, open its evidence. Does it really say this?
             hi: जाँच को बस वही पता है जिसे आपने मंज़ूरी दी। इसलिए आपकी हाँ बहुत मायने रखती है। किसी बात को मंज़ूरी देने से पहले, उसका सबूत खोलिए। क्या उसमें सच में यही लिखा है?
@@ -277,14 +495,33 @@ chapters:
       - id: next-steps
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Your two lists, this week", hi: "आपकी दो लिस्ट, इसी हफ़्ते" }
-            steps:
-              - { icon: shield-check, title: { en: "Confirm your never list", hi: "“कभी नहीं” वाली लिस्ट पक्की करें" }, note: { en: "Prohibited terminology", hi: "Prohibited terminology" }, line: 0 }
-              - { icon: badge-check, title: { en: "Add three statements", hi: "तीन बातें जोड़ें" }, note: { en: "Each with evidence", hi: "हर एक सबूत के साथ" }, line: 0 }
-              - { icon: list-checks, title: { en: "Read what the checks stop", hi: "देखें, जाँच ने क्या रोका" }, note: { en: "And why", hi: "और क्यों" }, best: true, line: 1 }
-            source: "Example plan"
+            set: control-room
+            tag: { en: "This week", hi: "इस हफ़्ते" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-brand, x: 16, y: 98, h: 72, acts: [{ do: hop, line: 0, word: { en: never list, hi: “कभी नहीं” }, amt: 4 }, { do: hop, line: 1, word: { en: caught, hi: पकड़ }, amt: 7 }, { do: glow, line: 1, word: { en: caught, hi: पकड़ }, to: 0.8 }],
+                  tall: { x: 24, y: 88, h: 54 }, square: { x: 15, y: 99, h: 58 } }
+              - { art: icon-shield-check, x: 44, y: 70, h: 24, line: 0, word: { en: never list, hi: “कभी नहीं” }, after: -0.3, enter: drop, idle: none, acts: [{ do: leave, line: 1, after: -0.3, dur: 0.4 }],
+                  tall: { x: 40, y: 66, h: 16, acts: [{ do: leave, line: 1, after: -0.3, dur: 0.4 }] }, square: { x: 44, y: 72, h: 22, acts: [{ do: leave, line: 1, after: -0.3, dur: 0.4 }] } }
+            words:
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: never list, hi: “कभी नहीं” }, after: 0.2, text: { en: "Never list: confirmed", hi: "“कभी नहीं” लिस्ट: पक्की" }, x: 44, y: 30, size: 4.3, rot: -3, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 26, size: 4.1 }, square: { x: 44, y: 26, size: 3.4 } }
+              - { kind: count, tone: gold, line: 0, word: { en: three statements, hi: तीन }, after: -0.2, to: 3, dur: 0.6, label: { en: "statements with proof", hi: "बातें, सबूत के साथ" }, x: 76, y: 52, until: { line: 1, after: -0.3 },
+                  tall: { x: 64, y: 44 }, square: { x: 72, y: 44 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: caught, hi: पकड़ }, after: -0.1, text: { en: "Caught before approval", hi: "मंज़ूरी से पहले पकड़ा" }, x: 60, y: 78, size: 4.9, rot: -3,
+                  tall: { x: 64, y: 66, size: 4.1 }, square: { x: 60, y: 78, size: 4.0 } }
+            fx:
+              - { fx: posts, line: 1, word: { en: checks stop, hi: जाँच ने }, after: -0.4, n: 1, dur: 0.4, from: [60, 110], wall: [52, 40, 20, 30], cols: 1, keep: 0,
+                  choose: { line: 1, word: { en: checks stop, hi: जाँच ने }, after: -0.1 }, hold: [60, 44], big: 38,
+                  post: { art: set-beach, text: { en: "Lowest prices guaranteed!", hi: "सबसे कम दाम की गारंटी!" } },
+                  tall: { wall: [40, 30, 20, 16], hold: [50, 40], big: 56 }, square: { wall: [48, 34, 24, 26], hold: [60, 44], big: 38 } }
+              - { fx: quake, line: 1, word: { en: caught, hi: पकड़ }, after: 0.1, amt: 0.6 }
+              - { fx: burst, line: 1, word: { en: caught, hi: पकड़ }, after: 0.15, at: [60, 78], size: 30, over: true, tall: { at: [50, 66] }, square: { at: [60, 78] } }
+            shade:
+              - { side: all, line: 0, amt: 0.45 }
         say:
           - en: So this week, do two small things. Confirm your never list. And add three statements you can prove, each with its evidence.
             hi: तो इस हफ़्ते दो छोटे काम कीजिए। अपनी “कभी नहीं” वाली लिस्ट पक्की कीजिए। और तीन ऐसी बातें जोड़िए जिन्हें आप साबित कर सकें, हर एक अपने सबूत के साथ।
@@ -294,12 +531,28 @@ chapters:
       - id: teaser
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "No proof, no promise.", hi: "सबूत नहीं, तो वादा नहीं।" }, accent: { en: "No proof", hi: "सबूत नहीं" }, line: 0 }
-              - { text: { en: "Next: one headline, one goal.", hi: "आगे: एक हेडलाइन, एक लक्ष्य।" }, small: true, line: 1 }
+            set: bazaar
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: billboard, x: 60, y: 70, h: 52, line: 1, after: -0.3, enter: drop, idle: none,
+                  tall: { x: 50, y: 64, h: 50 }, square: { x: 60, y: 72, h: 46 } }
+              - { art: customer-student, x: 16, y: 98, h: 64, acts: [{ do: tilt, line: 1, word: { en: stop, hi: रोक }, rot: -5 }, { do: hop, line: 1, word: { en: stop, hi: रोक }, after: 0.2, amt: 5 }],
+                  tall: { x: 22, y: 90, h: 48 }, square: { x: 15, y: 99, h: 52 } }
+            words:
+              - { kind: line, line: 0, text: { en: "No proof, no promise.", hi: "सबूत नहीं, तो वादा नहीं।" }, accent: { en: No proof, hi: सबूत नहीं }, x: 58, y: 34, w: 110, size: 9.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 26, w: 88, size: 10 }, square: { x: 58, y: 30, w: 70, size: 7.6 } }
+              - { kind: sign, line: 1, word: { en: headline, hi: हेडलाइन }, after: -0.1, text: { en: "Next: one headline,", hi: "आगे: एक हेडलाइन," }, x: 60, y: 35, size: 6,
+                  tall: { x: 50, y: 44.5, size: 6 }, square: { x: 60, y: 41, size: 5.4 } }
+              - { kind: sign, line: 1, word: { en: headline, hi: हेडलाइन }, after: 0.2, text: { en: "one goal.", hi: "एक लक्ष्य।" }, x: 60, y: 45.5, size: 6,
+                  tall: { x: 50, y: 51.5, size: 6 }, square: { x: 60, y: 51, size: 5.4 } }
+            fx:
+              - { fx: dust, line: 1, after: 0.2, at: [60, 70], size: 30, tall: { at: [50, 64] } }
+              - { fx: confetti, line: 0, word: { en: bold, hi: बेधड़क }, at: [58, 40], n: 70, over: true }
+            shade:
+              - { side: all, line: 0, amt: 0.4 }
         say:
           - en: No proof, no promise. Your AI can now be bold, and still be true.
             hi: सबूत नहीं, तो वादा नहीं। अब आपका AI बेधड़क लिख सकता है, और फिर भी सच ही लिखेगा।

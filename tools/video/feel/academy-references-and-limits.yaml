@@ -1,0 +1,52 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "firm and friendly, a rule worth knowing"
+hook:
+  - ["slow, just a small number", "shocked, a huge sum", "grave, telling the story"]
+court:
+  - ["sympathetic", "flat, they just took them"]
+  - ["smug, a lawyer's excuse", "dry, a verdict"]
+  - ["firm, the line to remember", "curious, a real question"]
+rival:
+  - ["excited, she found something", "picturing it, bold", "a game voice, playful"]
+  - ["approving", "warm"]
+  - "firm, a gentle limit"
+take-leave:
+  - ["clear, drawing a line", "generous", "listing, light"]
+  - ["firm, listing", "serious, they belong to someone"]
+priyas-test:
+  - ["easy", "asking", "cheerful, yes"]
+  - ["asking", "firm, no"]
+  - ["crisp", "warm, make it yours"]
+inspirations:
+  - ["clear and helpful", "naming it"]
+  - "clear, reassuring"
+  - ["clear", "firm", "picturing it", "firm"]
+add-idea:
+  - ["clear and helpful", "clear", "light, an example"]
+  - ["clear", "listing"]
+  - ["leaning in, it matters most", "naming it", "firm", "listing"]
+weak-strong:
+  - ["serious", "uneasy, a lazy ask"]
+  - ["clear, precise", "clear", "warm, all yours"]
+  - "firm, said out loud"
+tick:
+  - ["brisk", "clear and helpful", "clear"]
+  - ["clear", "a warning", "flat, reading it", "firm, advice"]
+  - ["easy, a shortcut", "a small lift"]
+library:
+  - ["confident, here is the proof", "clear"]
+  - "firm, a rule"
+  - ["pleased", "stern, a red flag", "satisfied, caught"]
+  - ["helpful", "bright", "reassuring"]
+judge:
+  - ["careful", "firm, a verdict"]
+  - "sharp-eyed"
+  - "firm"
+  - "serious, the line that matters"
+next-steps:
+  - "friendly, homework"
+  - "practical"
+  - ["clear", "proud, it becomes yours"]
+teaser:
+  - ["crisp", "firm, the line to remember", "quiet, a reminder"]
+  - ["excited, things move", "inviting, a challenge"]

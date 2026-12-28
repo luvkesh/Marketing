@@ -1,0 +1,57 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright, a neat trick to share"
+open:
+  - ["storytelling, a date to remember", "hushed, something big"]
+  - ["matter of fact", "plain, a dry spec"]
+headline:
+  - ["leaning in, the twist", "delighted, the famous line"]
+both:
+  - ["thoughtful", "plain"]
+  - ["warm", "a real question to you"]
+flat:
+  - ["knowing, the same problem", "warm, it matters"]
+  - ["flat, reading a list", "flat", "flatter still"]
+  - ["fair", "disappointed, a sigh"]
+guess:
+  - ["uh-oh", "worried, a made-up detail"]
+  - ["bright, the fix", "counting, two"]
+  - "satisfied, nothing to guess"
+so-that:
+  - ["leaning in, a secret", "inviting", "flat", "playful, watch this", "slow, the magic words"]
+  - "warm, picturing a tired family"
+  - "pleased, a real change"
+customer-words:
+  - ["curious", "warm, the answer"]
+  - ["clear", "tender, a grateful parent"]
+  - ["surprised, a gift", "fond, smiling", "warm, the line to remember"]
+  - ["friendly advice", "careful, a gentle rule"]
+weak-strong:
+  - ["brisk", "vague, an empty ask", "dry, it fills the gaps"]
+  - ["clear, better", "warm"]
+  - ["serious", "firm", "plain, ask me"]
+  - ["steady", "warm, the line to remember"]
+facts-page:
+  - ["clear and helpful", "clear", "reading a label"]
+  - "reassuring"
+  - ["pleased", "listing", "listing", "listing", "satisfied, anyone can check"]
+may-state:
+  - ["serious, a hard rule", "firm"]
+  - ["easy", "strict, never"]
+  - ["careful", "firm, no guessing"]
+add-fact:
+  - ["clear and helpful", "clear"]
+  - ["clear", "pleased, it is shared now"]
+  - ["clear", "reassuring, a person decides"]
+twice:
+  - ["clear, a habit", "counting, once", "asking"]
+  - ["firm, the real fix", "a warning"]
+  - ["counting, twice", "a parent's eyes, asking"]
+  - "playful, the magic words again"
+next-steps:
+  - ["friendly, homework", "clear", "practical"]
+  - ["encouraging", "simple"]
+  - "proud, a happy result"
+teaser:
+  - ["crisp", "warm, the line to remember"]
+  - ["playful, a callback", "firm, give both"]
+  - ["excited, something new", "a challenge", "intriguing, a warning"]

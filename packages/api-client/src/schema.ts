@@ -5236,6 +5236,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List First Hello Answers
+         * @description What First Hello did with each comment, newest first (at most 200).
+         */
+        get: operations["list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get First Hello */
+        get: operations["get_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__get"];
+        /**
+         * Set First Hello
+         * @description Turn First Hello on or off. Refused while the community manager has not passed its
+         *     evaluation for sending replies (``assistant_not_ready``). Turning it on starts it on the
+         *     comments nobody has looked at yet; turning it off stops its replies that have not gone.
+         */
+        put: operations["set_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/format-limits": {
         parameters: {
             query?: never;
@@ -22795,6 +22838,124 @@ export interface components {
             finished_at: string | null;
             /** Item */
             item: string;
+        };
+        /** FirstHelloAnswerOut */
+        FirstHelloAnswerOut: {
+            /** Agent Ref */
+            agent_ref: string;
+            /**
+             * Answer
+             * @description The reply's words, sent or not.
+             */
+            answer: string | null;
+            /** Category */
+            category: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Comment Id
+             * Format: uuid
+             */
+            comment_id: string;
+            /** Confidence */
+            confidence: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Handoff Code */
+            handoff_code: ("escalated" | "complaint" | "not_confident" | "needs_check" | "always_human" | "not_sent") | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Reason
+             * @description Why a person answers, or why nothing was sent.
+             */
+            reason: string | null;
+            /**
+             * Reply Id
+             * @description The reply asked of the Action Gateway, if any.
+             */
+            reply_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "replied" | "suggested" | "handed_off" | "skipped";
+        };
+        /** FirstHelloChannelOut */
+        FirstHelloChannelOut: {
+            /** Channel */
+            channel: string;
+            /**
+             * Level
+             * @description The brand's autonomy level for comment replies (1 to 5).
+             */
+            level: number;
+            /**
+             * Sends Alone
+             * @description At this level a routine reply goes out without a person.
+             */
+            sends_alone: boolean;
+        };
+        /** FirstHelloIn */
+        FirstHelloIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** FirstHelloOut */
+        FirstHelloOut: {
+            /** Changed At */
+            changed_at: string | null;
+            /** Changed By */
+            changed_by: string | null;
+            /**
+             * Channels
+             * @description The brand's connected channels that take comment replies.
+             */
+            channels: components["schemas"]["FirstHelloChannelOut"][];
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "comments";
+            /**
+             * Ready
+             * @description The community manager passed its evaluation for sending replies; First Hello cannot be turned on before.
+             */
+            ready: boolean;
+            today: components["schemas"]["FirstHelloTodayOut"];
+        };
+        /** FirstHelloTodayOut */
+        FirstHelloTodayOut: {
+            /**
+             * Handed Off
+             * @description Comments handed to a person.
+             */
+            handed_off: number;
+            /**
+             * Replied
+             * @description Replies asked of the Action Gateway in the last 24 hours.
+             */
+            replied: number;
+            /**
+             * Skipped
+             * @description Comments left alone (spam, nothing to answer).
+             */
+            skipped: number;
+            /**
+             * Suggested
+             * @description Replies kept as suggestions (level 1).
+             */
+            suggested: number;
         };
         /** FixOut */
         FixOut: {
@@ -49653,6 +49814,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FatigueOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get: {
+        parameters: {
+            query?: {
+                comment_id?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstHelloAnswerOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "comments";
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstHelloOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "comments";
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirstHelloIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstHelloOut"];
                 };
             };
             /** @description Validation Error */

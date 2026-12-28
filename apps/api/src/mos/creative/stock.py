@@ -86,7 +86,7 @@ class StockKeys:
     openverse: bool = True
     openverse_token: str | None = None
     wikimedia: bool = True
-    contact: str = "http://localhost:3000"  # the app's address; set from MOS_WEB_URL
+    contact: str = "https://marketing.aertrip.com"
 
 
 def libraries(keys: StockKeys) -> dict[str, Library]:

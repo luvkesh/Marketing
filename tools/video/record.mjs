@@ -20,9 +20,8 @@ const require = createRequire(path.join(ROOT, "apps/web/package.json"));
 const { chromium } = require("@playwright/test");
 
 export const VIEWPORT = { width: 1600, height: 900 };
-/** Where customers open the app. One setting, MOS_FILM_ADDRESS, read here and by stack.sh
- * (payment links), so a move to a new address changes the films in one place. */
-const LIVE = (process.env.MOS_FILM_ADDRESS || "https://marketing.aertrip.com").replace(/\/$/, "");
+/** Where customers open the app (stack.sh gives payment links the same address). */
+const LIVE = "https://marketing.aertrip.com";
 // Device pixels per window pixel: 2 fills the 1080p film even when zoomed in; the build asks
 // for 3 (--dsf 3) when it makes a 4K master.
 const DSF = 2;

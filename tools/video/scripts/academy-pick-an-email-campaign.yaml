@@ -370,11 +370,12 @@ chapters:
           - { do: zoom, target: { text: "Every entry serves a goal" }, scale: 1.5, line: 0 }
           - { do: ring, target: { text: "Every entry serves a goal" }, line: 0 }
           - { do: scroll, target: { label: Number that shows if it worked }, line: 1 }
-          - { do: zoom, target: { label: Topic }, scale: 1.6, line: 1 }
-          - { do: type, target: { label: Topic }, text: "Goa in May: the last 12 seats", line: 1 }
-          - { do: select, target: { label: Channel and format }, option: "Email campaign email", line: 1 }
-          - { do: select, target: { label: Goal it serves }, option: "30 family bookings for May trips", line: 2 }
-          - { do: select, target: { label: Number that shows if it worked }, option: Good leads, line: 2 }
+          - { do: zoom, target: { label: Topic }, scale: 1.6, line: 1, word: { en: First a topic, hi: पहले विषय } }
+          - { do: type, target: { label: Topic }, text: "Goa in May: the last 12 seats", line: 1, word: { en: First a topic, hi: पहले विषय } }
+          - { do: select, target: { label: Channel and format }, option: "Email campaign email", line: 1, word: { en: channel and format, hi: चैनल और फ़ॉर्मैट } }
+          - { do: select, target: { label: Goal it serves }, option: "30 family bookings for May trips", line: 2, word: { en: the goal it serves, hi: वह लक्ष्य } }
+          - { do: select, target: { label: Number that shows if it worked }, option: Good leads, line: 2, word: { en: the number that shows, hi: वह आँकड़ा } }
+          - { do: ring, target: { label: Number that shows if it worked }, line: 2, word: { en: calls qualified leads, hi: Good leads } }
 
   - id: evaluate
     title: { en: "Judge the choice, not the prose", hi: "भाषा नहीं, चुनाव परखिए" }
@@ -535,11 +536,12 @@ chapters:
           # Far enough for the next click too: a page that scrolls under a ring leaves it in the wrong place.
           - { do: scroll, target: { text: Test two subject lines, exact: true }, line: 0 }
           - { do: zoom, target: { label: Email to send }, scale: 2.2, line: 0 }
-          - { do: ring, target: { label: Email to send }, line: 0 }
-          - { do: click, target: { text: Test two subject lines, exact: true }, line: 1 }
-          - { do: zoom, target: { label: Second subject line (optional) }, scale: 2.2, line: 1 }
-          - { do: ring, target: { label: Second subject line (optional) }, line: 1 }
-          - { do: hover, target: { role: button, name: Write campaign }, line: 2 }
+          - { do: ring, target: { label: Email to send }, line: 0, word: { en: approved campaign email, hi: मंज़ूर किया हुआ } }
+          - { do: click, target: { text: Test two subject lines, exact: true }, line: 1, word: { en: You can even, hi: आप दो } }
+          - { do: zoom, target: { label: Second subject line (optional) }, scale: 2.2, line: 1, word: { en: test two subject lines, hi: दो सब्जेक्ट लाइन } }
+          - { do: ring, target: { label: Second subject line (optional) }, line: 1, word: { en: half your readers, hi: आधे लोगों } }
+          - { do: hover, target: { role: button, name: Write campaign }, line: 2, word: { en: check the number, hi: वही आँकड़ा } }
+          - { do: ring, target: { label: Email to send }, line: 2, word: { en: change the offer, hi: ऑफ़र बदलिए } }
       - id: remember
         type: motion
         motion:

@@ -13,8 +13,9 @@ fixture: academy-inbox
 music: bright
 narrator: fenrir
 icon: message-circle
+title_after: truth
 sources:
-  - { title: "AI Chatbot Gone Rogue: Cursor Users Misled by Fabricated Policy. An AI support bot told a user that Cursor works with 'one device per subscription'; the co-founder wrote 'We have no such policy'; the company apologised and refunded affected users (eWeek, Aminu Abdullahi, 22 Apr 2025, read 22 Dec 2026)", url: "https://www.eweek.com/news/cursor-ai-chatbot-hallucination-fake-policy" }
+  - { title: "AI Chatbot Gone Rogue: Cursor Users Misled by Fabricated Policy. An AI support bot named Sam told a user that Cursor works with one device per subscription as a core security feature; the co-founder wrote 'Hey! We have no such policy'; the company apologised and refunded affected users (eWeek, Aminu Abdullahi, 22 Apr 2025, read again 27 Dec 2026)", url: "https://www.eweek.com/news/cursor-ai-chatbot-hallucination-fake-policy" }
   - { title: "Moffatt v. Air Canada, 2024 BCCRT 149: the airline is responsible for what its chatbot told a customer (Civil Resolution Tribunal, British Columbia, 14 Feb 2024, read 22 Dec 2026)", url: "https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do" }
   - { title: "Pricing on the WhatsApp Business Platform: the 24-hour customer service window, non-template messages only while it is open (Meta for Developers, read 22 Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing" }
 
@@ -22,87 +23,145 @@ chapters:
   - id: challenge
     title: { en: "It goes out as you", hi: "यह आपके नाम से जाता है" }
     scenes:
-      - id: hook
+      # The hook, a true case: a support bot answers with a policy nobody made.
+      - id: open
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: whatsapp
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "8:47 p.m., a message arrives", hi: "रात 8:47, एक मैसेज आता है" }
-            handle: Sunrise Holidays
-            messages:
-              - { from: them, text: { en: "We land in Goa tomorrow at 6 a.m. Your app still shows no hotel voucher. Are we even booked??", hi: "हम कल सुबह 6 बजे गोवा पहुँच रहे हैं। आपके ऐप में अब तक होटल वाउचर नहीं दिख रहा। हमारी बुकिंग हुई भी है या नहीं??" }, time: "20:47", line: 0 }
-            callouts:
-              - { icon: hourglass, text: { en: "Worried, and short on time", hi: "परेशान, और समय कम" }, line: 0 }
-              - { icon: sparkles, text: { en: "An AI drafts in three seconds", hi: "AI तीन सेकंड में ड्राफ़्ट बनाता है" }, accent: { en: three seconds, hi: तीन सेकंड }, line: 1 }
-              - { icon: users, text: { en: "It goes out as you", hi: "यह आपके नाम से जाता है" }, accent: { en: as you, hi: आपके नाम से }, line: 2 }
-            source: "Example chat"
+            set: stage
+            tag: { en: "A true story · April 2025", hi: "एक सच्ची घटना · अप्रैल 2025" }
+            camera:
+              - { x: 34, y: 56, zoom: 1.2, narrow: { x: 50, y: 56, zoom: 1.06 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: laptop-big, x: 28, y: 94, h: 52, enter: fade, acts: [{ do: shake, line: 0, word: { en: logged out, hi: लॉग आउट }, after: 0.1, amt: 1.0 }],
+                  tall: { x: 50, y: 64, h: 42 }, square: { x: 28, y: 96, h: 40 } }
+              - { art: chatbot-happy, x: 78, y: 97, h: 66, line: 1, word: { en: Sam, hi: सैम }, after: -0.4, enter: pop, front: true, acts: [{ do: hop, line: 1, word: { en: one device, hi: एक ही डिवाइस }, amt: 5 }],
+                  tall: { x: 66, y: 88, h: 44 }, square: { x: 80, y: 98, h: 50 } }
+            words:
+              - { kind: line, line: 0, word: { en: kept getting, hi: बार-बार }, after: -0.1, text: { en: "Logged out. Again.", hi: "फिर से लॉग आउट" }, accent: { en: Again., hi: फिर से }, x: 72, y: 46, w: 40, size: 7, until: { line: 1, word: { en: Sam, hi: सैम }, after: -0.5 },
+                  tall: { x: 50, y: 42, w: 84, size: 6.4 }, square: { x: 74, y: 50, w: 40, size: 5.4 } }
+              - { kind: bubble, line: 0, word: { en: asked support, hi: वजह पूछी }, after: -0.4, side: left, text: { en: "Why do I keep getting logged out?", hi: "मैं बार-बार लॉग आउट क्यों हो रहा हूँ?" }, x: 30, y: 32, w: 48, size: 5.4, dur: 1.0, dots: 0.15, until: { line: 1, word: { en: one device, hi: एक ही डिवाइस }, after: -0.6 },
+                  tall: { x: 50, y: 26, w: 84, size: 5.2 }, square: { x: 30, y: 26, w: 52, size: 4.4 } }
+              - { kind: bubble, line: 1, word: { en: one device, hi: एक ही डिवाइस }, after: -0.5, side: right, text: { en: "One device per subscription. It's a security feature.", hi: "एक सब्सक्रिप्शन पर एक ही डिवाइस। यह सुरक्षा के लिए है।" }, accent: { en: One device per subscription., hi: एक सब्सक्रिप्शन पर एक ही डिवाइस। }, x: 44, y: 34, w: 56, size: 5.6, dur: 1.4, dots: 0.2,
+                  tall: { x: 50, y: 30, w: 84, size: 5.2 }, square: { x: 40, y: 30, w: 62, size: 4.6 } }
+            fx:
+              - { fx: spot, line: 1, word: { en: Sam, hi: सैम }, at: [78, 80], size: 36, tall: { at: [66, 76] }, square: { at: [80, 82] } }
+            shade:
+              - { side: top, amt: 0.4, reach: 55 }
         say:
-          - en: Eight forty-seven at night. A family lands in Goa at six tomorrow morning, and their hotel voucher is missing.
-            hi: रात के आठ बजकर सैंतालीस मिनट। एक परिवार कल सुबह छह बजे गोवा उतरेगा, और उनका होटल वाउचर ग़ायब है।
-          - en: An AI can draft the reply in three seconds.
-            speak: { hi: "ए आई तीन सेकंड में जवाब का ड्राफ़्ट बना सकता है।" }
-            hi: AI तीन सेकंड में जवाब का ड्राफ़्ट बना सकता है।
-          - en: Your job is the next thirty. Because whatever it says, it says as you.
-            hi: आपका काम अगले तीस सेकंड का है। क्योंकि वह जो भी कहेगा, आपके नाम से कहेगा।
-      - id: story
-        type: motion
-        motion:
-          template: flow
-          data:
-            title: { en: "One AI reply, one invented policy", hi: "AI का एक जवाब, एक गढ़ी हुई पॉलिसी" }
-            steps:
-              - { icon: message-circle, title: { en: A customer asks, hi: ग्राहक पूछता है }, note: { en: "Why am I logged out?", hi: "मैं लॉग आउट क्यों हुआ?" }, line: 0 }
-              - { icon: bot, title: { en: The AI support bot, hi: AI सपोर्ट बॉट }, note: { en: "One device per subscription", hi: "एक सब्सक्रिप्शन, एक डिवाइस" }, line: 1 }
-              - { icon: search, title: { en: The truth, hi: सच }, note: { en: "No such policy", hi: "ऐसी कोई पॉलिसी नहीं" }, line: 2 }
-              - { icon: receipt, title: { en: The cost, hi: क़ीमत }, note: { en: "An apology, and refunds", hi: "माफ़ी, और रिफ़ंड" }, best: true, line: 3 }
-            source: "eWeek, 22 April 2025"
-        say:
-          - en: Here is why that matters. In April 2025, users of Cursor, an AI coding tool, kept getting logged out. One of them asked support why.
-            speak: { hi: "यह क्यों ज़रूरी है, सुनिए। अप्रैल 2025 में कर्सर नाम के एक ए आई कोडिंग टूल के यूज़र बार-बार लॉग आउट होने लगे। एक ने सपोर्ट से वजह पूछी।" }
-            hi: यह क्यों ज़रूरी है, सुनिए। अप्रैल 2025 में Cursor नाम के एक AI कोडिंग टूल के यूज़र बार-बार लॉग आउट होने लगे। एक ने सपोर्ट से वजह पूछी।
+          - en: April 2025. People using Cursor, an AI coding tool, kept getting logged out. One of them asked support why.
+            speak: { hi: "अप्रैल 2025। कर्सर नाम के एक ए आई कोडिंग टूल के यूज़र बार-बार लॉग आउट होने लगे। उनमें से एक ने सपोर्ट से वजह पूछी।" }
+            hi: अप्रैल 2025। Cursor नाम के एक AI कोडिंग टूल के यूज़र बार-बार लॉग आउट होने लगे। उनमें से एक ने सपोर्ट से वजह पूछी।
           - en: The answer came from Sam, an AI support bot. Cursor is designed to work with one device per subscription.
             speak: { hi: "जवाब सैम नाम के एक ए आई सपोर्ट बॉट ने दिया। कर्सर एक सब्सक्रिप्शन पर एक ही डिवाइस के लिए बना है।" }
             hi: जवाब सैम नाम के एक AI सपोर्ट बॉट ने दिया। Cursor एक सब्सक्रिप्शन पर एक ही डिवाइस के लिए बना है।
+      - id: truth
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            tag: { en: "A true story · eWeek, 22 April 2025", hi: "एक सच्ची घटना · eWeek, 22 अप्रैल 2025" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chatbot-happy, x: 80, y: 97, h: 66, enter: fade, front: true, acts: [{ do: swap, line: 0, word: { en: made it up, hi: गढ़ }, art: chatbot-worried }, { do: shake, line: 0, word: { en: made it up, hi: गढ़ }, after: 0.1, amt: 1.2 }, { do: dim, line: 2, word: { en: refunded, hi: पैसे लौटाने }, to: 0.5 }],
+                  tall: { x: 66, y: 88, h: 44 }, square: { x: 80, y: 98, h: 50 } }
+            words:
+              - { kind: stamp, style: ribbon, line: 0, word: { en: made it up, hi: गढ़ }, after: 0.05, text: { en: "Made up", hi: "गढ़ी हुई" }, x: 36, y: 52, size: 9.0, rot: -3, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 44, size: 7.7 }, square: { x: 36, y: 50, size: 6.7 } }
+              - { kind: line, line: 1, word: { en: Hey!, hi: अरे! }, after: -0.2, text: { en: "“Hey! We have no such policy.”", hi: "“अरे! हमारी ऐसी कोई पॉलिसी नहीं है।”" }, accent: { en: no such policy, hi: ऐसी कोई पॉलिसी नहीं }, x: 38, y: 34, w: 68, size: 7.6, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 26, w: 86, size: 6.8 }, square: { x: 38, y: 26, w: 70, size: 6 } }
+              - { kind: card, line: 1, word: { en: Hey!, hi: अरे! }, after: 0.4, icon: message-quote, text: { en: "Cursor's co-founder, on Reddit", hi: "Cursor के को-फ़ाउंडर, Reddit पर" }, x: 38, y: 56, w: 54, size: 4.4, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 44, w: 80, size: 4.2 }, square: { x: 38, y: 52, w: 60, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: apologised, hi: माफ़ी }, after: 0.05, text: { en: "An apology and refunds", hi: "माफ़ी, और पैसे वापस" }, x: 38, y: 40, size: 6.3, rot: -3,
+                  tall: { x: 50, y: 34, size: 4.3 }, square: { x: 44, y: 36, size: 4.0 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: made it up, hi: गढ़ }, after: 0.08, amt: 1.0 }
+              - { fx: posts, line: 1, word: { en: threatened, hi: धमकी }, after: -0.2, n: 18, cols: 9, dur: 1.2, from: [80, 60], wall: [4, 64, 64, 28], gone: { line: 1, word: { en: Hey!, hi: अरे! }, after: 0.2 },
+                  tall: { cols: 6, wall: [4, 50, 92, 22] }, square: { cols: 6, wall: [4, 60, 64, 26] } }
+              - { fx: coins, line: 2, word: { en: refunded, hi: पैसे लौटाने }, after: 0.1, from: [80, 66], to: [18, 70], n: 22, dur: 1.4, arc: 14, tall: { from: [66, 70], to: [26, 72], arc: 12 }, square: { from: [80, 68], to: [18, 72] } }
+            shade:
+              - { side: left, amt: 0.45, reach: 70, tall: { side: top, reach: 60 } }
+        say:
           - en: That policy did not exist. The AI made it up.
             speak: { hi: "ऐसी कोई पॉलिसी थी ही नहीं। ए आई ने उसे अपनी तरफ़ से गढ़ लिया था।" }
             hi: ऐसी कोई पॉलिसी थी ही नहीं। AI ने उसे अपनी तरफ़ से गढ़ लिया था।
-          - en: Customers threatened to cancel. The company apologised, and refunded the people affected.
-            hi: ग्राहक सब्सक्रिप्शन रद्द करने की धमकी देने लगे। कंपनी को माफ़ी माँगनी पड़ी, और जिन पर असर पड़ा उनके पैसे लौटाने पड़े।
-      - id: co-founder
+          - en: Customers threatened to cancel, and the co-founder had to answer in public. Hey! We have no such policy.
+            hi: ग्राहक सब्सक्रिप्शन रद्द करने की धमकी देने लगे, और को-फ़ाउंडर को सबके सामने जवाब देना पड़ा। अरे! हमारी ऐसी कोई पॉलिसी नहीं है।
+          - en: The company apologised, and refunded the people affected.
+            hi: कंपनी को माफ़ी माँगनी पड़ी, और जिन पर असर पड़ा उनके पैसे लौटाने पड़े।
+      - id: tribunal
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "Hey! We have no such policy. … This is an incorrect response from a front-line AI support bot.", hi: "अरे! हमारी ऐसी कोई पॉलिसी नहीं है। … यह एक फ़्रंट-लाइन AI सपोर्ट बॉट का ग़लत जवाब है।" }
-            accent: { en: no such policy, hi: ऐसी कोई पॉलिसी नहीं }
-            who: "Michael Truell, co-founder of Cursor"
-            role: { en: "On Reddit, April 2025", hi: "Reddit पर, अप्रैल 2025" }
-            source: "eWeek, 22 April 2025"
-            line: 0
-        say:
-          - en: The co-founder had to answer in public. Hey! We have no such policy. This is an incorrect response from a front-line AI support bot.
-            speak: { hi: "को-फ़ाउंडर को सबके सामने जवाब देना पड़ा। अरे! हमारी ऐसी कोई पॉलिसी नहीं है। यह एक फ़्रंट-लाइन ए आई सपोर्ट बॉट का ग़लत जवाब है।" }
-            hi: को-फ़ाउंडर को सबके सामने जवाब देना पड़ा। अरे! हमारी ऐसी कोई पॉलिसी नहीं है। यह एक फ़्रंट-लाइन AI सपोर्ट बॉट का ग़लत जवाब है।
-      - id: your-promise
-        type: motion
-        motion:
-          template: kinetic
-          data:
-            kicker: { en: "Who keeps an AI's promise?", hi: "AI का वादा कौन निभाता है?" }
-            lines:
-              - { text: { en: "The airline paid for its chatbot's promise.", hi: "एयरलाइन ने अपने चैटबॉट के वादे के पैसे चुकाए।" }, line: 0 }
-              - { text: { en: "Every AI draft is", hi: "AI का हर ड्राफ़्ट" }, line: 1 }
-              - { text: { en: "your own promise.", hi: "आपका अपना वादा है।" }, accent: { en: your own promise, hi: आपका अपना वादा }, line: 1 }
+            set: tribunal
+            tag: { en: "Moffatt v. Air Canada, 2024", hi: "Moffatt बनाम Air Canada, 2024" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, enter: fade, shadow: false }
+              - { art: gavel, on_set: true, x: 59.5, y: 41, h: 8.5, enter: fade, shadow: false, idle: none, pivot: [0.95, 0.5], front: true,
+                  acts: [{ do: swing, line: 0, word: { en: pay, hi: चुकाने }, after: -0.55, back: 40, rot: -6, dur: 0.6 }] }
+              - { art: airline-boss, x: 82, y: 97, h: 56, enter: fade, acts: [{ do: shake, line: 0, word: { en: pay, hi: चुकाने }, after: 0.1 }],
+                  tall: { x: 76, y: 92, h: 40 }, square: { x: 82, y: 98, h: 46 } }
+            words:
+              - { kind: line, line: 0, word: { en: pay, hi: चुकाने }, after: 0.05, text: { en: "The airline pays", hi: "पैसे एयरलाइन भरेगी" }, accent: { en: "The airline pays", hi: "पैसे एयरलाइन भरेगी" }, x: 30, y: 70, size: 7.7, w: 54, until: { line: 1, after: -0.3 },
+                  tall: { x: 44, y: 58, size: 6.4 , w: 80}, square: { x: 38, y: 72, size: 5.1 , w: 70} }
+              - { kind: line, line: 1, word: { en: treat every, hi: हर ड्राफ़्ट }, after: -0.2, text: { en: "Every AI draft is your own promise.", hi: "AI का हर ड्राफ़्ट आपका अपना वादा है।" }, accent: { en: your own promise, hi: आपका अपना वादा }, x: 50, y: 76, w: 90, size: 7,
+                  tall: { x: 50, y: 58, w: 86, size: 6.0 }, square: { x: 40, y: 74, w: 64, size: 5.4 } }
+            fx:
+              - { fx: burst, on_set: true, line: 0, word: { en: pay, hi: चुकाने }, after: 0.05, at: [51.6, 40.6], size: 30, over: true }
+              - { fx: quake, line: 0, word: { en: pay, hi: चुकाने }, after: 0.08, amt: 1.1 }
+              - { fx: coins, line: 0, word: { en: pay, hi: चुकाने }, after: 0.4, from: [82, 66], to: [18, 66], n: 20, dur: 1.3, arc: 14, tall: { from: [74, 70], to: [26, 70], arc: 12 } }
+            shade:
+              - { side: bottom, line: 1, amt: 0.6, reach: 55, tall: { side: all, amt: 0.3 } }
         say:
           - en: Remember the airline from the start of this course? It had to pay for a promise its chatbot made.
             hi: कोर्स की शुरुआत वाली एयरलाइन याद है? उसे अपने चैटबॉट के किए वादे के पैसे चुकाने पड़े थे।
           - en: So treat every AI draft as your own promise. Because the moment it is sent, it is!
             speak: { hi: "तो ए आई के हर ड्राफ़्ट को अपना वादा मानिए। क्योंकि भेजते ही वह आपका वादा बन जाता है!" }
             hi: तो AI के हर ड्राफ़्ट को अपना वादा मानिए। क्योंकि भेजते ही वह आपका वादा बन जाता है!
+      - id: bedroom
+        type: motion
+        motion:
+          template: story
+          data:
+            set: bedroom
+            tag: { en: "An example · 8:47 p.m.", hi: "एक उदाहरण · रात 8:47" }
+            camera:
+              - { x: 40, y: 56, zoom: 1.2, narrow: { x: 50, y: 56, zoom: 1.06 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: phone-big, x: 28, y: 94, h: 60, enter: fade, acts: [{ do: glow, line: 0, word: { en: voucher, hi: वाउचर }, to: 0.8 }, { do: shake, line: 0, word: { en: missing, hi: ग़ायब }, after: 0.05, amt: 0.8 }],
+                  tall: { x: 34, y: 88, h: 40 }, square: { x: 28, y: 96, h: 46 } }
+              - { art: chatbot-happy, x: 80, y: 97, h: 60, line: 1, after: -0.3, enter: pop, front: true, acts: [{ do: hop, line: 1, word: { en: three seconds, hi: तीन सेकंड }, amt: 5 }],
+                  tall: { x: 74, y: 90, h: 38 }, square: { x: 82, y: 98, h: 46 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: lands, hi: उतरेगा }, after: -0.5, side: left, text: { en: "We land in Goa at 6 a.m. No hotel voucher. Booked??", hi: "सुबह 6 बजे गोवा उतर रहे हैं। होटल वाउचर नहीं। बुकिंग हुई है??" }, accent: { en: "Are we even booked??", hi: "बुकिंग हुई भी है??" }, x: 34, y: 34, w: 56, size: 5, dur: 1.6, dots: 0.2, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 5 }, square: { x: 36, y: 28, w: 60, size: 4.4 } }
+              - { kind: count, line: 1, word: { en: three seconds, hi: तीन सेकंड }, after: -0.2, to: 3, dur: 0.6, label: { en: "seconds for an AI draft", hi: "सेकंड, AI के ड्राफ़्ट में" }, x: 40, y: 34, until: { line: 2, word: { en: next thirty, hi: अगले तीस }, after: -0.2 },
+                  tall: { x: 50, y: 30 }, square: { x: 40, y: 30 } }
+              - { kind: count, line: 2, word: { en: next thirty, hi: अगले तीस }, after: -0.2, to: 30, dur: 0.8, label: { en: "seconds that are yours", hi: "सेकंड, जो आपके हैं" }, accent: { en: yours, hi: आपके }, x: 40, y: 30,
+                  tall: { x: 50, y: 28 }, square: { x: 40, y: 26 } }
+              - { kind: line, line: 2, word: { en: as you, hi: आपके नाम से }, after: 0.05, text: { en: "It goes out as you", hi: "यह आपके नाम से जाता है" }, accent: { en: "It goes out as you", hi: "यह आपके नाम से जाता है" }, x: 56, y: 58, size: 6.1, w: 32,
+                  tall: { x: 50, y: 40, size: 5.1 , w: 84}, square: { x: 58, y: 56, size: 4.7 , w: 34} }
+            fx:
+              - { fx: quake, line: 2, word: { en: as you, hi: आपके नाम से }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: top, amt: 0.4, reach: 55 }
+        say:
+          - en: Now, an evening at Sunrise Holidays. Eight forty-seven. A family lands in Goa at six tomorrow morning, and their hotel voucher is missing.
+            speak: { hi: "अब, सनराइज़ हॉलिडेज़ की एक शाम। रात के आठ बजकर सैंतालीस मिनट। एक परिवार कल सुबह छह बजे गोवा उतरेगा, और उनका होटल वाउचर ग़ायब है।" }
+            hi: अब, Sunrise Holidays की एक शाम। रात के आठ बजकर सैंतालीस मिनट। एक परिवार कल सुबह छह बजे गोवा उतरेगा, और उनका होटल वाउचर ग़ायब है।
+          - en: An AI can draft the reply in three seconds.
+            speak: { hi: "ए आई तीन सेकंड में जवाब का ड्राफ़्ट बना सकता है।" }
+            hi: AI तीन सेकंड में जवाब का ड्राफ़्ट बना सकता है।
+          - en: Your job is the next thirty. Because whatever it says, it says as you.
+            hi: आपका काम अगले तीस सेकंड का है। क्योंकि वह जो भी कहेगा, आपके नाम से कहेगा।
 
   - id: concept
     title: { en: "What helpful means", hi: "मददगार का मतलब" }
@@ -110,13 +169,35 @@ chapters:
       - id: three-parts
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "A helpful reply, in three parts", hi: "मददगार जवाब, तीन हिस्सों में" }
-            items:
-              - { icon: handshake, text: { en: "Acknowledge: name their worry", hi: "बात समझिए: उनकी चिंता दोहराइए" }, accent: { en: Acknowledge, hi: बात समझिए }, tone: do, line: 0 }
-              - { icon: search, text: { en: "Answer: only the facts you have", hi: "जवाब: सिर्फ़ वे तथ्य जो आपके पास हैं" }, accent: { en: Answer, hi: जवाब }, tone: do, line: 1 }
-              - { icon: target, text: { en: "Next step: who does what, by when", hi: "अगला क़दम: कौन, क्या, कब तक" }, accent: { en: Next step, hi: अगला क़दम }, tone: do, line: 2 }
+            set: home
+            tag: { en: "A helpful reply, in three parts", hi: "मददगार जवाब, तीन हिस्सों में" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: family, x: 80, y: 97, h: 56, enter: fade, acts: [{ do: shake, line: 0, word: { en: the worry, hi: चिंता }, after: 0.1, amt: 0.8 }, { do: hop, line: 2, word: { en: sleep, hi: चैन से }, amt: 5 }],
+                  tall: { x: 70, y: 88, h: 46 }, square: { x: 80, y: 98, h: 46 } }
+              - { art: icon-handshake, x: 16, y: 86, h: 26, line: 0, word: { en: acknowledge, hi: बात समझिए }, enter: drop, acts: [{ do: glow, line: 0, word: { en: understood, hi: समझी }, to: 0.7 }],
+                  tall: { x: 22, y: 76, h: 16 }, square: { x: 16, y: 90, h: 20 } }
+              - { art: icon-search, x: 36, y: 86, h: 26, line: 1, word: { en: answer, hi: जवाब दीजिए }, enter: drop, tall: { x: 44, y: 76, h: 16 }, square: { x: 36, y: 90, h: 20 } }
+              - { art: icon-calendar, x: 56, y: 86, h: 26, line: 2, word: { en: next step, hi: अगला क़दम }, enter: drop, acts: [{ do: hop, line: 2, word: { en: by when, hi: कब तक }, amt: 5 }],
+                  tall: { x: 22, y: 86, h: 16 }, square: { x: 56, y: 90, h: 20 } }
+            words:
+              - { kind: line, line: 0, word: { en: acknowledge, hi: बात समझिए }, after: -0.1, text: { en: "1 Acknowledge: name their worry", hi: "1 बात समझिए: उनकी चिंता दोहराइए" }, accent: { en: Acknowledge, hi: बात समझिए }, x: 38, y: 30, w: 72, size: 6.6, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6 }, square: { x: 38, y: 26, w: 70, size: 5.4 } }
+              - { kind: line, line: 1, word: { en: answer, hi: जवाब दीजिए }, after: -0.1, text: { en: "2 Answer: only the facts you have", hi: "2 जवाब: सिर्फ़ वे तथ्य जो आपके पास हैं" }, accent: { en: Answer, hi: जवाब }, x: 38, y: 30, w: 72, size: 6.6, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6 }, square: { x: 38, y: 26, w: 70, size: 5.4 } }
+              - { kind: bubble, line: 1, word: { en: I am checking, hi: पता कर रहा }, after: -0.4, side: left, text: { en: "I'm checking.", hi: "मैं पता कर रहा हूँ।" }, x: 38, y: 49, w: 36, size: 5.4, dur: 0.8, dots: 0.1, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 46, w: 60, size: 5.2 }, square: { x: 38, y: 50, w: 44, size: 4.6 } }
+              - { kind: line, line: 2, word: { en: next step, hi: अगला क़दम }, after: -0.1, text: { en: "3 Next step: who does what, by when", hi: "3 अगला क़दम: कौन, क्या, कब तक" }, accent: { en: Next step, hi: अगला क़दम }, x: 38, y: 30, w: 72, size: 6.6,
+                  tall: { x: 50, y: 28, w: 86, size: 6 }, square: { x: 38, y: 26, w: 70, size: 5.4 } }
+            fx:
+              - { fx: beam, line: 1, word: { en: answer, hi: जवाब दीजिए }, after: -0.3, path: [[21, 76], [31, 76]], dur: 0.4, tall: { path: [[28, 70], [38, 70]] }, square: { path: [[21, 80], [31, 80]] } }
+              - { fx: beam, line: 2, word: { en: next step, hi: अगला क़दम }, after: -0.3, path: [[41, 76], [51, 76]], dur: 0.4, tall: { path: [[44, 74], [26, 80]] }, square: { path: [[41, 80], [51, 80]] } }
+              - { fx: burst, line: 2, word: { en: sleep, hi: चैन से }, after: 0.1, at: [80, 60], size: 28, tall: { at: [70, 66] }, square: { at: [80, 64] } }
+            shade:
+              - { side: left, amt: 0.45, reach: 70, tall: { side: top, reach: 60 } }
         say:
           - en: So what does a helpful reply look like? Three parts. First, acknowledge. Name the worry, so they know a person understood.
             hi: तो मददगार जवाब कैसा होता है? तीन हिस्से। पहला, बात समझिए। उनकी चिंता अपने शब्दों में दोहराइए, ताकि उन्हें लगे कि किसी इंसान ने बात समझी।
@@ -127,14 +208,31 @@ chapters:
       - id: nice-draft
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "The draft that sounds lovely (example)", hi: "जो ड्राफ़्ट सुनने में अच्छा है (उदाहरण)" }
-            items:
-              - { icon: message-circle, text: { en: "“Don't worry, you are fully booked!”", hi: "“चिंता मत कीजिए, आपकी बुकिंग पक्की है!”" }, tone: dont, line: 0 }
-              - { icon: banknote-arrow-up, text: { en: "“We will refund you if anything goes wrong.”", hi: "“कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।”" }, tone: dont, line: 1 }
-              - { icon: search, text: { en: "Nobody checked the booking", hi: "बुकिंग किसी ने जाँची नहीं" }, accent: { en: Nobody checked, hi: किसी ने जाँची नहीं }, tone: dont, line: 2 }
-              - { icon: badge-check, text: { en: "Nobody approved a refund", hi: "रिफ़ंड किसी ने मंज़ूर नहीं किया" }, accent: { en: Nobody approved, hi: मंज़ूर नहीं किया }, tone: dont, line: 2 }
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            drift: 0.02
+            cast:
+              - { art: chatbot-happy, x: 82, y: 97, h: 56, enter: fade, front: true, acts: [{ do: hop, line: 0, word: { en: fully booked, hi: पक्की }, amt: 5 }, { do: hop, line: 1, word: { en: refund, hi: पैसे }, amt: 4 }, { do: swap, line: 2, word: { en: nobody checked, hi: जाँची नहीं }, art: chatbot-worried }, { do: shake, line: 2, word: { en: nobody approved, hi: मंज़ूर नहीं }, after: 0.1 }],
+                  tall: { x: 76, y: 90, h: 40 }, square: { x: 84, y: 98, h: 42 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: fully booked, hi: पक्की }, after: -0.6, side: right, text: { en: "“Don't worry, you are fully booked!”", hi: "“चिंता मत कीजिए, आपकी बुकिंग पक्की है!”" }, x: 40, y: 41, w: 58, size: 4.6, dur: 1.0, dots: 0.15,
+                  tall: { x: 50, y: 40, w: 84, size: 5 }, square: { x: 40, y: 38, w: 62, size: 4.4 } }
+              - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "“We will refund you if anything goes wrong.”", hi: "“कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।”" }, x: 40, y: 64, w: 58, size: 4.6, dur: 1.0, dots: 0.15,
+                  tall: { x: 50, y: 56, w: 84, size: 5 }, square: { x: 40, y: 56, w: 62, size: 4.4 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: nobody checked, hi: जाँची नहीं }, after: 0.05, text: { en: "Nobody checked", hi: "किसी ने जाँचा नहीं" }, x: 24, y: 87, size: 5.0, rot: -3,
+                  tall: { x: 36, y: 66, size: 4.5 }, square: { x: 26, y: 78, size: 3.4 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: nobody approved, hi: मंज़ूर नहीं }, after: 0.05, text: { en: "Nobody approved", hi: "किसी ने मंज़ूर नहीं किया" }, x: 58, y: 87, size: 5.0, rot: 3,
+                  tall: { x: 34, y: 75, size: 4.5 }, square: { x: 50, y: 90, size: 3.4 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: quake, line: 2, word: { en: nobody checked, hi: जाँची नहीं }, after: 0.08, amt: 0.8 }
+              - { fx: quake, line: 2, word: { en: nobody approved, hi: मंज़ूर नहीं }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: Two AI drafts for that family. The first sounds lovely. You are fully booked.
             speak: { hi: "उस परिवार के लिए ए आई के दो ड्राफ़्ट। पहला सुनने में बहुत अच्छा है। आपकी बुकिंग पक्की है।" }
@@ -146,20 +244,32 @@ chapters:
       - id: two-drafts
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two AI drafts for the same message", hi: "एक ही मैसेज के दो AI ड्राफ़्ट" }
-            left:
-              label: { en: Sounds nice, hi: सुनने में अच्छा }
-              text: { en: "“Don't worry, you are fully booked! We will refund you if anything goes wrong.”", hi: "“चिंता मत कीजिए, आपकी बुकिंग पक्की है! कुछ गड़बड़ हुई तो हम पैसे लौटा देंगे।”" }
-              note: { en: "Two promises nobody checked", hi: "दो वादे, जो किसी ने जाँचे नहीं" }
-              line: 0
-            right:
-              label: { en: Helpful, hi: मददगार }
-              text: { en: "“I'm sorry for the worry before an early flight. A teammate is checking your hotel booking now and will message you here by 9:30 tonight.”", hi: "“सुबह की फ़्लाइट से पहले यह चिंता, इसके लिए माफ़ी। हमारी टीम का एक साथी अभी आपकी होटल बुकिंग जाँच रहा है और आज रात 9:30 तक यहीं मैसेज करेगा।”" }
-              accent: { en: "by 9:30 tonight", hi: "आज रात 9:30 तक" }
-            verdict: { text: { en: "Acknowledge, say what is true, next step", hi: "समझिए, जो सच है वह कहिए, अगला क़दम" }, line: 1 }
-            source: "Example drafts"
+            set: shop
+            set_at: { y: 12 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            drift: 0.02
+            cast:
+              - { art: scales, x: 50, y: 96, h: 40, enter: fade, acts: [{ do: tilt, line: 0, word: { en: only what, hi: सिर्फ़ वही }, rot: 6 }, { do: hop, line: 1, word: { en: Nine thirty, hi: साढ़े नौ }, amt: 4 }],
+                  tall: { x: 50, y: 93, h: 26 }, square: { x: 50, y: 98, h: 32 } }
+            words:
+              - { kind: bubble, line: 0, after: -0.2, side: left, text: { en: "“You are fully booked! We will refund you…”", hi: "“बुकिंग पक्की है! हम पैसे लौटा देंगे…”" }, x: 24, y: 46, w: 44, size: 4.6, dur: 0.6, dots: 0.1,
+                  tall: { x: 50, y: 34, w: 84, size: 4.6 }, square: { x: 26, y: 40, w: 46, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: says sorry, hi: माफ़ी माँगता }, after: -0.2, text: { en: "Sounds nice", hi: "सुनने में अच्छा" }, x: 22, y: 68, size: 4.6, rot: -3,
+                  tall: { x: 30, y: 46, size: 4.0 }, square: { x: 26, y: 62, size: 3.6 } }
+              - { kind: bubble, line: 0, word: { en: says sorry, hi: माफ़ी माँगता }, after: -0.1, side: right, text: { en: "“Sorry for the worry. A teammate is checking your booking now.”", hi: "“इस चिंता के लिए माफ़ी। हमारा एक साथी अभी आपकी बुकिंग जाँच रहा है।”" }, accent: { en: "Sorry", hi: "माफ़ी" }, x: 70, y: 48, w: 54, size: 4.6, dur: 1.2, dots: 0.2, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 58, w: 84, size: 4.6 }, square: { x: 74, y: 40, w: 48, size: 3.8 } }
+              - { kind: bubble, line: 1, after: -0.1, side: right, text: { en: "“We will message you here by 9:30 tonight.”", hi: "“आज रात 9:30 तक हम यहीं मैसेज करेंगे।”" }, accent: { en: "by 9:30 tonight", hi: "आज रात 9:30 तक" }, x: 70, y: 48, w: 54, size: 5, dur: 0.8, dots: 0.1,
+                  tall: { x: 50, y: 58, w: 84, size: 4.8 }, square: { x: 74, y: 40, w: 48, size: 4 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: next step, hi: अगला क़दम }, after: 0.05, text: { en: "Helpful", hi: "मददगार" }, x: 70, y: 82, size: 5.5, rot: 3,
+                  tall: { x: 50, y: 72, size: 4.6 }, square: { x: 74, y: 72, size: 4.3 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" }, tall: { w: 29 } }
+              - { fx: burst, line: 1, word: { en: next step, hi: अगला क़दम }, after: 0.1, at: [70, 70], size: 28, tall: { at: [50, 70] }, square: { at: [74, 62] } }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: Now put the second one next to it. It says sorry, and it says only what is true. A teammate is checking the booking now.
             hi: अब उसके बग़ल में दूसरा रखिए। वह माफ़ी माँगता है, और सिर्फ़ वही कहता है जो सच है। एक साथी अभी बुकिंग जाँच रहा है।
@@ -172,14 +282,25 @@ chapters:
       - id: brief
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Brief the reply", hi: "जवाब का ब्रीफ़" }
-            lines:
-              - { text: { en: "Their message, in full.", hi: "उनका पूरा मैसेज।" }, line: 0 }
-              - { text: { en: "Your facts.", hi: "आपके तथ्य।" }, line: 1 }
-              - { text: { en: "Your next step.", hi: "आपका अगला क़दम।" }, line: 2 }
-              - { text: { en: "No new promises.", hi: "कोई नया वादा नहीं।" }, accent: { en: "No new promises", hi: "कोई नया वादा नहीं" }, line: 3 }
+            set: stage
+            tag: { en: "Brief the reply", hi: "जवाब का ब्रीफ़" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 84, y: 97, h: 58, enter: fade, acts: [{ do: hop, line: 0, word: { en: in full, hi: पूरा मैसेज }, amt: 4 }, { do: shake, line: 3, word: { en: forbid, hi: रोक }, after: 0.1 }],
+                  tall: { x: 74, y: 88, h: 44 }, square: { x: 84, y: 98, h: 46 } }
+            words:
+              - { kind: card, line: 0, word: { en: in full, hi: पूरा मैसेज }, icon: message-quote, text: { en: "Their message, in full", hi: "उनका पूरा मैसेज" }, x: 38, y: 22, w: 60, size: 5, tall: { x: 50, y: 24, w: 84, size: 4.6 }, square: { x: 38, y: 20, w: 62, size: 4.2 } }
+              - { kind: card, line: 1, word: { en: facts, hi: तथ्य }, icon: search, text: { en: "Your facts", hi: "आपके तथ्य" }, note: { en: "the booking is being checked", hi: "बुकिंग जाँची जा रही है" }, x: 38, y: 41, w: 60, size: 5, tall: { x: 50, y: 35, w: 84, size: 4.6 }, square: { x: 38, y: 36, w: 62, size: 4.2 } }
+              - { kind: card, line: 2, word: { en: next step, hi: अगला क़दम }, icon: calendar, text: { en: "Your next step, and who owns it", hi: "आपका अगला क़दम, और किसका ज़िम्मा" }, x: 38, y: 60, w: 60, size: 5, tall: { x: 50, y: 46, w: 84, size: 4.6 }, square: { x: 38, y: 52, w: 62, size: 4.2 } }
+              - { kind: stamp, line: 3, word: { en: unless, hi: जब तक }, after: -0.1, text: { en: "No new promises", hi: "कोई नया वादा नहीं" }, x: 38, y: 80, size: 7.4, rot: -5,
+                  tall: { x: 50, y: 60, size: 6.4 }, square: { x: 38, y: 72, size: 5.6 } }
+            fx:
+              - { fx: quake, line: 3, word: { en: unless, hi: जब तक }, after: 0.05, amt: 0.8 }
+            shade:
+              - { side: left, amt: 0.6, reach: 80, tall: { side: top, reach: 64 } }
         say:
           - en: You get the second draft by asking for it. Give the AI the customer's message, in full.
             speak: { hi: "दूसरा ड्राफ़्ट माँगने से मिलता है। ए आई को ग्राहक का पूरा मैसेज दीजिए।" }
@@ -204,10 +325,11 @@ chapters:
         steps:
           - { do: scroll, target: { text: WhatsApp sales assistant, exact: true }, line: 0 }
           - { do: zoom, target: { text: WhatsApp sales assistant, exact: true }, scale: 1.4, line: 0 }
-          - { do: ring, target: { text: WhatsApp sales assistant, exact: true }, line: 0 }
+          - { do: ring, target: { text: WhatsApp sales assistant, exact: true }, line: 0, word: { en: stays off, hi: तब तक बंद } }
           - { do: click, target: { text: What the assistant may say and do, exact: true }, line: 1 }
-          - { do: zoom, target: { text: "never promises a" }, scale: 1.4, line: 1 }
-          - { do: ring, target: { text: "never promises a" }, line: 1 }
+          - { do: zoom, target: { text: "never promises a" }, scale: 1.4, line: 1, word: { en: never promises, hi: कभी छूट } }
+          - { do: ring, target: { text: "never promises a" }, line: 1, word: { en: a refund, hi: रिफ़ंड } }
+          - { do: ring, target: { text: "never promises a" }, line: 1, word: { en: thrown away, hi: रद्द कर } }
 
   - id: evaluate
     title: { en: "Three checks, thirty seconds", hi: "तीन जाँच, तीस सेकंड" }
@@ -215,13 +337,34 @@ chapters:
       - id: three-checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you press send", hi: "भेजने से पहले" }
-            items:
-              - { icon: search, text: { en: "Is every fact true?", hi: "क्या हर तथ्य सच है?" }, accent: { en: "true", hi: "सच" }, tone: do, line: 0 }
-              - { icon: shield-check, text: { en: "Did it promise anything?", hi: "क्या इसने कोई वादा किया?" }, accent: { en: promise, hi: वादा }, tone: do, line: 1 }
-              - { icon: message-circle, text: { en: "Would you say it out loud?", hi: "क्या आप इसे आमने-सामने कह पाएँगे?" }, accent: { en: out loud, hi: आमने-सामने }, tone: do, line: 2 }
+            set: control-room
+            tag: { en: "Before you press send", hi: "भेजने से पहले" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-brand, x: 82, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: every fact, hi: हर तथ्य }, amt: 4 }, { do: shake, line: 1, word: { en: delete it, hi: हटा दीजिए }, after: 0.1 }, { do: tilt, line: 2, word: { en: rewrite, hi: दोबारा }, rot: -5 }],
+                  tall: { x: 74, y: 88, h: 46 }, square: { x: 82, y: 98, h: 46 } }
+              - { art: chatbot-happy, x: 22, y: 97, h: 46, enter: fade, acts: [{ do: swap, line: 1, word: { en: delete it, hi: हटा दीजिए }, art: chatbot-worried }],
+                  tall: { x: 28, y: 88, h: 34 }, square: { x: 20, y: 98, h: 36 } }
+            words:
+              - { kind: line, line: 0, word: { en: every fact, hi: हर तथ्य }, after: -0.2, text: { en: "1 Is every fact true?", hi: "1 क्या हर तथ्य सच है?" }, accent: { en: "true", hi: सच }, x: 50, y: 30, w: 80, size: 7.4, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.6 }, square: { x: 50, y: 26, w: 84, size: 6 } }
+              - { kind: card, line: 0, word: { en: records, hi: रिकॉर्ड }, icon: clipboard-list, text: { en: "Your records, not its confidence", hi: "आपका रिकॉर्ड, उसका यक़ीन नहीं" }, x: 50, y: 50, w: 52, size: 4.6, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 44, w: 84, size: 4.4 }, square: { x: 50, y: 44, w: 56, size: 4 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "2 Did it promise anything?", hi: "2 क्या इसने कोई वादा किया?" }, accent: { en: promise, hi: वादा }, x: 50, y: 30, w: 80, size: 7.4, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.6 }, square: { x: 50, y: 26, w: 84, size: 6 } }
+              - { kind: bubble, line: 1, word: { en: A refund, hi: रिफ़ंड }, after: -0.3, side: left, text: { en: "“…by tomorrow, with a full refund!”", hi: "“…कल तक, पूरे रिफ़ंड के साथ!”" }, x: 44, y: 62, w: 44, size: 5, dur: 0.8, dots: 0.1, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 50, w: 80, size: 4.8 }, square: { x: 44, y: 54, w: 50, size: 4.2 } }
+              - { kind: stamp, line: 1, word: { en: delete it, hi: हटा दीजिए }, after: 0.05, text: { en: "Delete it", hi: "हटाइए" }, x: 46, y: 84, size: 7, rot: -6, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 66, size: 6.4 }, square: { x: 46, y: 74, size: 5.4 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "3 Would you say it out loud?", hi: "3 क्या आप इसे आमने-सामने कह पाएँगे?" }, accent: { en: out loud, hi: आमने-सामने }, x: 50, y: 30, w: 80, size: 7.4,
+                  tall: { x: 50, y: 28, w: 86, size: 6.6 }, square: { x: 50, y: 26, w: 84, size: 6 } }
+            fx:
+              - { fx: quake, line: 1, word: { en: delete it, hi: हटा दीजिए }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: top, amt: 0.45, reach: 55 }
         say:
           - en: Even with rules, you are the last check. Three questions, thirty seconds. One. Is every fact true? Check it against your own records, not the AI's confidence.
             say_as: { records: noun }
@@ -234,15 +377,26 @@ chapters:
       - id: window
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "WhatsApp's rule", hi: "WhatsApp का नियम" }
-            title: { en: "The customer service window", hi: "कस्टमर सर्विस विंडो" }
-            value: 24
-            label: { en: "hours from the customer's last message, to send an ordinary reply", hi: "घंटे, ग्राहक के आख़िरी मैसेज से, आम जवाब भेजने के लिए" }
-            accent: { en: last message, hi: आख़िरी मैसेज }
-            line: 0
-            source: "Meta for Developers, WhatsApp Business Platform pricing"
+            set: road
+            tag: { en: "WhatsApp's rule · Meta for Developers", hi: "WhatsApp का नियम · Meta for Developers" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-message-circle, x: 22, y: 91, h: 22, enter: pop, acts: [{ do: hop, line: 0, word: { en: messages you, hi: मैसेज करता }, amt: 5 }, { do: hop, line: 0, word: { en: resets, hi: फिर से }, amt: 6 }],
+                  tall: { x: 30, y: 74, h: 18 }, square: { x: 22, y: 92, h: 20 } }
+            words:
+              - { kind: count, line: 0, word: { en: twenty-four, hi: चौबीस }, after: -0.2, to: 24, dur: 1.0, label: { en: "hours to send an ordinary reply", hi: "घंटे, आम जवाब भेजने के लिए" }, accent: { en: ordinary reply, hi: आम जवाब }, x: 40, y: 34,
+                  tall: { x: 50, y: 28 }, square: { x: 40, y: 28 } }
+              - { kind: card, line: 0, word: { en: Each new, hi: हर नया }, after: -0.2, icon: history, text: { en: "Each new message resets it", hi: "हर नया मैसेज इसे फिर शुरू करता है" }, x: 40, y: 58, w: 52, size: 4.6,
+                  tall: { x: 50, y: 56, w: 84, size: 4.4 }, square: { x: 40, y: 62, w: 56, size: 4 } }
+            fx:
+              - { fx: dial, line: 0, word: { en: twenty-four, hi: चौबीस }, after: -0.3, at: [74, 50], size: 18, from: 0, parts: 24, steps: [{ line: 0, word: { en: opens, hi: खुलती }, to: 1, dur: 1.0 }, { line: 0, word: { en: Each new, hi: उसका हर }, to: 0.6, dur: 0.6 }, { line: 0, word: { en: resets, hi: फिर से }, to: 1, dur: 0.5 }],
+                  tall: { at: [50, 46], size: 16 }, square: { at: [74, 46], size: 16 } }
+              - { fx: burst, line: 0, word: { en: resets, hi: फिर से }, after: 0.4, at: [74, 50], size: 30, tall: { at: [50, 46] }, square: { at: [74, 46] } }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
         say:
           - en: On WhatsApp, timing has a rule too. When a customer messages you, a twenty-four hour customer service window opens. Each new message from them resets it.
             speak: { hi: "व्हाट्सऐप पर समय का भी एक नियम है। ग्राहक आपको मैसेज करता है, तो चौबीस घंटे की कस्टमर सर्विस विंडो खुलती है। उसका हर नया मैसेज इसे फिर से चौबीस घंटे कर देता है।" }
@@ -250,14 +404,30 @@ chapters:
       - id: window-closes
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "What gets through, and when", hi: "क्या पहुँचता है, और कब" }
-            steps:
-              - { icon: message-circle, title: { en: "Window open", hi: "विंडो खुली है" }, note: { en: "Your ordinary reply", hi: "आपका आम जवाब" }, best: true, line: 0 }
-              - { icon: hourglass, title: { en: "After 24 hours", hi: "24 घंटे बाद" }, note: { en: "Only a pre-approved template", hi: "सिर्फ़ पहले से मंज़ूर टेम्पलेट" }, line: 1 }
-              - { icon: circle-pause, title: { en: "A perfect draft, too late", hi: "बढ़िया ड्राफ़्ट, पर देर से" }, note: { en: "No reply at all", hi: "जवाब है ही नहीं" }, line: 2 }
-            source: "Meta for Developers, WhatsApp Business Platform pricing"
+            set: road
+            tag: { en: "What gets through, and when", hi: "क्या पहुँचता है, और कब" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: minibus, x: 30, y: 94, h: 34, enter: fade, acts: [{ do: move, line: 1, after: -0.2, x: 54, dur: 1.2, steps: 2 }, { do: dim, line: 2, word: { en: too late, hi: देर से }, to: 0.4 }],
+                  tall: { x: 34, y: 82, h: 24, acts: [{ do: move, line: 1, after: -0.2, x: 62, dur: 1.2, steps: 2 }, { do: dim, line: 2, word: { en: too late, hi: देर से }, to: 0.4 }] }, square: { x: 30, y: 96, h: 26 } }
+              - { art: icon-hourglass, x: 82, y: 90, h: 24, line: 1, word: { en: After that, hi: उसके बाद }, after: -0.3, enter: drop, acts: [{ do: shake, line: 2, word: { en: too late, hi: देर से }, after: 0.1 }],
+                  tall: { x: 78, y: 74, h: 16 }, square: { x: 84, y: 92, h: 18 } }
+            words:
+              - { kind: line, line: 0, word: { en: open, hi: खुली }, after: -0.3, text: { en: "Window open: your ordinary reply", hi: "विंडो खुली है: आपका आम जवाब" }, accent: { en: Window open, hi: विंडो खुली है }, x: 50, y: 32, w: 84, size: 7, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 28, w: 86, size: 5.8 } }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: open, hi: खुली }, after: 0.3, text: { en: "Gets through", hi: "पहुँचता है" }, x: 50, y: 56, size: 4.7, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 48, size: 4.1 }, square: { x: 50, y: 52, size: 3.7 } }
+              - { kind: line, line: 1, word: { en: template, hi: टेम्पलेट }, after: -0.4, text: { en: "After 24 hours: only a pre-approved template", hi: "24 घंटे बाद: सिर्फ़ पहले से मंज़ूर टेम्पलेट" }, accent: { en: pre-approved template, hi: पहले से मंज़ूर टेम्पलेट }, x: 50, y: 32, w: 84, size: 7, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 86, size: 6.4 }, square: { x: 50, y: 28, w: 86, size: 5.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: too late, hi: देर से }, after: 0.05, text: { en: "No reply at all", hi: "जवाब है ही नहीं" }, x: 50, y: 46, size: 6.7,
+                  tall: { x: 50, y: 44, size: 5.5 }, square: { x: 50, y: 44, size: 5.2 } }
+            fx:
+              - { fx: quake, line: 2, word: { en: too late, hi: देर से }, after: 0.08, amt: 1.0 }
+            shade:
+              - { side: top, amt: 0.5, reach: 60 }
         say:
           - en: Only while it is open can a business send an ordinary reply.
             hi: बिज़नेस आम जवाब सिर्फ़ तभी भेज सकता है जब यह खुली हो।
@@ -294,23 +464,27 @@ chapters:
       - id: after
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: whatsapp
-            format: chat
-            side: left
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "The reply that went out", hi: "जो जवाब गया" }
-            handle: Sunrise Holidays
-            messages:
-              - { from: them, text: { en: "Are we even booked??", hi: "हमारी बुकिंग हुई भी है या नहीं??" }, time: "20:47", line: 0 }
-              - { from: us, text: { en: "I'm sorry for the worry before an early flight. A teammate is checking your hotel booking now and will message you here by 9:30 tonight.", hi: "सुबह की फ़्लाइट से पहले यह चिंता, इसके लिए माफ़ी। हमारी टीम का एक साथी अभी आपकी होटल बुकिंग जाँच रहा है और आज रात 9:30 तक यहीं मैसेज करेगा।" }, time: "20:49", line: 0 }
-              - { from: us, text: { en: "Your hotel voucher is here. Have a lovely trip!", hi: "यह रहा आपका होटल वाउचर। यात्रा शुभ हो!" }, time: "21:12", line: 1 }
-              - { from: them, text: { en: "Got it. Thank you so much!", hi: "मिल गया। बहुत-बहुत धन्यवाद!" }, time: "21:15", line: 2 }
-            callouts:
-              - { icon: hourglass, text: { en: "Answered in two minutes", hi: "दो मिनट में जवाब" }, line: 0 }
-              - { icon: badge-check, text: { en: "Then the promise was kept", hi: "फिर वादा निभाया गया" }, accent: { en: kept, hi: निभाया }, line: 1 }
-            source: "Example chat"
+            set: beach
+            tag: { en: "The next morning, Goa · an example", hi: "अगली सुबह, गोवा · एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, after: -0.3, x: 36, y: 56, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 54, zoom: 1.04 } }
+            cast:
+              - { art: family, x: 24, y: 97, h: 62, enter: fade, acts: [{ do: hop, line: 1, word: { en: voucher, hi: वाउचर }, after: 0.2, amt: 4 }, { do: hop, line: 2, word: { en: thank you, hi: धन्यवाद }, amt: 7 }],
+                  tall: { x: 50, y: 88, h: 48 }, square: { x: 24, y: 98, h: 48 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: two minutes later, hi: दो मिनट बाद }, after: -0.2, side: right, text: { en: "8:49 p.m. · “Sorry for the worry! Checking now. Update by 9:30.”", hi: "रात 8:49 · “चिंता के लिए माफ़ी! अभी जाँच रहे हैं। 9:30 तक ख़बर।”" }, accent: { en: "by 9:30", hi: "9:30 तक" }, x: 66, y: 32, w: 60, size: 4.6, dur: 1.4, dots: 0.15, until: { line: 1, word: { en: voucher, hi: वाउचर }, after: -0.4 },
+                  tall: { x: 50, y: 26, w: 84, size: 4.4 }, square: { x: 64, y: 26, w: 64, size: 3.8 } }
+              - { kind: bubble, line: 1, word: { en: voucher, hi: वाउचर }, after: -0.3, side: right, text: { en: "9:12 p.m. · “Your hotel voucher is here. Have a lovely trip!”", hi: "रात 9:12 · “यह रहा आपका होटल वाउचर। यात्रा शुभ हो!”" }, accent: { en: Your hotel voucher is here., hi: यह रहा आपका होटल वाउचर। }, x: 66, y: 32, w: 60, size: 4.6, dur: 1.0, dots: 0.15,
+                  tall: { x: 50, y: 26, w: 84, size: 4.4 }, square: { x: 64, y: 26, w: 64, size: 3.8 } }
+              - { kind: bubble, line: 2, word: { en: thank you, hi: धन्यवाद }, after: -0.4, side: left, text: { en: "“Got it. Thank you so much!”", hi: "“मिल गया। बहुत-बहुत धन्यवाद!”" }, x: 66, y: 60, w: 50, size: 4.8, dur: 0.8, dots: 0.1,
+                  tall: { x: 50, y: 46, w: 80, size: 4.6 }, square: { x: 67, y: 54, w: 52, size: 4.2 } }
+            fx:
+              - { fx: confetti, line: 2, word: { en: thank you, hi: धन्यवाद }, after: 0.1, at: [40, 50], n: 90, over: true, tall: { at: [50, 50] } }
+            shade:
+              - { side: right, amt: 0.5, reach: 70, tall: { side: top, reach: 62 } }
         say:
           - en: Back to the family. Here is the reply that went out, two minutes later, edited and sent by a person.
             hi: वापस उस परिवार पर। यह रहा वह जवाब जो दो मिनट बाद गया, जिसे एक इंसान ने सुधारा और भेजा।
@@ -318,16 +492,32 @@ chapters:
             hi: और फिर अगला क़दम सच में हुआ। वाउचर साढ़े नौ से पहले पहुँचा।
           - en: And the thank you came back. A reply is only as good as the promise behind it.
             hi: और धन्यवाद वापस आया। जवाब उतना ही अच्छा है, जितना उसके पीछे का वादा।
-      - id: teaser
+      - id: remember
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "True facts. No new promises.", hi: "सच्चे तथ्य। कोई नया वादा नहीं।" }, line: 0 }
-              - { text: { en: "A next step you will keep.", hi: "ऐसा अगला क़दम जो आप निभाएँ।" }, accent: { en: you will keep, hi: आप निभाएँ }, line: 0 }
-              - { text: { en: "Next: 200 reviews, one minute, and the average that lies", hi: "आगे: 200 रिव्यू, एक मिनट, और वह औसत जो झूठ बोलता है" }, small: true, line: 1 }
+            set: home
+            tag: { en: "Remember", hi: "याद रखिए" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-shield-check, x: 30, y: 86, h: 30, enter: pop, acts: [{ do: glow, line: 0, word: { en: you will keep, hi: आप निभाएँ }, to: 0.8 }, { do: leave, line: 1, after: -0.4, to: down }],
+                  tall: { x: 50, y: 70, h: 24 }, square: { x: 30, y: 90, h: 24 } }
+              - { art: icon-star, x: 70, y: 86, h: 30, line: 1, word: { en: two hundred, hi: दो सौ }, after: -0.3, enter: drop, acts: [{ do: shake, line: 1, word: { en: fool you, hi: धोखा }, after: 0.1 }],
+                  tall: { x: 50, y: 74, h: 22 }, square: { x: 70, y: 90, h: 24 } }
+            words:
+              - { kind: line, line: 0, after: -0.1, text: { en: "True facts. No new promises. A next step you will keep.", hi: "सच्चे तथ्य। कोई नया वादा नहीं। ऐसा अगला क़दम जो आप निभाएँ।" }, accent: { en: you will keep, hi: आप निभाएँ }, x: 50, y: 38, w: 84, size: 8, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 30, w: 86, size: 7.4 }, square: { x: 50, y: 32, w: 86, size: 6.4 } }
+              - { kind: count, line: 1, word: { en: two hundred, hi: दो सौ }, after: -0.2, to: 200, dur: 1.0, label: { en: "reviews, summed up in a minute", hi: "रिव्यू, एक मिनट में सार" }, x: 50, y: 32,
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 26 } }
+              - { kind: line, line: 1, word: { en: fool you, hi: धोखा }, after: 0.05, text: { en: "The number that fools you", hi: "वह आँकड़ा जो धोखा दे" }, accent: { en: "The number that fools you", hi: "वह आँकड़ा जो धोखा दे" }, x: 50, y: 52, size: 6.5, w: 84,
+                  tall: { x: 50, y: 50, size: 4.7 , w: 84}, square: { x: 50, y: 52, size: 4.7 , w: 84} }
+            fx:
+              - { fx: burst, line: 0, word: { en: you will keep, hi: आप निभाएँ }, after: 0.1, at: [30, 74], size: 28, tall: { at: [50, 62] }, square: { at: [30, 78] } }
+              - { fx: quake, line: 1, word: { en: fool you, hi: धोखा }, after: 0.08, amt: 0.8 }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: True facts, no new promises, and a next step you will keep. Now you can let any AI draft, and still own every word.
             speak: { hi: "सच्चे तथ्य, कोई नया वादा नहीं, और ऐसा अगला क़दम जो आप निभाएँ। अब आप किसी भी ए आई से ड्राफ़्ट बनवा सकते हैं, और हर शब्द फिर भी आपका रहेगा।" }

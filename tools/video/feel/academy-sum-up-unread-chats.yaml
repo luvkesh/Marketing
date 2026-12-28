@@ -1,0 +1,56 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "urgent, a puzzle to solve"
+open:
+  - ["busy, a full inbox", "worried, someone stranded", "urgent, a countdown"]
+hook:
+  - ["upbeat, it went out", "a busy Monday"]
+  - ["easy, most are fine", "a small frown", "knowing, a wry smile"]
+airport:
+  - ["alarmed, a family stuck", "grave, it all depends on this"]
+summary-trap:
+  - ["relieved, an easy way", "ominous, a trap"]
+  - ["a fake calm report", "breezy, nothing to see"]
+  - "too light, glossing over"
+  - ["slow, listen", "outraged, how could it"]
+paragraph-vs-list:
+  - "firm, not like this"
+  - "clear, the better way"
+order:
+  - ["urgent, an emergency room", "serious, a person only", "listing, grave"]
+  - "brisk, the clock ticks"
+  - "practical, a sale waiting"
+  - "relaxed, a small smile"
+inbox-page:
+  - ["clear and helpful", "clear, all in one place"]
+  - ["clear", "clear and helpful"]
+  - ["helpful, a small lift", "firm, a rule not a guess"]
+rule-misses:
+  - ["admiring, tireless", "quick, caught", "quick, caught again"]
+  - ["slow, read closely", "quiet", "worried", "soft, two children", "shocked, nothing caught"]
+  - ["plain", "wise, the turn", "firm, you are the last check"]
+vague:
+  - ["a shrug, letting go", "firm, keep this one"]
+directed:
+  - ["confident, a better way", "clear, building piece by piece"]
+  - ["firm, a rule", "calm", "firm, a line to keep"]
+community-ai:
+  - ["pleased, it is built in", "clear and helpful"]
+  - ["clear", "reassuring, kept away", "reassuring, it cannot"]
+  - ["clear", "careful, we only look"]
+sorted:
+  - ["inviting, look", "relieved, caught it", "calm, when in doubt"]
+  - "kind, no promise"
+  - "helpful, short"
+  - "dry, none at all"
+never-sends:
+  - ["serious, a promise", "firm, never", "warm, you send it"]
+checks:
+  - ["brisk, a morning routine", "counting", "firm, read it all"]
+  - ["counting", "careful, look closer", "surprised, both at once"]
+  - ["counting", "wise, counted not typed"]
+needs-person:
+  - ["clear and helpful", "practical, start here"]
+  - ["steady", "clear", "satisfied, nothing waiting"]
+remember:
+  - ["firm, short", "firm, never", "proud, you can"]
+  - ["bright, what comes next", "teasing, a story coming"]

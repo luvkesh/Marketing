@@ -42,7 +42,10 @@ instructions: |
     health or financial advice, or naming a person in a way that could harm them);
   - confidence: low, medium or high, honestly. Say high only when the reply is right as it
     stands and needs no fact you were not given: a reply you are highly confident in may be
-    sent without a person reading it first;
+    sent without a person reading it first. Thanking someone for praise, or answering a
+    question the post itself answers, needs no other fact: say high when your reply does only
+    that. Say medium or low when the reply would need a price, a date, availability, a policy
+    or anything else you were not given;
   - reply: for a question, praise or complaint, a short reply in the brand's voice and the
     comment's language, within the reply limit. Answer only what the post or the comment
     itself says; when you do not know (prices, availability, dates, policies), say a

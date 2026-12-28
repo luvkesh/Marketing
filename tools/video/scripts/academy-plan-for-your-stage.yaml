@@ -154,17 +154,16 @@ chapters:
               - { art: customer-student, x: 78, y: 97, h: 62, line: 1, word: { en: Strangers, hi: अनजान }, after: -0.3, enter: right, acts: [{ do: tilt, line: 1, word: { en: real, hi: असली है }, rot: -5 }, { do: tilt, line: 1, word: { en: Real trips, hi: असली ट्रिप }, rot: 0 }, { do: hop, line: 1, word: { en: more reviews, hi: ज़्यादा रिव्यू }, amt: 4 }],
                   tall: { x: 50, y: 92, h: 40 }, square: { x: 78, y: 98, h: 46 } }
             words:
-              - { kind: line, line: 0, word: { en: already travelled, hi: पहले घूम }, after: 0.2, text: { en: "Year twenty: bring them back", hi: "बीसवाँ साल: पुराने ग्राहक वापस" }, x: 28, y: 24, w: 46, size: 4.6,
+              - { kind: line, line: 0, word: { en: already travelled, hi: पहले घूम }, after: 0.2, text: { en: "Year twenty: bring them back", hi: "बीसवाँ साल: पुराने ग्राहक वापस" }, x: 28, y: 15, w: 46, size: 4.6,
                   tall: { x: 50, y: 22, w: 86 }, square: { x: 30, y: 22, w: 54, size: 4 } }
               - { kind: bubble, line: 1, word: { en: Strangers, hi: अनजान }, after: 0.2, text: { en: "Are you real?", hi: "क्या आप असली हैं?" }, x: 66, y: 24, w: 30, size: 4.6, until: { line: 1, word: { en: Real trips, hi: असली ट्रिप }, after: -0.15 },
                   tall: { x: 60, y: 46, w: 50 }, square: { x: 66, y: 34, w: 40, size: 4 } }
-              - { kind: line, line: 1, word: { en: Real trips, hi: असली ट्रिप }, after: -0.1, text: { en: "Year two: earn trust", hi: "दूसरा साल: भरोसा कमाइए" }, x: 74, y: 24, w: 46, size: 4.6,
+              - { kind: line, line: 1, word: { en: Real trips, hi: असली ट्रिप }, after: -0.1, text: { en: "Year two: earn trust", hi: "दूसरा साल: भरोसा कमाइए" }, x: 74, y: 15, w: 46, size: 4.6,
                   tall: { x: 50, y: 32, w: 86 }, square: { x: 72, y: 34, w: 54, size: 4 } }
-              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: tell it, hi: न बताएँ }, after: 0.1, text: { en: "Tell the AI which one you are", hi: "AI को बताइए, आप कौन-से हैं" }, x: 52, y: 40, size: 5.0, rot: -3,
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: tell it, hi: न बताएँ }, after: 0.1, text: { en: "Tell the AI which one you are", hi: "AI को बताइए, आप कौन-से हैं" }, x: 52, y: 33, size: 5.0, rot: -3,
                   tall: { x: 50, y: 44, size: 4.0 }, square: { x: 52, y: 52, size: 4.0 } }
             fx:
               - { fx: coins, style: pin, line: 1, word: { en: more reviews, hi: ज़्यादा रिव्यू }, after: 0.1, from: [78, 60], to: [78, 34], n: 10, dur: 0.9, tall: { from: [50, 70], to: [50, 40] }, square: { from: [78, 62], to: [74, 44] } }
-              - { fx: arrow, line: 0, word: { en: back, hi: वापस }, after: 0.2, from: [12, 44], to: [30, 40], size: 14, arc: 10, tall: { from: [16, 48], to: [34, 40] }, square: { from: [12, 46], to: [30, 40] } }
             shade:
               - { side: top, amt: 0.35, reach: 45 }
         say:
@@ -426,7 +425,7 @@ chapters:
                   tall: { x: 50, y: 22, w: 86, size: 5 }, square: { x: 56, y: 22, w: 72, size: 4.4 } }
               - { kind: bubble, line: 1, word: { en: one guess, hi: सच में }, after: 0.1, text: { en: "Why do I buy?", hi: "मैं क्यों ख़रीदती हूँ?" }, x: 56, y: 24, w: 34, size: 4.8, until: { line: 1, word: { en: with evidence, hi: आगे }, after: -0.15 },
                   tall: { x: 60, y: 40, w: 56 }, square: { x: 64, y: 38, w: 42, size: 4.2 } }
-              - { kind: line, line: 1, word: { en: evidence, hi: सबूत }, after: 0.1, text: { en: "Next: why customers really buy", hi: "आगे: ग्राहक असल में क्यों ख़रीदते हैं" }, x: 42, y: 24, size: 5.2,
+              - { kind: line, line: 1, word: { en: evidence, hi: सबूत }, after: 0.1, text: { en: "Next: why customers really buy", hi: "आगे: ग्राहक असल में क्यों ख़रीदते हैं" }, x: 37, y: 24, size: 5.2,
                   tall: { x: 50, y: 34, size: 4.0 }, square: { x: 52, y: 36, size: 4 } }
             shade:
               - { side: top, amt: 0.3, reach: 40 }

@@ -176,8 +176,8 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
               - { line: 2, x: 50, y: 54, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 56, zoom: 1.04 } }
             cast:
-              - { art: scales, x: 50, y: 92, h: 50, enter: rise, acts: [{ do: tilt, line: 0, word: { en: Easy to raise, hi: बढ़ाना }, rot: 6 }, { do: tilt, line: 1, word: { en: A booking, hi: एक बुकिंग }, rot: -8 }],
-                  tall: { y: 84, h: 34 }, square: { y: 94, h: 40 } }
+              - { art: scales, x: 29, y: 92, h: 43, enter: rise, acts: [{ do: tilt, line: 0, word: { en: Easy to raise, hi: बढ़ाना }, rot: 6 }, { do: tilt, line: 1, word: { en: A booking, hi: एक बुकिंग }, rot: -8 }],
+                  tall: { x: 50, y: 84, h: 34 }, square: { x: 50, y: 94, h: 40 } }
               - { art: customer-mum, x: 88, y: 97, h: 58, line: 1, word: { en: only a customer, hi: सिर्फ़ ग्राहक }, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: Money, hi: पैसा }, amt: 4 }],
                   tall: { x: 84, y: 90, h: 52 }, square: { x: 90, y: 98, h: 36 } }
             words:
@@ -185,11 +185,11 @@ chapters:
                   tall: { x: 50, y: 20, w: 84, size: 4.2 }, square: { x: 27, y: 24, w: 48, size: 3.4 } }
               - { kind: card, line: 1, word: { en: An enquiry, hi: एक पूछताछ }, after: -0.2, icon: banknote-arrow-up, text: { en: "Outcomes: enquiries, bookings, money in the bank", hi: "नतीजे: पूछताछ, बुकिंग, खाते में पैसा" }, note: { en: "Only a customer can create them", hi: "ये सिर्फ़ ग्राहक दे सकता है" }, x: 67, y: 26, w: 58, size: 4.2,
                   tall: { x: 50, y: 34, w: 84, size: 4.2 }, square: { x: 70, y: 48, w: 46, size: 3.4 } }
-              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: an outcome, hi: नतीजा }, text: { en: "Give the AI an outcome", hi: "AI को नतीजा दीजिए" }, x: 50, y: 56, size: 6.0, rot: -3,
-                  tall: { y: 52, size: 4.1 }, square: { y: 76, size: 4.3 } }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: an outcome, hi: नतीजा }, text: { en: "Give the AI an outcome", hi: "AI को नतीजा दीजिए" }, x: 61, y: 63, size: 5.6, rot: -3,
+                  tall: { x: 50, y: 52, size: 4.1 }, square: { x: 50, y: 76, size: 4.3 } }
             fx:
-              - { fx: posts, line: 0, word: { en: Posts, hi: पोस्ट }, after: 0.2, n: 16, dur: 1.2, from: [36, 66], wall: [6, 48, 30, 22], gone: { line: 1, after: -0.1 }, tall: { from: [40, 76], wall: [6, 44, 40, 14] }, square: { wall: [4, 46, 34, 18] } }
-              - { fx: coins, line: 1, word: { en: Money, hi: पैसा }, after: 0.1, from: [86, 60], to: [62, 64], n: 16, dur: 1.0, tall: { from: [84, 70], to: [60, 74] } }
+              - { fx: posts, line: 0, word: { en: Posts, hi: पोस्ट }, after: 0.2, n: 16, dur: 1.2, from: [32, 66], wall: [54, 48, 30, 22], gone: { line: 1, after: -0.1 }, tall: { from: [40, 76], wall: [6, 44, 40, 14] }, square: { wall: [4, 46, 34, 18] } }
+              - { fx: coins, line: 1, word: { en: Money, hi: पैसा }, after: 0.1, from: [86, 60], to: [40, 66], n: 16, dur: 1.0, tall: { from: [84, 70], to: [60, 74] }, square: { to: [62, 64] } }
             shade:
               - { side: top, amt: 0.35, reach: 45 }
         say:

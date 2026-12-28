@@ -149,6 +149,7 @@ const SECTIONS = [
   ["numbers", "Numbers"],
   ["tables", "Tables"],
   ["drops", "Drops and fixes"],
+  ["paper", "Newspaper"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
   ["studio", "Studio"],
@@ -1410,6 +1411,48 @@ export default function CssLibrary() {
             ))}
           </ul>
           <Code>{`<a className="mos-fix" data-first href="…">\n  <Art name="star" size={56} className="mos-fix-icon" />\n  <span><span className="mos-fix-title">…</span><span className="mos-fix-why">…</span><span className="mos-fix-go">Start here ›</span></span>\n</a>`}</Code>
+        </Section>
+        <Section
+          id="paper"
+          title="Newspaper"
+          intro="The morning page, The Daily Grow: a front page in the serif, a masthead between two rules, stories in columns with a thin rule between them when there is room. Stories are plain columns on one card, never boxes in a box."
+        >
+          <div className="mos-paper">
+            <span className="mos-figure-label">mos-paper · mos-masthead · mos-masthead-name · mos-masthead-line</span>
+            <header className="mos-masthead">
+              <span className="mos-masthead-name">The Daily Grow</span>
+              <span className="mos-masthead-line">
+                <span>Monday 28 December 2026</span>
+                <span>Your business on one page, every morning</span>
+              </span>
+            </header>
+            <span className="mos-figure-label">mos-story · mos-story-lead · mos-story-kicker · mos-story-head · mos-story-body</span>
+            <article className="mos-story mos-story-lead">
+              <span className="mos-story-kicker">Today</span>
+              <h3 className="mos-story-head">Decide the 2 waiting approvals</h3>
+              <p className="mos-story-body">Work waits for a person, and an approval expires if nobody decides.</p>
+            </article>
+            <span className="mos-figure-label">mos-paper-columns (mos-paper-columns-3) · mos-story-list · mos-story-row</span>
+            <div className="mos-paper-columns mos-paper-columns-3">
+              {(["Yesterday", "Money", "Trending"] as const).map((kicker) => (
+                <article key={kicker} className="mos-story">
+                  <span className="mos-story-kicker">{kicker}</span>
+                  <h3 className="mos-story-head">A headline</h3>
+                  <div className="mos-story-list">
+                    <div className="mos-story-row">
+                      <span>A line</span>
+                      <span className="tabular-nums">12</span>
+                    </div>
+                    <div className="mos-story-row">
+                      <span>Another line</span>
+                      <span className="tabular-nums">—</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+          <Code>{`<div className="mos-paper">\n  <header className="mos-masthead"><span className="mos-masthead-name">The Daily Grow</span><span className="mos-masthead-line"><span>…date…</span></span></header>\n  <div className="mos-paper-columns">\n    <article className="mos-story"><span className="mos-story-kicker">…</span><h2 className="mos-story-head">…</h2>…</article>\n  </div>\n</div>`}</Code>
         </Section>
         <Section
           id="flow"

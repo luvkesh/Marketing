@@ -1,5 +1,8 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
 title: "friendly, let's get you connected"
+open:
+  - ["a storyteller, it really happened", "uneasy, a trap"]
+  - ["grave, it went wrong fast", "plain"]
 intro-card:
   - ["warm", "pleased"]
   - "respectful"
@@ -13,6 +16,8 @@ sign-in-card:
   - "easy"
   - ["reassuring", "firm, safe"]
   - ["clear", "asking", "delighted, so quick"]
+check-address:
+  - ["knowing, a callback", "reassuring", "helpful, a good habit"]
 practice-form:
   - ["understanding", "inviting"]
   - ["clear", "picking one"]

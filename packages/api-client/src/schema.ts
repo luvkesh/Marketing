@@ -25641,6 +25641,11 @@ export interface components {
             opens_at: string;
             /** Picks */
             picks: components["schemas"]["GiveawayPickOut"][];
+            /**
+             * Picture Version Id
+             * @description The post's first picture (an asset version), if it has one.
+             */
+            picture_version_id: string | null;
             /** Post Url */
             post_url: string | null;
             /** Prize */
@@ -25724,6 +25729,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Picture Version Id
+             * @description The post's first picture (an asset version), if it has one.
+             */
+            picture_version_id: string | null;
             /** Published At */
             published_at: string | null;
             /** Url */

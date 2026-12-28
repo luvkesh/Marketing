@@ -2,12 +2,15 @@ import { randomUUID } from "node:crypto";
 
 import { Badge, Card, Disclosure, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea, Term } from "@mos/ui";
 import { HashHighlight } from "@/components/hash-highlight";
+import { CircleCheck, Hand, Lightbulb, Send } from "lucide-react";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { ChannelLogo } from "@/components/channel-logo";
+import { channelBrand } from "@/lib/channel-brands";
 import { PageLinks } from "@/components/page-links";
 import { api, data } from "@/lib/api";
 import { count } from "@/lib/numbers";
@@ -226,14 +229,17 @@ export default async function Community({
               <div className="mos-figures">
                 {(
                   [
-                    ["replied", hello.today.replied, "Replied on its own"],
-                    ["suggested", hello.today.suggested, "Suggested to you"],
-                    ["handed_off", hello.today.handed_off, "Left to you"],
-                    ["skipped", hello.today.skipped, "Needed nothing"],
+                    ["replied", hello.today.replied, "Replied on its own", Send],
+                    ["suggested", hello.today.suggested, "Suggested to you", Lightbulb],
+                    ["handed_off", hello.today.handed_off, "Left to you", Hand],
+                    ["skipped", hello.today.skipped, "Needed nothing", CircleCheck],
                   ] as const
-                ).map(([key, n, label]) => (
+                ).map(([key, n, label, Icon]) => (
                   <div key={key} className="mos-figure">
-                    <span className="mos-figure-label">{label}</span>
+                    <span className="mos-figure-label">
+                      <Icon className="mos-figure-icon" aria-hidden="true" />
+                      {label}
+                    </span>
                     <span className="mos-figure-value">{count(n)}</span>
                     <span className="sr-only">
                       {count(n)} {key.replace("_", " ")}
@@ -251,12 +257,15 @@ export default async function Community({
                   <li key={answer.id} className="mos-quiet-row">
                     <span className="mos-avatar" data-hue={(comment.author_name ?? "?").length % 6} aria-hidden="true">
                       {(comment.author_name?.trim()[0] ?? "?").toUpperCase()}
+                      <ChannelLogo channel={answer.channel} tile size={18} className="mos-avatar-badge" />
                     </span>
                     <span className="min-w-0">
                       <span className="mos-quiet-row-head line-clamp-1">
                         {comment.author_name ? `${comment.author_name}: ` : ""}“{comment.text}”
                       </span>
                       <span className="mos-quiet-row-body line-clamp-2">
+                        <b className="font-semibold text-fg">{channelBrand(answer.channel)?.name ?? answer.channel}</b>
+                        {" · "}
                         {answer.answer ? `“${answer.answer}”` : line.text}
                       </span>
                     </span>

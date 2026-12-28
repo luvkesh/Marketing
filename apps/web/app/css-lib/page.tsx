@@ -1671,7 +1671,7 @@ export default function CssLibrary() {
               </a>
             </div>
             <span className="mos-figure-label">
-              mos-lead (data-chosen) · mos-avatar (data-hue 0–5) · mos-lead-name
+              mos-lead (data-chosen) · mos-avatar (data-hue 0–5, mos-avatar-badge for the channel) · mos-lead-name
               · mos-lead-meta · mos-lead-quote · mos-lead-why · mos-lead-foot ·
               mos-tag (data-tone good, warning, demo)
             </span>
@@ -1681,6 +1681,10 @@ export default function CssLibrary() {
                   {"ABCDEF"[h]}
                 </span>
               ))}
+              <span className="mos-avatar" data-hue={2}>
+                K
+                <ChannelLogo channel="instagram" tile size={18} className="mos-avatar-badge" />
+              </span>
               <span className="mos-tag" data-tone="good">
                 Call Tue, 10:30 am
               </span>
@@ -1711,6 +1715,14 @@ export default function CssLibrary() {
               </li>
             </ol>
 
+            <span className="mos-figure-label">mos-figure-icon (a small picture before a big number's label)</span>
+            <div className="mos-figure">
+              <span className="mos-figure-label">
+                <Check className="mos-figure-icon" aria-hidden="true" />
+                Replied on its own
+              </span>
+              <span className="mos-figure-value">12</span>
+            </div>
             <span className="mos-figure-label">mos-script (words to read out loud)</span>
             <blockquote className="mos-script">“I am the person in these photos and this recording.”</blockquote>
             <span className="mos-figure-label">mos-photo-picks · mos-photo-pick · mos-photo-pick-face (lights up when ticked)</span>

@@ -950,6 +950,17 @@
   .mos-avatar[data-hue="5"] {
     background: linear-gradient(150deg, #0e5a61, #178f95);
   }
+  /* The channel's logo tile on a person's initial, for lists that mix channels. */
+  .mos-avatar {
+    position: relative;
+  }
+  .mos-avatar-badge {
+    position: absolute;
+    right: -0.3rem;
+    bottom: -0.3rem;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px var(--mos-surface-raised);
+  }
   /* A small capital tag on a card, such as BUYER or SAMPLE. */
   .mos-tag {
     padding: 0.0625rem 0.4375rem;
@@ -1097,5 +1108,14 @@
     font-size: 1.5rem;
     font-weight: 600;
     letter-spacing: -0.02em;
+  }
+  /* A small picture before a big number's label, so a row of numbers reads at a glance. */
+  .mos-figure-icon {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.375rem;
+    vertical-align: -0.1875rem;
+    color: var(--mos-accent-fill);
   }
 }

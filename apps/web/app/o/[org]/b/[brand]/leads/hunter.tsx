@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { ChannelLogo } from "@/components/channel-logo";
 import { CopyField } from "@/components/copy-field";
 import { clockLabel } from "@/lib/booking";
 import { BUDGETS, PERSON_STAGES, STAGES, TIMINGS, channelLabel, reasonText, stageInfo, type Stage } from "@/lib/lead-hunter";
@@ -227,6 +228,7 @@ function LeadCard({
     <li className="mos-lead" data-chosen={chosen ? "" : undefined} data-stage={lead.stage}>
       <span className="mos-avatar" data-hue={hueOf(lead.id)} aria-hidden="true">
         {(lead.display_name.trim()[0] ?? "?").toUpperCase()}
+        <ChannelLogo channel={lead.channel.replace(/_dm$/, "")} tile size={18} className="mos-avatar-badge" />
       </span>
       <span className="min-w-0">
         {lead.contact_id ? (

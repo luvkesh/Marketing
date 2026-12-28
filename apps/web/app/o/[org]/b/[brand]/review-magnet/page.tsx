@@ -1,4 +1,5 @@
 import { Field, Input, PageHeader, Select } from "@mos/ui";
+import { CircleSlash, Clock, Send } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -112,17 +113,26 @@ export default async function ReviewMagnet({ params }: { params: Promise<{ org: 
           )}
           <div className="mos-figures" aria-label="The last 30 days" data-testid="review-magnet-numbers">
             <div className="mos-figure">
-              <span className="mos-figure-label">Customers asked, last 30 days</span>
+              <span className="mos-figure-label">
+                <Send className="mos-figure-icon" aria-hidden="true" />
+                Customers asked, last 30 days
+              </span>
               <span className="mos-figure-value">{numbers.asked}</span>
               <span className="mos-figure-foot">Each with a one-tap link to your Google reviews</span>
             </div>
             <div className="mos-figure">
-              <span className="mos-figure-label">Waiting to go</span>
+              <span className="mos-figure-label">
+                <Clock className="mos-figure-icon" aria-hidden="true" />
+                Waiting to go
+              </span>
               <span className="mos-figure-value">{numbers.waiting}</span>
               <span className="mos-figure-foot">They go after the wait you chose, outside quiet hours</span>
             </div>
             <div className="mos-figure">
-              <span className="mos-figure-label">Not asked</span>
+              <span className="mos-figure-label">
+                <CircleSlash className="mos-figure-icon" aria-hidden="true" />
+                Not asked
+              </span>
               <span className="mos-figure-value">{numbers.notAsked}</span>
               <span className="mos-figure-foot">No consent, no contact, or asked recently</span>
             </div>

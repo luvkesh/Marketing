@@ -129,9 +129,9 @@ chapters:
                   tall: { x: 72, y: 42, h: 20 }, square: { x: 50, y: 38, h: 22 } }
               - { art: icon-flame, x: 70, y: 46, h: 26, line: 0, word: { en: your own way, hi: अपने ही रास्ते }, after: 0.6, enter: pop, idle: float, acts: [{ do: leave, line: 0, word: { en: health check is for, hi: इसी काम }, after: 0.7 }],
                   tall: { x: 50, y: 52, h: 20 }, square: { x: 74, y: 38, h: 22 } }
-              - { art: minibus, x: 14, y: 90, h: 26, enter: left, acts: [{ do: move, line: 0, word: { en: health check is for, hi: इसी काम }, after: 0.3, x: 70, dur: 1.6, steps: 3 }],
+              - { art: minibus, x: 14, y: 90, h: 26, enter: left, acts: [{ do: move, line: 0, word: { en: health check is for, hi: इसी काम }, after: 0.3, x: 50, dur: 1.6, steps: 3 }],
                   tall: { x: 18, y: 88, h: 14 }, square: { x: 14, y: 92, h: 20 } }
-              - { art: hero-seo, x: 78, y: 97, h: 62, line: 0, word: { en: your own way, hi: अपने ही रास्ते }, after: -0.4, enter: rise, acts: [{ do: hop, line: 0, word: { en: health check is for, hi: इसी काम }, amt: 6 }],
+              - { art: hero-seo, x: 80, y: 97, h: 62, line: 0, word: { en: your own way, hi: अपने ही रास्ते }, after: -0.4, enter: rise, acts: [{ do: hop, line: 0, word: { en: health check is for, hi: इसी काम }, amt: 6 }],
                   tall: { x: 76, y: 87, h: 38 }, square: { x: 76, y: 98, h: 46 } }
             words:
               - { kind: line, line: 0, word: { en: buy their way, hi: पैसे देकर }, text: { en: Nobody buys past you, hi: कोई पैसे देकर आगे नहीं }, x: 50, y: 22, size: 6.4, until: { line: 0, word: { en: your own way, hi: अपने ही रास्ते }, after: -0.2 },
@@ -229,7 +229,7 @@ chapters:
                   tall: { x: 28, y: 20, size: 3.6 }, square: { x: 22, y: 14, size: 2.9 } }
               - { kind: stamp, style: luggage, line: 0, word: { en: how much it matters, hi: कितना ज़रूरी }, after: 0.3, text: { en: "Fix now", hi: "अभी ठीक करें" }, x: 76, y: 18, size: 4.3, rot: 3,
                   tall: { x: 72, y: 20, size: 3.6 }, square: { x: 78, y: 14, size: 2.9 } }
-              - { kind: card, line: 0, word: { en: sitemap, hi: साइटमैप }, icon: scroll-text, text: { en: "Not in the sitemap · Low", hi: "साइटमैप में नहीं · कम" }, x: 27, y: 36, w: 46, size: 4.4,
+              - { kind: card, line: 0, word: { en: sitemap, hi: साइटमैप }, icon: scroll-text, text: { en: "Not in the sitemap · Low", hi: "साइटमैप में नहीं · कम" }, x: 40, y: 34, w: 58, size: 4.4,
                   tall: { x: 28, y: 40, w: 40, size: 3.8 }, square: { x: 20, y: 36, w: 28, size: 3.2 } }
               - { kind: line, line: 1, word: { en: answers an error, hi: एरर देता }, text: { en: Error page · High, hi: एरर पेज · ज़्यादा }, x: 68, y: 30, w: 64, size: 7, until: { line: 1, word: { en: broken link, hi: टूटा हुआ लिंक }, after: -0.1 },
                   tall: { x: 72, y: 30, size: 6.4, w: 50 }, square: { x: 80, y: 24, size: 5.6, w: 36 } }

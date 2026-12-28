@@ -100,7 +100,7 @@ async def _channels(session: AsyncSession, brand_id: UUID) -> list[str]:
 
 
 async def state(session: AsyncSession, brand_id: UUID) -> hello.State:
-    row = await hello.setting(session, brand_id, KIND)
+    row = await hello.setting_of(session, brand_id, KIND)
     return hello.State(
         kind=KIND,
         enabled=row is not None and row.enabled,
@@ -157,7 +157,7 @@ async def consider(
 ) -> CommunityTriage | None:
     """Starts the community manager on the brand's reviews waiting for a reply when First
     Hello is on for reviews, none is already reading and today's runs are not used up."""
-    setting = await hello.setting(session, brand_id, KIND)
+    setting = await hello.setting_of(session, brand_id, KIND)
     if setting is None or not setting.enabled or hello.active_agent(ACTION) is None:
         return None
     mine = (CommunityTriage.brand_id == brand_id) & (CommunityTriage.kind == KIND)
@@ -281,7 +281,7 @@ async def record_answer(
             .with_for_update(of=Review)
         )
     }
-    setting = await hello.setting(session, row.brand_id, KIND)
+    setting = await hello.setting_of(session, row.brand_id, KIND)
     on = setting is not None and setting.enabled
     levels: dict[str, int] = {}
     results: list[dict[str, Any]] = []
@@ -376,6 +376,58 @@ async def record_answer(
     return row
 
 
+# --- reading ---------------------------------------------------------------------------------
+
+
+async def details(
+    session: AsyncSession, answers: list[FirstHelloAnswer]
+) -> dict[UUID, hello.Detail]:
+    """The review's words (with its stars) and how long the reply took, for each answer."""
+    reviews = {
+        r.id: r
+        for r in await session.scalars(
+            select(Review).where(Review.id.in_({a.review_id for a in answers if a.review_id}))
+        )
+    }
+    reply_ids = {a.review_reply_id for a in answers if a.review_reply_id}
+    sent = {
+        r.id: r.verified_at
+        for r in await session.scalars(
+            select(ReviewReply).where(ReviewReply.id.in_(reply_ids), ReviewReply.status == "sent")
+        )
+    }
+    out: dict[UUID, hello.Detail] = {}
+    for answer in answers:
+        review = reviews.get(answer.review_id) if answer.review_id else None
+        if review is None:
+            continue
+        verified = sent.get(answer.review_reply_id) if answer.review_reply_id else None
+        out[answer.id] = hello.Detail(
+            text=_as_text(review),
+            post_text=None,
+            replied_in_seconds=hello.seconds(review.reviewed_at, verified) if verified else None,
+        )
+    return out
+
+
+async def speed(session: AsyncSession, brand_id: UUID) -> hello.Speed:
+    """How fast First Hello's review replies confirmed in the last 24 hours went."""
+    since = datetime.now(UTC) - timedelta(hours=24)
+    rows = (
+        await session.execute(
+            select(Review.reviewed_at, ReviewReply.verified_at, ReviewReply.data_realm)
+            .join(FirstHelloAnswer, FirstHelloAnswer.review_reply_id == ReviewReply.id)
+            .join(Review, Review.id == FirstHelloAnswer.review_id)
+            .where(
+                FirstHelloAnswer.brand_id == brand_id,
+                ReviewReply.status == "sent",
+                ReviewReply.verified_at >= since,
+            )
+        )
+    ).all()
+    return hello.speed_of([(a, b, c) for a, b, c in rows])
+
+
 # --- before each attempt ---------------------------------------------------------------------
 
 
@@ -397,7 +449,7 @@ async def recheck(
     elif not routine(review):
         why = CHANGED
     else:
-        setting = await hello.setting(session, answer.brand_id, KIND)
+        setting = await hello.setting_of(session, answer.brand_id, KIND)
         if setting is None or not setting.enabled:
             why = TURNED_OFF
         elif await level(session, answer.brand_id, reply.channel) < hello.ASK_FROM_LEVEL:

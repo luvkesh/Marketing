@@ -270,9 +270,7 @@ async def stop_agent_replies(
     if brand_id is not None:
         query = query.where(ReviewReply.brand_id == brand_id)
     rows = list(
-        await session.scalars(
-            query.with_for_update().execution_options(populate_existing=True)
-        )
+        await session.scalars(query.with_for_update().execution_options(populate_existing=True))
     )
     for row in rows:
         await _set(session, ctx, row, "failed", reason)

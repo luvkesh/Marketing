@@ -30,8 +30,8 @@ from mos.community.models import OPEN_TRIAGE, CommunityTriage
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.orchestration import agent_tasks
-from mos.reputation import first_hello as review_hello
 from mos.orchestration.types import CommunityTriageRequest, CommunityTriageStep
+from mos.reputation import first_hello as review_hello
 from mos.workflow import service as workflow
 from mos.workflow.models import Task, WorkflowInstance
 

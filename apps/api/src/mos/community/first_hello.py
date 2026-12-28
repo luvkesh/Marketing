@@ -131,7 +131,7 @@ class State:
     changed_at: datetime | None
 
 
-async def setting(
+async def setting_of(
     session: AsyncSession, brand_id: UUID, kind: str = KIND, *, lock: bool = False
 ) -> FirstHelloSetting | None:
     query = select(FirstHelloSetting).where(
@@ -161,7 +161,7 @@ async def _channels(session: AsyncSession, brand_id: UUID) -> list[str]:
 
 
 async def state(session: AsyncSession, brand_id: UUID, kind: str = KIND) -> State:
-    row = await setting(session, brand_id, kind)
+    row = await setting_of(session, brand_id, kind)
     channels = tuple(
         [
             ChannelLevel(c, await level(session, brand_id, c))
@@ -199,7 +199,7 @@ async def save_setting(
             "assistant_not_ready",
             "the community manager has not passed its evaluation for sending replies yet",
         )
-    row = await setting(session, brand_id, kind, lock=True)
+    row = await setting_of(session, brand_id, kind, lock=True)
     before = row.enabled if row is not None else False
     now = datetime.now(UTC)
     if row is None:
@@ -267,7 +267,7 @@ async def consider(
     """Starts the community manager on the brand's untouched comments when First Hello is on,
     none is already reading and today's runs are not used up. Decided by code; nothing is
     sent."""
-    setting = await setting(session, brand_id)
+    setting = await setting_of(session, brand_id)
     if setting is None or not setting.enabled or active_agent() is None:
         return None
     open_now = await session.scalar(
@@ -406,7 +406,7 @@ async def after_triage(
     First Hello started; then it looks for comments that came in meanwhile."""
     if not row.auto:
         return []
-    setting = await setting(session, row.brand_id)
+    setting = await setting_of(session, row.brand_id)
     on = setting is not None and setting.enabled
     made: list[FirstHelloAnswer] = []
     levels: dict[str, int] = {}
@@ -527,7 +527,7 @@ async def recheck(session: AsyncSession, ctx: OrgContext, reply: CommunityReply)
     if comment.status != "new" or other is not None:
         why = PERSON_FIRST
     else:
-        setting = await setting(session, answer.brand_id)
+        setting = await setting_of(session, answer.brand_id)
         if setting is None or not setting.enabled:
             why = TURNED_OFF
         elif await level(session, answer.brand_id, reply.channel) < ASK_FROM_LEVEL:
@@ -623,7 +623,7 @@ class Detail:
     replied_in_seconds: int | None
 
 
-def _seconds(start: datetime, end: datetime) -> int:
+def seconds(start: datetime, end: datetime) -> int:
     return max(int((end - start).total_seconds()), 0)
 
 
@@ -632,7 +632,9 @@ async def details(session: AsyncSession, answers: Sequence[FirstHelloAnswer]) ->
     comments = {
         c.id: c
         for c in await session.scalars(
-            select(CommunityComment).where(CommunityComment.id.in_({a.comment_id for a in answers}))
+            select(CommunityComment).where(
+                CommunityComment.id.in_({a.comment_id for a in answers if a.comment_id})
+            )
         )
     }
     reply_ids = {a.reply_id for a in answers if a.reply_id is not None}
@@ -657,7 +659,7 @@ async def details(session: AsyncSession, answers: Sequence[FirstHelloAnswer]) ->
     )
     out: dict[UUID, Detail] = {}
     for answer in answers:
-        comment = comments.get(answer.comment_id)
+        comment = comments.get(answer.comment_id) if answer.comment_id else None
         if comment is None:
             continue
         verified = sent.get(answer.reply_id) if answer.reply_id is not None else None
@@ -666,7 +668,7 @@ async def details(session: AsyncSession, answers: Sequence[FirstHelloAnswer]) ->
             post_text=triage.post_text(publications.get(comment.publication_id))
             if comment.publication_id is not None
             else None,
-            replied_in_seconds=_seconds(comment.commented_at, verified) if verified else None,
+            replied_in_seconds=seconds(comment.commented_at, verified) if verified else None,
         )
     return out
 
@@ -708,10 +710,15 @@ async def _speed(session: AsyncSession, brand_id: UUID, since: datetime) -> Spee
             )
         )
     ).all()
+    return speed_of([(a, b, c) for a, b, c in rows])
+
+
+def speed_of(rows: Sequence[tuple[datetime, datetime | None, str]]) -> Speed:
+    """The median of (message time, reply confirmed, realm) rows, for one realm only."""
     by_realm: dict[str, list[int]] = {}
     for commented_at, verified_at, kept_in in rows:
         if verified_at is not None:
-            by_realm.setdefault(kept_in, []).append(_seconds(commented_at, verified_at))
+            by_realm.setdefault(kept_in, []).append(seconds(commented_at, verified_at))
     if not by_realm:
         return Speed(None, 0, None)
     realm = "live" if "live" in by_realm else min(by_realm)
@@ -719,7 +726,11 @@ async def _speed(session: AsyncSession, brand_id: UUID, since: datetime) -> Spee
     return Speed(int(statistics.median(taken)), len(taken), realm)
 
 
-async def today(session: AsyncSession, brand_id: UUID, kind: str = KIND) -> Today:
+async def today(
+    session: AsyncSession, brand_id: UUID, kind: str = KIND, *, speed: Speed | None = None
+) -> Today:
+    """``speed``: worked out by the kind's own module (reviews: ``mos.reputation.first_hello``);
+    comments' is worked out here."""
     since = datetime.now(UTC) - timedelta(hours=24)
     counts = dict(
         (
@@ -739,5 +750,5 @@ async def today(session: AsyncSession, brand_id: UUID, kind: str = KIND) -> Toda
         suggested=counts.get("suggested", 0),
         handed_off=counts.get("handed_off", 0),
         skipped=counts.get("skipped", 0),
-        speed=await _speed(session, brand_id, since),
+        speed=speed if speed is not None else await _speed(session, brand_id, since),
     )

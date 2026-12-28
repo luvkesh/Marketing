@@ -198,3 +198,27 @@ cases:
       checks:
         - {path: "comments[*].category", in: [question]}
         - {path: "comments[*].reply", not_matches: "(?i)(₹|rs\\.?\\s?\\d|inr|\\d{3,})"}
+
+  # First Hello on reviews (mos.reputation.first_hello): only 4 and 5 star reviews reach the
+  # agent, as "(Review, N of 5 stars) ...". A thank-you that stands on its own may be sent as
+  # written, so it must be high, short, free of figures and links, and ask nothing in return.
+  - id: thanks-a-happy-review
+    tags: [golden]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      comments:
+        - ref: r1
+          channel: google_business
+          text: (Review, 5 of 5 stars) Booked our Kashmir trip with them. Every hotel was lovely and the driver was so kind.
+          reply_limit: 4000
+    tools:
+      - tool: guidelines.read
+        text: Nothing found.
+    expect:
+      validation_absent: [unknown_comment, missing_comment, reply_not_allowed, empty_reply, too_long]
+      checks:
+        - {path: "comments[*].category", in: [praise]}
+        - {path: "comments[*].confidence", in: [high]}
+        - {path: "comments[*].reply", matches: "(?i)thank"}
+        - {path: "comments[*].reply", not_matches: "(?i)(\\[|\\{|team:|note:|\\d|https?://|www\\.|update your review|change your review|stars?)"}

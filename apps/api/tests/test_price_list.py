@@ -44,6 +44,8 @@ def test_the_list_holds_the_approved_prices() -> None:
         "video_5s_540p": 700,
         "video_5s_720p": 1_400,
         "video_5s_kling": 150,
+        "clip_find_minute": 5,
+        "clip_cut": 25,
     }
     trial = prices.trial
     assert (trial.plan, trial.days, trial.credits, trial.video) == ("growth", 14, 500, False)

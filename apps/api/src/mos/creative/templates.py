@@ -58,6 +58,12 @@ class TextSlot(_Box):
     max_lines: int = Field(default=3, ge=1, le=20)
     line_height: float = Field(default=1.2, ge=1.0, le=2.0)
     required: bool = True
+    font: Literal["default", "hind"] = Field(
+        default="default",
+        description="default: the renderer's Latin font. hind: Hind for Latin and Devanagari "
+        "(Hindi, Marathi...) with emoji from Noto Emoji in the text's colour "
+        "(mos.creative.fonts).",
+    )
 
 
 class ImageSlot(_Box):

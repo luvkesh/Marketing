@@ -134,8 +134,15 @@ cases:
       description: 'Video maker: plan short videos with a hook first, people in them, and cuts for
         Shorts, Reels and posts.'
       record: false
+    - key: clips
+      description: 'Clip Mine: upload one long video (a talk, podcast or webinar) and get short
+        vertical clips with an opening line and captions.'
+      record: false
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
+      record: false
+    - key: radar
+      description: 'Spark Radar: what is taking off in your field, and why, with opening lines to build your next videos on.'
       record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
@@ -149,14 +156,28 @@ cases:
     - key: reviews
       description: 'Reviews: what customers say on Google and the app stores, and your replies.'
       record: false
+    - key: review-magnet
+      description: 'Review Magnet: after every order, each customer is asked for a Google review with a one-tap link, the same way for everyone.'
+      record: false
+    - key: praise-posts
+      description: 'Praise Posts: happy customers'' reviews, with their yes, as post pictures and a wall of love for your website.'
+      record: false
     - key: listing
       description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
+      record: false
+    - key: map-grid
+      description: 'Map Grid: where you come on Google Maps, street by street around your shop, for the words customers search.'
       record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
     - key: creators
       description: 'Creators: influencers who fit your brand, and messages for you to send.'
+      record: false
+    - key: fan-photos
+      description: 'Fan photos: customers'' own posts about you, shared only once the person says yes.'
+    - key: team-sharing
+      description: 'Team Megaphone: approved posts your team can share from their own accounts, each with their own link, and who brought in clicks.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
@@ -177,7 +198,7 @@ cases:
         hear from you.'
       record: true
     - key: leads
-      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      description: 'Lead Hunter: finds people who may buy among those already talking to you, sorts them from just watching to ready to buy, with scores and reasons.'
       record: false
     - key: email
       description: 'Email: email campaigns and how they did.'
@@ -206,6 +227,12 @@ cases:
       record: false
     - key: tracked-links
       description: 'Links and bio page: a tracked link to your website for each post or poster, the clicks each one got, and one page of links for an Instagram bio.'
+      record: false
+    - key: quizzes
+      description: 'Quizzes: a short quiz such as "Which trip suits you?" that gives each person a result and asks for their email or number, with offers only if they tick a box.'
+      record: false
+    - key: giveaways
+      description: 'Lucky Draw: a giveaway on a post where people enter free by commenting, the entry rules checked in code and a fair winner anyone can check.'
       record: false
     - key: voice
       description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'
@@ -716,8 +743,15 @@ cases:
       description: 'Video maker: plan short videos with a hook first, people in them, and cuts for
         Shorts, Reels and posts.'
       record: false
+    - key: clips
+      description: 'Clip Mine: upload one long video (a talk, podcast or webinar) and get short
+        vertical clips with an opening line and captions.'
+      record: false
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
+      record: false
+    - key: radar
+      description: 'Spark Radar: what is taking off in your field, and why, with opening lines to build your next videos on.'
       record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
@@ -731,14 +765,28 @@ cases:
     - key: reviews
       description: 'Reviews: what customers say on Google and the app stores, and your replies.'
       record: false
+    - key: review-magnet
+      description: 'Review Magnet: after every order, each customer is asked for a Google review with a one-tap link, the same way for everyone.'
+      record: false
+    - key: praise-posts
+      description: 'Praise Posts: happy customers'' reviews, with their yes, as post pictures and a wall of love for your website.'
+      record: false
     - key: listing
       description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
+      record: false
+    - key: map-grid
+      description: 'Map Grid: where you come on Google Maps, street by street around your shop, for the words customers search.'
       record: false
     - key: conversations
       description: 'Community threads: forum and group threads that mention you, with suggested replies.'
       record: false
     - key: creators
       description: 'Creators: influencers who fit your brand, and messages for you to send.'
+      record: false
+    - key: fan-photos
+      description: 'Fan photos: customers'' own posts about you, shared only once the person says yes.'
+    - key: team-sharing
+      description: 'Team Megaphone: approved posts your team can share from their own accounts, each with their own link, and who brought in clicks.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
@@ -759,7 +807,7 @@ cases:
         hear from you.'
       record: true
     - key: leads
-      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      description: 'Lead Hunter: finds people who may buy among those already talking to you, sorts them from just watching to ready to buy, with scores and reasons.'
       record: false
     - key: email
       description: 'Email: email campaigns and how they did.'
@@ -788,6 +836,12 @@ cases:
       record: false
     - key: tracked-links
       description: 'Links and bio page: a tracked link to your website for each post or poster, the clicks each one got, and one page of links for an Instagram bio.'
+      record: false
+    - key: quizzes
+      description: 'Quizzes: a short quiz such as "Which trip suits you?" that gives each person a result and asks for their email or number, with offers only if they tick a box.'
+      record: false
+    - key: giveaways
+      description: 'Lucky Draw: a giveaway on a post where people enter free by commenting, the entry rules checked in code and a fair winner anyone can check.'
       record: false
     - key: voice
       description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'

@@ -81,9 +81,11 @@ def job_for(
     out: Path,
     logo: Path | None = None,
     voices: dict[str, Path] | None = None,
+    talking: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
     """The child's job. ``clips`` and ``voices`` map a shot's ``where`` to its clip file
-    and its voice-over file."""
+    and its voice-over file. In a ``talking`` shot the person's lips were made to that
+    voice from the clip's first frame, so its voice starts there, with no lead."""
     voices = voices or {}
     fmt = FORMATS[format_id]
     look = LOOKS[board.cues.look]
@@ -108,6 +110,7 @@ def job_for(
                 "place": s.text_place,
                 "logo": s.role == "ending" and board.ending.logo_reveal,
                 "voice": str(voices[s.where]) if s.where in voices else None,
+                "lead": 0.0 if s.where in talking else VOICE_LEAD,
             }
             for s in shots(board)
         ],
@@ -140,6 +143,7 @@ async def cut(
     music: bytes | None = None,
     logo: bytes | None = None,
     voices: dict[str, bytes] | None = None,
+    talking: frozenset[str] = frozenset(),
 ) -> Cut:
     """Runs the child on the clips and voice-overs (keyed by shot) and returns the MP4."""
     with tempfile.TemporaryDirectory(prefix="mos-cut-") as folder:
@@ -163,7 +167,7 @@ async def cut(
             path.write_bytes(data)
             voice_paths[where] = path
         out = base / "out.mp4"
-        job = job_for(board, format_id, paths, music_path, out, logo_path, voice_paths)
+        job = job_for(board, format_id, paths, music_path, out, logo_path, voice_paths, talking)
         answer = await _run_child(job)
         if not answer.get("ok"):
             raise CutError(
@@ -557,7 +561,7 @@ def _voices(job: dict[str, Any], total: float) -> tuple[Any, Any]:
     start = 0.0
     for shot in job["shots"]:
         if shot.get("voice"):
-            begin = int((start + VOICE_LEAD) * SAMPLE_RATE)
+            begin = int((start + float(shot.get("lead", VOICE_LEAD))) * SAMPLE_RATE)
             if begin < need:
                 said = _decode(shot["voice"], need - begin) * VOICE_GAIN
                 end = begin + said.shape[1]

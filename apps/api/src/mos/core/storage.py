@@ -14,6 +14,7 @@ import hashlib
 import unicodedata
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 from urllib.parse import quote
 
@@ -32,6 +33,8 @@ _NAME_PUNCTUATION = frozenset("._- ()[]+,&'!#@~")
 # Joiners and variation selectors: they hold Indic letters and emoji sequences together.
 _NAME_JOINERS = frozenset("\u200c\u200d\ufe0e\ufe0f")
 _MAX_NAME_CHARS = 150
+# A long file is read in parts of this size.
+_PART = 8 * 1024 * 1024
 
 
 def _keeps(char: str) -> bool:
@@ -113,6 +116,8 @@ class ObjectStore(Protocol):
     async def head(self, key: str) -> ObjectInfo | None: ...
 
     async def read(self, key: str, max_bytes: int) -> bytes: ...
+
+    async def download_to(self, key: str, path: Path, max_bytes: int) -> int: ...
 
     async def delete(self, key: str) -> None: ...
 
@@ -239,6 +244,27 @@ class S3ObjectStore:
                 Bucket=self._bucket, Key=key, Range=f"bytes=0-{max_bytes - 1}"
             )
             return resp["Body"].read(max_bytes)
+
+        return await asyncio.to_thread(call)
+
+    async def download_to(self, key: str, path: Path, max_bytes: int) -> int:
+        """Writes the object to ``path`` in parts, never holding it whole in memory (a long
+        video); at most ``max_bytes`` are written. Returns how many were."""
+
+        def call() -> int:
+            resp = self._client.get_object(
+                Bucket=self._bucket, Key=key, Range=f"bytes=0-{max_bytes - 1}"
+            )
+            body = resp["Body"]
+            written = 0
+            with path.open("wb") as out:
+                while written < max_bytes:
+                    part = body.read(min(_PART, max_bytes - written))
+                    if not part:
+                        break
+                    out.write(part)
+                    written += len(part)
+            return written
 
         return await asyncio.to_thread(call)
 

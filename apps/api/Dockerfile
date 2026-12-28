@@ -22,6 +22,11 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:3.12-slim AS runtime
 # perl-base is only there for Debian's package tools; the API never runs Perl. Removing it
 # drops critical findings that have no Debian fix yet (deploy gate, ECR scan).
+# libfribidi0: Pillow's Raqm text layout loads it, and Hindi in brand templates needs Raqm to be
+# shaped (mos.creative.fonts); without it those renders are refused.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libfribidi0 \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 mos \
  && useradd --system --uid 10001 --gid mos --home-dir /app --shell /usr/sbin/nologin mos \
  && dpkg --purge --force-remove-essential --force-depends perl-base

@@ -57,6 +57,7 @@ A person may also take one setting away (`POST /orgs/{o}/governance/autonomy/{id
 | integration.crm_sync | | | creates or updates at most 100 scored leads in the brand's HubSpot or Zoho CRM, matched by email, only contacts with a current email opt-in and not suppressed (growth EG.5); no customer sees it; asked as the person who sent it |
 | email.approval_digest | | | the daily approval digest to one member of the team (backlog I.1.3): asked only by that person's own schedule, never by an agent (always-human in the catalogue); it lists what waits for them (never what they asked for themselves) with links that decide nothing; sent by the platform's own sender, so it needs no integration of the brand; a pause or a policy rule holds it like any action |
 | whatsapp.approval_digest | | | the same daily list on WhatsApp (backlog I.1.4): sent from the product's own number with one approved template, only to a number the person entered themselves with consent; asked only by that person's own schedule, never by an agent (always-human in the catalogue); carries a count and a link, never the right to decide |
+| email.daily_grow | | | The Daily Grow, the brand's morning page, by email to one member of the team who turned it on for themselves (best at 8 am): asked only by that person's own schedule, never by an agent (always-human in the catalogue); live numbers only, each as the page shows it (unavailable said, never zero); sent by the platform's own sender to the address they sign in with, so it needs no integration of the brand; skipped if they may no longer read the brand's results; a pause of analytics or a policy rule holds it like any action |
 
 ## 4. Always-human list (any level)
 Legal threats, regulator or press inquiries, crisis events, replies involving health/safety/financial advice, refund/compensation promises, content naming individuals, changes to governance (policy, autonomy, budgets, pause), integration connect/revoke, protected website zones, first-ever publish on a new channel account, first-ever spend on a new ad account.
@@ -138,6 +139,7 @@ The catalogue above is code in `apps/api/src/mos/governance/catalog.py`; the dec
 | integration.crm_sync (asked as the person who sent the leads; growth EG.5) | analytics | contacts.manage |
 | email.approval_digest (asked as the person the digest is for, by their schedule; backlog I.1.3) | governance | approvals.decide |
 | whatsapp.approval_digest (asked as the person the digest is for, by their schedule; backlog I.1.4) | governance | approvals.decide |
+| email.daily_grow (asked as the person the morning email is for, by their schedule) | analytics | analytics.read |
 
 Order: pause → catalogue (known type, allowed department) → integration → authority → autonomy (agents only) → policy → budget. The first deny wins; approval requirements collect and give `needs_approval`. A repeated idempotency key returns the first decision before anything is evaluated; the same key with different content is refused.
 

@@ -393,7 +393,7 @@ async def generate_speech(
     """Reads the sentences aloud as a new ``verifying`` version of an audio asset (run
     ``assets.verify`` after commit), or returns the brand's version made from the same
     request, as ``generate_image`` does for pictures."""
-    keys = [speech_hash(route, request) for route in media.speech_routes]
+    keys = [speech_hash(route, request) for route in media.speech_routes_for(request)]
     kept = await kept_version(session, brand_id, keys)
     if kept is not None:
         asset = await session.get(CreativeAsset, kept.asset_id)

@@ -1,4 +1,4 @@
-import { Badge, InlineAlert } from "@mos/ui";
+import { Badge, Field, InlineAlert, Input } from "@mos/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -26,12 +26,14 @@ import { channelName } from "@/lib/integrations";
 import { kpiName } from "@/lib/kpi-names";
 import { actionName } from "@/lib/names";
 import { can, rightsIn } from "@/lib/roles";
+import { MORNING_TIME, myMorning } from "@/lib/scheduled-tasks";
 import { soft } from "@/lib/soft-read";
 import { trendKind } from "@/lib/trend-pages";
 import { readWaiting } from "@/lib/waiting";
 import { dateTime, zoneName } from "@/lib/when";
 
 import { decideApproval } from "../approvals/actions";
+import { emailMeTheDailyGrow } from "./actions";
 
 const TRENDS_SHOWN = 3;
 const TONE = { up: "success", down: "danger", flat: "neutral", none: "neutral" } as const;
@@ -107,7 +109,7 @@ export default async function DailyGrow({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ sample?: string; decided?: string; closed?: string }>;
+  searchParams: Promise<{ sample?: string; decided?: string; closed?: string; email?: string }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -122,7 +124,7 @@ export default async function DailyGrow({
   ]);
   const rights = rightsIn(me, org);
   const today = page?.today ?? null;
-  const [waiting, trends, entries] = await Promise.all([
+  const [waiting, trends, entries, kinds, tasks] = await Promise.all([
     readWaiting(client, org, brand, me, rights).catch(() => null),
     can(rights, "knowledge.read")
       ? soft(
@@ -140,7 +142,13 @@ export default async function DailyGrow({
             .then(data),
         )
       : Promise.resolve(null),
+    // The morning email is a person's own schedule, offered where this site can send email.
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-task-kinds", { params: { path } }).then(data)),
+    soft(client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/scheduled-tasks", { params: { path } }).then(data)),
   ]);
+  const morningKind = (kinds ?? []).find((k) => k.key === "daily_grow");
+  const offerEmail = Boolean(morningKind?.available && morningKind.can_manage) && tasks !== undefined && tasks !== null;
+  const morning = offerEmail ? myMorning(tasks ?? [], me.id) : null;
   const approvals = waiting?.approvals ?? null;
   const drafts = waiting?.drafts ?? null;
   const waitingTotal = waiting ? waiting.counts.total : null;
@@ -154,6 +162,12 @@ export default async function DailyGrow({
         reason: string | null;
         by_channel: { channel: string; orders: number; sales: Envelope }[];
         unattributed: { orders: number; sales: Envelope }[];
+      }
+    | undefined;
+  const postSales = page?.post_sales as
+    | {
+        posts_with_links: number;
+        posts: { calendar_entry_id: string; topic: string | null; channel: string | null; url: string | null; orders: number; sales: Envelope }[];
       }
     | undefined;
   const posts = (page?.posts ?? []) as { publication_id: string; channel: string; url: string | null; impressions: Envelope }[];
@@ -343,6 +357,53 @@ export default async function DailyGrow({
           )}
         </Story>
 
+        <Story
+          id="post-sales"
+          kicker="What posts brought in"
+          head={
+            !postSales
+              ? "Could not be read"
+              : postSales.posts.length
+                ? `${postSales.posts.length} post${postSales.posts.length === 1 ? "" : "s"} brought in sales`
+                : postSales.posts_with_links
+                  ? "No sale came through a post's link"
+                  : "Give your posts their own links"
+          }
+          more={{ href: `${base}/tracked-links`, label: "Links & bio page" }}
+        >
+          {postSales?.posts.length ? (
+            <div className="mos-story-list">
+              {postSales.posts.map((p) => (
+                <div key={`${p.calendar_entry_id}-${p.sales.currency}`} className="mos-story-row">
+                  <span className="min-w-0">
+                    {p.url ? (
+                      <a className="font-medium hover:underline" href={p.url} target="_blank" rel="noreferrer">
+                        {p.topic ?? "A post"}
+                      </a>
+                    ) : (
+                      <Link className="font-medium hover:underline" href={`${base}/calendar/${p.calendar_entry_id}`}>
+                        {p.topic ?? "A post"}
+                      </Link>
+                    )}
+                    <span className="block text-[0.8125rem] text-fg-muted">
+                      {p.channel ? `${channelName(p.channel)} · ` : ""}
+                      {p.orders} order{p.orders === 1 ? "" : "s"}
+                    </span>
+                  </span>
+                  <Value v={p.sales} />
+                </div>
+              ))}
+              <p className="pt-2 text-[0.8125rem] text-fg-muted">Orders whose last visit came through the post&apos;s own link.</p>
+            </div>
+          ) : postSales ? (
+            <p className="mos-story-body">
+              {postSales.posts_with_links
+                ? `${postSales.posts_with_links} post${postSales.posts_with_links === 1 ? " has" : "s have"} its own link; none led to an order yesterday.`
+                : "Make a link for a post on Links & bio page, and the orders it brings in show here, post by post."}
+            </p>
+          ) : null}
+        </Story>
+
         <Story id="posted" kicker="Posted yesterday" head={posts.length ? `${posts.length} post${posts.length === 1 ? "" : "s"} went out` : "No post went out"} more={{ href: `${base}/calendar`, label: "Calendar" }}>
           {posts.length ? (
             <div className="mos-story-list">
@@ -407,6 +468,32 @@ export default async function DailyGrow({
           )}
         </Story>
       </div>
+
+      {offerEmail ? (
+        <Story
+          id="by-email"
+          kicker="By email"
+          head={morning ? `${DAILY_NAME} comes by email at ${morning.time_of_day.slice(0, 5)}` : `Get ${DAILY_NAME} by email each morning`}
+        >
+          {query.email === "on" ? <InlineAlert tone="success" title="Done. Tomorrow morning's page comes to your inbox." /> : null}
+          <p className="mos-story-body">
+            {morning
+              ? `It goes to ${me.email}${morning.status === "paused" ? ", and it is paused now" : ""}. It holds real numbers only, never sample ones.`
+              : `This page in your inbox, sent to ${me.email} with yesterday's real numbers. A number not known yet is said so, never shown as zero.`}
+          </p>
+          {morning ? (
+            <Link className="text-sm font-medium text-accent hover:text-accent-strong" href={`${base}/schedules`}>
+              Change the time or turn it off ›
+            </Link>
+          ) : (
+            <ActionForm action={emailMeTheDailyGrow.bind(null, org, brand)} submitLabel="Email it to me" className="flex flex-wrap items-end gap-3">
+              <Field id="morning-time" label="At what time">
+                <Input id="morning-time" type="time" name="time_of_day" defaultValue={MORNING_TIME} required className="w-32" />
+              </Field>
+            </ActionForm>
+          )}
+        </Story>
+      ) : null}
     </div>
   );
 }

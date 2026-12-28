@@ -152,9 +152,14 @@ def test_requests_are_checked(fields: dict[str, Any], message: str) -> None:
 
 def test_prices_are_exact_and_every_route_is_priced() -> None:
     standard = standard_media_prices()
-    assert (standard.version, standard.currency, standard.price(FAKE)) == (6, "USD", 40_000_000)
+    assert (standard.version, standard.currency, standard.price(FAKE)) == (7, "USD", 40_000_000)
     # Polly generative voices: $30 for a million characters, so 30,000 nanos a character.
     assert standard.speech_price(MediaRoute("polly", "generative")) == 30_000
+    # Own voices on ElevenLabs Multilingual v2: $0.08 for 1,000 characters.
+    assert standard.speech_price(MediaRoute("elevenlabs", "eleven_multilingual_v2")) == 80_000
+    # Higgsfield Speak v2 mid: $2.06 for 15 s, charged at $0.138 a second.
+    speak = MediaRoute("higgsfield", "higgsfield-speak-v2")
+    assert standard.video_price(speak, "720p") == standard.video_price(speak, "540p") == 138_000_000
     assert standard.price(MediaRoute("bedrock", "stability.sd3-5-large-v1:0")) == 80_000_000
     assert standard.price(MediaRoute("bedrock", "stability.stable-image-core-v1:1")) == 40_000_000
     ray2 = MediaRoute("bedrock", "luma.ray-v2:0")

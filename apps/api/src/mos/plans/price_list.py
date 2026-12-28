@@ -38,6 +38,8 @@ Action = Literal[
     "video_5s_540p",
     "video_5s_720p",
     "video_5s_kling",
+    "clip_find_minute",
+    "clip_cut",
 ]
 
 

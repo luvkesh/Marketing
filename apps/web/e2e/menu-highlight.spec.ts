@@ -13,7 +13,7 @@ test("menu: the highlight sits on the current page from the moment it shows, aft
   const page = await onboard(browser, `menu-${Date.now()}@example.test`, "Menu Co", "Main");
   // A short window, so the menu and the page both scroll.
   await page.setViewportSize({ width: 1280, height: 600 });
-  for (const label of ["Email", "Leads", "Studio"]) {
+  for (const label of ["Email", "Lead Hunter", "Studio"]) {
     await page.mouse.wheel(0, 800);
     await page.evaluate(() => document.querySelector('aside[aria-label="Menu"] [data-slot="menu-scroll"]')?.scrollTo(0, 400));
     await openPage(page, label);

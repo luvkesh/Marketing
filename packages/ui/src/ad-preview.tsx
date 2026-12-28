@@ -15,6 +15,7 @@ export function AdPreview({
   text,
   image,
   host,
+  action,
   className,
 }: {
   /** Who the ad is from (the brand's name). */
@@ -24,6 +25,8 @@ export function AdPreview({
   image?: string | null;
   /** The site the ad links to ("www.example.com"); none shows nothing below the picture. */
   host?: string | null;
+  /** The ad's button ("Send WhatsApp message", "Get quote"); none shows no button. */
+  action?: string | null;
   className?: string;
 }) {
   const words = text.trim();
@@ -68,10 +71,21 @@ export function AdPreview({
           </span>
         )}
       </div>
-      {host ? (
-        <p className="border-t border-border/70 bg-surface-muted/60 px-3.5 py-2 text-[0.75rem] tracking-wide text-fg-muted uppercase" data-testid="ad-preview-host">
-          {host}
-        </p>
+      {host || action ? (
+        <div className="flex items-center justify-between gap-2 border-t border-border/70 bg-surface-muted/60 px-3.5 py-2">
+          {host ? (
+            <p className="min-w-0 truncate text-[0.75rem] tracking-wide text-fg-muted uppercase" data-testid="ad-preview-host">
+              {host}
+            </p>
+          ) : (
+            <span />
+          )}
+          {action ? (
+            <span className="shrink-0 rounded-[8px] bg-surface px-2.5 py-1 text-[0.75rem] font-semibold text-fg shadow-xs" data-testid="ad-preview-action">
+              {action}
+            </span>
+          ) : null}
+        </div>
       ) : null}
     </figure>
   );

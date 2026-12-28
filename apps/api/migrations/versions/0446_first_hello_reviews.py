@@ -11,14 +11,14 @@ Expand only. The downgrade removes what only this revision can have written (rev
 answers, review sortings) before it puts the old rules back.
 
 Revision ID: 0446
-Revises: 0445
+Revises: 0455
 """
 
 import sqlalchemy as sa
 from alembic import op
 
 revision = "0446"
-down_revision = "0445"
+down_revision = "0455"
 branch_labels = None
 depends_on = None
 

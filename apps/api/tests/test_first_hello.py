@@ -92,7 +92,7 @@ class Manager:
 
 
 def managers() -> list[AgentDefinition]:
-    """Both versions as the repository has them, with version 2 active (its eval passed)."""
+    """Both versions as the repository has them, version 1 retired and version 2 active."""
     folder = registry.DEFINITIONS_DIR / "community"
     one = yaml.safe_load((folder / "d9.community_manager.v1.yaml").read_text())
     two = yaml.safe_load((folder / "d9.community_manager.v2.yaml").read_text())
@@ -216,9 +216,24 @@ def test_only_checked_replies_to_praise_and_simple_questions_are_asked(
 # --- the setting -----------------------------------------------------------------------------
 
 
+@pytest.fixture
+def draft_manager(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Version 2 as a draft (before its eval): version 1 is delegated nothing."""
+    real = [d for d in registry.registry().versions() if d.id != first_hello.AGENT]
+    one, two = managers()
+    agents = registry.Registry(
+        [
+            *real,
+            one.model_copy(update={"status": "active"}),
+            two.model_copy(update={"status": "draft"}),
+        ]
+    )
+    monkeypatch.setattr(first_hello, "agent_registry", lambda: agents)
+
+
 @pytest.mark.integration
+@pytest.mark.usefixtures("draft_manager")
 async def test_it_cannot_be_turned_on_before_the_manager_passed_its_eval(t: Team) -> None:
-    # The repository's version 2 is a draft: version 1 sends nothing.
     state = (await t.call("viewer", "GET", "/first-hello/comments")).json()
     assert (state["enabled"], state["ready"]) == (False, False)
     refused = await turn(t, True)

@@ -198,7 +198,7 @@ chapters:
                   tall: { x: 50, y: 18, size: 4.1 }, square: { x: 56, y: 18, size: 3.3 } }
               - { kind: stamp, style: luggage, line: 1, word: { en: Leave it, hi: छोड़ }, after: -0.1, text: { en: "Their photo: leave it", hi: "उनकी फ़ोटो: छोड़िए" }, x: 56, y: 74, size: 4.3, rot: 3, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 64, size: 2.9 }, square: { x: 56, y: 74, size: 3.3 } }
-              - { kind: line, line: 2, word: { en: Take the idea, hi: आइडिया लीजिए }, after: -0.1, text: { en: "Take the idea. Make everything else yours.", hi: "आइडिया लीजिए। बाक़ी सब अपना बनाइए।" }, accent: { en: everything else yours, hi: बाक़ी सब अपना }, x: 56, y: 76, w: 110, size: 5.6,
+              - { kind: line, line: 2, word: { en: Take the idea, hi: आइडिया लीजिए }, after: -0.1, text: { en: "Take the idea. Make everything else yours.", hi: "आइडिया लीजिए। बाक़ी सब अपना बनाइए।" }, accent: { en: everything else yours, hi: बाक़ी सब अपना }, x: 56, y: 78, w: 110, size: 5.6,
                   tall: { x: 50, y: 70, w: 84, size: 5.6 }, square: { x: 56, y: 76, w: 76, size: 4.4 } }
             fx:
               - { fx: posts, line: 0, after: -0.3, n: 1, dur: 0.4, from: [56, 110], wall: [48, 40, 20, 30], cols: 1, keep: 0,
@@ -206,9 +206,9 @@ chapters:
                   post: { art: set-road, text: { en: "LEVEL 1:\nESCAPE THE CITY", hi: "लेवल 1:\nशहर से निकलिए" } },
                   tall: { wall: [40, 30, 20, 16], hold: [50, 40], big: 60 }, square: { wall: [46, 36, 24, 26], hold: [56, 46], big: 40 } }
               - { fx: posts, line: 2, word: { en: Take the idea, hi: आइडिया लीजिए }, after: -0.2, n: 1, dur: 0.4, from: [56, 110], wall: [48, 40, 20, 30], cols: 1, keep: 0,
-                  choose: { line: 2, word: { en: Take the idea, hi: आइडिया लीजिए }, after: 0.1 }, hold: [56, 44], big: 40,
+                  choose: { line: 2, word: { en: Take the idea, hi: आइडिया लीजिए }, after: 0.1 }, hold: [56, 42], big: 34,
                   post: { art: set-shop, with: minibus, text: { en: "LEVEL 1:\nLEAVE PUNE BY 6 AM", hi: "लेवल 1:\nसुबह 6 बजे पुणे से निकलिए" } },
-                  tall: { wall: [40, 30, 20, 16], hold: [50, 38], big: 60 }, square: { wall: [46, 36, 24, 26], hold: [56, 44], big: 40 } }
+                  tall: { wall: [40, 30, 20, 16], hold: [50, 38], big: 60 }, square: { wall: [46, 36, 24, 26], hold: [56, 43], big: 37 } }
               - { fx: confetti, line: 2, word: { en: yours, hi: अपना }, at: [56, 44], n: 60, over: true }
             shade:
               - { side: all, amt: 0.3 }
@@ -447,12 +447,12 @@ chapters:
                   tall: { x: 50, y: 24, size: 4.1 }, square: { x: 56, y: 22, size: 3.4 } }
               - { kind: stamp, style: ribbon, line: 1, word: { en: side by side, hi: रेफ़रेंस के साथ }, after: -0.1, text: { en: "Side by side", hi: "साथ रखकर" }, x: 56, y: 24, size: 4.5, rot: 3, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 22, size: 4.3 }, square: { x: 56, y: 22, size: 3.4 } }
-              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: wins, hi: जीत }, after: -0.1, text: { en: "It wins? It's your style now", hi: "जीत गया? अब आपका स्टाइल" }, x: 56, y: 24, size: 4.5, rot: -3,
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: wins, hi: जीत }, after: -0.1, text: { en: "It wins? It's your style now", hi: "जीत गया? अब आपका स्टाइल" }, x: 56, y: 22, size: 4.5, rot: -3,
                   tall: { x: 50, y: 22, size: 4.1 }, square: { x: 56, y: 22, size: 3.4 } }
             fx:
               - { fx: posts, line: 1, word: { en: side by side, hi: रेफ़रेंस के साथ }, after: -0.4, n: 2, dur: 0.8, from: [56, 110], wall: [34, 44, 46, 36], cols: 2, gone: { line: 2, after: -0.3 },
                   tall: { wall: [24, 40, 60, 24] }, square: { wall: [30, 44, 52, 36] } }
-              - { fx: dial, line: 2, word: { en: number, hi: आँकड़े }, after: -0.3, at: [56, 56], size: 28, from: 0.3, color: "#3ddc97", steps: [{ line: 2, word: { en: wins, hi: जीत }, to: 0.8, dur: 1.0 }], over: true,
+              - { fx: dial, line: 2, word: { en: number, hi: आँकड़े }, after: -0.3, at: [56, 58], size: 25, from: 0.3, color: "#3ddc97", steps: [{ line: 2, word: { en: wins, hi: जीत }, to: 0.8, dur: 1.0 }], over: true,
                   tall: { at: [50, 48], size: 28 }, square: { at: [56, 54], size: 24 } }
             shade:
               - { side: all, amt: 0.4 }

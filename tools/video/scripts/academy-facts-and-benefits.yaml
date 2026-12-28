@@ -65,8 +65,8 @@ chapters:
             cast:
               - { art: customer-student, x: 106, y: 98, h: 60, idle: none, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.8, x: 80, dur: 1.4, steps: 4 }, { do: hop, line: 0, word: { en: thousand, hi: हज़ार }, after: 0.4, amt: 6 }],
                   tall: { x: 110, y: 99, h: 44, acts: [{ do: move, line: 0, after: 0.2, x: 76, dur: 1.4, steps: 4 }, { do: hop, line: 0, word: { en: thousand, hi: हज़ार }, after: 0.4, amt: 6 }] }, square: { x: 108, y: 100, h: 48, acts: [{ do: move, line: 0, after: 0.2, x: 82, dur: 1.4, steps: 4 }, { do: hop, line: 0, word: { en: thousand, hi: हज़ार }, after: 0.4, amt: 6 }] } }
-              - { art: icon-package, x: 26, y: 70, h: 24, line: 0, after: 0.6, enter: pop, idle: none, front: true, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.6, x: 74, y: 70, dur: 0.8 }],
-                  tall: { x: 28, y: 72, h: 18, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.6, x: 70, y: 72, dur: 0.8 }] }, square: { x: 26, y: 72, h: 22, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.6, x: 76, y: 72, dur: 0.8 }] } }
+              - { art: icon-package, x: 26, y: 70, h: 24, line: 0, after: 0.6, enter: pop, idle: none, front: true, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.6, x: 66, y: 76, dur: 0.8 }],
+                  tall: { x: 28, y: 72, h: 18, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.6, x: 56, y: 76, dur: 0.8 }] }, square: { x: 26, y: 72, h: 22, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.6, x: 62, y: 76, dur: 0.8 }] } }
               - { art: postman, x: 18, y: 98, h: 66, acts: [{ do: hop, line: 0, word: { en: thousand, hi: हज़ार }, amt: 7 }],
                   tall: { x: 24, y: 92, h: 52 }, square: { x: 16, y: 99, h: 52 } }
             words:
@@ -130,11 +130,11 @@ chapters:
               - { kind: line, line: 0, word: { en: Kerala, hi: केरल }, after: -0.1, text: { en: "The Kerala family package. The heart of May.", hi: "केरल फ़ैमिली पैकेज। मई की जान।" }, accent: { en: Kerala family package, hi: केरल फ़ैमिली पैकेज }, x: 56, y: 26, w: 66, size: 5.6, until: { line: 1, after: -0.3 },
                   tall: { x: 50, y: 24, w: 80, size: 5.8 }, square: { x: 56, y: 26, w: 62, size: 4.6 } }
               - { kind: card, line: 1, word: { en: airport, hi: एयरपोर्ट }, after: -0.1, icon: badge-check, text: { en: "Airport pickup included.", hi: "एयरपोर्ट पिकअप शामिल।" }, x: 58, y: 40, w: 66, size: 5.2, until: { line: 1, word: { en: Two nights, hi: होमस्टे }, after: -0.35 },
-                  tall: { x: 50, y: 40, w: 74, size: 5.2 }, square: { x: 58, y: 38, w: 52, size: 4.2 } }
+                  tall: { x: 50, y: 40, w: 74, size: 5.2 }, square: { x: 58, y: 52, w: 52, size: 4.2 } }
               - { kind: card, line: 1, word: { en: Two nights, hi: होमस्टे }, after: -0.25, icon: house, text: { en: "2 nights in a homestay.", hi: "होमस्टे में 2 रातें।" }, x: 58, y: 40, w: 66, size: 5.2, until: { line: 1, word: { en: Local guide, hi: लोकल }, after: -0.12 },
-                  tall: { x: 50, y: 40, w: 74, size: 5.2 }, square: { x: 58, y: 38, w: 52, size: 4.2 } }
+                  tall: { x: 50, y: 40, w: 74, size: 5.2 }, square: { x: 58, y: 52, w: 52, size: 4.2 } }
               - { kind: card, line: 1, word: { en: Local guide, hi: लोकल }, after: -0.1, icon: compass, text: { en: "Local guide.", hi: "लोकल गाइड।" }, x: 58, y: 40, w: 66, size: 5.2,
-                  tall: { x: 50, y: 40, w: 74, size: 5.2 }, square: { x: 58, y: 38, w: 52, size: 4.2 } }
+                  tall: { x: 50, y: 40, w: 74, size: 5.2 }, square: { x: 58, y: 52, w: 52, size: 4.2 } }
               - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: "true", hi: सच }, after: -0.1, text: { en: "True", hi: "सच" }, x: 86, y: 22, size: 5.4, rot: 3,
                   tall: { x: 76, y: 56, size: 5.0 }, square: { x: 86, y: 22, size: 3.6 } }
               - { kind: stamp, style: ribbon, line: 2, word: { en: not one, hi: एक भी }, after: 0.1, text: { en: "Not one reason to care", hi: "फ़र्क़ पड़ने की एक भी वजह नहीं" }, x: 74, y: 76, size: 4.1, rot: -3,
@@ -249,12 +249,12 @@ chapters:
             words:
               - { kind: line, line: 0, word: { en: real benefits, hi: असली फ़ायदे }, after: -0.1, text: { en: "Benefits come from customers.", hi: "फ़ायदे ग्राहकों से मिलते हैं।" }, accent: { en: customers, hi: ग्राहकों }, x: 56, y: 30, w: 62, size: 6, until: { line: 1, after: -0.3 },
                   tall: { x: 50, y: 28, w: 80, size: 6.2 }, square: { x: 56, y: 28, w: 60, size: 4.8 } }
-              - { kind: bubble, line: 1, word: { en: flight, hi: फ़्लाइट }, after: -0.2, side: left, text: { en: "Flight 2 hours late. Driver still waiting. Kids slept.", hi: "फ़्लाइट 2 घंटे लेट। ड्राइवर फिर भी इंतज़ार में। बच्चे सोते रहे।" }, x: 58, y: 19, w: 40, size: 3.8, dur: 1.4,
-                  tall: { x: 54, y: 27, w: 62, size: 4 }, square: { x: 58, y: 18, w: 46, size: 3.2 } }
-              - { kind: bubble, line: 2, word: { en: lunch, hi: खाना }, after: -0.3, side: left, text: { en: "And the homestay aunty packed lunch for our drive back!", hi: "और होमस्टे वाली आंटी ने वापसी के सफ़र के लिए खाना भी बाँध दिया!" }, accent: { en: packed lunch, hi: खाना भी बाँध दिया }, x: 58, y: 54, w: 40, size: 3.8, dur: 1.2,
-                  tall: { x: 54, y: 48, w: 62, size: 4 }, square: { x: 58, y: 46, w: 46, size: 3.2 } }
-              - { kind: card, tone: gold, line: 2, word: { en: never, hi: कभी }, after: -0.1, icon: lightbulb, text: { en: "A benefit you never listed", hi: "वह फ़ायदा, जो आपने गिना ही नहीं" }, x: 82, y: 30, w: 40, size: 3.8,
-                  tall: { x: 50, y: 64, w: 74, size: 4.4 }, square: { x: 54, y: 70, w: 56, size: 3.4 } }
+              - { kind: bubble, line: 1, word: { en: flight, hi: फ़्लाइट }, after: -0.2, side: left, text: { en: "Flight 2 hours late. Driver still waiting. Kids slept.", hi: "फ़्लाइट 2 घंटे लेट। ड्राइवर फिर भी इंतज़ार में। बच्चे सोते रहे।" }, x: 58, y: 24, w: 38, size: 3.8, dur: 1.4,
+                  tall: { x: 54, y: 27, w: 62, size: 4 }, square: { x: 58, y: 34, w: 34, size: 2.7 } }
+              - { kind: bubble, line: 2, word: { en: lunch, hi: खाना }, after: -0.3, side: left, text: { en: "And the homestay aunty packed lunch for our drive back!", hi: "और होमस्टे वाली आंटी ने वापसी के सफ़र के लिए खाना भी बाँध दिया!" }, accent: { en: packed lunch, hi: खाना भी बाँध दिया }, x: 58, y: 54, w: 38, size: 3.8, dur: 1.2,
+                  tall: { x: 54, y: 42, w: 62, size: 4 }, square: { x: 58, y: 54, w: 34, size: 2.7 } }
+              - { kind: card, tone: gold, line: 2, word: { en: never, hi: कभी }, after: -0.1, icon: lightbulb, text: { en: "A benefit you never listed", hi: "वह फ़ायदा, जो आपने गिना ही नहीं" }, x: 85, y: 30, w: 40, size: 3.8,
+                  tall: { x: 56, y: 64, w: 31, size: 3.4 }, square: { x: 58, y: 72, w: 34, size: 2.7 } }
               - { kind: stamp, style: luggage, tone: good, line: 3, word: { en: ask before, hi: पूछिए }, after: -0.2, text: { en: "Ask before you quote", hi: "लिखने से पहले पूछिए" }, x: 87, y: 84, size: 3.4, rot: 3,
                   tall: { x: 42, y: 75, size: 3.6 }, square: { x: 60, y: 86, size: 2.8 } }
             fx:

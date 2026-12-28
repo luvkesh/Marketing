@@ -179,7 +179,7 @@ chapters:
                   tall: { x: 44, y: 22, w: 74, size: 5.4 }, square: { x: 40, y: 22, w: 56, size: 4.4 } }
               - { kind: line, line: 0, word: { en: invent everything, hi: गढ़ना }, after: 0.1, text: { en: "The mood: AI guesses", hi: "माहौल: AI अंदाज़ा लगाता है" }, x: 40, y: 82, size: 6.5, w: 54, until: { line: 1, after: -0.2 },
                   tall: { x: 44, y: 74, size: 5.5, w: 86 }, square: { x: 40, y: 82, size: 4.9, w: 51 } }
-              - { kind: line, line: 1, word: { en: Write the shot, hi: शॉट लिखिए }, after: -0.1, text: { en: "The shot", hi: "शॉट" }, x: 20, y: 34, size: 7.0, w: 34,
+              - { kind: line, line: 1, word: { en: Write the shot, hi: शॉट लिखिए }, after: -0.1, text: { en: "The shot", hi: "शॉट" }, x: 18, y: 26, size: 7.0, w: 34,
                   tall: { x: 50, y: 18, size: 6.5, w: 35 }, square: { x: 82, y: 30, size: 5.2, w: 28 } }
               - { kind: line, line: 2, word: { en: Who, hi: कौन }, after: -0.1, text: { en: "Who · where · doing what · seen from", hi: "कौन · कहाँ · क्या करते · कहाँ से" }, x: 46, y: 90, size: 5.5, w: 120,
                   tall: { x: 50, y: 74, size: 4.4, w: 86 }, square: { x: 42, y: 86, size: 4.2, w: 60 } }
@@ -191,7 +191,7 @@ chapters:
                   choose: { line: 1, word: { en: family of four, hi: चार लोगों }, after: 0.0 }, hold: [40, 52], big: 40,
                   post: { art: set-beach, with: family, text: { en: "Goa beach, sunrise, from behind", hi: "गोवा बीच, सूर्योदय, पीछे से" } },
                   tall: { wall: [40, 30, 20, 14], hold: [46, 46], big: 56 }, square: { wall: [34, 38, 16, 22], hold: [40, 52], big: 40 } }
-              - { fx: confetti, line: 2, word: { en: Yours, hi: आपकी }, at: [40, 50], n: 60, over: true }
+              - { fx: confetti, line: 2, word: { en: Yours, hi: आपकी }, at: [40, 30], n: 60 }
             shade:
               - { side: all, amt: 0.4 }
         say:
@@ -264,7 +264,7 @@ chapters:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
               - { art: icon-hourglass, x: 80, y: 86, h: 24, line: 2, word: { en: three seconds, hi: तीन सेकंड }, after: -0.4, enter: drop, idle: float, acts: [{ do: flip, line: 2, word: { en: three seconds, hi: तीन सेकंड }, after: 0.1, dur: 0.6 }],
-                  tall: { x: 74, y: 86, h: 14 }, square: { x: 82, y: 88, h: 20 } }
+                  tall: { x: 24, y: 88, h: 12 }, square: { x: 82, y: 88, h: 20 } }
             words:
               - { kind: line, line: 0, word: { en: what happens, hi: होता क्या }, after: -0.1, text: { en: "1. What happens", hi: "1. होता क्या है" }, x: 78, y: 26, size: 6.0, w: 29, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 19.5, size: 5.7, w: 56 }, square: { x: 76, y: 22, size: 4.7, w: 28 } }
@@ -273,14 +273,14 @@ chapters:
               - { kind: line, line: 1, word: { en: optional, hi: ज़रूरी नहीं }, after: -0.1, text: { en: "Optional", hi: "ज़रूरी नहीं" }, x: 80, y: 58, size: 4.9, w: 17, until: { line: 2, after: -0.2 },
                   tall: { x: 50, y: 78, size: 4.4, w: 32 }, square: { x: 78, y: 56, size: 3.9, w: 16 } }
               - { kind: line, line: 2, word: { en: Leave them alone, hi: न छेड़ें }, after: -0.1, text: { en: "Camera + 3 seconds: automatic", hi: "कैमरा + 3 सेकंड: अपने-आप" }, x: 76, y: 24, size: 6.0, w: 44,
-                  tall: { x: 50, y: 74, size: 4.7, w: 86 }, square: { x: 76, y: 36, size: 4.2, w: 40 } }
+                  tall: { x: 50, y: 68, size: 4.7, w: 86 }, square: { x: 76, y: 36, size: 4.2, w: 40 } }
             fx:
               - { fx: posts, line: 0, word: { en: Describe it, hi: लिखिए }, after: -0.3, n: 1, dur: 0.4, from: [36, 110], wall: [30, 40, 12, 22], cols: 1, keep: 0,
                   choose: { line: 0, word: { en: Two children, hi: दो बच्चे }, after: -0.2 }, hold: [36, 54], big: 42,
-                  post: { art: set-beach, with: kid-happy, text: { en: "Two children run into the waves", hi: "दो बच्चे लहरों में दौड़ते हैं" } },
+                  post: { art: set-beach, with: family, text: { en: "Two children run into the waves", hi: "दो बच्चे लहरों में दौड़ते हैं" } },
                   tall: { wall: [40, 30, 20, 14], hold: [50, 46], big: 52 }, square: { wall: [30, 38, 14, 22], hold: [36, 54], big: 40 } }
               - { fx: dial, line: 2, word: { en: three seconds, hi: तीन सेकंड }, after: -0.3, at: [80, 56], size: 16, from: 0.0, color: "#3ddc97", steps: [{ line: 2, word: { en: three seconds, hi: तीन सेकंड }, to: 1.0, dur: 1.2 }], over: true,
-                  tall: { at: [78, 70], size: 16 }, square: { at: [80, 58], size: 14 } }
+                  tall: { at: [78, 81], size: 14 }, square: { at: [80, 62], size: 14 } }
             shade:
               - { side: all, amt: 0.35 }
         say:

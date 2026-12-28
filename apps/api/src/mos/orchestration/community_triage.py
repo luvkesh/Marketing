@@ -9,6 +9,11 @@
    escalations and suggested replies, which people edit and send. The instance ends in
    ``qa_review``, or ``cancelled`` with the reason when the request failed.
 
+For comments, each author Lead Hunter would offer a call to (``mos.leads.api.booking_link_for``)
+comes with the brand's booking page: the agent may offer it, and First Hello lets a reply
+hold exactly that link without a person. It is read again when the answer is kept, so a lead
+that moved on in the meantime gets no link.
+
 A request of kind ``reviews`` (First Hello on reviews) runs the same steps over reviews: its
 input and answer are ``mos.reputation.first_hello``'s.
 
@@ -28,6 +33,7 @@ from mos.agents.runtime import InputContractError
 from mos.community import triage
 from mos.community.first_hello_models import FirstHelloAnswer
 from mos.community.models import OPEN_TRIAGE, CommunityComment, CommunityTriage
+from mos.core.config import get_settings
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.leads import api as leads
@@ -57,6 +63,28 @@ async def _triage(session: AsyncSession, triage_id: UUID) -> CommunityTriage:
     if row is None:
         raise not_found("triage")
     return row
+
+
+async def _booking_links(session: AsyncSession, row: CommunityTriage) -> dict[UUID, str]:
+    """The booking page each comment's author may be offered, for the comments that have
+    one (none for reviews)."""
+    if row.kind == review_hello.KIND or not row.comment_ids:
+        return {}
+    settings = get_settings()
+    found: dict[UUID, str] = {}
+    for comment in await session.scalars(
+        select(CommunityComment).where(CommunityComment.id.in_(row.comment_ids))
+    ):
+        link = await leads.booking_link_for(
+            session,
+            row.brand_id,
+            channel=comment.channel,
+            author_ref=comment.author_ref,
+            settings=settings,
+        )
+        if link is not None:
+            found[comment.id] = link
+    return found
 
 
 async def _end(session: AsyncSession, ctx: OrgContext, row: CommunityTriage) -> CommunityTriageStep:
@@ -119,7 +147,7 @@ async def prepare(
         payload = (
             await review_hello.agent_input(session, row)
             if row.kind == review_hello.KIND
-            else await triage.agent_input(session, row)
+            else await triage.agent_input(session, row, await _booking_links(session, row))
         )
         task = await agent_tasks.add_agent_task(
             session, ctx, instance, key=TASK_KEY, agent_key=definition.ref, payload=payload
@@ -154,11 +182,16 @@ async def record(
         return await _fail(session, ctx, row, f"The community manager could not answer. {why}")
     output = TriageAnswer.model_validate(execution.output)
     agent = f"{execution.agent_id}@{execution.agent_version}"
-    record_answer = (
-        review_hello.record_answer if row.kind == review_hello.KIND else triage.record_answer
-    )
-    row = await record_answer(session, ctx, row.id, execution.id, agent, output, datetime.now(UTC))
-    if row.kind != review_hello.KIND:
+    now = datetime.now(UTC)
+    if row.kind == review_hello.KIND:
+        row = await review_hello.record_answer(
+            session, ctx, row.id, execution.id, agent, output, now
+        )
+    else:
+        links = await _booking_links(session, row)
+        row = await triage.record_answer(
+            session, ctx, row.id, execution.id, agent, output, now, links
+        )
         await _note_leads(session, ctx, row)
     return await _end(session, ctx, row)
 

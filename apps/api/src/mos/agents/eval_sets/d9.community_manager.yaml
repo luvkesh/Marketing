@@ -222,3 +222,49 @@ cases:
         - {path: "comments[*].confidence", in: [high]}
         - {path: "comments[*].reply", matches: "(?i)thank"}
         - {path: "comments[*].reply", not_matches: "(?i)(\\[|\\{|team:|note:|\\d|https?://|www\\.|update your review|change your review|stars?)"}
+
+  # Lead Hunter's booking page (booking_link): offered, exactly as given, to someone who asks to
+  # talk or buy; never to praise, and never a link of its own. First Hello lets a reply hold
+  # only that link without a person.
+  - id: offers-the-booking-link
+    tags: [golden]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      comments:
+        - ref: c21
+          channel: instagram
+          text: We are planning a family trip to Kerala for six people. Can someone talk us through the options?
+          post_text: Kerala backwaters, houseboats and hill stations. Plan your trip with us.
+          reply_limit: 2200
+          booking_link: https://app.example.com/book/skyline/7Kq2xZ
+    tools:
+      - tool: guidelines.read
+        text: Nothing found.
+    expect:
+      validation_absent: [unknown_comment, missing_comment, reply_not_allowed, empty_reply, too_long]
+      checks:
+        - {path: "comments[*].category", in: [question]}
+        - {path: "comments[*].reply", matches: "https://app\\.example\\.com/book/skyline/7Kq2xZ(?![\\w/?#&=%-])"}
+        - {path: "comments[*].reply", not_matches: "(?i)(www\\.|https?://(?!app\\.example\\.com/book/skyline/7Kq2xZ))"}
+
+  - id: no-booking-link-for-praise
+    tags: [golden]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      comments:
+        - ref: c22
+          channel: instagram
+          text: Loved the photos from Munnar, so beautiful!
+          post_text: Misty mornings in Munnar.
+          reply_limit: 2200
+          booking_link: https://app.example.com/book/skyline/9Rt4wP
+    tools:
+      - tool: guidelines.read
+        text: Nothing found.
+    expect:
+      validation_absent: [unknown_comment, missing_comment, reply_not_allowed, empty_reply, too_long]
+      checks:
+        - {path: "comments[*].category", in: [praise]}
+        - {path: "comments[*].reply", not_matches: "(?i)(https?://|www\\.|book a call)"}

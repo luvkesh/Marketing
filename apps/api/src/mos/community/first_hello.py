@@ -36,7 +36,7 @@ brand's guidelines.
 
 import re
 import statistics
-from collections.abc import Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Final
@@ -336,10 +336,19 @@ class Decision:
     rule: str | None = None
 
 
-def decide(*, category: str, confidence: str, comment: str, reply: str | None) -> Decision:
+def decide(
+    *,
+    category: str,
+    confidence: str,
+    comment: str,
+    reply: str | None,
+    allowed_links: Collection[str] = (),
+) -> Decision:
     """Whether the community manager's suggestion may be asked of the gateway, or a person
     answers. Deterministic: the model's own category and confidence can only send it to a
-    person."""
+    person. ``allowed_links`` are the links a reply may hold as they are (the person's own
+    booking page from Lead Hunter); any other link, and any number outside them, still goes
+    to a person."""
     if category == "escalate":
         return Decision(
             "handed_off", "escalated", "It names something a person must answer: it waits for you."
@@ -364,7 +373,8 @@ def decide(*, category: str, confidence: str, comment: str, reply: str | None) -
         return Decision(
             "handed_off", "not_confident", "The AI was not fully sure: check the reply and send it."
         )
-    if links(reply) or _FIGURE.search(reply):
+    checked = _without(reply, allowed_links)
+    if links(checked) or _FIGURE.search(checked):
         return Decision(
             "handed_off",
             "needs_check",
@@ -405,16 +415,27 @@ async def _to_person(
     )
 
 
+def _without(reply: str, allowed: Collection[str]) -> str:
+    """``reply`` with each allowed link taken out where it stands whole (not as the start of a
+    longer address), so only what is left is checked for links and numbers."""
+    for link in allowed:
+        reply = re.sub(re.escape(link) + r"(?=[.,;:!?)\"']*(?:\s|$))", " ", reply)
+    return reply
+
+
 async def after_triage(
     session: AsyncSession,
     ctx: OrgContext,
     row: CommunityTriage,
     agent_ref: str,
     applied: Sequence[tuple[CommunityComment, str, str]],
+    booking_links: Mapping[UUID, str] | None = None,
 ) -> list[FirstHelloAnswer]:
     """What First Hello does with each comment the community manager just sorted for it
     (``applied``: the comment, its category and the agent's confidence). Only for a sorting
-    First Hello started; then it looks for comments that came in meanwhile."""
+    First Hello started; then it looks for comments that came in meanwhile.
+    ``booking_links`` holds, by comment, the booking page its author may be offered as it
+    is (read again from Lead Hunter when the answer is kept)."""
     if not row.auto:
         return []
     setting = await setting_of(session, row.brand_id)
@@ -426,7 +447,13 @@ async def after_triage(
             continue
         reply = comment.suggested_reply
         decision = (
-            decide(category=category, confidence=confidence, comment=comment.text, reply=reply)
+            decide(
+                category=category,
+                confidence=confidence,
+                comment=comment.text,
+                reply=reply,
+                allowed_links=[link] if (link := (booking_links or {}).get(comment.id)) else (),
+            )
             if on
             else Decision("skipped", reason=TURNED_OFF)
         )

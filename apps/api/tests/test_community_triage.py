@@ -221,6 +221,57 @@ def test_every_comment_is_answered_once_and_spam_or_escalations_get_no_reply() -
     assert missing == [("missing_comment", "b"), ("missing_comment", "c")]
 
 
+def test_only_the_comments_own_booking_link_passes_the_link_check() -> None:
+    link = "https://app.example.com/book/skyline/7Kq2xZ"
+    given = TriageRequest.model_validate(
+        {
+            "brand_name": "Skyline",
+            "language": "en-IN",
+            "comments": [
+                {
+                    "ref": "a",
+                    "channel": "x",
+                    "text": "Can we talk?",
+                    "reply_limit": 200,
+                    "booking_link": link,
+                },
+                {"ref": "b", "channel": "x", "text": "Can we talk?", "reply_limit": 200},
+                {
+                    "ref": "c",
+                    "channel": "x",
+                    "text": "Can we talk?",
+                    "reply_limit": 200,
+                    "booking_link": link,
+                },
+            ],
+        }
+    )
+    output = CommunityTriage.model_validate(
+        {
+            "comments": [
+                {
+                    "ref": ref,
+                    "category": "question",
+                    "confidence": "high",
+                    "reply": reply,
+                    "rationale": "asks for a call",
+                }
+                for ref, reply in (
+                    ("a", f"Sure! Book a call: {link}."),
+                    ("b", f"Sure! Book a call: {link}"),
+                    ("c", f"Sure! Book a call: {link}?x=1"),
+                )
+            ]
+        }
+    )
+    found = [(i.code, i.path) for i in validate("community.triage@1", output, given)]
+    assert found == [
+        ("link_not_allowed", "comments[1].reply"),
+        ("link_not_allowed", "comments[2].reply"),
+        ("reply_figure", "comments[2].reply"),
+    ]
+
+
 # --- asking and applying ---------------------------------------------------------------------
 
 

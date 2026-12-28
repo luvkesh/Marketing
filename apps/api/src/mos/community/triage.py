@@ -17,6 +17,7 @@ Nothing is sent: replies are written and sent by people (``community.replies``).
 is audited.
 """
 
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, Final
 from uuid import UUID
@@ -186,8 +187,11 @@ def post_text(publication: Publication | None) -> str | None:
     return text[:MAX_POST_TEXT] or None
 
 
-async def agent_input(session: AsyncSession, row: CommunityTriage) -> TriageRequest:
-    """The comments still untouched, with the post each one is on."""
+async def agent_input(
+    session: AsyncSession, row: CommunityTriage, booking_links: Mapping[UUID, str] | None = None
+) -> TriageRequest:
+    """The comments still untouched, with the post each one is on and, from
+    ``booking_links``, the booking page its author may be offered."""
     brand = await session.get(Brand, row.brand_id)
     if brand is None:
         raise not_found("brand")
@@ -221,6 +225,7 @@ async def agent_input(session: AsyncSession, row: CommunityTriage) -> TriageRequ
                 if c.publication_id is not None
                 else None,
                 reply_limit=reply_limit(c.channel),
+                booking_link=(booking_links or {}).get(c.id),
             )
             for c in comments
         ],
@@ -277,8 +282,10 @@ async def record_answer(
     agent_ref: str,
     output: TriageAnswer,
     now: datetime,
+    booking_links: Mapping[UUID, str] | None = None,
 ) -> CommunityTriage:
-    """Applies the agent's answer to each comment it covers that is still untouched."""
+    """Applies the agent's answer to each comment it covers that is still untouched.
+    ``booking_links``: see ``first_hello.after_triage``."""
     row = await _locked(session, triage_id)
     if row.status not in OPEN_TRIAGE:
         raise ProblemError(409, "triage_closed", "the request is already answered or failed")
@@ -334,7 +341,7 @@ async def record_answer(
     if row.auto:
         from mos.community import first_hello  # here: it imports this module
 
-        await first_hello.after_triage(session, ctx, row, agent_ref, applied)
+        await first_hello.after_triage(session, ctx, row, agent_ref, applied, booking_links)
         await first_hello.consider(session, ctx, row.brand_id)
     return row
 

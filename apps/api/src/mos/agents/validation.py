@@ -823,8 +823,9 @@ def _is_finding_ref(ref: str) -> bool:
 def _triage(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:
     """Every comment given is answered once, and only those. No reply is suggested for spam
     or for a comment a person must answer, a reply fits the platform and has no link or
-    address (a person sends it with one press), and a figure in a reply (a price, a
-    discount, a date) is flagged for the person who sends it."""
+    address but the comment's own booking_link as given (a person sends it with one press),
+    and a figure in a reply (a price, a discount, a date) is flagged for the person who sends
+    it."""
     assert isinstance(output, CommunityTriage)  # noqa: S101 (registered for this contract)
     assert isinstance(given, TriageRequest)  # noqa: S101
     known = {c.ref: c for c in given.comments}
@@ -852,11 +853,21 @@ def _triage(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[I
             issues.append(
                 Issue("too_long", "block", at, f"{len(item.reply)} > {comment.reply_limit}")
             )
-        if links(item.reply):
-            issues.append(Issue("link_not_allowed", "block", at, ", ".join(links(item.reply))))
-        if numbers(item.reply):
-            issues.append(Issue("reply_figure", "flag", at, ", ".join(numbers(item.reply))))
+        # The person's own booking page (Lead Hunter), exactly as given, is the one link allowed.
+        rest = _without_link(item.reply, comment.booking_link if comment is not None else None)
+        if links(rest):
+            issues.append(Issue("link_not_allowed", "block", at, ", ".join(links(rest))))
+        if numbers(rest):
+            issues.append(Issue("reply_figure", "flag", at, ", ".join(numbers(rest))))
     return issues
+
+
+def _without_link(text: str, link: str | None) -> str:
+    """``text`` without ``link`` where it stands whole (nothing added after it but closing
+    punctuation), so what is left is checked as before."""
+    if not link:
+        return text
+    return re.sub(re.escape(link) + r"(?=[.,;:!?)\"']*(?:\s|$))", " ", text)
 
 
 def _seo(output: BaseModel, given: BaseModel, read: frozenset[str]) -> list[Issue]:

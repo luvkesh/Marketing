@@ -71,13 +71,15 @@ chapters:
               - { kind: stamp, style: luggage, line: 1, word: { en: empty warehouse, hi: ख़ाली गोदाम }, after: 0.1, text: { en: "An empty warehouse", hi: "ख़ाली गोदाम" }, x: 62, y: 36, size: 5.2, rot: 3, until: { line: 3, after: -0.2 },
                   tall: { x: 56, y: 34, size: 4.8 }, square: { x: 62, y: 34, size: 4.0 } }
               - { kind: card, line: 2, word: { en: lemonade, hi: लेमनेड }, after: -0.2, icon: gift, text: { en: "Half a cup of lemonade. A few jelly beans.", hi: "आधा कप लेमनेड। थोड़ी-सी जेली बीन्स।" }, x: 62, y: 56, w: 80, size: 4.6, until: { line: 3, after: -0.2 },
-                  tall: { x: 56, y: 48, w: 80, size: 4.6 }, square: { x: 62, y: 54, w: 64, size: 3.8 } }
-              - { kind: line, line: 3, word: { en: promise, hi: वादा }, after: -0.3, text: { en: "A picture is a promise.", hi: "तस्वीर भी एक वादा है।" }, accent: { en: a promise, hi: एक वादा }, x: 62, y: 55, w: 70, size: 7,
-                  tall: { x: 50, y: 30, w: 86, size: 8.4 }, square: { x: 56, y: 30, w: 76, size: 6.4 } }
+                  tall: { x: 56, y: 54, w: 54, size: 3.6 }, square: { x: 62, y: 54, w: 64, size: 3.8 } }
+              - { kind: sign, line: 3, word: { en: promise, hi: वादा }, after: -0.3, text: { en: "A picture", hi: "तस्वीर भी" }, x: 62, y: 45, size: 7.5,
+                  tall: { x: 56, y: 52, size: 4.8 }, square: { x: 62, y: 53, size: 5.4 } }
+              - { kind: sign, line: 3, word: { en: promise, hi: वादा }, after: 0.0, text: { en: "is a promise.", hi: "एक वादा है।" }, x: 62, y: 57.5, size: 7.5,
+                  tall: { x: 56, y: 57, size: 4.8 }, square: { x: 62, y: 62.5, size: 5.4 } }
             fx:
               - { fx: dust, line: 1, word: { en: empty warehouse, hi: ख़ाली गोदाम }, after: 0.1, at: [62, 80], size: 40, tall: { at: [56, 66] }, square: { at: [62, 82] } }
               - { fx: quake, line: 1, word: { en: police, hi: पुलिस }, after: 0.1, amt: 0.8 }
-              - { fx: spot, line: 3, word: { en: promise, hi: वादा }, at: [62, 55], size: 46, tall: { at: [50, 36] }, square: { at: [56, 36] } }
+              - { fx: spot, line: 3, word: { en: promise, hi: वादा }, at: [62, 51], size: 46, tall: { at: [56, 54.5] }, square: { at: [62, 58] } }
             shade:
               - { side: all, line: 1, word: { en: empty warehouse, hi: ख़ाली गोदाम }, amt: 0.5 }
         say:

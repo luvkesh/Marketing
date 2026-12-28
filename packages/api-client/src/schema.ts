@@ -5143,6 +5143,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List First Hello Answers
+         * @description What First Hello did with each comment, newest first (at most 200).
+         */
+        get: operations["list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get First Hello */
+        get: operations["get_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__get"];
+        /**
+         * Set First Hello
+         * @description Turn First Hello on or off. Refused while the community manager has not passed its
+         *     evaluation for sending replies (``assistant_not_ready``). Turning it on starts it on the
+         *     comments nobody has looked at yet; turning it off stops its replies that have not gone.
+         */
+        put: operations["set_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/format-limits": {
         parameters: {
             query?: never;
@@ -5721,6 +5764,74 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/hunts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Hunt
+         * @description Read the comments, messages and sign-ups stored since the last hunt and keep the
+         *     people who showed a buying signal as leads. Reads only; nothing is sent.
+         */
+        post: operations["run_hunt_api_v1_orgs__org_id__brands__brand_id__lead_hunter_hunts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Hunted Leads
+         * @description The brand's leads in one stage (or all), newest signal first, with the count in each
+         *     stage. Demo leads are listed only with ``realm=demo``.
+         */
+        get: operations["list_hunted_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_get"];
+        put?: never;
+        /**
+         * Add Hunted Lead
+         * @description Add one of the brand's contacts as a lead by hand; an existing lead is kept.
+         */
+        post: operations["add_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Hunted Lead */
+        get: operations["get_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Hunted Lead
+         * @description A person's check (what they need, when, whether the budget fits), note, owner or
+         *     stage. A stage a person sets stays until they hand it back with ``auto``.
+         */
+        patch: operations["update_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__patch"];
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/leads": {
@@ -8376,8 +8487,10 @@ export interface paths {
         put?: never;
         /**
          * Watch Account
-         * @description Watches a public account and reads its videos. 422 ``no_read_connector`` for a live
-         *     brand without the access; 409 ``account_watched``, ``too_many_accounts``.
+         * @description Watches a public account and reads its videos: a demo account at once, a live
+         *     Instagram account in the connector worker (``read_asked_at`` is set until it finishes).
+         *     422 ``no_read_connector`` for a live account without the brand's Instagram connected, or
+         *     a live YouTube channel; 409 ``account_watched``, ``too_many_accounts``.
          */
         post: operations["watch_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts_post"];
         delete?: never;
@@ -8433,7 +8546,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read Account */
+        /**
+         * Read Account
+         * @description Reads the account again: a demo account at once; a live one is asked of the connector
+         *     worker (``read_asked_at``), and asking while a read is under way changes nothing.
+         */
         post: operations["read_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__read_post"];
         delete?: never;
         options?: never;
@@ -22722,6 +22839,124 @@ export interface components {
             /** Item */
             item: string;
         };
+        /** FirstHelloAnswerOut */
+        FirstHelloAnswerOut: {
+            /** Agent Ref */
+            agent_ref: string;
+            /**
+             * Answer
+             * @description The reply's words, sent or not.
+             */
+            answer: string | null;
+            /** Category */
+            category: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Comment Id
+             * Format: uuid
+             */
+            comment_id: string;
+            /** Confidence */
+            confidence: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Handoff Code */
+            handoff_code: ("escalated" | "complaint" | "not_confident" | "needs_check" | "always_human" | "not_sent") | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Reason
+             * @description Why a person answers, or why nothing was sent.
+             */
+            reason: string | null;
+            /**
+             * Reply Id
+             * @description The reply asked of the Action Gateway, if any.
+             */
+            reply_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "replied" | "suggested" | "handed_off" | "skipped";
+        };
+        /** FirstHelloChannelOut */
+        FirstHelloChannelOut: {
+            /** Channel */
+            channel: string;
+            /**
+             * Level
+             * @description The brand's autonomy level for comment replies (1 to 5).
+             */
+            level: number;
+            /**
+             * Sends Alone
+             * @description At this level a routine reply goes out without a person.
+             */
+            sends_alone: boolean;
+        };
+        /** FirstHelloIn */
+        FirstHelloIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** FirstHelloOut */
+        FirstHelloOut: {
+            /** Changed At */
+            changed_at: string | null;
+            /** Changed By */
+            changed_by: string | null;
+            /**
+             * Channels
+             * @description The brand's connected channels that take comment replies.
+             */
+            channels: components["schemas"]["FirstHelloChannelOut"][];
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "comments";
+            /**
+             * Ready
+             * @description The community manager passed its evaluation for sending replies; First Hello cannot be turned on before.
+             */
+            ready: boolean;
+            today: components["schemas"]["FirstHelloTodayOut"];
+        };
+        /** FirstHelloTodayOut */
+        FirstHelloTodayOut: {
+            /**
+             * Handed Off
+             * @description Comments handed to a person.
+             */
+            handed_off: number;
+            /**
+             * Replied
+             * @description Replies asked of the Action Gateway in the last 24 hours.
+             */
+            replied: number;
+            /**
+             * Skipped
+             * @description Comments left alone (spam, nothing to answer).
+             */
+            skipped: number;
+            /**
+             * Suggested
+             * @description Replies kept as suggestions (level 1).
+             */
+            suggested: number;
+        };
         /** FixOut */
         FixOut: {
             /** Key */
@@ -23230,6 +23465,201 @@ export interface components {
             kind: "hours";
             /** Periods */
             periods: components["schemas"]["Period"][];
+        };
+        /** HuntedLeadDetailOut */
+        HuntedLeadDetailOut: {
+            /**
+             * Budget
+             * @enum {string}
+             */
+            budget: "fits" | "too_low" | "unknown";
+            /** Channel */
+            channel: string;
+            /** Checked At */
+            checked_at: string | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * First Publication Id
+             * @description The brand's post that brought them (the first signal's post).
+             */
+            first_publication_id: string | null;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Last Signal At
+             * Format: date-time
+             */
+            last_signal_at: string;
+            /** Need */
+            need: string | null;
+            /** Note */
+            note: string | null;
+            /** Owner Id */
+            owner_id: string | null;
+            /** Person Ref */
+            person_ref: string;
+            /** Recent Signals */
+            recent_signals: components["schemas"]["LeadSignalOut"][];
+            /** Signals */
+            signals: number;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "watching" | "checking" | "ready" | "booked" | "won" | "lost";
+            /**
+             * Stage By
+             * @enum {string}
+             */
+            stage_by: "rule" | "person";
+            /** Stage Reason */
+            stage_reason: string;
+            /**
+             * Staged At
+             * Format: date-time
+             */
+            staged_at: string;
+            /**
+             * Timing
+             * @enum {string}
+             */
+            timing: "now" | "this_month" | "later" | "unknown";
+        };
+        /** HuntedLeadIn */
+        HuntedLeadIn: {
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** HuntedLeadOut */
+        HuntedLeadOut: {
+            /**
+             * Budget
+             * @enum {string}
+             */
+            budget: "fits" | "too_low" | "unknown";
+            /** Channel */
+            channel: string;
+            /** Checked At */
+            checked_at: string | null;
+            /** Contact Id */
+            contact_id: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * First Publication Id
+             * @description The brand's post that brought them (the first signal's post).
+             */
+            first_publication_id: string | null;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Last Signal At
+             * Format: date-time
+             */
+            last_signal_at: string;
+            /** Need */
+            need: string | null;
+            /** Note */
+            note: string | null;
+            /** Owner Id */
+            owner_id: string | null;
+            /** Person Ref */
+            person_ref: string;
+            /** Signals */
+            signals: number;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "watching" | "checking" | "ready" | "booked" | "won" | "lost";
+            /**
+             * Stage By
+             * @enum {string}
+             */
+            stage_by: "rule" | "person";
+            /** Stage Reason */
+            stage_reason: string;
+            /**
+             * Staged At
+             * Format: date-time
+             */
+            staged_at: string;
+            /**
+             * Timing
+             * @enum {string}
+             */
+            timing: "now" | "this_month" | "later" | "unknown";
+        };
+        /** HuntedLeadPatch */
+        HuntedLeadPatch: {
+            /** Budget */
+            budget?: ("fits" | "too_low" | "unknown") | null;
+            /** Need */
+            need?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Owner Id */
+            owner_id?: string | null;
+            /**
+             * Stage
+             * @description A person's stage; auto hands it back to the stage rule.
+             */
+            stage?: ("watching" | "checking" | "ready" | "won" | "lost" | "auto") | null;
+            /** Stage Note */
+            stage_note?: string | null;
+            /** Timing */
+            timing?: ("now" | "this_month" | "later" | "unknown") | null;
+        };
+        /** HuntedLeadsOut */
+        HuntedLeadsOut: {
+            /**
+             * Counts
+             * @description Leads in each stage, by data realm (live and demo never mix).
+             */
+            counts: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            last_hunt: components["schemas"]["LeadHuntOut"] | null;
+            /** Leads */
+            leads: components["schemas"]["HuntedLeadOut"][];
+            /**
+             * Rules
+             * @default [
+             *       "buying-signal@1",
+             *       "lead-stage@1"
+             *     ]
+             */
+            rules: string[];
         };
         /**
          * ImageGenerationIn
@@ -23998,6 +24428,27 @@ export interface components {
             /** Width */
             width: number;
         };
+        /** LeadHuntOut */
+        LeadHuntOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Found */
+            found: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Read */
+            read: number;
+            /** Rule */
+            rule: string;
+            /** Updated */
+            updated: number;
+        };
         /** LeadOut */
         LeadOut: {
             /** Band */
@@ -24061,6 +24512,32 @@ export interface components {
              * @description Why the channel cannot reach them now; none when it can.
              */
             why: ("no_address" | "no_consent" | "opted_out" | "suppressed") | null;
+        };
+        /** LeadSignalOut */
+        LeadSignalOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Excerpt
+             * @description A short piece of what they wrote.
+             */
+            excerpt: string | null;
+            /** Kind */
+            kind: string;
+            /** Matched */
+            matched: string[];
+            /**
+             * Publication Id
+             * @description The brand's post the signal was on.
+             */
+            publication_id: string | null;
+            /** Rule */
+            rule: string;
+            /** Source */
+            source: string;
         };
         /** LearningIn */
         LearningIn: {
@@ -29587,6 +30064,11 @@ export interface components {
             id: string;
             /** Platform */
             platform: string;
+            /**
+             * Read Asked At
+             * @description Set while a live account's read is under way in the connector worker.
+             */
+            read_asked_at: string | null;
             /** Read At */
             read_at: string | null;
             /** Read Problem */
@@ -49525,6 +50007,110 @@ export interface operations {
             };
         };
     };
+    list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get: {
+        parameters: {
+            query?: {
+                comment_id?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstHelloAnswerOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "comments";
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstHelloOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "comments";
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirstHelloIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstHelloOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     format_limits_api_v1_orgs__org_id__brands__brand_id__format_limits_get: {
         parameters: {
             query?: never;
@@ -50748,6 +51334,180 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandLanguagesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_hunt_api_v1_orgs__org_id__brands__brand_id__lead_hunter_hunts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadHuntOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_hunted_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_get: {
+        parameters: {
+            query?: {
+                stage?: ("watching" | "checking" | "ready" | "booked" | "won" | "lost") | null;
+                realm?: "live" | "demo" | "test";
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuntedLeadsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HuntedLeadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuntedLeadDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuntedLeadDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HuntedLeadPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HuntedLeadDetailOut"];
                 };
             };
             /** @description Validation Error */

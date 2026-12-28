@@ -16,6 +16,7 @@ from mos.budget_planner import models as budget_planner_models
 from mos.catalog import models as catalog_models
 from mos.commerce import models as commerce_models
 from mos.community import assistant_models as community_assistant_models
+from mos.community import first_hello_models as community_first_hello_models
 from mos.community import mention_models as community_mention_models
 from mos.community import models as community_models
 from mos.competitors import models as competitors_models
@@ -33,6 +34,7 @@ from mos.iam import models as iam_models
 from mos.integrations import models as integrations_models
 from mos.knowledge import models as knowledge_models
 from mos.languages import models as languages_models
+from mos.leads import hunter_models as leads_hunter_models
 from mos.leads import models as leads_models
 from mos.learnings import models as learnings_models
 from mos.listing import models as listing_models
@@ -81,6 +83,7 @@ __all__ = [
     "catalog_models",
     "commerce_models",
     "community_assistant_models",
+    "community_first_hello_models",
     "community_mention_models",
     "community_models",
     "competitors_models",
@@ -98,6 +101,7 @@ __all__ = [
     "integrations_models",
     "knowledge_models",
     "languages_models",
+    "leads_hunter_models",
     "leads_models",
     "learnings_models",
     "listing_models",

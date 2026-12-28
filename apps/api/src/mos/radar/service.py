@@ -2,16 +2,19 @@
 above that account's usual views, say what was different about them, keep the opening lines
 worth reusing, and have the AI director plan the next seven videos on them.
 
-Reading goes through ``mos.connectors.radar``: a live account has no reader until the
-connector worker reads with the brand's own Instagram token (422 ``no_read_connector``); the
-demo realm reads the twin. Every number is the platform's or worked out in code
+Reading goes through ``mos.connectors.radar``. The demo realm reads the twin at once. A live
+Instagram account is read in the connector worker (``read_live``) with the brand's own
+connected Instagram account and its token (Business Discovery): ``read`` only asks for it
+(``radar.read_requested``) and ``read_asked_at`` shows it is under way. A live account needs
+the brand's Instagram connected (422 ``no_read_connector`` otherwise); YouTube has no live
+reader. Every number is the platform's or worked out in code
 (``mos.radar.spark``): nothing here asks a model to judge a video. Planning the seven videos
 hands the person's chosen opening lines to the video maker's AI director, which is the
 director's own agent with its own evals.
 """
 
 from datetime import UTC, datetime, timedelta
-from typing import Final, Literal
+from typing import Final, Literal, cast
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -21,7 +24,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
 from mos.competitors.models import CompetitorWatch
-from mos.connectors.radar import TEXT_KEPT_DAYS, AccountVideos, video_reader
+from mos.connectors.radar import TEXT_KEPT_DAYS, AccountVideos, DiscoveryConnector, video_reader
+from mos.connectors.ratelimit import RateLimiter
+from mos.connectors.sdk import Account, Connector
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
@@ -29,6 +34,10 @@ from mos.creative import video_director
 from mos.creative.video_maker_models import VideoProject
 from mos.creators.models import Creator
 from mos.creators.service import clean_handle
+from mos.integrations import service as integrations
+from mos.integrations.credentials import CredentialAccess
+from mos.integrations.models import IntegrationAccount
+from mos.outbox import service as outbox
 from mos.radar import spark
 from mos.radar.models import MAX_ACCOUNTS, MAX_HOOK, RadarAccount, RadarHook, RadarVideo
 
@@ -41,6 +50,19 @@ LIVE_NEEDS: Final = (
 NOT_READABLE: Final = (
     "The platform returns nothing for this account (not a professional account, or age-gated)."
 )
+YOUTUBE_LIVE: Final = (
+    "Real YouTube channels cannot be read yet: YouTube's rules need an agreement we have not"
+    ' signed. Tick "Use test data" to try it out.'
+)
+REFUSED: Final = (
+    "Instagram would not show this account. It may not be a business or creator account, or"
+    " the brand's Instagram sign-in may be missing a permission."
+)
+EXPIRED: Final = "The brand's Instagram sign-in expired. Reconnect it under Connected accounts."
+GONE: Final = "The brand's Instagram account is no longer connected. Connect it to read again."
+READ_REQUESTED: Final = "radar.read_requested"
+# A worker read that has not finished after this long is taken as lost: it may be asked again.
+READ_STALE: Final = timedelta(hours=1)
 Platform = Literal["instagram", "youtube"]
 Realm = Literal["live", "demo"]
 
@@ -126,7 +148,7 @@ async def watch(
     _person(ctx)
     handle = clean_handle(body.handle)
     if video_reader(body.realm) is None:
-        raise ProblemError(422, "no_read_connector", LIVE_NEEDS)
+        await _can_read_live(session, brand_id, body.platform)
     if await _count(session, brand_id) >= MAX_ACCOUNTS:
         raise ProblemError(409, "too_many_accounts", f"watch at most {MAX_ACCOUNTS} accounts")
     row = await _keep_account(session, ctx, brand_id, body.platform, handle, "person", body.realm)
@@ -295,20 +317,42 @@ async def _store(
     await session.flush()
 
 
-async def read(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, account_id: UUID
-) -> RadarAccount:
-    """Reads the account's public videos again and works out every lift afresh."""
-    _person(ctx)
-    row = await account(session, brand_id, account_id)
-    reader = video_reader(row.data_realm)
-    if reader is None:
+async def instagram_of(session: AsyncSession, brand_id: UUID) -> IntegrationAccount | None:
+    """The brand's own connected live Instagram account, which reads others' videos."""
+    found: IntegrationAccount | None = await session.scalar(
+        select(IntegrationAccount)
+        .where(
+            IntegrationAccount.brand_id == brand_id,
+            IntegrationAccount.platform == "instagram",
+            IntegrationAccount.status == "connected",
+            IntegrationAccount.data_realm == "live",
+        )
+        .order_by(IntegrationAccount.connected_at.desc(), IntegrationAccount.id)
+        .limit(1)
+    )
+    return found
+
+
+async def _can_read_live(session: AsyncSession, brand_id: UUID, platform: str) -> None:
+    if platform != "instagram":
+        raise ProblemError(422, "no_read_connector", YOUTUBE_LIVE)
+    if await instagram_of(session, brand_id) is None:
         raise ProblemError(422, "no_read_connector", LIVE_NEEDS)
-    now = datetime.now(UTC)
-    await forget_old_text(session, brand_id, now)
-    reading = await reader.videos(row.platform, row.handle, row.reads)
+
+
+async def _keep_reading(
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: RadarAccount,
+    reading: AccountVideos | None,
+    now: datetime,
+) -> RadarAccount:
+    """Keeps what one read found: the account's name and followers and every video with its
+    lift worked out afresh (``NOT_READABLE`` when the platform returned nothing)."""
+    await forget_old_text(session, row.brand_id, now)
     row.reads += 1
     row.read_at = now
+    row.read_asked_at = None
     if reading is None:
         row.read_problem = NOT_READABLE
     else:
@@ -326,6 +370,82 @@ async def read(
         {"videos": 0 if reading is None else len(reading.videos), "readable": reading is not None},
     )
     return row
+
+
+async def read(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, account_id: UUID
+) -> RadarAccount:
+    """Reads the account's public videos again and works out every lift afresh. A demo
+    account is read at once; a live one is asked of the connector worker (``read_live``),
+    once at a time."""
+    _person(ctx)
+    row = await account(session, brand_id, account_id)
+    now = datetime.now(UTC)
+    reader = video_reader(row.data_realm)
+    if reader is not None:
+        return await _keep_reading(
+            session, ctx, row, await reader.videos(row.platform, row.handle, row.reads), now
+        )
+    await _can_read_live(session, brand_id, row.platform)
+    if row.read_asked_at is not None and now - row.read_asked_at < READ_STALE:
+        return row  # a read is under way
+    row.read_asked_at = now
+    await session.flush()
+    data = {"brand_id": str(brand_id), "platform": row.platform}
+    await audit.record(session, ctx, READ_REQUESTED, "radar_account", row.id, data)
+    await outbox.emit(
+        session, ctx, READ_REQUESTED, "radar_account", row.id, data, brand_id=brand_id
+    )
+    return row
+
+
+# Problems worth another attempt by the worker; anything else is kept as the read's problem.
+_RETRY: Final = {"rate_limited", "platform_unavailable"}
+_PROBLEMS: Final = {"integration_expired": EXPIRED, "integration_not_connected": GONE}
+
+
+async def read_live(
+    session: AsyncSession,
+    ctx: OrgContext,
+    account_id: UUID,
+    credentials: CredentialAccess | None,
+    *,
+    limiter: RateLimiter | None = None,
+) -> RadarAccount | None:
+    """The connector worker's read of a live account asked by ``read``: Business Discovery
+    through the brand's own Instagram account, with its token for this call only. A refusal
+    is kept as the account's problem, in words; a rate limit or an unreachable platform is
+    raised for the worker to try again. None when there was nothing to read (no longer
+    asked, paused, or forgotten)."""
+    row = await session.get(RadarAccount, account_id, with_for_update=True)
+    if row is None or row.read_asked_at is None or row.data_realm != "live":
+        return None
+    own = await instagram_of(session, row.brand_id)
+    if row.platform != "instagram" or own is None:
+        row.read_asked_at = None
+        row.read_problem = YOUTUBE_LIVE if row.platform != "instagram" else GONE
+        await session.flush()
+        return row
+
+    async def discovering(connector: Connector, acct: Account) -> AccountVideos | None:
+        return await cast("DiscoveryConnector", connector).discover(acct, row.handle, row.reads)
+
+    try:
+        reading = await integrations.read(
+            session, ctx, own, discovering, limiter=limiter, credentials=credentials
+        )
+    except ProblemError as problem:
+        if problem.code in _RETRY:
+            raise
+        row.read_asked_at = None
+        row.read_problem = _PROBLEMS.get(problem.code, REFUSED)
+        await session.flush()
+        await audit.record(
+            session, ctx, "radar.account_read_refused", "radar_account", row.id,
+            {"code": problem.code},
+        )  # fmt: skip
+        return row
+    return await _keep_reading(session, ctx, row, reading, datetime.now(UTC))
 
 
 async def pause(

@@ -5,7 +5,7 @@ watches, their videos with the lift worked out in code, and opening lines a pers
 Videos are deleted when their text is older than the platform allows; hooks can be deleted.
 
 Revision ID: 0430
-Revises: 0426
+Revises: 0445
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0430"
-down_revision = "0426"
+down_revision = "0445"
 branch_labels = None
 depends_on = None
 
@@ -33,6 +33,7 @@ def upgrade() -> None:
         sa.Column("followers", sa.BigInteger(), nullable=True),
         sa.Column("reads", sa.Integer(), nullable=False),
         sa.Column("read_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("read_asked_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("read_problem", sa.String(length=300), nullable=True),
         sa.Column("created_by", sa.Uuid(), nullable=True),
         sa.Column("data_realm", sa.String(length=10), nullable=False),

@@ -6,18 +6,23 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
+import httpx
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import select, update
 
 from mos.audit.models import AuditEvent
 from mos.core.db import OrgContext, tenant_session
+from mos.core.errors import ProblemError
 from mos.creative import video_director
 from mos.creative.video_maker_models import VideoProject
+from mos.integrations import service as integration_service
+from mos.integrations.models import IntegrationAccount
+from mos.outbox.models import OutboxEvent
 from mos.radar import service, spark
-from mos.radar.models import RadarVideo
+from mos.radar.models import RadarAccount, RadarVideo
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, problem, team
@@ -96,7 +101,7 @@ async def t(client: AsyncClient, test_db: DbHandles) -> Team:
 async def test_standouts_are_found_explained_saved_and_planned(
     t: Team, test_db: DbHandles, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # A live brand has no reader until the connector reads with its Instagram token.
+    # A live account needs the brand's own Instagram connected: it reads others' videos.
     live = {"platform": "instagram", "handle": "@goa_trips"}
     refused = await t.call("marketer", "POST", "/radar-accounts", live)
     assert problem(refused) == (422, "no_read_connector")
@@ -256,3 +261,177 @@ async def test_text_youtube_asks_to_refresh_is_forgotten_after_30_days(
     assert gone > 0
     assert left == {UUID(ig["id"])}
     assert UUID(yt["id"]) not in left
+
+
+# --- live Instagram accounts: Business Discovery in the connector worker -----------------------
+
+
+def _media(n: int, **kw: Any) -> dict[str, Any]:
+    entry: dict[str, Any] = {
+        "id": f"1790000000000{n:04d}",
+        "caption": kw.get("caption", "Our new menu"),
+        "media_type": kw.get("media_type", "VIDEO"),
+        "media_product_type": kw.get("product", "REELS"),
+        "timestamp": (NOW - timedelta(days=n + 2)).strftime("%Y-%m-%dT%H:%M:%S+0000"),
+        "permalink": f"https://www.instagram.com/reel/abc{n}/",
+        "thumbnail_url": f"https://scontent.cdninstagram.com/v/t{n}.jpg",
+        "comments_count": 4,
+        "view_count": kw.get("views", 1_000),
+    }
+    if kw.get("likes", True):
+        entry["like_count"] = 50
+    return entry
+
+
+async def test_business_discovery_reads_videos_with_their_public_counts() -> None:
+    from pydantic import SecretStr
+
+    from mos.connectors.instagram import Instagram
+    from mos.connectors.sdk import Account, PermanentError
+
+    asked: list[httpx.Request] = []
+    media = [
+        _media(0, caption="I stopped booking hotels like this", views=9_000),
+        _media(1, likes=False),
+        _media(2, media_type="IMAGE", product="FEED"),
+        _media(3, product="FEED"),
+    ]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request)
+        if "gated_one" in request.url.params["fields"]:
+            return httpx.Response(200, json={"id": "17841405822304914"})
+        found = {"username": "goa_trips", "name": "Goa Trips", "followers_count": 12_000}
+        return httpx.Response(
+            200,
+            json={"business_discovery": {**found, "media": {"data": media}}, "id": "1784"},
+        )
+
+    ig = Instagram(httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    own = Account(uuid4(), uuid4(), "17841405822304914", "live", access_token=SecretStr("tok"))
+    read = await ig.discover(own, "goa_trips", 0)
+    assert read is not None
+    assert (read.display_name, read.followers) == ("Goa Trips", 12_000)
+    # The picture is left out; a Reel and a feed video are kept, a hidden like count is None.
+    assert [(v.kind, v.views, v.likes) for v in read.videos] == [
+        ("reel", 9_000, 50),
+        ("reel", 1_000, None),
+        ("video", 1_000, 50),
+    ]
+    first = read.videos[0]
+    assert first.thumbnail_url == "https://scontent.cdninstagram.com/v/t0.jpg"
+    assert first.permalink == "https://www.instagram.com/reel/abc0/"
+    assert first.posted_at == NOW - timedelta(days=2)
+    assert first.duration_seconds is None
+    fields = asked[0].url.params["fields"]
+    assert fields.startswith("business_discovery.username(goa_trips){")
+    assert "view_count" in fields
+    assert asked[0].url.path.endswith("/17841405822304914")
+    # An age-gated account returns nothing; a made-up handle never reaches Meta.
+    assert await ig.discover(own, "gated_one", 0) is None
+    with pytest.raises(PermanentError):
+        await ig.discover(own, "x){id}", 0)
+    assert len(asked) == 2
+
+
+async def _connect_instagram(t: Team, test_db: DbHandles) -> None:
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        session.add(
+            IntegrationAccount(
+                organization_id=UUID(t.org),
+                brand_id=UUID(t.brand),
+                platform="instagram",
+                channel="instagram",
+                account_ref="17841405822304914",
+                display_name="@our_brand",
+                data_realm="live",
+                status="connected",
+                connected_by=uuid4(),
+                connected_at=datetime.now(UTC),
+                connect_action_id=uuid4(),
+            )
+        )
+
+
+@pytest.mark.integration
+async def test_live_accounts_are_read_in_the_worker_with_the_brands_instagram(
+    t: Team, test_db: DbHandles, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from mos.connectors.radar import SimulatedVideos
+
+    live = {"platform": "instagram", "handle": "goa_trips"}
+    youtube = {"platform": "youtube", "handle": "kerala_vlogs"}
+    await _connect_instagram(t, test_db)
+    # YouTube still has no live reader.
+    assert problem(await t.call("marketer", "POST", "/radar-accounts", youtube)) == (
+        422,
+        "no_read_connector",
+    )
+    row = await t.made("marketer", "POST", "/radar-accounts", live)
+    # Asked of the worker: under way, nothing read yet.
+    assert row["read_asked_at"] is not None
+    assert row["read_at"] is None
+    again = await t.made("marketer", "POST", f"/radar-accounts/{row['id']}/read", None)
+    assert again["read_asked_at"] == row["read_asked_at"]
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        asked = list(
+            await session.scalars(
+                select(OutboxEvent.entity_id)
+                .where(OutboxEvent.event_type == service.READ_REQUESTED)
+                .order_by(OutboxEvent.occurred_at)
+            )
+        )
+    assert asked == [UUID(row["id"])]
+
+    # The worker's read, with Meta's answer standing in for the platform.
+    calls: list[str] = []
+
+    async def reading(*args: Any, **kw: Any) -> Any:
+        own, call = args[2], args[3]
+        calls.append(own.platform)
+
+        class Discovery:
+            async def discover(self, account: Any, handle: str, n: int) -> Any:
+                return await SimulatedVideos().videos("instagram", handle, n)
+
+        return await call(Discovery(), None)
+
+    monkeypatch.setattr(integration_service, "read", reading)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        done = await service.read_live(session, ctx, UUID(row["id"]), None)
+        assert done is not None
+        assert (done.read_problem, done.read_asked_at, done.reads) == (None, None, 1)
+        # Nothing more to read once it was read.
+        assert await service.read_live(session, ctx, UUID(row["id"]), None) is None
+    assert calls == ["instagram"]
+    videos = (await t.call("marketer", "GET", f"/radar-accounts/{row['id']}/videos")).json()
+    assert len(videos) == 18
+    assert sum(v["standout"] for v in videos) == 2
+
+    # A refusal is kept in words; a rate limit is left for the worker to try again.
+    await t.made("marketer", "POST", f"/radar-accounts/{row['id']}/read", None)
+    for code, words in (
+        ("platform_refused", service.REFUSED),
+        ("integration_expired", service.EXPIRED),
+    ):
+
+        async def refusing(*args: Any, code: str = code, **kw: Any) -> Any:
+            raise ProblemError(409, code, "no")
+
+        monkeypatch.setattr(integration_service, "read", refusing)
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            await session.execute(update(RadarAccount).values(read_asked_at=datetime.now(UTC)))
+            kept = await service.read_live(session, ctx, UUID(row["id"]), None)
+            assert kept is not None
+            assert (kept.read_problem, kept.read_asked_at) == (words, None)
+
+    async def limited(*args: Any, **kw: Any) -> Any:
+        raise ProblemError(429, "rate_limited", "slow down")
+
+    monkeypatch.setattr(integration_service, "read", limited)
+    with pytest.raises(ProblemError):
+        async with tenant_session(ctx, test_db.app_maker) as session:
+            await session.execute(update(RadarAccount).values(read_asked_at=datetime.now(UTC)))
+            await service.read_live(session, ctx, UUID(row["id"]), None)

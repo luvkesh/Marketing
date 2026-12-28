@@ -24263,6 +24263,263 @@
         "title": "FinishedOut",
         "type": "object"
       },
+      "FirstHelloAnswerOut": {
+        "properties": {
+          "agent_ref": {
+            "title": "Agent Ref",
+            "type": "string"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reply's words, sent or not.",
+            "title": "Answer"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "comment_id": {
+            "format": "uuid",
+            "title": "Comment Id",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "handoff_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "escalated",
+                  "complaint",
+                  "not_confident",
+                  "needs_check",
+                  "always_human",
+                  "not_sent"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handoff Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a person answers, or why nothing was sent.",
+            "title": "Reason"
+          },
+          "reply_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reply asked of the Action Gateway, if any.",
+            "title": "Reply Id"
+          },
+          "status": {
+            "enum": [
+              "replied",
+              "suggested",
+              "handed_off",
+              "skipped"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "comment_id",
+          "channel",
+          "status",
+          "category",
+          "confidence",
+          "answer",
+          "handoff_code",
+          "reason",
+          "agent_ref",
+          "reply_id",
+          "data_realm",
+          "created_at"
+        ],
+        "title": "FirstHelloAnswerOut",
+        "type": "object"
+      },
+      "FirstHelloChannelOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "level": {
+            "description": "The brand's autonomy level for comment replies (1 to 5).",
+            "title": "Level",
+            "type": "integer"
+          },
+          "sends_alone": {
+            "description": "At this level a routine reply goes out without a person.",
+            "title": "Sends Alone",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel",
+          "level",
+          "sends_alone"
+        ],
+        "title": "FirstHelloChannelOut",
+        "type": "object"
+      },
+      "FirstHelloIn": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "FirstHelloIn",
+        "type": "object"
+      },
+      "FirstHelloOut": {
+        "properties": {
+          "changed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed At"
+          },
+          "changed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By"
+          },
+          "channels": {
+            "description": "The brand's connected channels that take comment replies.",
+            "items": {
+              "$ref": "#/components/schemas/FirstHelloChannelOut"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "comments",
+            "title": "Kind",
+            "type": "string"
+          },
+          "ready": {
+            "description": "The community manager passed its evaluation for sending replies; First Hello cannot be turned on before.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "today": {
+            "$ref": "#/components/schemas/FirstHelloTodayOut"
+          }
+        },
+        "required": [
+          "kind",
+          "enabled",
+          "ready",
+          "channels",
+          "today",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "FirstHelloOut",
+        "type": "object"
+      },
+      "FirstHelloTodayOut": {
+        "properties": {
+          "handed_off": {
+            "description": "Comments handed to a person.",
+            "title": "Handed Off",
+            "type": "integer"
+          },
+          "replied": {
+            "description": "Replies asked of the Action Gateway in the last 24 hours.",
+            "title": "Replied",
+            "type": "integer"
+          },
+          "skipped": {
+            "description": "Comments left alone (spam, nothing to answer).",
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "suggested": {
+            "description": "Replies kept as suggestions (level 1).",
+            "title": "Suggested",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "replied",
+          "suggested",
+          "handed_off",
+          "skipped"
+        ],
+        "title": "FirstHelloTodayOut",
+        "type": "object"
+      },
       "FixOut": {
         "properties": {
           "key": {
@@ -25492,6 +25749,571 @@
           "periods"
         ],
         "title": "HoursIn",
+        "type": "object"
+      },
+      "HuntedLeadDetailOut": {
+        "properties": {
+          "budget": {
+            "enum": [
+              "fits",
+              "too_low",
+              "unknown"
+            ],
+            "title": "Budget",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "first_publication_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's post that brought them (the first signal's post).",
+            "title": "First Publication Id"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_signal_at": {
+            "format": "date-time",
+            "title": "Last Signal At",
+            "type": "string"
+          },
+          "need": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Need"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "person_ref": {
+            "title": "Person Ref",
+            "type": "string"
+          },
+          "recent_signals": {
+            "items": {
+              "$ref": "#/components/schemas/LeadSignalOut"
+            },
+            "title": "Recent Signals",
+            "type": "array"
+          },
+          "signals": {
+            "title": "Signals",
+            "type": "integer"
+          },
+          "stage": {
+            "enum": [
+              "watching",
+              "checking",
+              "ready",
+              "booked",
+              "won",
+              "lost"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "stage_by": {
+            "enum": [
+              "rule",
+              "person"
+            ],
+            "title": "Stage By",
+            "type": "string"
+          },
+          "stage_reason": {
+            "title": "Stage Reason",
+            "type": "string"
+          },
+          "staged_at": {
+            "format": "date-time",
+            "title": "Staged At",
+            "type": "string"
+          },
+          "timing": {
+            "enum": [
+              "now",
+              "this_month",
+              "later",
+              "unknown"
+            ],
+            "title": "Timing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "person_ref",
+          "contact_id",
+          "channel",
+          "display_name",
+          "first_publication_id",
+          "first_seen_at",
+          "last_signal_at",
+          "signals",
+          "stage",
+          "stage_by",
+          "stage_reason",
+          "staged_at",
+          "need",
+          "timing",
+          "budget",
+          "checked_at",
+          "owner_id",
+          "note",
+          "data_realm",
+          "recent_signals"
+        ],
+        "title": "HuntedLeadDetailOut",
+        "type": "object"
+      },
+      "HuntedLeadIn": {
+        "properties": {
+          "contact_id": {
+            "format": "uuid",
+            "title": "Contact Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "contact_id"
+        ],
+        "title": "HuntedLeadIn",
+        "type": "object"
+      },
+      "HuntedLeadOut": {
+        "properties": {
+          "budget": {
+            "enum": [
+              "fits",
+              "too_low",
+              "unknown"
+            ],
+            "title": "Budget",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "contact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Id"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "first_publication_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's post that brought them (the first signal's post).",
+            "title": "First Publication Id"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_signal_at": {
+            "format": "date-time",
+            "title": "Last Signal At",
+            "type": "string"
+          },
+          "need": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Need"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "person_ref": {
+            "title": "Person Ref",
+            "type": "string"
+          },
+          "signals": {
+            "title": "Signals",
+            "type": "integer"
+          },
+          "stage": {
+            "enum": [
+              "watching",
+              "checking",
+              "ready",
+              "booked",
+              "won",
+              "lost"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "stage_by": {
+            "enum": [
+              "rule",
+              "person"
+            ],
+            "title": "Stage By",
+            "type": "string"
+          },
+          "stage_reason": {
+            "title": "Stage Reason",
+            "type": "string"
+          },
+          "staged_at": {
+            "format": "date-time",
+            "title": "Staged At",
+            "type": "string"
+          },
+          "timing": {
+            "enum": [
+              "now",
+              "this_month",
+              "later",
+              "unknown"
+            ],
+            "title": "Timing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "person_ref",
+          "contact_id",
+          "channel",
+          "display_name",
+          "first_publication_id",
+          "first_seen_at",
+          "last_signal_at",
+          "signals",
+          "stage",
+          "stage_by",
+          "stage_reason",
+          "staged_at",
+          "need",
+          "timing",
+          "budget",
+          "checked_at",
+          "owner_id",
+          "note",
+          "data_realm"
+        ],
+        "title": "HuntedLeadOut",
+        "type": "object"
+      },
+      "HuntedLeadPatch": {
+        "properties": {
+          "budget": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fits",
+                  "too_low",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget"
+          },
+          "need": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Need"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "watching",
+                  "checking",
+                  "ready",
+                  "won",
+                  "lost",
+                  "auto"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A person's stage; auto hands it back to the stage rule.",
+            "title": "Stage"
+          },
+          "stage_note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Note"
+          },
+          "timing": {
+            "anyOf": [
+              {
+                "enum": [
+                  "now",
+                  "this_month",
+                  "later",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timing"
+          }
+        },
+        "title": "HuntedLeadPatch",
+        "type": "object"
+      },
+      "HuntedLeadsOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "propertyNames": {
+                "enum": [
+                  "watching",
+                  "checking",
+                  "ready",
+                  "booked",
+                  "won",
+                  "lost"
+                ]
+              },
+              "type": "object"
+            },
+            "description": "Leads in each stage, by data realm (live and demo never mix).",
+            "title": "Counts",
+            "type": "object"
+          },
+          "last_hunt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadHuntOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "leads": {
+            "items": {
+              "$ref": "#/components/schemas/HuntedLeadOut"
+            },
+            "title": "Leads",
+            "type": "array"
+          },
+          "rules": {
+            "default": [
+              "buying-signal@1",
+              "lead-stage@1"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "leads",
+          "counts",
+          "last_hunt"
+        ],
+        "title": "HuntedLeadsOut",
         "type": "object"
       },
       "ImageGenerationIn": {
@@ -27466,6 +28288,46 @@
         "title": "Layout",
         "type": "object"
       },
+      "LeadHuntOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "found": {
+            "title": "Found",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "read": {
+            "title": "Read",
+            "type": "integer"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "rule",
+          "read",
+          "found",
+          "updated",
+          "created_at"
+        ],
+        "title": "LeadHuntOut",
+        "type": "object"
+      },
       "LeadOut": {
         "properties": {
           "band": {
@@ -27629,6 +28491,70 @@
           "suppressed"
         ],
         "title": "LeadReachOut",
+        "type": "object"
+      },
+      "LeadSignalOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A short piece of what they wrote.",
+            "title": "Excerpt"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "matched": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched",
+            "type": "array"
+          },
+          "publication_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brand's post the signal was on.",
+            "title": "Publication Id"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "source",
+          "at",
+          "rule",
+          "matched",
+          "excerpt",
+          "publication_id"
+        ],
+        "title": "LeadSignalOut",
         "type": "object"
       },
       "LearningIn": {
@@ -41424,6 +42350,19 @@
             "title": "Platform",
             "type": "string"
           },
+          "read_asked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while a live account's read is under way in the connector worker.",
+            "title": "Read Asked At"
+          },
           "read_at": {
             "anyOf": [
               {
@@ -41474,6 +42413,7 @@
           "status",
           "followers",
           "read_at",
+          "read_asked_at",
           "read_problem",
           "data_realm",
           "created_at"
@@ -87991,6 +88931,231 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-answers": {
+      "get": {
+        "description": "What First Hello did with each comment, newest first (at most 200).",
+        "operationId": "list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "comment_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Comment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FirstHelloAnswerOut"
+                  },
+                  "title": "Response List First Hello Answers Api V1 Orgs  Org Id  Brands  Brand Id  First Hello Answers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List First Hello Answers",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/{kind}": {
+      "get": {
+        "operationId": "get_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "const": "comments",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstHelloOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get First Hello",
+        "tags": [
+          "conversations"
+        ]
+      },
+      "put": {
+        "description": "Turn First Hello on or off. Refused while the community manager has not passed its\nevaluation for sending replies (``assistant_not_ready``). Turning it on starts it on the\ncomments nobody has looked at yet; turning it off stops its replies that have not gone.",
+        "operationId": "set_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "const": "comments",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirstHelloIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstHelloOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set First Hello",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/format-limits": {
       "get": {
         "description": "Every calendar channel format, in the calendar's order: its text, hashtag, mention and\nmedia limits, notes, sources, or why it has none.",
@@ -90516,6 +91681,387 @@
         "summary": "Save Languages",
         "tags": [
           "languages"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/hunts": {
+      "post": {
+        "description": "Read the comments, messages and sign-ups stored since the last hunt and keep the\npeople who showed a buying signal as leads. Reads only; nothing is sent.",
+        "operationId": "run_hunt_api_v1_orgs__org_id__brands__brand_id__lead_hunter_hunts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadHuntOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Run Hunt",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads": {
+      "get": {
+        "description": "The brand's leads in one stage (or all), newest signal first, with the count in each\nstage. Demo leads are listed only with ``realm=demo``.",
+        "operationId": "list_hunted_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stage",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "watching",
+                    "checking",
+                    "ready",
+                    "booked",
+                    "won",
+                    "lost"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "in": "query",
+            "name": "realm",
+            "required": false,
+            "schema": {
+              "default": "live",
+              "enum": [
+                "live",
+                "demo",
+                "test"
+              ],
+              "title": "Realm",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuntedLeadsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Hunted Leads",
+        "tags": [
+          "leads"
+        ]
+      },
+      "post": {
+        "description": "Add one of the brand's contacts as a lead by hand; an existing lead is kept.",
+        "operationId": "add_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HuntedLeadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuntedLeadDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Hunted Lead",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}": {
+      "get": {
+        "operationId": "get_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lead_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lead Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuntedLeadDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Hunted Lead",
+        "tags": [
+          "leads"
+        ]
+      },
+      "patch": {
+        "description": "A person's check (what they need, when, whether the budget fits), note, owner or\nstage. A stage a person sets stays until they hand it back with ``auto``.",
+        "operationId": "update_hunted_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lead_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lead Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HuntedLeadPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HuntedLeadDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Hunted Lead",
+        "tags": [
+          "leads"
         ]
       }
     },
@@ -103082,7 +104628,7 @@
         ]
       },
       "post": {
-        "description": "Watches a public account and reads its videos. 422 ``no_read_connector`` for a live\nbrand without the access; 409 ``account_watched``, ``too_many_accounts``.",
+        "description": "Watches a public account and reads its videos: a demo account at once, a live\nInstagram account in the connector worker (``read_asked_at`` is set until it finishes).\n422 ``no_read_connector`` for a live account without the brand's Instagram connected, or\na live YouTube channel; 409 ``account_watched``, ``too_many_accounts``.",
         "operationId": "watch_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts_post",
         "parameters": [
           {
@@ -103292,6 +104838,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-accounts/{account_id}/read": {
       "post": {
+        "description": "Reads the account again: a demo account at once; a live one is asked of the connector\nworker (``read_asked_at``), and asking while a read is under way changes nothing.",
         "operationId": "read_account_api_v1_orgs__org_id__brands__brand_id__radar_accounts__account_id__read_post",
         "parameters": [
           {

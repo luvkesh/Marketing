@@ -177,7 +177,7 @@ cases:
         hear from you.'
       record: true
     - key: leads
-      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      description: 'Lead Hunter: finds people who may buy among those already talking to you, sorts them from just watching to ready to buy, with scores and reasons.'
       record: false
     - key: email
       description: 'Email: email campaigns and how they did.'
@@ -759,7 +759,7 @@ cases:
         hear from you.'
       record: true
     - key: leads
-      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      description: 'Lead Hunter: finds people who may buy among those already talking to you, sorts them from just watching to ready to buy, with scores and reasons.'
       record: false
     - key: email
       description: 'Email: email campaigns and how they did.'

@@ -20,6 +20,7 @@ export const HI_GROUPS: Record<string, string> = {
 
 export const HI_PAGES: Record<string, string> = {
   home: "होम",
+  daily: "द डेली ग्रो",
   approvals: "मंज़ूरियाँ",
   ask: "पूछें",
   academy: "अकादमी",

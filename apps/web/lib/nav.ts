@@ -9,9 +9,12 @@
  * Academy (video course, owner 2026-12-20: "a new section: Academy") stay at the top.
  */
 
+import { DAILY_NAME } from "./daily";
+
 /** Menu picture names; the sidebar maps them to 3D pictures (lib/art.ts NAV_ART). */
 export type NavIcon =
   | "home"
+  | "daily"
   | "approvals"
   | "ask"
   | "academy"
@@ -58,6 +61,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 
 export const NAV: readonly NavItem[] = [
   { segment: "home", label: "Home", icon: "home", aliases: ["dashboard", "overview"] },
+  {
+    segment: "daily",
+    // lib/daily.ts DAILY_NAME: the paper's name lives there alone.
+    label: DAILY_NAME,
+    icon: "daily",
+    aliases: ["morning page", "newspaper", "today", "daily summary", "yesterday", "brief"],
+  },
   { segment: "approvals", label: "Approvals", icon: "approvals", aliases: ["waiting", "review", "decide"] },
   { segment: "ask", label: "Ask", icon: "ask", aliases: ["assistant", "chat", "help", "conversations"] },
   {

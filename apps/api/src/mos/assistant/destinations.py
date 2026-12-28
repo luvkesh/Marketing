@@ -328,6 +328,16 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "clicks each one got, and one page of links for an Instagram bio.",
         ),
         _d(
+            "quizzes",
+            'Quizzes: a short quiz such as "Which trip suits you?" that gives each person a '
+            "result and asks for their email or number, with offers only if they tick a box.",
+        ),
+        _d(
+            "giveaways",
+            "Lucky Draw: a giveaway on a post where people enter free by commenting, the entry "
+            "rules checked in code and a fair winner anyone can check.",
+        ),
+        _d(
             "voice",
             "What customers say: themes in comments, WhatsApp messages and reviews, counted.",
         ),

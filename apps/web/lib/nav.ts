@@ -100,6 +100,12 @@ export const NAV: readonly NavItem[] = [
     aliases: ["video", "reels", "shorts", "make a video", "presenter", "model", "human video"],
   },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
+  {
+    segment: "radar",
+    label: "Spark Radar",
+    group: "create",
+    aliases: ["viral radar", "viral videos", "trending videos", "hooks", "opening lines", "what is taking off"],
+  },
   { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
   { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitor research"] },
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },

@@ -145,6 +145,9 @@ RESOURCE_TABLES: dict[str, str] = {
     "competitors/": "competitor",
     "creator-outreach/": "creator_outreach",
     "creators/": "creator",
+    "radar-accounts/": "radar_account",
+    "radar-sparks/": "radar_video",
+    "radar-hooks/": "radar_hook",
     "contacts/": "contact",
     "leads/": "contact",
     "crm-syncs/": "crm_sync",
@@ -628,6 +631,8 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /sites/{site_id}/zones": {"kind": "path", "pattern": "/offers/**"},
     "POST /sites": {"base_url": "https://example.test"},
     "POST /creators": {"platform": "instagram", "handle": "b_creator", "realm": "demo"},
+    "POST /radar-accounts": {"platform": "instagram", "handle": "b_radar", "realm": "demo"},
+    "POST /radar-hooks": {"text": "Tenant B opening line"},
     "POST /presenters": {"kind": "ai_made", "name": "B", "description": "a calm woman, thirties"},
     "POST /suppressions": {"address": "b-suppressed@example.test"},
 }

@@ -37,12 +37,16 @@ chapters:
               - { art: hero-strategist, x: 80, y: 97, h: 62, acts: [{ do: tilt, line: 0, word: { en: busy day, hi: ज़्यादा लोग }, rot: -5 }, { do: shake, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: 0.3, amt: 0.8 }, { do: tilt, line: 0, word: { en: own rule, hi: अपना नियम }, rot: 0 }],
                   tall: { x: 70, y: 86, h: 44 }, square: { x: 80, y: 98, h: 46 } }
             words:
-              - { kind: count, line: 0, after: 0.4, to: 1000, prefix: "₹", dur: 0.8, label: { en: "a day, your setting", hi: "रोज़, आपकी सेटिंग" }, x: 36, y: 38, until: { line: 0, word: { en: two thousand, hi: दो हज़ार }, after: -0.15 },
+              - { kind: count, line: 0, after: 0.4, to: 1000, prefix: "₹", dur: 0.8, x: 36, y: 38, until: { line: 0, word: { en: two thousand, hi: दो हज़ार }, after: -0.15 },
                   tall: { x: 50, y: 30 }, square: { x: 38, y: 32 } }
-              - { kind: count, line: 0, word: { en: two thousand, hi: दो हज़ार }, from: 1000, to: 2000, prefix: "₹", dur: 0.8, label: { en: "spent on one busy day", hi: "एक भीड़ वाले दिन ख़र्च" }, accent: { en: one busy day, hi: एक भीड़ वाले दिन }, x: 36, y: 38,
+              - { kind: line, line: 0, after: 0.4, text: { en: "a day, your setting", hi: "रोज़, आपकी सेटिंग" }, x: 36, y: 62, w: 50, size: 4.2, until: { line: 0, word: { en: two thousand, hi: दो हज़ार }, after: -0.15 },
+                  tall: { x: 50, y: 52, w: 80, size: 4.2 }, square: { x: 38, y: 52, w: 56, size: 3.6 } }
+              - { kind: count, line: 0, word: { en: two thousand, hi: दो हज़ार }, from: 1000, to: 2000, prefix: "₹", dur: 0.8, x: 36, y: 38,
                   tall: { x: 50, y: 30 }, square: { x: 38, y: 32 } }
-              - { kind: card, line: 0, word: { en: own rule, hi: अपना नियम }, icon: message-quote, text: { en: "“Up to twice your average daily budget”", hi: "“Up to twice your average daily budget”" }, note: { en: "Google's own rule", hi: "गूगल का अपना नियम: औसत रोज़ के बजट का दोगुना तक" }, accent: { en: twice, hi: twice }, x: 36, y: 72, w: 78, size: 5,
-                  tall: { x: 50, y: 50, w: 86, size: 4.6 }, square: { x: 40, y: 58, w: 66, size: 4 } }
+              - { kind: line, line: 0, word: { en: two thousand, hi: दो हज़ार }, text: { en: "spent on one busy day", hi: "एक भीड़ वाले दिन ख़र्च" }, accent: { en: one busy day, hi: एक भीड़ वाले दिन }, x: 36, y: 62, w: 50, size: 4.2,
+                  tall: { x: 50, y: 52, w: 80, size: 4.2 }, square: { x: 38, y: 52, w: 56, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: own rule, hi: अपना नियम }, icon: message-quote, text: { en: "“Up to twice your average daily budget”", hi: "“Up to twice your average daily budget”" }, note: { en: "Google's own rule", hi: "गूगल का अपना नियम: औसत रोज़ के बजट का दोगुना तक" }, accent: { en: twice, hi: twice }, x: 36, y: 80, w: 78, size: 5,
+                  tall: { x: 50, y: 60, w: 86, size: 4.6 }, square: { x: 40, y: 68, w: 66, size: 4 } }
             fx:
               - { fx: dial, line: 0, after: 0.2, at: [36, 38], size: 22, from: 0, steps: [{ line: 0, after: 0.4, to: 0.5, dur: 0.8 }, { line: 0, word: { en: two thousand, hi: दो हज़ार }, to: 1, dur: 0.8 }], under: true, tall: { at: [50, 30], size: 20 }, square: { at: [38, 32], size: 18 } }
               - { fx: coins, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: 0.2, from: [36, 44], to: [104, 70], n: 20, dur: 1.4, tall: { from: [50, 32], to: [104, 60] }, square: { from: [38, 32], to: [104, 66] } }

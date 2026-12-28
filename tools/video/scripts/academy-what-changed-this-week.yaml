@@ -42,9 +42,9 @@ chapters:
               - { art: brake-lever, x: 38, y: 97, h: 30, line: 1, word: { en: real money, hi: असली पैसा }, enter: drop, acts: [{ do: tilt, line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, rot: 14 }, { do: tilt, line: 2, word: { en: Wait, hi: रुकिए }, rot: 0 }, { do: dim, line: 2, word: { en: Sunday is still, hi: रविवार की गिनती }, to: 0.5 }],
                   tall: { x: 42, y: 86, h: 24 }, square: { x: 38, y: 98, h: 26 } }
             words:
-              - { kind: card, line: 0, after: 0.2, icon: alarm-clock, text: { en: "Monday, 9 a.m.", hi: "सोमवार, सुबह 9 बजे" }, x: 30, y: 20, w: 34, size: 4.8, until: { line: 1, after: -0.15 },
+              - { kind: card, line: 0, after: 0.2, icon: alarm-clock, text: { en: "Monday, 9 a.m.", hi: "सोमवार, सुबह 9 बजे" }, x: 30, y: 25, w: 46, size: 4.8, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 20, w: 70, size: 4.6 }, square: { x: 30, y: 18, w: 40, size: 4 } }
-              - { kind: count, line: 0, word: { en: website visits, hi: वेबसाइट }, to: 41, prefix: "−", suffix: "%", dur: 0.9, label: { en: "website visits", hi: "वेबसाइट विज़िट" }, x: 50, y: 46, until: { line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, after: -0.15 },
+              - { kind: count, line: 0, word: { en: website visits, hi: वेबसाइट }, to: 41, prefix: "−", suffix: "%", dur: 0.9, label: { en: "website visits", hi: "वेबसाइट विज़िट" }, x: 34, y: 50, until: { line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, after: -0.15 },
                   tall: { x: 50, y: 38 }, square: { x: 50, y: 40 } }
               - { kind: bubble, line: 1, word: { en: stop the ads, hi: विज्ञापन रोक }, side: left, text: { en: "Stop the ads?", hi: "विज्ञापन रोक दें?" }, x: 30, y: 44, w: 32, size: 6, dur: 0.5, dots: 0.15, until: { line: 2, after: -0.15 },
                   tall: { x: 40, y: 44, w: 62, size: 6 }, square: { x: 32, y: 44, w: 40, size: 5 } }
@@ -79,16 +79,28 @@ chapters:
               - { art: hero-seo, x: 18, y: 97, h: 56, acts: [{ do: hop, line: 0, word: { en: Six ordinary days, hi: छह दिन }, amt: 4 }, { do: shake, line: 0, word: { en: off a cliff, hi: सीधा खाई }, amt: 0.8 }, { do: tilt, line: 1, word: { en: Nothing went wrong, hi: कुछ बिगड़ा नहीं }, rot: 6 }],
                   tall: { x: 30, y: 86, h: 38 }, square: { x: 16, y: 98, h: 40 } }
             words:
-              - { kind: line, line: 0, after: 0.2, text: { en: "Mon Tue Wed Thu Fri Sat Sun", hi: "सोम मंगल बुध गुरु शुक्र शनि रवि" }, accent: { en: Sun, hi: रवि }, x: 60, y: 22, w: 70, size: 4.6,
-                  tall: { x: 50, y: 20, w: 90, size: 4.2 }, square: { x: 60, y: 18, w: 74, size: 3.8 } }
-              - { kind: stamp, style: board, line: 0, word: { en: off a cliff, hi: सीधा खाई }, text: { en: "Sunday fell?", hi: "रविवार गिरा?" }, x: 76, y: 62, size: 5.0, until: { line: 1, word: { en: Nothing went wrong, hi: कुछ बिगड़ा नहीं }, after: -0.15 },
+              - { kind: line, line: 0, after: 0.20, text: { en: "Mon", hi: "सोम" }, x: 34.7, y: 25, w: 12, size: 3.6,
+                  tall: { x: 11.4, y: 25, w: 12, size: 3.0 }, square: { x: 14.0, y: 25, w: 11, size: 3.0 } }
+              - { kind: line, line: 0, after: 0.32, text: { en: "Tue", hi: "मंगल" }, x: 44.1, y: 25, w: 12, size: 3.6,
+                  tall: { x: 24.3, y: 25, w: 12, size: 3.0 }, square: { x: 26.0, y: 25, w: 11, size: 3.0 } }
+              - { kind: line, line: 0, after: 0.44, text: { en: "Wed", hi: "बुध" }, x: 53.6, y: 25, w: 12, size: 3.6,
+                  tall: { x: 37.1, y: 25, w: 12, size: 3.0 }, square: { x: 38.0, y: 25, w: 11, size: 3.0 } }
+              - { kind: line, line: 0, after: 0.56, text: { en: "Thu", hi: "गुरु" }, x: 63.0, y: 25, w: 12, size: 3.6,
+                  tall: { x: 50.0, y: 25, w: 12, size: 3.0 }, square: { x: 50.0, y: 25, w: 11, size: 3.0 } }
+              - { kind: line, line: 0, after: 0.68, text: { en: "Fri", hi: "शुक्र" }, x: 72.4, y: 25, w: 12, size: 3.6,
+                  tall: { x: 62.9, y: 25, w: 12, size: 3.0 }, square: { x: 62.0, y: 25, w: 11, size: 3.0 } }
+              - { kind: line, line: 0, after: 0.80, text: { en: "Sat", hi: "शनि" }, x: 81.9, y: 25, w: 12, size: 3.6,
+                  tall: { x: 75.7, y: 25, w: 12, size: 3.0 }, square: { x: 74.0, y: 25, w: 11, size: 3.0 } }
+              - { kind: line, line: 0, after: 0.92, text: { en: "Sun", hi: "रवि" }, accent: { en: Sun, hi: रवि }, x: 91.3, y: 25, w: 12, size: 3.6,
+                  tall: { x: 88.6, y: 25, w: 12, size: 3.0 }, square: { x: 86.0, y: 25, w: 11, size: 3.0 } }
+              - { kind: stamp, style: board, line: 0, word: { en: off a cliff, hi: सीधा खाई }, text: { en: "Sunday fell?", hi: "रविवार गिरा?" }, x: 78, y: 66, size: 5.0, until: { line: 1, word: { en: Nothing went wrong, hi: कुछ बिगड़ा नहीं }, after: -0.15 },
                   tall: { x: 66, y: 58, size: 4.6 }, square: { x: 76, y: 60, size: 3.8 } }
-              - { kind: stamp, style: board, line: 1, word: { en: Nothing went wrong, hi: कुछ बिगड़ा नहीं }, text: { en: "Still counting", hi: "गिनती जारी" }, tone: good, x: 76, y: 62, size: 5.0,
+              - { kind: stamp, style: board, line: 1, word: { en: Nothing went wrong, hi: कुछ बिगड़ा नहीं }, text: { en: "Still counting", hi: "गिनती जारी" }, tone: good, x: 78, y: 66, size: 5.0,
                   tall: { x: 66, y: 58, size: 4.6 }, square: { x: 70, y: 60, size: 3.8 } }
             fx:
-              - {fx: posts, line: 0, word: {en: day by day, hi: एक-एक दिन}, from: [18, 66], n: 7, dur: 1.8, wall: [30, 28, 66, 23], cols: 7, tall: {from: [30, 70], wall: [50.9, 15.0, 42, 60], cols: 2}, square: {from: [16, 70], wall: [32.5, 25.0, 58.0, 42], cols: 4}}
+              - {fx: posts, line: 0, word: {en: day by day, hi: एक-एक दिन}, from: [18, 66], n: 7, dur: 1.8, wall: [30, 30, 66, 22], cols: 7, tall: {from: [30, 70], wall: [5, 30, 90, 12], cols: 7}, square: {from: [16, 70], wall: [8, 30, 84, 16], cols: 7}}
               - { fx: dust, line: 0, word: { en: off a cliff, hi: सीधा खाई }, at: [86, 46], amt: 0.8, tall: { at: [80, 40] }, square: { at: [86, 44] } }
-              - { fx: dial, line: 1, word: { en: isn't finished, hi: पूरी नहीं हुई }, at: [86, 36], size: 14, from: 0, steps: [{ line: 1, word: { en: isn't finished, hi: पूरी नहीं हुई }, to: 0.4, dur: 1.2 }], tall: { at: [82, 30], size: 12 }, square: { at: [86, 32], size: 12 } }
+              - { fx: dial, line: 1, word: { en: isn't finished, hi: पूरी नहीं हुई }, at: [50, 72], size: 12, from: 0, steps: [{ line: 1, word: { en: isn't finished, hi: पूरी नहीं हुई }, to: 0.4, dur: 1.2 }], tall: { at: [70, 72], size: 10 }, square: { at: [40, 72], size: 10 } }
             shade:
               - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
@@ -109,14 +121,16 @@ chapters:
               - { line: 0, word: { en: twenty four, hi: चौबीस }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: hero-researcher, x: 78, y: 97, h: 58, acts: [{ do: hop, line: 0, word: { en: says so itself, hi: ख़ुद यह कहता }, amt: 5 }, { do: glow, line: 0, word: { en: forty eight hours, hi: अड़तालीस घंटे }, to: 0.7 }],
-                  tall: { x: 70, y: 86, h: 38 }, square: { x: 80, y: 98, h: 40 } }
+                  tall: { x: 76, y: 88, h: 28 }, square: { x: 80, y: 98, h: 40 } }
             words:
-              - { kind: card, line: 0, word: { en: says so itself, hi: ख़ुद यह कहता }, icon: message-quote, text: { en: "“Data processing can take 24-48 hours.”", hi: "“Data processing can take 24-48 hours.”" }, note: { en: "Google Analytics Help", hi: "Google Analytics Help: डेटा प्रोसेस होने में 24-48 घंटे लग सकते हैं" }, accent: { en: 24-48 hours, hi: 24-48 hours }, x: 40, y: 34, w: 62, size: 5,
+              - { kind: card, line: 0, word: { en: says so itself, hi: ख़ुद यह कहता }, icon: message-quote, text: { en: "“Data processing can take 24-48 hours.”", hi: "“Data processing can take 24-48 hours.”" }, note: { en: "Google Analytics Help", hi: "Google Analytics Help: डेटा प्रोसेस होने में 24-48 घंटे लग सकते हैं" }, accent: { en: 24-48 hours, hi: 24-48 hours }, x: 40, y: 25, w: 62, size: 5,
                   tall: { x: 50, y: 26, w: 86, size: 4.6 }, square: { x: 40, y: 26, w: 66, size: 4 } }
-              - { kind: count, line: 0, word: { en: twenty four, hi: चौबीस }, from: 24, to: 48, dur: 1.6, suffix: " h", label: { en: "before a day is settled", hi: "जब तक दिन पक्का न हो" }, x: 40, y: 66,
+              - { kind: count, line: 0, word: { en: twenty four, hi: चौबीस }, from: 24, to: 48, dur: 1.6, suffix: " h", x: 40, y: 59,
                   tall: { x: 50, y: 52 }, square: { x: 40, y: 60 } }
+              - { kind: line, line: 0, word: { en: twenty four, hi: चौबीस }, text: { en: "before a day is settled", hi: "जब तक दिन पक्का न हो" }, x: 40, y: 81, w: 50, size: 4.2,
+                  tall: { x: 50, y: 67, w: 80, size: 4.2 }, square: { x: 40, y: 81, w: 56, size: 3.6 } }
             fx:
-              - { fx: dial, line: 0, word: { en: twenty four, hi: चौबीस }, at: [40, 66], size: 20, from: 0.5, steps: [{ line: 0, word: { en: twenty four, hi: चौबीस }, to: 1, dur: 1.6 }], under: true, tall: { at: [50, 52], size: 18 }, square: { at: [40, 60], size: 16 } }
+              - { fx: dial, line: 0, word: { en: twenty four, hi: चौबीस }, at: [40, 59], size: 17, from: 0.5, steps: [{ line: 0, word: { en: twenty four, hi: चौबीस }, to: 1, dur: 1.6 }], under: true, tall: { at: [50, 52], size: 18 }, square: { at: [40, 60], size: 16 } }
               - { fx: lamp, line: 0, at: [78, 40], size: 24, amt: 0.5, tall: { at: [70, 62] }, square: { at: [80, 50] } }
             shade:
               - { side: left, line: 0, amt: 0.4, reach: 60, tall: { side: top, reach: 60 } }

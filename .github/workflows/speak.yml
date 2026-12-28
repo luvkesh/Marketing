@@ -55,7 +55,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: tools/video/.cache/models
-          key: video-models-hindi-${{ hashFiles('tools/video/get-models.sh') }}
+          key: video-models-hindi-${{ hashFiles('tools/video/get-models.sh', 'tools/video/unsigned.py') }}
       - run: uv sync --extra voice --frozen && ./get-models.sh hindi
       - name: AWS sign-in (staging deploy role)
         uses: aws-actions/configure-aws-credentials@v6
@@ -75,7 +75,10 @@ jobs:
           LIMIT: ${{ inputs.limit }}
           SHOW: ${{ inputs.show && '--show' || '' }}
         # $ONLY is a list of ids: it is split into words on purpose.
-        run: uv run python -m mosvideo speak $ONLY --languages "$LANGUAGES" --limit "$LIMIT" $SHOW
+        # The processor is named because a listener once heard other words on another one.
+        run: |
+          grep -m1 "model name" /proc/cpuinfo
+          uv run python -m mosvideo speak $ONLY --languages "$LANGUAGES" --limit "$LIMIT" $SHOW
       - name: AWS sign-in again (the first one lasts an hour)
         if: always()
         uses: aws-actions/configure-aws-credentials@v6

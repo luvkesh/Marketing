@@ -62,6 +62,7 @@ from tests.test_brand_safety import by as lookalike_thread
 from tests.test_calendar import team
 from tests.test_channel_adaptations import adapt, approved_master, stored_image
 from tests.test_commerce_ingest import Shop
+from tests.test_community import published as giveaway_post
 from tests.test_community_external import approve as approve_reply
 from tests.test_community_external import connect as connect_community
 from tests.test_community_external import drafted as community_draft
@@ -72,6 +73,8 @@ from tests.test_creative_fatigue import send as send_snapshots
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
 from tests.test_experiments import body as experiment_body
+from tests.test_giveaways import body as giveaway_body
+from tests.test_giveaways import comment as giveaway_comments
 from tests.test_metric_anomalies import SPIKE as ANOMALY_DAY
 from tests.test_metric_anomalies import history as anomaly_history
 from tests.test_page_refreshes import page_rows
@@ -156,6 +159,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "payments/": "payment_link_payment",
     "tracked-links/": "tracked_link",
     "quizzes/": "quiz",
+    "giveaways/": "giveaway",
+    "picks/": "giveaway_pick",
     "checkouts/": "checkout",
     "budget-scenarios/": "budget_scenario",
     "weekly-reviews/": "marketing_review",
@@ -230,9 +235,6 @@ UNSEEDED: dict[str, str] = {
     "adaptation_production": "started by the producer agent's run (Temporal workflow)",
     "approval": "made when the Action Gateway holds an action for a person",
     "calendar_change_proposal": "proposed by the planning agent",
-    "community_comment": "comments arrive from a platform sync",
-    "community_reply": "drafted by the community agent for a synced comment",
-    "community_triage": "the community agent sorts synced comments",
     "integration_sign_in": "an OAuth sign-in with the provider's authorization server",
     "research_profile_draft": "written once a site read has finished (workflow)",
     "search_query_report": "needs Search Console query rows from a sync",
@@ -301,6 +303,8 @@ UNSCOPED = {
     "POST /api/v1/pay/quiz/{token}/answers",
     "GET /api/v1/pay/quiz/{token}/answers/{answer_token}",
     "POST /api/v1/pay/quiz/{token}/details",
+    # A giveaway's public record (mos.giveaways): its signed token names the giveaway.
+    "GET /api/v1/pay/draw/{token}",
     "GET /admin/v1/tenants",
     "GET /admin/v1/plans",
     "POST /admin/v1/plans",
@@ -804,6 +808,19 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     assert left.status_code == 200, left.text
     live_post = await video_post(t, test_db, store)
     await t.made("marketer", "POST", "/video-plans", {"publication_id": live_post["id"]})
+    # A giveaway on that post, drawn, so its picks have rows to probe.
+    draw_post, draw_ref = await giveaway_post(t, test_db, store, days=0)
+    b_giveaway = await t.made(
+        "marketer", "POST", "/giveaways", giveaway_body(draw_post, title=f"Giveaway {MARKER}")
+    )
+    await giveaway_comments(t, test_db, draw_post, draw_ref)
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE giveaway SET closes_at = now() - interval '1 minute' WHERE id = :i"),
+            {"i": b_giveaway["id"]},
+        )
+    drawn = await t.made("marketer", "POST", f"/giveaways/{b_giveaway['id']}/draw", None)
+    assert drawn["picks"], drawn
 
     mail = await connect(t, "simulated_email", f"b-email-{uuid4().hex[:8]}")
     await email_campaign(t, await email_adaptation(t, test_db), mail)

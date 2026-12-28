@@ -12763,6 +12763,21 @@
         "title": "CampaignSpendOut",
         "type": "object"
       },
+      "CancelIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CancelIn",
+        "type": "object"
+      },
       "Candidate": {
         "properties": {
           "adaptation_id": {
@@ -24733,6 +24748,533 @@
         "title": "GatewayReasonOut",
         "type": "object"
       },
+      "GiveawayEntryOut": {
+        "properties": {
+          "commented_at": {
+            "format": "date-time",
+            "title": "Commented At",
+            "type": "string"
+          },
+          "entry_hash": {
+            "title": "Entry Hash",
+            "type": "string"
+          },
+          "name": {
+            "description": "Shortened, as on the public record.",
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "name",
+          "entry_hash",
+          "commented_at"
+        ],
+        "title": "GiveawayEntryOut",
+        "type": "object"
+      },
+      "GiveawayIn": {
+        "additionalProperties": false,
+        "properties": {
+          "claim_days": {
+            "default": 7,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Claim Days",
+            "type": "integer"
+          },
+          "closes_at": {
+            "format": "date-time",
+            "title": "Closes At",
+            "type": "string"
+          },
+          "currency": {
+            "default": "INR",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "excluded": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Excluded",
+            "type": "array"
+          },
+          "keyword": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keyword"
+          },
+          "min_age": {
+            "default": 18,
+            "maximum": 25.0,
+            "minimum": 13.0,
+            "title": "Min Age",
+            "type": "integer"
+          },
+          "min_mentions": {
+            "default": 0,
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Min Mentions",
+            "type": "integer"
+          },
+          "opens_at": {
+            "format": "date-time",
+            "title": "Opens At",
+            "type": "string"
+          },
+          "prize": {
+            "description": "What the winner gets.",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Prize",
+            "type": "string"
+          },
+          "prize_value_minor": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the prize is worth (market value).",
+            "title": "Prize Value Minor"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "residency": {
+            "default": "India",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Residency",
+            "type": "string"
+          },
+          "tax_paid_by": {
+            "default": "brand",
+            "enum": [
+              "brand",
+              "winner"
+            ],
+            "title": "Tax Paid By",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "winners": {
+            "default": 1,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Winners",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "prize",
+          "publication_id",
+          "opens_at",
+          "closes_at"
+        ],
+        "title": "GiveawayIn",
+        "type": "object"
+      },
+      "GiveawayOut": {
+        "properties": {
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "claim_days": {
+            "title": "Claim Days",
+            "type": "integer"
+          },
+          "closes_at": {
+            "format": "date-time",
+            "title": "Closes At",
+            "type": "string"
+          },
+          "comments_read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the post's comments were last read; the draw needs a read after close.",
+            "title": "Comments Read At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "drawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn At"
+          },
+          "entries": {
+            "description": "Entries counted at the draw; 0 before it.",
+            "title": "Entries",
+            "type": "integer"
+          },
+          "excluded": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Excluded",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keyword": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keyword"
+          },
+          "min_age": {
+            "title": "Min Age",
+            "type": "integer"
+          },
+          "min_mentions": {
+            "title": "Min Mentions",
+            "type": "integer"
+          },
+          "opens_at": {
+            "format": "date-time",
+            "title": "Opens At",
+            "type": "string"
+          },
+          "picks": {
+            "items": {
+              "$ref": "#/components/schemas/GiveawayPickOut"
+            },
+            "title": "Picks",
+            "type": "array"
+          },
+          "post_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Url"
+          },
+          "prize": {
+            "title": "Prize",
+            "type": "string"
+          },
+          "prize_value_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prize Value Minor"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          },
+          "record_url": {
+            "description": "The public record: rules now, the result after the draw.",
+            "title": "Record Url",
+            "type": "string"
+          },
+          "residency": {
+            "title": "Residency",
+            "type": "string"
+          },
+          "rules_text": {
+            "title": "Rules Text",
+            "type": "string"
+          },
+          "seed_hash": {
+            "title": "Seed Hash",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "drawn",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tax_paid_by": {
+            "enum": [
+              "brand",
+              "winner"
+            ],
+            "title": "Tax Paid By",
+            "type": "string"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "winners": {
+            "title": "Winners",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "prize",
+          "prize_value_minor",
+          "currency",
+          "winners",
+          "publication_id",
+          "channel",
+          "post_url",
+          "opens_at",
+          "closes_at",
+          "timezone",
+          "keyword",
+          "min_mentions",
+          "excluded",
+          "min_age",
+          "residency",
+          "claim_days",
+          "tax_paid_by",
+          "rules_text",
+          "seed_hash",
+          "status",
+          "record_url",
+          "entries",
+          "picks",
+          "comments_read_at",
+          "drawn_at",
+          "cancelled_at",
+          "cancel_reason",
+          "data_realm",
+          "created_at"
+        ],
+        "title": "GiveawayOut",
+        "type": "object"
+      },
+      "GiveawayPickOut": {
+        "properties": {
+          "author_ref": {
+            "title": "Author Ref",
+            "type": "string"
+          },
+          "comment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment Id"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "The winner's name as their comment shows it.",
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "set_aside_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Aside Reason"
+          },
+          "status": {
+            "enum": [
+              "picked",
+              "confirmed",
+              "set_aside"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "round",
+          "position",
+          "name",
+          "author_ref",
+          "comment_id",
+          "status",
+          "set_aside_reason",
+          "decided_at"
+        ],
+        "title": "GiveawayPickOut",
+        "type": "object"
+      },
+      "GiveawayPostOut": {
+        "properties": {
+          "caption": {
+            "description": "The start of the post's words.",
+            "title": "Caption",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "url",
+          "published_at",
+          "caption"
+        ],
+        "title": "GiveawayPostOut",
+        "type": "object"
+      },
       "GrantOut": {
         "properties": {
           "credits": {
@@ -36507,6 +37049,32 @@
         "title": "PhotoShootOut",
         "type": "object"
       },
+      "PickDecisionIn": {
+        "properties": {
+          "confirm": {
+            "description": "true: the winner is confirmed; false: set aside.",
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "PickDecisionIn",
+        "type": "object"
+      },
       "PillarIn": {
         "additionalProperties": false,
         "properties": {
@@ -39662,6 +40230,144 @@
         "title": "PublicBioOut",
         "type": "object"
       },
+      "PublicDrawOut": {
+        "properties": {
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "closes_at": {
+            "format": "date-time",
+            "title": "Closes At",
+            "type": "string"
+          },
+          "drawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn At"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/GiveawayEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "entries_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entries Hash"
+          },
+          "opens_at": {
+            "format": "date-time",
+            "title": "Opens At",
+            "type": "string"
+          },
+          "picks": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPickOut"
+            },
+            "title": "Picks",
+            "type": "array"
+          },
+          "post_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Post Url"
+          },
+          "prize": {
+            "title": "Prize",
+            "type": "string"
+          },
+          "rules_text": {
+            "title": "Rules Text",
+            "type": "string"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Revealed at the draw; null before it.",
+            "title": "Seed"
+          },
+          "seed_hash": {
+            "title": "Seed Hash",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "drawn",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "title",
+          "prize",
+          "channel",
+          "post_url",
+          "opens_at",
+          "closes_at",
+          "rules_text",
+          "status",
+          "cancel_reason",
+          "seed_hash",
+          "seed",
+          "entries_hash",
+          "entries",
+          "picks",
+          "drawn_at"
+        ],
+        "title": "PublicDrawOut",
+        "type": "object"
+      },
       "PublicLinkOut": {
         "properties": {
           "active": {
@@ -39729,6 +40435,52 @@
           "upi_uri"
         ],
         "title": "PublicLinkOut",
+        "type": "object"
+      },
+      "PublicPickOut": {
+        "properties": {
+          "name": {
+            "description": "In full for a winner; shortened once set aside.",
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "set_aside_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Aside Reason"
+          },
+          "status": {
+            "enum": [
+              "picked",
+              "confirmed",
+              "set_aside"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "round",
+          "position",
+          "name",
+          "status",
+          "set_aside_reason"
+        ],
+        "title": "PublicPickOut",
         "type": "object"
       },
       "PublicQuizAnswerOut": {
@@ -88153,6 +88905,503 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaway-posts": {
+      "get": {
+        "description": "The brand's published Instagram and Facebook posts a giveaway can run on.",
+        "operationId": "list_giveaway_posts_api_v1_orgs__org_id__brands__brand_id__giveaway_posts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GiveawayPostOut"
+                  },
+                  "title": "Response List Giveaway Posts Api V1 Orgs  Org Id  Brands  Brand Id  Giveaway Posts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Giveaway Posts",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways": {
+      "get": {
+        "operationId": "list_giveaways_api_v1_orgs__org_id__brands__brand_id__giveaways_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GiveawayOut"
+                  },
+                  "title": "Response List Giveaways Api V1 Orgs  Org Id  Brands  Brand Id  Giveaways Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Giveaways",
+        "tags": [
+          "giveaways"
+        ]
+      },
+      "post": {
+        "description": "Opens a giveaway on a published post. Its rules and the fingerprint of the draw's\nsecret are fixed from now on. 422 ``unknown_post``, ``mentions_not_allowed`` (Facebook).",
+        "operationId": "open_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiveawayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiveawayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Giveaway",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}": {
+      "get": {
+        "operationId": "read_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "giveaway_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Giveaway Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiveawayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Giveaway",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/cancel": {
+      "post": {
+        "description": "Calls it off before the draw, with the reason (shown on the public record).",
+        "operationId": "cancel_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "giveaway_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Giveaway Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiveawayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Giveaway",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/draw": {
+      "post": {
+        "description": "Freezes the entries, reveals the secret and picks the winners, once. 409\n``entries_still_open``, ``comments_not_read`` (read the post's comments after close).",
+        "operationId": "draw_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__draw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "giveaway_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Giveaway Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiveawayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draw Giveaway",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/picks/{pick_id}": {
+      "post": {
+        "description": "Confirms a winner, or sets one aside with the reason, which draws the next one.",
+        "operationId": "decide_giveaway_pick_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__picks__pick_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "giveaway_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Giveaway Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "pick_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pick Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiveawayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Giveaway Pick",
+        "tags": [
+          "giveaways"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines": {
       "get": {
         "operationId": "get_guidelines_api_v1_orgs__org_id__brands__brand_id__guidelines_get",
@@ -122079,6 +123328,52 @@
         "summary": "Close Month",
         "tags": [
           "usage"
+        ]
+      }
+    },
+    "/api/v1/pay/draw/{token}": {
+      "get": {
+        "description": "A giveaway's public record. Changes nothing. 404 for one that is not ours or of an\norganization that is not active.",
+        "operationId": "read_draw_record_api_v1_pay_draw__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicDrawOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Draw Record",
+        "tags": [
+          "giveaways"
         ]
       }
     },

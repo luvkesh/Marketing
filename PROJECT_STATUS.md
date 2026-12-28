@@ -2635,6 +2635,13 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
 - Left: calling Lead Hunter's `note_contact_signal` (kind `quiz_completed`) once its PR merges; AI help to draft a quiz; email double opt-in; the shared visual look from "Redesign the new feature pages".
 - Verified: pytest test_quizzes, black-box isolation, tenant isolation, contacts (689 passed; 2 need Temporal); web tsc, eslint, vitest on the touched tests.
 
+### Lucky Draw (2026-12-28, thread "Build Quiz Hook and Lucky Draw")
+- A brand opens a giveaway on one of its published Instagram or Facebook posts (Reach customers > Lucky Draw). People enter free by commenting; the rules (keyword, tags on Instagram only, accounts that may not win, one entry per person) are checked in code. The rules text is written for the brand with what Meta asks every promotion to say and the Indian points (free entry, results published, TDS over ₹10,000). Migration 0481 (`giveaway`, `giveaway_entry`, `giveaway_pick`). Sources and the draw recipe: docs/GIVEAWAYS.md.
+- The draw is commit-reveal: a secret's SHA-256 is shown from the moment it opens; the draw needs entries closed and the post's comments read after the close, freezes the entry list (its own fingerprint), reveals the secret and picks by rejection sampling. Setting a winner aside draws the next round from the same secret. The public record (`/pay/draw/<token>`) shows shortened names, the secret, every pick and checks the draw again with separate TypeScript code; it also gives a short Python program.
+- No external action: nothing is posted or messaged for the brand, so no gateway action type. Giveaway entries are not lead signals.
+- Left: a "read comments now" button on the giveaway page (today: Connected accounts, Sync); messaging winners through the gateway; the shared visual look from "Redesign the new feature pages".
+- Verified: pytest test_giveaways (5), black-box and tenant isolation (676 passed; 2 need Temporal), test_assistant; ruff, mypy --strict, import-linter; web tsc, eslint, vitest (2,183 passed). Pages not yet seen in a browser.
+
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Google Ads API Explorer or Basic access on the sign-in Cloud project, since developer tokens were sunset on 2026-09-09; OAuth consent), LinkedIn and X. These reviews are the longest external lead time.

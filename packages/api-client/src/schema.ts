@@ -5144,6 +5144,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaway-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Giveaway Posts
+         * @description The brand's published Instagram and Facebook posts a giveaway can run on.
+         */
+        get: operations["list_giveaway_posts_api_v1_orgs__org_id__brands__brand_id__giveaway_posts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Giveaways */
+        get: operations["list_giveaways_api_v1_orgs__org_id__brands__brand_id__giveaways_get"];
+        put?: never;
+        /**
+         * Open Giveaway
+         * @description Opens a giveaway on a published post. Its rules and the fingerprint of the draw's
+         *     secret are fixed from now on. 422 ``unknown_post``, ``mentions_not_allowed`` (Facebook).
+         */
+        post: operations["open_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Giveaway */
+        get: operations["read_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Giveaway
+         * @description Calls it off before the draw, with the reason (shown on the public record).
+         */
+        post: operations["cancel_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/draw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draw Giveaway
+         * @description Freezes the entries, reveals the secret and picks the winners, once. 409
+         *     ``entries_still_open``, ``comments_not_read`` (read the post's comments after close).
+         */
+        post: operations["draw_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__draw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/picks/{pick_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Giveaway Pick
+         * @description Confirms a winner, or sets one aside with the reason, which draws the next one.
+         */
+        post: operations["decide_giveaway_pick_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__picks__pick_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/guidelines": {
         parameters: {
             query?: never;
@@ -12531,6 +12651,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pay/draw/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Draw Record
+         * @description A giveaway's public record. Changes nothing. 404 for one that is not ours or of an
+         *     organization that is not active.
+         */
+        get: operations["read_draw_record_api_v1_pay_draw__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pay/go/{token}": {
         parameters: {
             query?: never;
@@ -18028,6 +18169,11 @@ export interface components {
              */
             waiting_launch: boolean;
         };
+        /** CancelIn */
+        CancelIn: {
+            /** Reason */
+            reason: string;
+        };
         /** Candidate */
         Candidate: {
             /**
@@ -22847,6 +22993,237 @@ export interface components {
             /** Step */
             step: string;
         };
+        /** GiveawayEntryOut */
+        GiveawayEntryOut: {
+            /**
+             * Commented At
+             * Format: date-time
+             */
+            commented_at: string;
+            /** Entry Hash */
+            entry_hash: string;
+            /**
+             * Name
+             * @description Shortened, as on the public record.
+             */
+            name: string;
+            /** Position */
+            position: number;
+        };
+        /** GiveawayIn */
+        GiveawayIn: {
+            /**
+             * Claim Days
+             * @default 7
+             */
+            claim_days: number;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
+            /**
+             * Currency
+             * @default INR
+             */
+            currency: string;
+            /** Excluded */
+            excluded?: string[];
+            /** Keyword */
+            keyword?: string | null;
+            /**
+             * Min Age
+             * @default 18
+             */
+            min_age: number;
+            /**
+             * Min Mentions
+             * @default 0
+             */
+            min_mentions: number;
+            /**
+             * Opens At
+             * Format: date-time
+             */
+            opens_at: string;
+            /**
+             * Prize
+             * @description What the winner gets.
+             */
+            prize: string;
+            /**
+             * Prize Value Minor
+             * @description What the prize is worth (market value).
+             */
+            prize_value_minor?: number | null;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /**
+             * Residency
+             * @default India
+             */
+            residency: string;
+            /**
+             * Tax Paid By
+             * @default brand
+             * @enum {string}
+             */
+            tax_paid_by: "brand" | "winner";
+            /** Title */
+            title: string;
+            /**
+             * Winners
+             * @default 1
+             */
+            winners: number;
+        };
+        /** GiveawayOut */
+        GiveawayOut: {
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Channel */
+            channel: string;
+            /** Claim Days */
+            claim_days: number;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
+            /**
+             * Comments Read At
+             * @description When the post's comments were last read; the draw needs a read after close.
+             */
+            comments_read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Drawn At */
+            drawn_at: string | null;
+            /**
+             * Entries
+             * @description Entries counted at the draw; 0 before it.
+             */
+            entries: number;
+            /** Excluded */
+            excluded: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Keyword */
+            keyword: string | null;
+            /** Min Age */
+            min_age: number;
+            /** Min Mentions */
+            min_mentions: number;
+            /**
+             * Opens At
+             * Format: date-time
+             */
+            opens_at: string;
+            /** Picks */
+            picks: components["schemas"]["GiveawayPickOut"][];
+            /** Post Url */
+            post_url: string | null;
+            /** Prize */
+            prize: string;
+            /** Prize Value Minor */
+            prize_value_minor: number | null;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /**
+             * Record Url
+             * @description The public record: rules now, the result after the draw.
+             */
+            record_url: string;
+            /** Residency */
+            residency: string;
+            /** Rules Text */
+            rules_text: string;
+            /** Seed Hash */
+            seed_hash: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "drawn" | "cancelled";
+            /**
+             * Tax Paid By
+             * @enum {string}
+             */
+            tax_paid_by: "brand" | "winner";
+            /** Timezone */
+            timezone: string;
+            /** Title */
+            title: string;
+            /** Winners */
+            winners: number;
+        };
+        /** GiveawayPickOut */
+        GiveawayPickOut: {
+            /** Author Ref */
+            author_ref: string;
+            /** Comment Id */
+            comment_id: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Name
+             * @description The winner's name as their comment shows it.
+             */
+            name: string;
+            /** Position */
+            position: number;
+            /** Round */
+            round: number;
+            /** Set Aside Reason */
+            set_aside_reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "picked" | "confirmed" | "set_aside";
+        };
+        /** GiveawayPostOut */
+        GiveawayPostOut: {
+            /**
+             * Caption
+             * @description The start of the post's words.
+             */
+            caption: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Published At */
+            published_at: string | null;
+            /** Url */
+            url: string | null;
+        };
         /** GrantOut */
         GrantOut: {
             /** Credits */
@@ -27508,6 +27885,16 @@ export interface components {
             reused: boolean;
             version: components["schemas"]["AssetVersionOut"];
         };
+        /** PickDecisionIn */
+        PickDecisionIn: {
+            /**
+             * Confirm
+             * @description true: the winner is confirmed; false: set aside.
+             */
+            confirm: boolean;
+            /** Reason */
+            reason?: string | null;
+        };
         /** PillarIn */
         PillarIn: {
             /** Description */
@@ -28761,6 +29148,53 @@ export interface components {
             /** Links */
             links: components["schemas"]["PublicBioLinkOut"][];
         };
+        /** PublicDrawOut */
+        PublicDrawOut: {
+            /** Brand */
+            brand: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Channel */
+            channel: string;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
+            /** Drawn At */
+            drawn_at: string | null;
+            /** Entries */
+            entries: components["schemas"]["GiveawayEntryOut"][];
+            /** Entries Hash */
+            entries_hash: string | null;
+            /**
+             * Opens At
+             * Format: date-time
+             */
+            opens_at: string;
+            /** Picks */
+            picks: components["schemas"]["PublicPickOut"][];
+            /** Post Url */
+            post_url: string | null;
+            /** Prize */
+            prize: string;
+            /** Rules Text */
+            rules_text: string;
+            /**
+             * Seed
+             * @description Revealed at the draw; null before it.
+             */
+            seed: string | null;
+            /** Seed Hash */
+            seed_hash: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "drawn" | "cancelled";
+            /** Title */
+            title: string;
+        };
         /** PublicLinkOut */
         PublicLinkOut: {
             /**
@@ -28787,6 +29221,25 @@ export interface components {
             upi_id: string;
             /** Upi Uri */
             upi_uri: string;
+        };
+        /** PublicPickOut */
+        PublicPickOut: {
+            /**
+             * Name
+             * @description In full for a winner; shortened once set aside.
+             */
+            name: string;
+            /** Position */
+            position: number;
+            /** Round */
+            round: number;
+            /** Set Aside Reason */
+            set_aside_reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "picked" | "confirmed" | "set_aside";
         };
         /** PublicQuizAnswerOut */
         PublicQuizAnswerOut: {
@@ -49521,6 +49974,247 @@ export interface operations {
             };
         };
     };
+    list_giveaway_posts_api_v1_orgs__org_id__brands__brand_id__giveaway_posts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_giveaways_api_v1_orgs__org_id__brands__brand_id__giveaways_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveawayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                giveaway_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                giveaway_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draw_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__draw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                giveaway_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_giveaway_pick_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__picks__pick_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                giveaway_id: string;
+                pick_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_guidelines_api_v1_orgs__org_id__brands__brand_id__guidelines_get: {
         parameters: {
             query?: never;
@@ -65401,6 +66095,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_draw_record_api_v1_pay_draw__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicDrawOut"];
                 };
             };
             /** @description Validation Error */

@@ -317,6 +317,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "result and asks for their email or number, with offers only if they tick a box.",
         ),
         _d(
+            "giveaways",
+            "Lucky Draw: a giveaway on a post where people enter free by commenting, the entry "
+            "rules checked in code and a fair winner anyone can check.",
+        ),
+        _d(
             "voice",
             "What customers say: themes in comments, WhatsApp messages and reviews, counted.",
         ),

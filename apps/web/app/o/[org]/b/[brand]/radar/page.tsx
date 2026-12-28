@@ -191,7 +191,7 @@ function SparkItem({ s, org, brand, zone, canWrite }: { s: Spark; org: string; b
               reason={s.lift.reason}
               realm={null}
             />{" "}
-            usual views
+            its usual views
           </Badge>
           <span className="min-w-0 text-fg-muted wrap-anywhere">
             @{s.handle} on {platformName(s.platform)}, {dateOnly(s.posted_at, zone)}

@@ -20,14 +20,15 @@ test("Spark Radar: watch an account, see what is taking off and save an opening 
   const sparks = page.getByTestId("spark");
   await expect(sparks).toHaveCount(2);
   const top = sparks.first();
-  await expect(top).toContainText("usual views");
+  await expect(top).toContainText("its usual views");
   await expect(top).toContainText("What was different");
   await expect(top.getByText("Demo data")).toBeVisible();
 
   const line = top.getByLabel("Your version of the line");
   await line.fill("I stopped doing this on Sundays");
   await top.getByRole("button", { name: "Save this opening line" }).click();
-  await expect(page.getByText("Saved to your opening lines.")).toBeVisible();
+  // The saved video says so, and its save form makes way.
+  await expect(top.getByText("Line saved")).toBeVisible();
   const hooks = page.getByTestId("radar-hooks");
   await expect(hooks).toContainText("I stopped doing this on Sundays");
   await expect(hooks).toContainText("@goa_trips on Instagram");

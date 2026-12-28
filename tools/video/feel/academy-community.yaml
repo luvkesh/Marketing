@@ -1,44 +1,48 @@
 # How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
-title: "warm and confident, good news for business"
+title: "warm, every reply is seen"
+open:
+  - ["storyteller, a real study", "impressed, more reviews"]
+  - ["clear, a small rise", "wise, it matters"]
+surprise:
+  - ["leaning in, the surprise", "intrigued, longer not more", "knowing, less empty anger"]
 hook:
-  - ["easy, everybody thinks so", "turning, with a smile"]
-  - ["opening up, a crowd is watching", "intrigued"]
-hotel-study:
-  - ["interested, a real study", "surprised and pleased"]
-  - ["clear", "honest, then convinced"]
-  - ["leaning in", "fascinated", "satisfied, a fair result"]
+  - ["knowing, a common belief", "sly, only partly"]
+  - ["warm, the real reader", "surprised, it changes them"]
 complaint-reply:
-  - ["wry", "bored and robotic, imitating it", "shaking the head"]
-  - ["warm, impressed", "discreet"]
-  - ["soft", "proud, moved"]
+  - ["dry, the usual", "flat, a stock line", "firm, nothing learned"]
+  - ["warm, a better way", "clear"]
+  - ["thoughtful", "warm, the fix stays"]
 public-private:
-  - ["clear, a simple rule", "generous"]
-  - "discreet, a little lower"
-  - ["serious, a firm warning", "sure, protective"]
+  - ["clear, split in two", "helpful, an example"]
+  - "clear, private"
+  - ["firm, never", "warm, trust"]
 windows:
-  - ["lively, a clock starts ticking", "clear and practical"]
-  - ["helpful, a longer clock", "light"]
-  - "explaining, reassuring"
-  - ["closing a door", "encouraging, urgent"]
+  - ["clear, a clock starts", "pleased, room to offer"]
+  - ["clear, a longer window", "plain, different rules"]
+  - "clear, by hand"
+  - ["careful, then narrow", "bright, day one"]
 comment-to-message:
-  - ["picturing it", "pleased, a useful rule"]
-  - ["encouraging", "smiling, building a good message"]
-  - "warm, a door opens"
+  - ["easy, a question", "clear, one chance"]
+  - ["firm, make it count", "clear, listing"]
+  - "pleased, a door opens"
 automation-rules:
-  - ["friendly warning", "clear, a strict clock"]
-  - ["clear and serious", "respectful"]
-  - "warning"
-  - ["leaning in", "firm and human"]
+  - ["firm, know the rules", "brisk, thirty seconds"]
+  - ["clear, be honest", "warm, even so"]
+  - "a warning"
+  - ["leaning in, your own rule", "firm, a person"]
 admin-tools:
-  - ["relieved, good news", "curious, friendly", "pleased"]
-  - "impressed, it does the work for you"
-  - "clear"
-  - ["light", "delighted, a clever trick"]
+  - ["encouraging, less work", "clear", "pleased, free research"]
+  - "clear and helpful"
+  - "reassuring, before anyone sees"
+  - ["bright, a neat trick", "warm, on the trip"]
 group-prompts:
-  - ["rhythmic, a simple habit", "dismissive", "matter of fact"]
-  - ["warm, really asking", "reassuring"]
-  - "delighted, proud of them"
+  - ["clear, every week", "dry, not this", "plain, shown less"]
+  - ["warm, real advice", "reassuring, that is fine"]
+  - "delighted, they answer each other"
 try-inbox:
-  - "clear and helpful, here it is in the app"
-  - ["serious first", "brisk, in order"]
-  - ["helpful", "relaxed, all calm"]
+  - "clear and helpful"
+  - ["clear", "clear"]
+  - ["helpful", "calm, all caught up"]
+remember:
+  - "warm, a line to remember"
+  - "proud, the next reader"

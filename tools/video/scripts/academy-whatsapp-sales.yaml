@@ -12,6 +12,7 @@ fixture: demo-business
 music: bright
 narrator: michael
 icon: "brand:whatsapp"
+title_after: speed
 sources:
   - { title: "Pricing on the WhatsApp Business Platform: free entry point window (Meta for Developers, updated 30 Sep 2026, read Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing" }
   - { title: "Creating new experiences for people and businesses on WhatsApp: payments in India, Flows (Meta, 19 September 2023)", url: "https://about.fb.com/news/2023/09/whatsapp-new-experiences-for-people-and-businesses/" }
@@ -20,18 +21,75 @@ sources:
   - { title: "Template categorization (Meta for Developers)", url: "https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-categorization" }
 
 chapters:
+  - id: first-hour
+    title: { en: The first hour decides, hi: पहला घंटा तय करता है }
+    scenes:
+      - id: open
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "A true study · Harvard Business Review, 2011", hi: "एक सच्ची स्टडी · हार्वर्ड बिज़नेस रिव्यू, 2011" }
+            source: "Oldroyd, McElheran and Elkington, HBR 2011"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-researcher, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: one simple question, hi: सीधा सा सवाल }, amt: 5 }, { do: shake, line: 1, word: { en: never reply, hi: कभी जवाब }, amt: 1.4 }] }
+              - { art: icon-mail, x: 42, y: 90, h: 26, line: 0, word: { en: one simple question, hi: सीधा सा सवाल }, after: -0.2, enter: pop, idle: none, shadow: 1, acts: [{ do: move, line: 0, word: { en: one simple question, hi: सीधा सा सवाल }, after: 0.4, x: 58, y: 90, h: 24, dur: 1.6, steps: 6 }] }
+            words:
+              - { kind: count, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: -0.2, to: 2241, dur: 1.2, label: { en: "companies, one question each", hi: "कंपनियाँ, हर एक को एक सवाल" }, x: 66, y: 32, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: forty-two hours, hi: बयालीस घंटे }, after: -0.2, to: 42, dur: 0.9, label: { en: "hours to reply, on average", hi: "घंटे जवाब में, औसतन" }, x: 66, y: 32 }
+              - { kind: stamp, style: board, line: 1, word: { en: never reply, hi: कभी जवाब }, after: 0.0, text: { en: "23% no reply", hi: "23% का जवाब नहीं" }, x: 70, y: 58, size: 6.6 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
+        say:
+          - en: Researchers send one simple question to two thousand two hundred and forty-one companies in America. Then they wait.
+            hi: शोधकर्ता अमेरिका की दो हज़ार दो सौ इकतालीस कंपनियों को एक सीधा सा सवाल भेजते हैं। फिर इंतज़ार करते हैं।
+          - en: The firms that reply take forty-two hours on average. Twenty-three percent never reply at all.
+            hi: जवाब देने वाली कंपनियाँ औसतन बयालीस घंटे लेती हैं। तेईस प्रतिशत कभी जवाब ही नहीं देतीं।
+      - id: speed
+        type: motion
+        motion:
+          template: story
+          data:
+            set: road
+            source: "Oldroyd, McElheran and Elkington, HBR 2011"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: minibus, on_set: true, x: 24, y: 98, h: 28, enter: fade, idle: none, flip: true, acts: [{ do: move, line: 0, word: { en: within an hour, hi: एक घंटे के अंदर }, after: 0.2, x: 28, y: 86, h: 22, dur: 2.4, steps: 8 }] }
+            words:
+              - { kind: count, line: 0, word: { en: seven times, hi: सात गुना }, after: -0.2, to: 7, suffix: "×", dur: 0.8, label: { en: "as likely to win the lead", hi: "लीड पक्की होने की संभावना" }, accent: { en: win the lead, hi: पक्की }, x: 64, y: 34, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: within an hour, hi: एक घंटे के अंदर }, after: -0.2, text: { en: "Reply within the hour", hi: "एक घंटे के अंदर जवाब" }, accent: { en: within the hour, hi: एक घंटे }, x: 64, y: 62, w: 90, size: 7.4, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: your chance, hi: आपका मौक़ा }, after: 0.0, text: { en: "Minutes, not hours", hi: "घंटे नहीं, मिनट" }, x: 64, y: 34, size: 8, rot: -2 }
+        say:
+          - en: Speed matters more than most people think. In a [Harvard](/hˈɑɹvəɹd/) Business Review study, firms that answered an online lead within an hour were nearly seven times as likely to qualify it as firms that waited even one hour longer.
+            hi: रफ़्तार उससे ज़्यादा मायने रखती है जितना ज़्यादातर लोग सोचते हैं। हार्वर्ड बिज़नेस रिव्यू की एक स्टडी में, जिन कंपनियों ने ऑनलाइन लीड को एक घंटे के अंदर जवाब दिया, उनके लीड पक्की करने की संभावना करीब सात गुना थी, उनके मुक़ाबले जिन्होंने एक घंटा और इंतज़ार किया।
+            say_as: { lead: to-lead }
+          - en: That gap is your chance. On WhatsApp, a reply in minutes can put you ahead of a slower rival before they have even seen the message.
+            hi: यही कमी आपका मौक़ा है। व्हाट्सऐप पर मिनटों में दिया जवाब आपको किसी धीमे प्रतिद्वंद्वी से आगे कर सकता है, उसके मैसेज देखने से भी पहले।
+
   - id: free-window
     title: { en: The reply that costs nothing, hi: वह जवाब जिसका कोई पैसा नहीं }
     scenes:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Selling on WhatsApp, past the basics", hi: "व्हाट्सऐप पर बिक्री, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: Your cheapest messages, hi: आपके सबसे सस्ते मैसेज }, line: 0 }
-              - { text: { en: follow a tap on your ad., hi: ऐड पर एक टैप के बाद आते हैं। }, accent: { en: a tap on your ad, hi: ऐड पर एक टैप }, line: 1 }
+            set: stage
+            source: "Meta, Pricing on the WhatsApp Business Platform"
+            camera:
+              - { x: 50, y: 54, zoom: 1.0 }
+            cast:
+              - { art: director-chair, x: 23, y: 96, h: 42, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: on purpose, hi: सोच समझकर }, amt: 5 }] }
+              - { art: icon-smartphone, x: 50, y: 92, h: 36, line: 1, word: { en: Click to WhatsApp, hi: क्लिक टू }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: writes to you, hi: लिखता है }, amt: 5 }] }
+              - { art: icon-message-circle, x: 76, y: 92, h: 32, line: 1, word: { en: writes to you, hi: लिखता है }, after: -0.1, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Your cheapest messages", hi: "आपके सबसे सस्ते मैसेज" }, accent: { en: cheapest, hi: सबसे सस्ते }, x: 56, y: 22, w: 130, size: 9.4, until: { line: 1, word: { en: Click to WhatsApp, hi: क्लिक टू }, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: Click to WhatsApp, hi: क्लिक टू }, after: -0.2, text: { en: "follow a tap on your ad", hi: "ऐड पर टैप के बाद आते हैं" }, accent: { en: tap on your ad, hi: ऐड पर टैप }, x: 56, y: 22, w: 130, size: 9, until: { line: 1, word: { en: nothing at all, hi: कोई पैसा नहीं }, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: nothing at all, hi: कोई पैसा नहीं }, after: 0.0, text: { en: "Free", hi: "मुफ़्त" }, x: 56, y: 28, size: 9, rot: -3 }
         say:
           - en: Here is a pricing rule most businesses never use on purpose.
             say_as: { use: verb }
@@ -41,23 +99,19 @@ chapters:
       - id: ad-chat
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            kicker: { en: The free entry point window, hi: फ़्री एंट्री पॉइंट विंडो }
-            title: { en: "Reply in time, and the next days are free", hi: "समय पर जवाब दीजिए, अगले दिन मुफ़्त" }
-            platform: whatsapp
-            format: chat
-            side: left
-            handle: "Sunrise Holidays"
-            messages:
-              - { from: them, text: { en: "Hi! I saw your ad for Munnar in 3 days. Price for two?", hi: "नमस्ते! मैंने तीन दिन में मुन्नार वाला आपका ऐड देखा। दो लोगों का दाम?" }, time: "21:14", line: 0 }
-              - { from: us, text: { en: "₹18,400 for two: stay, breakfast and a tea estate walk. Which dates?", hi: "दो लोगों के लिए ₹18,400: ठहरना, नाश्ता और चाय बागान की सैर। कौन सी तारीख़ें?" }, time: "21:16", line: 1 }
-              - { from: us, text: { en: "Your Munnar hold ends tomorrow. Want the 2 pm check-in?", hi: "आपका मुन्नार होल्ड कल ख़त्म होगा। दोपहर 2 बजे का चेक इन चाहिए?" }, button: { en: "Yes", hi: "हाँ" }, time: "3 days later", line: 2 }
-            callouts:
-              - { text: { en: "They wrote from your ad, on the phone app", hi: "उन्होंने आपके ऐड से, फ़ोन ऐप पर लिखा" }, line: 0 }
-              - { text: { en: "Your reply inside 24 hours is free, and opens the window", hi: "चौबीस घंटे के अंदर आपका जवाब मुफ़्त है, और विंडो खोलता है" }, accent: { en: free, hi: मुफ़्त }, line: 1 }
-              - { text: { en: "Open for up to 7 days: templates and replies free", hi: "सात दिन तक खुली: टेम्पलेट और जवाब मुफ़्त" }, accent: { en: up to 7 days, hi: सात दिन तक }, line: 2 }
+            set: airport
             source: "Meta, Pricing on the WhatsApp Business Platform"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: traveller, x: 20, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: asks the price, hi: दाम पूछता }, amt: 4 }] }
+              - { art: hero-community, x: 78, y: 97, h: 60, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: reply is free, hi: जवाब मुफ़्त }, amt: 5 }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: asks the price, hi: दाम पूछता }, after: -0.3, side: left, text: { en: "Saw your Munnar ad. Price for 2?", hi: "मुन्नार का ऐड देखा। 2 लोगों का दाम?" }, x: 46, y: 26, w: 56, size: 6, until: { line: 1, word: { en: reply is free, hi: जवाब मुफ़्त }, after: -0.2 } }
+              - { kind: bubble, line: 1, word: { en: reply is free, hi: जवाब मुफ़्त }, after: -0.2, side: right, text: { en: "₹18,400 for two, breakfast included. Which dates?", hi: "दो लोगों के लिए ₹18,400, नाश्ते के साथ। कौन सी तारीख़ें?" }, x: 50, y: 24, w: 56, size: 6, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: board, line: 2, word: { en: seven days, hi: सात दिन }, after: 0.0, text: { en: "Up to 7 days free", hi: "7 दिन तक मुफ़्त" }, x: 50, y: 26, size: 7.2 }
         say:
           - en: Say a traveller taps your Munnar ad on their phone and asks the price. That message comes in through the ad.
             hi: मान लीजिए कोई यात्री फ़ोन पर आपके मुन्नार ऐड पर टैप करके दाम पूछता है। यह मैसेज ऐड के रास्ते आता है।
@@ -66,59 +120,26 @@ chapters:
           - en: According to Meta's pricing page today, it can stay open for up to seven days. While it is open, marketing, utility and service messages cost nothing.
             hi: मेटा के प्राइसिंग पेज के मुताबिक़, यह सात दिन तक खुली रह सकती है। जब तक यह खुली है, मार्केटिंग, यूटिलिटी और सर्विस मैसेज का कोई पैसा नहीं लगता।
 
-  - id: first-hour
-    title: { en: The first hour decides, hi: पहला घंटा फ़ैसला करता है }
+  - id: reply-right
+    title: { en: A first reply that moves the sale, hi: ऐसा पहला जवाब जो बिक्री आगे बढ़ाए }
     scenes:
-      - id: speed
-        type: motion
-        motion:
-          template: stat
-          data:
-            kicker: { en: "The first hour", hi: "पहला घंटा" }
-            value: 7
-            suffix: { en: "×", hi: "×" }
-            label: { en: "Reply within the hour, and you are nearly 7 times as likely to qualify the lead", hi: "एक घंटे में जवाब दिया तो लीड पक्की होने की संभावना करीब 7 गुना" }
-            accent: { en: qualify the lead, hi: लीड पक्की होने की }
-            source: "Oldroyd, McElheran and Elkington, Harvard Business Review, 2011"
-            line: 0
-        say:
-          - en: Speed matters more than most people think. In a Harvard Business Review study, firms that answered an online lead within an hour were nearly seven times as likely to qualify it as firms that waited even one hour longer.
-            speak: { en: "Speed matters more than most people think. In a [Harvard](/hˈɑɹvəɹd/) Business Review study, firms that answered an online lead within an hour were nearly seven times as likely to qualify it as firms that waited even one hour longer." }
-            say_as: { lead: to-lead }
-            hi: रफ़्तार उससे ज़्यादा मायने रखती है जितना ज़्यादातर लोग सोचते हैं। हार्वर्ड बिज़नेस रिव्यू की एक स्टडी में, जिन कंपनियों ने ऑनलाइन लीड को एक घंटे के अंदर जवाब दिया, उनके लीड पक्की करने की संभावना करीब सात गुना थी, उनके मुक़ाबले जिन्होंने एक घंटा और इंतज़ार किया।
-      - id: the-gap
-        type: motion
-        motion:
-          template: compare
-          data:
-            title: { en: "2,241 companies, one test enquiry each", hi: "2,241 कंपनियाँ, हर एक को एक टेस्ट पूछताछ" }
-            left:
-              label: { en: The average company, hi: औसत कंपनी }
-              text: { en: "Replied after 42 hours on average. 23% never replied.", hi: "औसतन 42 घंटे बाद जवाब। 23% ने कभी जवाब नहीं दिया।" }
-              accent: { en: 42 hours, hi: 42 घंटे }
-              line: 0
-            right:
-              label: { en: You on WhatsApp, hi: व्हाट्सऐप पर आप }
-              text: { en: A reply in minutes, hi: मिनटों में जवाब }
-              accent: { en: in minutes, hi: मिनटों में }
-              line: 1
-            source: "Oldroyd, McElheran and Elkington, Harvard Business Review, 2011, via SmartCompany"
-        say:
-          - en: And yet, when the same researchers sent test enquiries to two thousand two hundred and forty-one US companies, the firms that replied took forty-two hours on average. Twenty-three percent never replied at all.
-            hi: फिर भी, जब इन्हीं शोधकर्ताओं ने अमेरिका की दो हज़ार दो सौ इकतालीस कंपनियों को टेस्ट पूछताछ भेजी, तो जवाब देने वाली कंपनियों को औसतन बयालीस घंटे लगे। तेईस प्रतिशत ने कभी जवाब ही नहीं दिया।
-          - en: That gap is your chance. On WhatsApp, a reply in minutes can put you ahead of a slower rival before they have even seen the message.
-            hi: यही कमी आपका मौक़ा है। व्हाट्सऐप पर मिनटों में दिया जवाब आपको किसी धीमे प्रतिद्वंद्वी से आगे कर सकता है, उसके मैसेज देखने से भी पहले।
       - id: first-reply
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: A first reply that moves the sale, hi: ऐसा पहला जवाब जो बिक्री आगे बढ़ाए }
-            steps:
-              - { icon: alarm-clock, title: { en: Answer in minutes, hi: मिनटों में जवाब }, note: { en: "Even if it's only: checking now", hi: "भले ही बस इतना: अभी देखता हूँ" }, line: 0 }
-              - { icon: wallet, title: { en: The price first, hi: पहले दाम }, note: { en: In rupees with what is included, hi: रुपये में और क्या शामिल है }, best: true, line: 1 }
-              - { icon: message-circle, title: { en: One question back, hi: एक सवाल वापस }, note: { en: "Which dates? How many people?", hi: "कौन सी तारीख़ें? कितने लोग?" }, line: 2 }
-              - { icon: calendar, title: { en: An honest hold, hi: असली डेडलाइन वाला होल्ड }, note: { en: Keep the seat until a real deadline, hi: उस तारीख़ तक सीट रोकिए }, line: 3 }
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-community, x: 22, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: in minutes, hi: मिनटों में }, amt: 5 }, { do: hop, line: 1, word: { en: price first, hi: पहले दाम }, amt: 5 }, { do: hop, line: 2, word: { en: one question, hi: एक सवाल }, amt: 5 }, { do: hop, line: 3, word: { en: real deadline, hi: असली डेडलाइन }, amt: 5 }] }
+            words:
+              - { kind: card, line: 0, word: { en: in minutes, hi: मिनटों में }, after: -0.1, icon: alarm-clock, text: { en: "Answer in minutes", hi: "मिनटों में जवाब" }, x: 68, y: 36, w: 84, size: 5.4 }
+              - { kind: card, line: 1, word: { en: price first, hi: पहले दाम }, after: -0.1, icon: wallet, text: { en: "The price first, in rupees", hi: "पहले दाम, रुपये में" }, x: 68, y: 50, w: 84, size: 5.4 }
+              - { kind: card, line: 2, word: { en: one question, hi: एक सवाल }, after: -0.1, icon: message-circle, text: { en: "One question back", hi: "एक सवाल वापस" }, x: 68, y: 64, w: 84, size: 5.4 }
+              - { kind: card, line: 3, word: { en: real deadline, hi: असली डेडलाइन }, after: -0.1, icon: hourglass, text: { en: "A true deadline", hi: "सच्ची डेडलाइन" }, x: 68, y: 78, w: 84, size: 5.4 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
         say:
           - en: So reply in minutes, even if the first message is only that you are checking.
             hi: इसलिए मिनटों में जवाब दीजिए, भले ही पहला मैसेज बस इतना हो कि आप देख रहे हैं।
@@ -135,23 +156,21 @@ chapters:
       - id: flows
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            kicker: { en: WhatsApp Flows, hi: व्हाट्सऐप फ़्लोज़ }
-            title: { en: A form that opens inside the chat, hi: ऐसा फ़ॉर्म जो चैट के अंदर खुले }
-            platform: whatsapp
-            format: chat
-            side: right
-            handle: "Sunrise Holidays"
-            messages:
-              - { from: them, text: { en: "We want a Goa trip in March. 4 people.", hi: "हमें मार्च में गोवा ट्रिप चाहिए। चार लोग।" }, time: "11:20", line: 0 }
-              - { from: us, text: { en: "Lovely! Tell us your dates and budget in 3 taps.", hi: "बढ़िया! तीन टैप में अपनी तारीख़ें और बजट बताइए।" }, button: { en: Plan my trip, hi: मेरी ट्रिप प्लान कीजिए }, time: "11:21", line: 1 }
-              - { from: them, text: { en: "Dates: 8 to 11 March · Budget: ₹60,000 · Beach stay", hi: "तारीख़ें: 8 से 11 मार्च · बजट: ₹60,000 · बीच पर ठहरना" }, time: "11:23", line: 2 }
-            callouts:
-              - { text: { en: "A Flow: screens with choices, inside WhatsApp", hi: "फ़्लो: चुनने वाली स्क्रीनें, व्हाट्सऐप के अंदर" }, line: 1 }
-              - { text: { en: No website to load and no form to lose, hi: "न कोई वेबसाइट खोलनी, न कोई फ़ॉर्म खोना" }, line: 2 }
-              - { text: { en: "Meta's own examples: a train seat, a meal, an appointment", hi: "मेटा के अपने उदाहरण: ट्रेन की सीट, खाना, अपॉइंटमेंट" }, accent: { en: a train seat, hi: ट्रेन की सीट }, line: 3 }
-            source: "Meta, September 2023"
+            set: night-desk
+            source: "Meta, 19 September 2023"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-assistant, x: 22, y: 97, h: 72, enter: fade, acts: [{ do: shake, line: 0, word: { en: drift away, hi: भटक }, amt: 1.2 }, { do: hop, line: 1, word: { en: a few screens, hi: कुछ स्क्रीनें }, amt: 5 }, { do: hop, line: 2, word: { en: tidy message, hi: साफ़ सुथरे }, amt: 5 }] }
+            words:
+              - { kind: stamp, line: 0, word: { en: inside the chat, hi: चैट के अंदर }, after: 0.0, text: { en: "Stay in the chat", hi: "चैट में ही रहिए" }, x: 66, y: 30, size: 7.4, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 1, word: { en: dates, hi: तारीख़ें }, after: -0.1, icon: calendar, text: { en: "Dates · people · budget", hi: "तारीख़ · लोग · बजट" }, x: 66, y: 30, w: 88, size: 5.8, until: { line: 3, after: -0.2 } }
+              - { kind: card, line: 2, word: { en: tidy message, hi: साफ़ सुथरे }, after: -0.1, icon: receipt, text: { en: "14–17 May · 4 people · ₹80,000", hi: "14–17 मई · 4 लोग · ₹80,000" }, note: { en: "ready for a quote", hi: "कोटेशन के लिए तैयार" }, x: 66, y: 50, w: 88, size: 5.8, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 3, word: { en: train seat, hi: ट्रेन की सीट }, after: -0.2, text: { en: "Train seats, meals, appointments", hi: "ट्रेन सीट, खाना, अपॉइंटमेंट" }, accent: { en: Train seats, hi: ट्रेन सीट }, x: 66, y: 30, w: 92, size: 7.8 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
           - en: Every time you send someone off to a website form, you give them a chance to drift away. WhatsApp Flows keep that step inside the chat.
             hi: हर बार जब आप किसी को वेबसाइट के फ़ॉर्म पर भेजते हैं, आप उन्हें भटक जाने का मौक़ा देते हैं। व्हाट्सऐप फ़्लोज़ यह कदम चैट के अंदर ही रखते हैं।
@@ -164,15 +183,18 @@ chapters:
       - id: pay-quote
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            brand: whatsapp
-            text: { en: "People in India can add items to their cart and send a payment using the method of their choice.", hi: "भारत में लोग चीज़ें अपने कार्ट में डाल सकते हैं और अपनी पसंद के तरीके से पेमेंट भेज सकते हैं।" }
-            accent: { en: the method of their choice, hi: अपनी पसंद के तरीके से }
-            who: Meta
-            role: { en: "announcing payments with businesses on WhatsApp in India", hi: "भारत में व्हाट्सऐप पर बिज़नेस को पेमेंट की घोषणा करते हुए" }
+            set: stage
             source: "Meta, 19 September 2023"
-            line: 0
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+            cast:
+              - { art: icon-smartphone, x: 34, y: 92, h: 40, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: pay a business, hi: पेमेंट कर }, amt: 6 }] }
+              - { art: icon-wallet, x: 66, y: 92, h: 36, line: 1, word: { en: UPI, hi: UPI }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: Razorpay, hi: रेज़रपे }, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, word: { en: September 2023, hi: सितंबर 2023 }, after: -0.2, text: { en: "Pay inside WhatsApp", hi: "WhatsApp के अंदर पेमेंट" }, accent: { en: inside WhatsApp, hi: अंदर }, x: 50, y: 22, w: 150, size: 9.4, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: UPI, hi: UPI }, after: 0.0, text: { en: "Any UPI app, or a card", hi: "कोई भी UPI ऐप, या कार्ड" }, x: 50, y: 24, size: 8, rot: -2 }
         say:
           - en: And the last step, paying, can happen in the chat too. In September 2023, Meta announced that people in India can pay a business inside WhatsApp, with the method of their choice.
             hi: और आख़िरी कदम, पेमेंट, भी चैट में हो सकता है। सितंबर 2023 में मेटा ने बताया कि भारत में लोग व्हाट्सऐप के अंदर ही किसी बिज़नेस को अपनी पसंद के तरीके से पेमेंट कर सकते हैं।
@@ -181,20 +203,28 @@ chapters:
             speak: { en: "That means any U P I app, or a debit or credit card, through payment partners Razor pay and Pay U.", hi: "यानी कोई भी यू पी आई ऐप, या डेबिट या क्रेडिट कार्ड, पेमेंट पार्टनर रेज़रपे और पेयू के ज़रिए।" }
 
   - id: close
-    title: { en: Close without breaking the rules, hi: नियम तोड़े बिना बिक्री पक्की कीजिए }
+    title: { en: Close without breaking the rules, hi: नियम तोड़े बिना बिक्री पूरी कीजिए }
     scenes:
       - id: week-plan
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "One ad enquiry, one free window", hi: "ऐड से एक पूछताछ, एक मुफ़्त विंडो" }
-            steps:
-              - { icon: alarm-clock, title: { en: Minute one, hi: पहला मिनट }, note: { en: The price and one question, hi: दाम और एक सवाल }, line: 0 }
-              - { icon: clipboard-list, title: { en: Same day, hi: उसी दिन }, note: { en: A Flow for dates and budget, hi: तारीख़ और बजट के लिए फ़्लो }, line: 1 }
-              - { icon: receipt, title: { en: Next day, hi: अगले दिन }, note: { en: The quote with a way to pay, hi: पेमेंट के तरीके के साथ कोटेशन }, best: true, line: 1 }
-              - { icon: calendar, title: { en: Before it closes, hi: बंद होने से पहले }, note: { en: An honest reminder that the hold ends, hi: साफ़ याद दिलाइए कि होल्ड ख़त्म हो रहा है }, line: 2 }
-            source: "Example plan, using Meta's free entry point window"
+            set: road
+            source: "Meta, Pricing on the WhatsApp Business Platform"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: icon-alarm-clock, x: 20, y: 92, h: 28, line: 0, word: { en: first minute, hi: पहले मिनट }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-calendar, x: 40, y: 92, h: 28, line: 1, word: { en: same day, hi: उसी दिन }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-receipt, x: 60, y: 92, h: 28, line: 1, word: { en: next day, hi: अगले दिन }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-hourglass, x: 80, y: 92, h: 28, line: 2, word: { en: window closes, hi: बंद होने }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: card, line: 0, word: { en: first minute, hi: पहले मिनट }, after: 0.0, text: { en: "Minute 1", hi: "पहला मिनट" }, note: { en: "price, a question", hi: "दाम, एक सवाल" }, x: 20, y: 50, w: 36, size: 5 }
+              - { kind: card, line: 1, word: { en: same day, hi: उसी दिन }, after: 0.0, text: { en: "Same day", hi: "उसी दिन" }, note: { en: "a Flow", hi: "एक फ़्लो" }, x: 40, y: 50, w: 36, size: 5 }
+              - { kind: card, line: 1, word: { en: next day, hi: अगले दिन }, after: 0.0, text: { en: "Next day", hi: "अगले दिन" }, note: { en: "quote, pay", hi: "कोटेशन, पेमेंट" }, x: 60, y: 50, w: 36, size: 5 }
+              - { kind: card, line: 2, word: { en: window closes, hi: बंद होने }, after: 0.0, text: { en: "By day 7", hi: "7वें दिन से पहले" }, note: { en: "one honest reminder", hi: "एक सच्ची याद" }, x: 80, y: 50, w: 36, size: 5 }
+              - { kind: stamp, style: board, line: 2, word: { en: Every one, hi: इनमें से हर }, after: 0.0, text: { en: "All free", hi: "सब मुफ़्त" }, x: 50, y: 22, size: 8 }
         say:
           - en: So plan the whole sale inside the free window. In the first minute, the price and one question.
             hi: इसलिए पूरी बिक्री मुफ़्त विंडो के अंदर प्लान कीजिए। पहले मिनट में, दाम और एक सवाल।
@@ -207,16 +237,20 @@ chapters:
       - id: close-list
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: From question to paid booking, hi: सवाल से पेमेंट वाली बुकिंग तक }
-            items:
-              - { tone: do, icon: wallet, text: { en: "Price in rupees, with what is included", hi: "दाम रुपये में, और क्या शामिल है" }, line: 0 }
-              - { tone: do, icon: shopping-bag, text: { en: "Payment in the chat: UPI or card", hi: "चैट में पेमेंट: UPI या कार्ड" }, accent: { en: UPI, hi: UPI }, line: 0 }
-              - { tone: do, icon: receipt, text: { en: "A confirmation with no offer in it", hi: "ऐसा कन्फ़र्मेशन जिसमें कोई ऑफ़र न हो" }, accent: { en: no offer, hi: कोई ऑफ़र न }, line: 1 }
-              - { tone: dont, icon: megaphone, text: { en: An upsell squeezed into the receipt, hi: रसीद में ठूँसा गया अपसेल }, line: 1 }
-              - { tone: do, icon: message-circle, text: { en: "The upsell later, as its own message, to people who said yes to offers", hi: "अपसेल बाद में, अलग मैसेज में, उन्हें जिन्होंने ऑफ़र के लिए हाँ कहा" }, line: 2 }
-            source: "Meta, September 2023; Meta, Template categorization"
+            set: tribunal
+            source: "Meta, Template categorization"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: judge, x: 80, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 1, word: { en: upsell, hi: अपसेल }, amt: 4 }] }
+              - { art: icon-receipt, x: 42, y: 94, h: 24, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: clear price, hi: साफ़ दाम }, amt: 5 }, { do: shake, line: 1, word: { en: upsell, hi: अपसेल }, amt: 2 }, { do: hop, line: 2, word: { en: own message, hi: अलग मैसेज }, amt: 5 }] }
+            words:
+              - { kind: card, line: 0, word: { en: clear price, hi: साफ़ दाम }, after: -0.1, icon: wallet, text: { en: "Price clear, paid in the chat", hi: "साफ़ दाम, चैट में पेमेंट" }, x: 36, y: 30, w: 84, size: 5.6, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 1, word: { en: only confirms, hi: सिर्फ़ पुष्टि }, after: -0.1, icon: receipt, text: { en: "Booked: Goa, 14–17 May + sunset cruise?", hi: "बुक: गोवा, 14–17 मई + सनसेट क्रूज़?" }, x: 36, y: 30, w: 84, size: 5.6, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: bad, line: 1, word: { en: upsell, hi: अपसेल }, after: 0.0, text: { en: "Now it's marketing", hi: "अब यह मार्केटिंग है" }, x: 36, y: 54, size: 7, rot: 3, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: own message, hi: अलग मैसेज }, after: -0.2, text: { en: "The cruise: later, to yeses only", hi: "क्रूज़: बाद में, सिर्फ़ हाँ वालों को" }, accent: { en: yeses only, hi: हाँ वालों }, x: 36, y: 30, w: 90, size: 7.6 }
         say:
           - en: Put it together. A clear price, and payment right in the chat by UPI or card.
             hi: अब सब जोड़िए। साफ़ दाम, और चैट में ही UPI या कार्ड से पेमेंट।
@@ -243,3 +277,25 @@ chapters:
           - { do: zoom, target: { text: All caught up }, scale: 1.5, line: 1 }
           - { do: zoom, scale: 1 }
           - { do: hover, target: { text: How the inbox is sorted }, line: 1 }
+      - id: remember
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 50, y: 96, h: 50, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: free window, hi: मुफ़्त विंडो }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Reply in minutes. Price first.", hi: "मिनटों में जवाब। पहले दाम।" }, accent: { en: minutes, hi: मिनटों }, x: 50, y: 24, w: 160, size: 8.8, until: { line: 1, after: -0.1 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: free window, hi: मुफ़्त विंडो }, after: 0.0, text: { en: "Close it in the free window", hi: "मुफ़्त विंडो में बिक्री पूरी" }, x: 50, y: 24, size: 7.8, rot: -2 }
+            fx:
+              - { fx: confetti, line: 1, word: { en: free window, hi: मुफ़्त विंडो }, after: 0.1, at: [50, 30] }
+        say:
+          - en: Reply in minutes, with the price first and one question back.
+            hi: मिनटों में जवाब दीजिए, पहले दाम और एक सवाल वापस।
+          - en: Then close the whole sale inside the free window.
+            hi: फिर पूरी बिक्री मुफ़्त विंडो के अंदर पूरी कीजिए।
+            say_as: { close: to-close }

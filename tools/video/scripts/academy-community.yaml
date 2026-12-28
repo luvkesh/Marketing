@@ -12,6 +12,7 @@ fixture: demo-business
 music: bright
 narrator: fenrir
 icon: messages-square
+title_after: surprise
 sources:
   - { title: "Respond to reviews: hotels got 12% more reviews and 0.12 more stars (INFORMS, 8 September 2017, on Proserpio and Zervas in Marketing Science)", url: "https://www.informs.org/News-Room/INFORMS-Releases/News-Releases/Want-to-improve-your-business-s-online-ratings-Make-sure-to-respond-to-reviews" }
   - { title: "Messenger Platform and Instagram Messaging API policy: 30-second rule for automated bots, 7-day window after click-to-Messenger and click-to-Direct ads (Meta for Developers, read Dec 2026)", url: "https://developers.facebook.com/documentation/business-messaging/messenger-platform/policy" }
@@ -23,58 +24,86 @@ chapters:
   - id: replies-sell
     title: { en: A reply is for the next reader, hi: जवाब अगले पढ़ने वाले के लिए है }
     scenes:
-      - id: hook
+      - id: open
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Community, past the basics", hi: "कम्युनिटी, बुनियादी बातों से आगे" }
-            lines:
-              - { text: { en: You reply to one person., hi: आप एक इंसान को जवाब देते हैं। }, line: 0 }
-              - { text: { en: Everyone after them reads it., hi: उसके बाद आने वाला हर कोई उसे पढ़ता है। }, accent: { en: Everyone after them, hi: उसके बाद आने वाला हर कोई }, line: 1 }
-        say:
-          - en: Most businesses think a reply is for the person who wrote. It is only partly for them.
-            hi: ज़्यादातर बिज़नेस सोचते हैं कि जवाब सिर्फ़ लिखने वाले के लिए होता है। वह उनके लिए बस थोड़ा सा ही है।
-          - en: It is for every future customer who reads the thread before they decide. And it even changes what they write.
-            hi: यह हर उस आने वाले ग्राहक के लिए है जो फ़ैसला करने से पहले वह बातचीत पढ़ता है। और यह यहाँ तक बदल देता है कि वे क्या लिखते हैं।
-      - id: hotel-study
-        type: motion
-        motion:
-          template: stat
-          data:
-            kicker: { en: A study of TripAdvisor hotels, hi: ट्रिपएडवाइज़र होटलों की एक स्टडी }
-            title: { en: What happened when managers began replying, hi: जब मैनेजर जवाब देने लगे तब क्या हुआ }
-            value: 12
-            suffix: { en: "%", hi: "%" }
-            label: { en: more reviews once hotels started responding, hi: जवाब देना शुरू करने के बाद होटलों को ज़्यादा रिव्यू मिले }
-            accent: { en: more reviews, hi: ज़्यादा रिव्यू }
-            line: 0
-            source: "Proserpio and Zervas, Marketing Science, via INFORMS, September 2017"
+            set: night-desk
+            tag: { en: "A true study · TripAdvisor hotels", hi: "एक सच्ची स्टडी · ट्रिपएडवाइज़र होटल" }
+            source: "Proserpio and Zervas, Marketing Science; INFORMS, 8 September 2017"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-researcher, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: began replying, hi: जवाब देना शुरू }, amt: 5 }, { do: hop, line: 1, word: { en: rose, hi: बढ़ी }, amt: 5 }] }
+              - { art: icon-star, x: 72, y: 94, h: 24, line: 1, word: { en: average rating, hi: औसत रेटिंग }, after: -0.2, enter: drop, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: rose, hi: बढ़ी }, to: 0.8 }] }
+            words:
+              - { kind: line, line: 0, word: { en: tens of thousands, hi: होटलों के }, after: -0.1, text: { en: "Tens of thousands of reviews", hi: "होटलों के हज़ारों रिव्यू" }, x: 66, y: 22, w: 92, size: 7.6, until: { line: 0, word: { en: twelve percent, hi: बारह प्रतिशत }, after: -0.3 } }
+              - { kind: count, line: 0, word: { en: twelve percent, hi: बारह प्रतिशत }, after: -0.2, to: 12, prefix: "+", suffix: "%", dur: 0.8, label: { en: "more reviews, once they replied", hi: "ज़्यादा रिव्यू, जवाब देने पर" }, x: 66, y: 34 }
+              - { kind: line, line: 1, word: { en: a tenth of a star, hi: दसवाँ हिस्सा }, after: -0.2, text: { en: "And a tenth of a star higher", hi: "और एक स्टार का दसवाँ हिस्सा ऊपर" }, accent: { en: a tenth of a star, hi: दसवाँ हिस्सा }, x: 66, y: 60, w: 92, size: 7 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
           - en: Two researchers, from the University of Southern California and Boston University, studied tens of thousands of hotel reviews on TripAdvisor. Hotels that began replying got twelve percent more reviews.
             hi: यूनिवर्सिटी ऑफ़ सदर्न कैलिफ़ोर्निया और बोस्टन यूनिवर्सिटी के दो रिसर्चरों ने ट्रिपएडवाइज़र पर होटलों के हज़ारों रिव्यू की स्टडी की। जिन होटलों ने जवाब देना शुरू किया, उन्हें बारह प्रतिशत ज़्यादा रिव्यू मिले।
           - en: Their average rating rose by about a tenth of a star. Small, but ratings barely move, so it matters.
             hi: उनकी औसत रेटिंग करीब एक स्टार का दसवाँ हिस्सा बढ़ी। छोटी बात लगती है, लेकिन रेटिंग मुश्किल से हिलती है, इसलिए यह मायने रखता है।
+      - id: surprise
+        type: motion
+        motion:
+          template: story
+          data:
+            set: airport
+            source: "Proserpio and Zervas, Marketing Science"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: traveller, x: 22, y: 97, h: 74, enter: fade, acts: [{ do: hop, line: 0, word: { en: the surprise, hi: चौंकाने }, amt: 4 }, { do: shake, line: 0, word: { en: nothing behind them, hi: बेबुनियाद }, amt: 1.2 }] }
+              - { art: icon-message-quote, x: 70, y: 92, h: 30, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: longer, hi: लंबे }, amt: 5 }] }
+            words:
+              - { kind: line, line: 0, word: { en: rarer, hi: कम हुए }, after: -0.2, text: { en: "Fewer bad reviews…", hi: "कम बुरे रिव्यू…" }, accent: { en: Fewer, hi: कम }, x: 66, y: 24, w: 92, size: 8.6, until: { line: 0, word: { en: nothing behind them, hi: बेबुनियाद }, after: -0.3 } }
+              - { kind: line, line: 0, word: { en: longer, hi: लंबे }, after: -0.2, text: { en: "…longer, with detail", hi: "…लंबे, ठोस" }, accent: { en: with detail, hi: ठोस }, x: 66, y: 42, w: 92, size: 8.6, until: { line: 0, word: { en: nothing behind them, hi: बेबुनियाद }, after: -0.3 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: nothing behind them, hi: बेबुनियाद }, after: 0.0, text: { en: "Less empty anger", hi: "कम बेबुनियाद गुस्सा" }, x: 66, y: 30, size: 7.4, rot: -3 }
+        say:
           - en: And the surprise. Negative reviews became rarer, but longer and more detailed. Unhappy guests became less likely to post complaints with nothing behind them.
             hi: और चौंकाने वाली बात। बुरे रिव्यू कम हुए, लेकिन लंबे और ज़्यादा ठोस हो गए। नाराज़ मेहमान बेबुनियाद शिकायतें कम लिखने लगे।
+      - id: hook
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.0 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 23, y: 96, h: 42, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: partly, hi: थोड़ा सा }, amt: 5 }] }
+              - { art: icon-message-circle, x: 46, y: 92, h: 30, enter: fade, idle: none, shadow: 1 }
+              - { art: icon-users, x: 70, y: 92, h: 36, line: 1, word: { en: future customer, hi: आने वाले ग्राहक }, after: -0.2, enter: right, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: changes what they write, hi: क्या लिखते }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "You reply to one person", hi: "आप एक इंसान को जवाब देते हैं" }, accent: { en: one person, hi: एक इंसान }, x: 56, y: 22, w: 130, size: 9, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: board, line: 1, word: { en: future customer, hi: आने वाले ग्राहक }, after: 0.0, text: { en: "Everyone reads it", hi: "सब पढ़ते हैं" }, x: 56, y: 26, size: 7.6 }
+        say:
+          - en: Most businesses think a reply is for the person who wrote. It is only partly for them.
+            hi: ज़्यादातर बिज़नेस सोचते हैं कि जवाब सिर्फ़ लिखने वाले के लिए होता है। वह उनके लिए बस थोड़ा सा ही है।
+          - en: It is for every future customer who reads the thread before they decide. And it even changes what they write.
+            hi: यह हर उस आने वाले ग्राहक के लिए है जो फ़ैसला करने से पहले वह बातचीत पढ़ता है। और यह यहाँ तक बदल देता है कि वे क्या लिखते हैं।
       - id: complaint-reply
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: Answer a bad review for the next reader, hi: बुरे रिव्यू का जवाब अगले पढ़ने वाले के लिए दीजिए }
-            left:
-              label: { en: The usual reply, hi: आम जवाब }
-              text: { en: "Sorry for the inconvenience. Please DM us.", hi: "असुविधा के लिए खेद है। कृपया हमें DM करें।" }
-              note: { en: "Says nothing to the next customer", hi: "अगले ग्राहक से कुछ नहीं कहता" }
-              line: 0
-            right:
-              label: { en: A reply that sells, hi: जवाब जो बिक्री लाए }
-              text: { en: "Ravi, the Kochi wait was our miss. Every pickup now has a backup driver.", hi: "रवि जी, कोच्चि में इंतज़ार हमारी गलती थी। अब हर पिकअप के लिए बैकअप ड्राइवर है।" }
-              accent: { en: Every pickup now has a backup driver, hi: हर पिकअप के लिए बैकअप ड्राइवर }
-              note: { en: "Name, the fact, the fix, then money in private", hi: "नाम, सच, सुधार, और पैसे की बात प्राइवेट में" }
-              line: 1
-            verdict: { text: { en: The fix is what the next reader remembers, hi: अगले पढ़ने वाले को सुधार याद रहता है }, line: 2 }
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-community, x: 22, y: 97, h: 70, enter: fade, acts: [{ do: shake, line: 0, word: { en: learns nothing, hi: कुछ नहीं सीखता }, amt: 1.2 }, { do: hop, line: 1, word: { en: what changed, hi: क्या बदला }, amt: 5 }, { do: hop, line: 2, word: { en: backup driver, hi: बैकअप ड्राइवर }, amt: 6 }] }
+            words:
+              - { kind: card, line: 0, word: { en: Sorry for the inconvenience, hi: असुविधा }, after: -0.2, icon: message-circle, text: { en: "Sorry for the inconvenience. Please DM us.", hi: "असुविधा के लिए खेद है। कृपया हमें DM करें।" }, x: 68, y: 40, w: 84, size: 5.6, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, line: 0, word: { en: learns nothing, hi: कुछ नहीं सीखता }, after: 0.0, text: { en: "Says nothing", hi: "कुछ नहीं कहता" }, x: 68, y: 60, size: 7, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 1, word: { en: uses his name, hi: नाम लेता }, after: -0.1, icon: message-quote, text: { en: "Ravi, the Kochi wait was our miss. Every pickup now has a backup driver.", hi: "रवि जी, कोच्चि में इंतज़ार हमारी गलती थी। अब हर पिकअप के लिए बैकअप ड्राइवर है।" }, accent: { en: backup driver, hi: बैकअप ड्राइवर }, x: 68, y: 44, w: 84, size: 5.6 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
         say:
           - en: Here is the reply most businesses post. Sorry for the inconvenience, please message us. A future customer learns nothing from it.
             hi: ज़्यादातर बिज़नेस यही जवाब डालते हैं। असुविधा के लिए खेद है, कृपया हमें मैसेज करें। आने वाला ग्राहक इससे कुछ नहीं सीखता।
@@ -83,18 +112,22 @@ chapters:
             hi: यह जवाब उनका नाम लेता है, सच मानता है, और बताता है कि क्या बदला। फिर पैसे की बात प्राइवेट में जाती है।
           - en: The next family reading it does not remember the delay. They remember the backup driver.
             hi: इसे पढ़ने वाले अगले परिवार को देरी याद नहीं रहती। उन्हें बैकअप ड्राइवर याद रहता है।
-
       - id: public-private
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: What stays public and what goes private, hi: क्या सबके सामने रहे और क्या प्राइवेट में जाए }
-            items:
-              - { icon: message-circle, text: { en: "Public: the answer others need too, like visa timing", hi: "सबके सामने: वह जवाब जो दूसरों के भी काम आए, जैसे वीज़ा का समय" }, line: 0 }
-              - { icon: badge-check, text: { en: "Public: the fix you made, in one line", hi: "सबके सामने: आपका किया सुधार, एक लाइन में" }, line: 0 }
-              - { icon: key, text: { en: "Private: bookings, phone numbers, refunds", hi: "प्राइवेट: बुकिंग, फ़ोन नंबर, रिफ़ंड" }, line: 1 }
-              - { tone: dont, icon: wallet, text: { en: Never ask for payment details or a code in a comment, hi: कमेंट में कभी पेमेंट की जानकारी या कोड मत माँगिए }, accent: { en: Never, hi: कभी }, line: 2 }
+            set: night-desk
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-assistant, x: 23, y: 97, h: 72, enter: fade, acts: [{ do: hop, line: 0, word: { en: stays public, hi: सबके सामने }, amt: 4 }, { do: shake, line: 2, word: { en: one-time code, hi: वन-टाइम कोड }, amt: 1.4 }] }
+            words:
+              - { kind: card, line: 0, word: { en: stays public, hi: सबके सामने }, after: -0.1, icon: users, text: { en: "Public", hi: "सबके सामने" }, note: { en: "tips and fixes", hi: "सलाह और सुधार" }, x: 50, y: 30, w: 50, size: 5.2, until: { line: 2, after: -0.2 } }
+              - { kind: card, line: 1, word: { en: private message, hi: प्राइवेट मैसेज }, after: -0.1, icon: key, text: { en: "Private", hi: "प्राइवेट" }, note: { en: "money talk", hi: "पैसे की बात" }, x: 79, y: 30, w: 52, size: 5.2, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: board, line: 2, word: { en: one-time code, hi: वन-टाइम कोड }, after: 0.0, text: { en: "No codes in comments", hi: "कमेंट में कोड नहीं" }, x: 64, y: 34, size: 6.8 }
+            shade:
+              - { side: right, line: 0, after: -2, amt: 0.45, reach: 70 }
         say:
           - en: So split every answer in two. What helps the next reader stays public, like how early to apply for a visa, and the fix you made.
             hi: इसलिए हर जवाब को दो हिस्सों में बाँटिए। जो अगले पढ़ने वाले के काम आए, वह सबके सामने रहे, जैसे वीज़ा के लिए कितना पहले अप्लाई करें, और आपका किया सुधार।
@@ -104,20 +137,24 @@ chapters:
             hi: और कमेंट में कभी किसी से पेमेंट की जानकारी या वन-टाइम कोड मत माँगिए। आपके ग्राहकों को पता होना चाहिए कि आप ऐसा कभी नहीं करेंगे।
 
   - id: the-clock
-    title: { en: The clock on every message, hi: हर मैसेज की घड़ी }
+    title: { en: The clock on every message, hi: हर मैसेज पर घड़ी }
     scenes:
       - id: windows
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Meta's messaging windows, for Facebook and Instagram", hi: "फ़ेसबुक और इंस्टाग्राम के लिए मेटा की मैसेजिंग समय सीमा" }
-            steps:
-              - { icon: message-circle, title: { en: They message you, hi: वे आपको मैसेज करते हैं }, value: { en: 24 hours, hi: 24 घंटे }, note: { en: "To reply freely, offers allowed", hi: "खुलकर जवाब, ऑफ़र भी चलेंगे" }, line: 0, best: true }
-              - { icon: megaphone, title: { en: They came from a chat ad, hi: वे चैट वाले विज्ञापन से आए }, value: { en: up to 7 days, hi: 7 दिन तक }, note: { en: "Click-to-Messenger or Instagram Direct ad", hi: "मैसेंजर या इंस्टाग्राम डायरेक्ट वाला विज्ञापन" }, line: 1 }
-              - { icon: users, title: { en: A person replies by hand, hi: कोई इंसान खुद जवाब देता है }, value: { en: 7 days, hi: 7 दिन }, note: { en: "With the human agent tag, through a tool", hi: "ह्यूमन एजेंट टैग के साथ, किसी टूल से" }, line: 2 }
-              - { icon: hourglass, title: { en: After that, hi: उसके बाद }, note: { en: Only approved message types, hi: सिर्फ़ मंज़ूर किस्म के मैसेज }, line: 3 }
-            source: "Meta for Developers, Messenger Platform and Instagram Messaging API policy"
+            set: road
+            source: "Meta, Messenger Platform and Instagram Messaging API policy"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: icon-alarm-clock, x: 22, y: 92, h: 36, enter: fade, idle: none, shadow: 1, acts: [{ do: hop, line: 0, word: { en: starts a clock, hi: घड़ी चलने }, amt: 6 }, { do: hop, line: 3, word: { en: first day, hi: पहले दिन }, amt: 6 }] }
+            words:
+              - { kind: count, line: 0, word: { en: twenty-four hours, hi: चौबीस घंटे }, after: -0.2, to: 24, dur: 0.8, label: { en: "hours to reply freely", hi: "घंटे खुलकर जवाब के लिए" }, x: 64, y: 32, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 1, word: { en: seven days, hi: सात दिन }, after: -0.2, to: 7, dur: 0.6, label: { en: "days, after a chat ad", hi: "दिन, चैट वाले ऐड के बाद" }, x: 64, y: 32, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: human agent tag, hi: ह्यूमन एजेंट }, after: -0.2, text: { en: "A person, by hand: 7 days", hi: "इंसान, ख़ुद: 7 दिन" }, accent: { en: A person, hi: इंसान }, x: 64, y: 32, w: 92, size: 8.4, until: { line: 3, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 3, word: { en: first day, hi: पहले दिन }, after: 0.0, text: { en: "Day one sells best", hi: "पहला दिन सबसे अच्छा" }, x: 64, y: 32, size: 7.8, rot: -2 }
         say:
           - en: Every message to your Page or your Instagram starts a clock. For most messages, you have twenty-four hours to reply freely, and offers are allowed.
             hi: आपके पेज या इंस्टाग्राम पर हर मैसेज के साथ एक घड़ी चलने लगती है। ज़्यादातर मैसेज के लिए, आपके पास खुलकर जवाब देने के लिए चौबीस घंटे होते हैं, और ऑफ़र भी भेज सकते हैं।
@@ -130,23 +167,20 @@ chapters:
       - id: comment-to-message
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: left
-            kicker: { en: Comment to message, hi: कमेंट से मैसेज }
-            title: { en: One private reply to a comment, hi: किसी कमेंट का एक प्राइवेट जवाब }
-            platform: messenger
-            format: chat
-            handle: Sunrise Holidays
-            messages:
-              - { from: them, text: { en: "(Comment on your Munnar post) Price for 4 of us in January?", hi: "(आपकी मुन्नार पोस्ट पर कमेंट) जनवरी में हम 4 लोगों का दाम?" }, time: "10:02", line: 0 }
-              - { from: us, text: { en: "Hi Priya, thanks for asking on our Munnar post! 3 days for 4 starts at ₹48,000. Want the day-by-day plan?", hi: "नमस्ते प्रिया जी, मुन्नार पोस्ट पर पूछने के लिए शुक्रिया! 4 लोगों के लिए 3 दिन ₹48,000 से शुरू। दिन-ब-दिन का प्लान भेजें?" }, button: { en: Send me the plan, hi: प्लान भेजिए }, time: "10:02", line: 1 }
-              - { from: them, text: { en: "Yes please! My parents are coming too.", hi: "हाँ ज़रूर! मेरे माता-पिता भी आ रहे हैं।" }, time: "10:05", line: 2 }
-            callouts:
-              - { text: { en: "One private reply per comment, within 7 days", hi: "हर कमेंट पर एक प्राइवेट जवाब, 7 दिन के अंदर" }, accent: { en: One private reply, hi: एक प्राइवेट जवाब }, line: 0 }
-              - { text: { en: "Answer what they asked, by name, with a price", hi: "जो पूछा उसका जवाब, नाम लेकर, दाम के साथ" }, line: 1 }
-              - { text: { en: Their reply opens the full 24 hours, hi: उनका जवाब पूरे 24 घंटे खोल देता है }, line: 2 }
-            source: "Meta Messenger Platform policy; price is an example"
+            set: airport
+            source: "Meta, Messenger Platform policy"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: family, x: 23, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 2, word: { en: they answer, hi: जवाब देते }, amt: 5 }] }
+              - { art: hero-community, x: 78, y: 97, h: 60, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: one easy next step, hi: आसान अगला }, amt: 5 }] }
+            words:
+              - { kind: bubble, line: 0, word: { en: asks a price, hi: दाम पूछता }, after: -0.2, side: left, text: { en: "Price for 4 of us in January?", hi: "जनवरी में हम 4 लोगों का दाम?" }, x: 46, y: 26, w: 56, size: 6, until: { line: 1, word: { en: Their name, hi: उनका नाम }, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: one private message, hi: एक प्राइवेट }, after: 0.0, text: { en: "One private reply", hi: "एक प्राइवेट जवाब" }, x: 55, y: 62, size: 5.6, rot: 3, until: { line: 1, after: -0.4 } }
+              - { kind: bubble, line: 1, word: { en: Their name, hi: उनका नाम }, after: -0.2, side: right, text: { en: "Hi Anita! 3 days for 4 starts at ₹48,000. Day-by-day plan?", hi: "नमस्ते अनीता जी! 4 लोगों के लिए 3 दिन ₹48,000 से। दिन-ब-दिन का प्लान?" }, x: 54, y: 26, w: 60, size: 5.8, until: { line: 2, after: -0.2 } }
+              - { kind: bubble, line: 2, word: { en: they answer, hi: जवाब देते }, after: -0.2, side: left, text: { en: "Yes please! My parents are coming too.", hi: "हाँ ज़रूर! मेरे माता-पिता भी आ रहे हैं।" }, x: 46, y: 26, w: 56, size: 6 }
         say:
           - en: Someone asks a price in your comments. Meta's rules let your Page send one private message in reply to that comment, within seven days.
             hi: कोई आपके कमेंट में दाम पूछता है। मेटा के नियम आपके पेज को उस कमेंट के जवाब में एक प्राइवेट मैसेज भेजने देते हैं, सात दिन के अंदर।
@@ -157,15 +191,20 @@ chapters:
       - id: automation-rules
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: Automating replies inside the rules, hi: नियमों के अंदर जवाबों की ऑटोमेशन }
-            items:
-              - { icon: alarm-clock, text: { en: A fully automated bot must answer within 30 seconds, hi: पूरी तरह ऑटोमेटेड बॉट 30 सेकंड में जवाब दे }, accent: { en: 30 seconds, hi: 30 सेकंड }, line: 0 }
-              - { icon: bot, text: { en: "Say it's a bot: at the start, after a gap, at handover", hi: "बताइए कि यह बॉट है: शुरू में, अंतराल के बाद, हैंडओवर पर" }, line: 1 }
-              - { tone: dont, icon: flame, text: { en: Message tags used outside their approved purpose, hi: मैसेज टैग का मंज़ूर काम से बाहर इस्तेमाल }, line: 2 }
-              - { icon: users, text: { en: "Your rule: a person handles refunds, safety, complaints", hi: "आपका नियम: रिफ़ंड, सुरक्षा, शिकायत एक इंसान देखे" }, line: 3 }
-            source: "Meta for Developers, Messenger Platform and Instagram Messaging API policy"
+            set: tribunal
+            source: "Meta, Messenger Platform and Instagram Messaging API policy"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: judge, x: 80, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: thirty seconds, hi: तीस सेकंड }, amt: 4 }, { do: shake, line: 2, word: { en: restricted, hi: रोका }, amt: 1.2 }] }
+              - { art: chatbot-happy, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 1, word: { en: automated at the start, hi: ऑटोमेटेड है }, amt: 5 }] }
+            words:
+              - { kind: count, line: 0, word: { en: thirty seconds, hi: तीस सेकंड }, after: -0.2, to: 30, dur: 0.8, label: { en: "seconds for a bot to answer", hi: "सेकंड, बॉट के जवाब के लिए" }, x: 50, y: 30, until: { line: 1, after: -0.2 } }
+              - { kind: bubble, line: 1, word: { en: automated at the start, hi: ऑटोमेटेड है }, after: -0.2, side: left, text: { en: "Hi! I'm an automated assistant.", hi: "नमस्ते! मैं एक ऑटोमेटेड सहायक हूँ।" }, x: 50, y: 30, w: 56, size: 6.2, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: restricted, hi: रोका }, after: -0.2, text: { en: "Misused tags? Sending restricted.", hi: "टैग का ग़लत इस्तेमाल? भेजना बंद।" }, accent: { en: restricted, hi: बंद }, x: 46, y: 30, w: 80, size: 7.4, until: { line: 3, after: -0.2 } }
+              - { kind: stamp, style: board, line: 3, word: { en: go to a person, hi: इंसान के पास }, after: 0.0, text: { en: "Refunds to a person", hi: "रिफ़ंड इंसान को" }, x: 46, y: 30, size: 6.8 }
         say:
           - en: If you automate, know the rules. A chat that Meta treats as fully automated must answer within thirty seconds.
             hi: अगर आप ऑटोमेट करते हैं, तो नियम जानिए। जिस चैट को मेटा पूरी तरह ऑटोमेटेड मानता है, उसे तीस सेकंड में जवाब देना होगा।
@@ -177,20 +216,26 @@ chapters:
             hi: और एक नियम जो मेटा नहीं बनाता, पर आपको बनाना चाहिए। रिफ़ंड, सुरक्षा और नाराज़ ग्राहक, ये एक इंसान के पास जाएँ।
 
   - id: run-a-group
-    title: { en: A group that runs itself, hi: ऐसा ग्रुप जो खुद चले }
+    title: { en: A group that runs itself, hi: ऐसा ग्रुप जो ख़ुद चले }
     scenes:
       - id: admin-tools
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Meta's admin tools, set up once", hi: "मेटा के एडमिन टूल, एक बार सेट कीजिए" }
-            steps:
-              - { icon: list-checks, title: { en: Member questions, hi: सदस्यों के सवाल }, note: { en: "Where are you travelling next?", hi: "आप अगली बार कहाँ घूमने जा रहे हैं?" }, line: 0 }
-              - { icon: bot, title: { en: Admin Assist approves, hi: एडमिन असिस्ट मंज़ूर करता है }, note: { en: Requests that answered every question, hi: जिन अनुरोधों ने हर सवाल का जवाब दिया }, line: 1, best: true }
-              - { icon: shield-check, title: { en: False information declined, hi: झूठी जानकारी नामंज़ूर }, note: { en: Posts identified as false info, hi: झूठी पहचानी गई पोस्ट }, line: 2 }
-              - { icon: search, title: { en: A QR code to join, hi: जॉइन करने के लिए QR कोड }, note: { en: "On tickets, vouchers, the bus", hi: "टिकट, वाउचर, बस पर" }, line: 3 }
-            source: "Meta, New tools for Facebook group admins, March 2022"
+            set: shop
+            source: "Meta, 9 March 2022"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-social, x: 22, y: 97, h: 70, enter: fade, acts: [{ do: hop, line: 0, word: { en: free research, hi: मुफ़्त की रिसर्च }, amt: 5 }, { do: hop, line: 3, word: { en: QR code, hi: QR कोड }, amt: 6 }] }
+            words:
+              - { kind: card, line: 0, word: { en: Ask every new member, hi: हर नए सदस्य }, after: -0.1, icon: list-checks, text: { en: "Joining questions", hi: "जुड़ने के सवाल" }, x: 68, y: 34, w: 88, size: 5.2 }
+              - { kind: card, line: 1, word: { en: Admin Assist, hi: एडमिन असिस्ट }, after: -0.1, icon: badge-check, text: { en: "Admin Assist approves", hi: "एडमिन असिस्ट मंज़ूर करे" }, x: 68, y: 49, w: 88, size: 5.2 }
+              - { kind: card, line: 2, word: { en: false information, hi: झूठी जानकारी }, after: -0.1, icon: shield-check, text: { en: "False posts declined", hi: "झूठी पोस्ट नामंज़ूर" }, x: 68, y: 64, w: 88, size: 5.2 }
+              - { kind: card, line: 3, word: { en: QR code, hi: QR कोड }, after: -0.1, icon: receipt, text: { en: "A QR code on vouchers", hi: "वाउचर पर QR कोड" }, x: 68, y: 79, w: 88, size: 5.2 }
+            fx:
+              - { fx: paint, on_set: true, at: [49.8, 19.7], w: 46, line: 0, after: -2.5, dur: 0.1, text: { en: "Sunrise Holidays", hi: "Sunrise Holidays" } }
         say:
           - en: A group needs less work than you think, if you set it up once. Ask every new member a question, like where they are travelling next. Their answers are free research.
             hi: अगर आप एक बार सेट कर दें, तो ग्रुप सोच से कम मेहनत माँगता है। हर नए सदस्य से एक सवाल पूछिए, जैसे वे अगली बार कहाँ घूमने जा रहे हैं। उनके जवाब मुफ़्त की रिसर्च हैं।
@@ -203,22 +248,22 @@ chapters:
       - id: group-prompts
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: A weekly post that members answer, hi: हफ़्ते की पोस्ट जिसका जवाब सदस्य दें }
-            left:
-              label: { en: Bait, hi: लाइक बटोरने वाली पोस्ट }
-              text: { en: "Like if you love the mountains!", hi: "पहाड़ पसंद हैं तो लाइक कीजिए!" }
-              note: { en: Meta demotes posts that ask for likes for their own sake, hi: मेटा उन पोस्ट को नीचे करता है जो बस लाइक माँगती हैं }
-              line: 0
-            right:
-              label: { en: A question members want to answer, hi: सवाल जिसका जवाब सदस्य देना चाहें }
-              text: { en: "Best hill station for under-fives, and one thing you'd pack again?", hi: "पाँच साल से छोटे बच्चों के साथ सबसे अच्छा हिल स्टेशन, और एक चीज़ जो आप फिर पैक करेंगे?" }
-              accent: { en: "one thing you'd pack again", hi: एक चीज़ जो आप फिर पैक करेंगे }
-              note: { en: Asking for advice and recommendations is fine, hi: सलाह और सुझाव माँगना ठीक है }
-              line: 1
-            verdict: { text: { en: "When members answer each other, the group is working", hi: "जब सदस्य एक-दूसरे को जवाब देने लगें, तो ग्रुप काम कर रहा है" }, line: 2 }
-            source: "Meta, Fighting engagement bait, 2017, updated 2019"
+            set: stage
+            source: "Meta, News Feed FYI: fighting engagement bait"
+            camera:
+              - { x: 50, y: 54, zoom: 1.06 }
+            cast:
+              - { art: icon-users, x: 24, y: 92, h: 34, enter: fade, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: shows those less, hi: कम दिखाता }, after: 0.1 }, { do: hop, line: 2, word: { en: each other, hi: एक-दूसरे }, amt: 6 }] }
+              - { art: icon-users, x: 76, y: 92, h: 34, line: 2, word: { en: each other, hi: एक-दूसरे }, after: -0.2, enter: right, idle: none, shadow: 1, acts: [{ do: hop, line: 2, word: { en: before you do, hi: आपसे पहले }, amt: 6 }] }
+            words:
+              - { kind: card, line: 0, word: { en: like-if post, hi: लाइक बटोरने }, after: -0.1, text: { en: "Like if you love the mountains!", hi: "पहाड़ पसंद हैं तो लाइक कीजिए!" }, x: 50, y: 30, w: 84, size: 5.8, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: bad, line: 0, word: { en: shows those less, hi: कम दिखाता }, after: 0.0, text: { en: "Shown less", hi: "कम दिखेगी" }, x: 50, y: 52, size: 7, rot: -3, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 1, word: { en: real advice, hi: असली सलाह }, after: -0.1, text: { en: "Best hill station for under-fives, and one thing you'd pack again?", hi: "पाँच साल से छोटे बच्चों के साथ सबसे अच्छा हिल स्टेशन, और एक चीज़ जो फिर पैक करेंगे?" }, x: 50, y: 30, w: 96, size: 5.6, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: each other, hi: एक-दूसरे }, after: 0.0, text: { en: "Members answer each other", hi: "सदस्य एक-दूसरे को जवाब दें" }, x: 50, y: 28, size: 7.6, rot: -2 }
+            fx:
+              - { fx: confetti, line: 2, word: { en: before you do, hi: आपसे पहले }, after: 0.1, at: [50, 30] }
         say:
           - en: Every week, post one prompt. Not a like-if post. Meta shows those less.
             hi: हर हफ़्ते एक सवाल पोस्ट कीजिए। लाइक बटोरने वाली पोस्ट नहीं। मेटा उन्हें कम दिखाता है।
@@ -228,7 +273,7 @@ chapters:
             hi: जिस दिन सदस्य आपसे पहले एक-दूसरे को जवाब देने लगें, समझिए ग्रुप काम कर रहा है!
 
   - id: try-it
-    title: { en: Try it in AutoGrow X, hi: AutoGrow X में आज़माएँ }
+    title: { en: Try it in AutoGrow X, hi: ऑटोग्रो एक्स में आज़माइए }
     scenes:
       - id: try-inbox
         type: app
@@ -248,3 +293,24 @@ chapters:
           - { do: click, target: { role: button, name: How the inbox is sorted }, line: 1 }
           - { do: ring, target: { text: Needs a person comes first }, line: 1 }
           - { do: ring, target: { text: All caught up }, line: 2 }
+      - id: remember
+        type: motion
+        motion:
+          template: story
+          data:
+            set: stage
+            camera:
+              - { x: 50, y: 54, zoom: 1.08 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: director-chair, x: 50, y: 96, h: 50, enter: fade, idle: none, acts: [{ do: hop, line: 1, word: { en: next customer, hi: अगले ग्राहक }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, after: 0.0, text: { en: "Name, fact, fix. Money in private.", hi: "नाम, सच, सुधार। पैसे की बात प्राइवेट।" }, accent: { en: fix, hi: सुधार }, x: 50, y: 24, w: 160, size: 8.4, until: { line: 1, after: -0.1 } }
+              - { kind: stamp, style: board, line: 1, word: { en: next customer, hi: अगले ग्राहक }, after: 0.0, text: { en: "For the next reader", hi: "अगले पढ़ने वाले के लिए" }, x: 50, y: 26, size: 7.4 }
+        say:
+          - en: Use their name, admit the fact, show the fix, and take the money part private.
+            hi: उनका नाम लीजिए, सच मानिए, सुधार दिखाइए, और पैसे की बात प्राइवेट में ले जाइए।
+            say_as: { use: verb }
+          - en: Every reply you write is read by your next customer.
+            hi: आपका लिखा हर जवाब आपके अगले ग्राहक पढ़ते हैं।
+            say_as: { read: past }

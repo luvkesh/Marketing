@@ -149,6 +149,7 @@ const SECTIONS = [
   ["numbers", "Numbers"],
   ["tables", "Tables"],
   ["drops", "Drops and fixes"],
+  ["map-grid", "Map Grid"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
   ["studio", "Studio"],
@@ -1410,6 +1411,41 @@ export default function CssLibrary() {
             ))}
           </ul>
           <Code>{`<a className="mos-fix" data-first href="…">\n  <Art name="star" size={56} className="mos-fix-icon" />\n  <span><span className="mos-fix-title">…</span><span className="mos-fix-why">…</span><span className="mos-fix-go">Start here ›</span></span>\n</a>`}</Code>
+        </Section>
+        <Section id="map-grid" title="Map Grid" intro="Where a business comes on Google at each point round its shop: plain squares, never a map underneath (Google's terms). Each square says its position in words; data-band repeats it in colour (top, mid, low, out, none). The shop's square has data-centre. Google's credit uses mos-mapgrid-credit, untranslated.">
+          <div className="flex flex-col gap-3">
+            <div className="mos-mapgrid" style={{ "--size": 3 } as CSSProperties} role="list" aria-label="Sample grid">
+              {(
+                [
+                  ["top", "2"],
+                  ["mid", "5"],
+                  ["low", "14"],
+                  ["top", "1"],
+                  ["top", "1"],
+                  ["mid", "7"],
+                  ["out", "60+"],
+                  ["none", "–"],
+                  ["low", "22"],
+                ] as const
+              ).map(([b, label], n) => (
+                <span key={n} role="listitem" className="mos-mapgrid-cell" data-band={b} data-centre={n === 4 ? "true" : undefined}>
+                  {label}
+                </span>
+              ))}
+            </div>
+            <div className="mos-mapgrid-legend">
+              <span>
+                <i className="mos-mapgrid-cell" data-band="top" /> Top 3
+              </span>
+              <span>
+                <i className="mos-mapgrid-cell" data-band="out" /> Not listed
+              </span>
+            </div>
+            <p className="text-[0.75rem]">
+              Results from <span className="mos-mapgrid-credit" translate="no">Google Maps</span>
+            </p>
+          </div>
+          <Code>{`<div className="mos-mapgrid" style={{ "--size": 7 }}>\n  <a className="mos-mapgrid-cell" data-band="top" data-centre="true">1</a>\n</div>\n<div className="mos-mapgrid-legend">…</div>\n<span className="mos-mapgrid-credit" translate="no">Google Maps</span>`}</Code>
         </Section>
         <Section
           id="flow"

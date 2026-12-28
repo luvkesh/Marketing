@@ -6051,6 +6051,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Checks
+         * @description Checks newest first, each with its summary (for the trend over weeks).
+         */
+        get: operations["list_checks_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_get"];
+        put?: never;
+        /**
+         * Start Check
+         * @description Checks one search word over the grid. One a day per word. A live check is
+         *     ``running`` until the worker has ranked each point.
+         */
+        post: operations["start_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-checks/{check_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Check */
+        get: operations["get_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks__check_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-points/{point_id}/ahead": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who Is Ahead
+         * @description The first three places at one point, by name, read from Google now (Place Details;
+         *     billed per place) and never stored.
+         */
+        get: operations["who_is_ahead_api_v1_orgs__org_id__brands__brand_id__map_grid_points__point_id__ahead_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid/find": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find Place
+         * @description Google's matches for the business's name, to pick one. Nothing here is stored.
+         */
+        post: operations["find_place_api_v1_orgs__org_id__brands__brand_id__map_grid_find_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Setup
+         * @description The business's place, its search words and the grid's shape.
+         */
+        get: operations["get_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_get"];
+        /** Put Setup */
+        put: operations["put_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/markets": {
         parameters: {
             query?: never;
@@ -24422,6 +24526,323 @@ export interface components {
              * @enum {string}
              */
             realm: "live" | "demo";
+        };
+        /** MapGridAheadListOut */
+        MapGridAheadListOut: {
+            /**
+             * Attribution
+             * @default Google Maps
+             */
+            attribution: string;
+            /** Places */
+            places: components["schemas"]["MapGridAheadOut"][];
+            /**
+             * Point Id
+             * Format: uuid
+             */
+            point_id: string;
+            /**
+             * Stored
+             * @description These names are read from Google now, not stored.
+             * @default false
+             */
+            stored: boolean;
+        };
+        /** MapGridAheadOut */
+        MapGridAheadOut: {
+            /** Name */
+            name: string;
+            /** Own */
+            own: boolean;
+            /** Place Id */
+            place_id: string;
+            /** Position */
+            position: number;
+        };
+        /** MapGridCandidateOut */
+        MapGridCandidateOut: {
+            /** Address */
+            address: string;
+            /** Name */
+            name: string;
+            /** Place Id */
+            place_id: string;
+        };
+        /** MapGridCheckDetailOut */
+        MapGridCheckDetailOut: {
+            /**
+             * Attribution
+             * @default Google Maps
+             */
+            attribution: string;
+            /**
+             * Cells
+             * @description Row by row from the north-west corner.
+             */
+            cells: components["schemas"]["MapGridPointOut"][];
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Keyword */
+            keyword: string;
+            /** Language */
+            language: string;
+            /**
+             * Method
+             * @default map_grid@1
+             */
+            method: string;
+            /** Place Id */
+            place_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Region */
+            region: string;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Size */
+            size: number;
+            /** Spacing M */
+            spacing_m: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            summary: components["schemas"]["MapGridSummaryOut"];
+        };
+        /** MapGridCheckIn */
+        MapGridCheckIn: {
+            /** Keyword */
+            keyword: string;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** MapGridCheckOut */
+        MapGridCheckOut: {
+            /**
+             * Attribution
+             * @default Google Maps
+             */
+            attribution: string;
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Keyword */
+            keyword: string;
+            /** Language */
+            language: string;
+            /**
+             * Method
+             * @default map_grid@1
+             */
+            method: string;
+            /** Place Id */
+            place_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Region */
+            region: string;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Size */
+            size: number;
+            /** Spacing M */
+            spacing_m: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            summary: components["schemas"]["MapGridSummaryOut"];
+        };
+        /** MapGridFindIn */
+        MapGridFindIn: {
+            /**
+             * Query
+             * @description The business's name and town.
+             */
+            query: string;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** MapGridFindOut */
+        MapGridFindOut: {
+            /**
+             * Attribution
+             * @default Google Maps
+             */
+            attribution: string;
+            /** Candidates */
+            candidates: components["schemas"]["MapGridCandidateOut"][];
+            /**
+             * Stored
+             * @description Names and addresses here are never stored.
+             * @default false
+             */
+            stored: boolean;
+        };
+        /** MapGridPointOut */
+        MapGridPointOut: {
+            /** Col */
+            col: number;
+            /**
+             * East M
+             * @description Metres east of the business (negative: west).
+             */
+            east_m: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * North M
+             * @description Metres north of the business (negative: south).
+             */
+            north_m: number;
+            /**
+             * Position
+             * @description 1 is first. Null when ranked: not among `seen`.
+             */
+            position: number | null;
+            /** Reason */
+            reason: string | null;
+            /** Row */
+            row: number;
+            /**
+             * Seen
+             * @description How many places Google listed there.
+             */
+            seen: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "ranked" | "failed";
+            /** Top Place Ids */
+            top_place_ids: string[];
+        };
+        /** MapGridSetupIn */
+        MapGridSetupIn: {
+            /**
+             * Keywords
+             * @description Search words customers use, without the business's name.
+             */
+            keywords?: string[];
+            /**
+             * Language
+             * @default en
+             */
+            language: string;
+            /**
+             * Place Id
+             * @description The business's own place.
+             */
+            place_id?: string | null;
+            /**
+             * Region
+             * @description ISO 3166-1 alpha-2.
+             * @default IN
+             */
+            region: string;
+            /**
+             * Size
+             * @default 7
+             * @enum {integer}
+             */
+            size: 3 | 5 | 7 | 9;
+            /**
+             * Spacing M
+             * @default 1000
+             */
+            spacing_m: number;
+        };
+        /** MapGridSetupOut */
+        MapGridSetupOut: {
+            /** Keywords */
+            keywords: string[];
+            /** Language */
+            language: string;
+            /**
+             * Live
+             * @description The platform has a Places API key, so live checks can run.
+             */
+            live: boolean;
+            /**
+             * Needs
+             * @description What a live check needs, when it cannot run.
+             */
+            needs: string | null;
+            /** Place Id */
+            place_id: string | null;
+            /** Region */
+            region: string;
+            /** Size */
+            size: number;
+            /** Spacing M */
+            spacing_m: number;
+        };
+        /** MapGridSummaryOut */
+        MapGridSummaryOut: {
+            /** @description Over the points where it was found. */
+            average_position: components["schemas"]["MetricValue"];
+            /** @description Points where the business was in Google's list. */
+            found: components["schemas"]["MetricValue"];
+            /** Points */
+            points: number;
+            /** @description Points Google answered. */
+            ranked: components["schemas"]["MetricValue"];
+            /** @description Points where the business was in the first three. */
+            top3: components["schemas"]["MetricValue"];
+            /** @description Percent of the points Google answered. */
+            top3_share: components["schemas"]["MetricValue"];
         };
         /** MarginOut */
         MarginOut: {
@@ -50932,6 +51353,248 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoyaltySummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_checks_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_get: {
+        parameters: {
+            query?: {
+                realm?: ("live" | "demo") | null;
+                keyword?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridCheckOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapGridCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridCheckDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks__check_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridCheckDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    who_is_ahead_api_v1_orgs__org_id__brands__brand_id__map_grid_points__point_id__ahead_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridAheadListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_place_api_v1_orgs__org_id__brands__brand_id__map_grid_find_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapGridFindIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridFindOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridSetupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapGridSetupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridSetupOut"];
                 };
             };
             /** @description Validation Error */

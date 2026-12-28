@@ -12,6 +12,7 @@ fixture: demo-business
 music: calm
 narrator: michael
 icon: binoculars
+title_after: ebay
 sources:
   - { title: "Consumer Heterogeneity and Paid Search Effectiveness: A Large Scale Field Experiment (Blake, Nosko and Tadelis, Econometrica 2015)", url: "https://faculty.haas.berkeley.edu/stadelis/Tadelis.pdf" }
   - { title: "Same paper, NBER working paper 20171 abstract (2014)", url: "https://www.nber.org/papers/w20171" }
@@ -30,12 +31,25 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "eBay, March 2012", hi: "ईबे, मार्च 2012" }
-            lines:
-              - { text: { en: Every report said these ads made sales., hi: हर रिपोर्ट कहती थी कि ये विज्ञापन बिक्री लाते हैं। }, line: 0 }
-              - { text: { en: "So eBay switched them off to check.", hi: "तो ईबे ने जाँचने के लिए इन्हें बंद कर दिया।" }, accent: { en: "switched them off", hi: "बंद कर दिया" }, line: 1 }
+            set: night-desk
+            tag: { en: "A true story · eBay, 2012", hi: "एक सच्ची कहानी · ईबे, 2012" }
+            source: "Blake, Nosko and Tadelis, Econometrica 2015"
+            camera:
+              - { x: 44, y: 54, zoom: 1.1 }
+              - { line: 1, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-data, x: 22, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: every report, hi: हर रिपोर्ट }, amt: 5 }, { do: hop, line: 1, word: { en: just to check, hi: जाँचने के लिए }, amt: 4 }] }
+              - { art: icon-search, x: 50, y: 90, h: 28, enter: fade, idle: none, shadow: 1, acts: [{ do: dim, line: 1, word: { en: switched them off, hi: बंद कर }, after: 0.2 }] }
+              - { art: icon-circle-pause, x: 72, y: 90, h: 28, line: 1, word: { en: switched them off, hi: बंद कर }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: making sales, hi: बिक्री ला }, after: 0.0, text: { en: "Report: ads made sales", hi: "रिपोर्ट: विज्ञापन से बिक्री" }, x: 58, y: 34, size: 5.4, rot: -2, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: board, tone: bad, line: 1, word: { en: switched them off, hi: बंद कर }, after: 0.1, text: { en: "Ads: off", hi: "विज्ञापन: बंद" }, x: 62, y: 34, size: 6.4 }
+            fx:
+              - { fx: coins, line: 0, after: 0.6, from: [24, 70], to: [50, 86], n: 18, dur: 2.4 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.45, reach: 60 }
         say:
           - en: For years, eBay paid for search ads on its own name, and every report said those ads were making sales.
             hi: सालों तक ईबे अपने ही नाम पर सर्च विज्ञापनों के पैसे देता रहा, और हर रिपोर्ट कहती थी कि ये विज्ञापन बिक्री ला रहे हैं।
@@ -44,17 +58,25 @@ chapters:
       - id: ebay
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: The eBay brand search test, hi: ईबे का ब्रांड सर्च टेस्ट }
-            title: { en: Clicks that came back for free, hi: वे क्लिक जो मुफ़्त में लौट आए }
-            value: 99.5
-            decimals: 1
-            suffix: { en: "%", hi: "%" }
-            label: { en: of the lost ad clicks arrived through free search results, hi: खोए हुए विज्ञापन क्लिक मुफ़्त सर्च नतीजों से आए }
-            accent: { en: free search results, hi: मुफ़्त सर्च नतीजों }
-            line: 0
-            source: "Blake, Nosko and Tadelis, Econometrica, 2015"
+            set: airport
+            source: "Blake, Nosko and Tadelis, Econometrica 2015"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+              - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: traveller, x: 70, y: 97, h: 56, flip: true, line: 0, word: { en: Almost all, hi: निन्यानबे }, after: 0.0, enter: right, acts: [{ do: hop, line: 0, word: { en: anyway, hi: वैसे भी }, amt: 4 }] }
+              - { art: family, x: 86, y: 97, h: 52, flip: true, line: 0, word: { en: Almost all, hi: निन्यानबे }, after: 0.6, enter: right }
+              - { art: hero-search, x: 18, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 1, word: { en: new and occasional, hi: नए और कभी-कभार }, amt: 5 }, { do: shake, line: 1, word: { en: did not change, hi: नहीं बदली }, after: 0.2, amt: 1.2 }] }
+            words:
+              - { kind: count, line: 0, word: { en: Almost all, hi: निन्यानबे }, after: 0.2, to: 99.5, decimals: 1, suffix: "%", dur: 1.2, label: { en: "of the clicks still came, free", hi: "क्लिक फिर भी आए, मुफ़्त" }, accent: { en: free, hi: मुफ़्त }, x: 46, y: 32, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: new and occasional, hi: नए और कभी-कभार }, after: 0.0, text: { en: "New buyers: helped", hi: "नए खरीदार: मदद मिली" }, tone: good, x: 52, y: 30, w: 90, size: 5.6, until: { line: 2, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: regular buyers, hi: नियमित खरीदारों }, after: 0.0, text: { en: "Regular buyers: no change", hi: "नियमित खरीदार: कोई फ़र्क नहीं" }, tone: bad, x: 52, y: 42, w: 90, size: 5.6, until: { line: 2, after: -0.2 } }
+            fx:
+              - { fx: paint, style: wall, line: 2, word: { en: Credit is not cause, hi: श्रेय कारण }, after: -0.1, text: { en: "Credit is not cause", hi: "श्रेय, कारण नहीं" }, tone: gold, at: [50, 19], w: 96, size: 16 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Almost all of the clicks it stopped paying for still arrived, ninety-nine point five percent, through the free results just below. The people searching for eBay were going to eBay anyway.
             hi: जिन क्लिक के पैसे देना बंद हुआ, उनमें से लगभग सारे फिर भी आए, निन्यानबे दशमलव पाँच प्रतिशत, ठीक नीचे के मुफ़्त नतीजों से। ईबे खोजने वाले लोग वैसे भी ईबे पर जा ही रहे थे।
@@ -65,21 +87,21 @@ chapters:
       - id: brand-search
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            side: right
-            kicker: { en: Your own name on Google, hi: गूगल पर आपका अपना नाम }
-            title: { en: "Who gets the credit here?", hi: "यहाँ श्रेय किसे मिलता है?" }
-            platform: google
-            format: search
-            query: { en: sunrise holidays goa package, hi: सनराइज़ हॉलिडेज़ गोवा पैकेज }
-            results:
-              - { url: "Sponsored · sunriseholidays.example", title: { en: "Sunrise Holidays: Goa packages", hi: "सनराइज़ हॉलिडेज़: गोवा पैकेज" }, snippet: { en: "Book your Goa trip today…", hi: "आज ही अपनी गोवा ट्रिप बुक कीजिए…" }, line: 0 }
-              - { url: "sunriseholidays.example › goa", title: { en: "Goa holiday packages | Sunrise Holidays", hi: "गोवा हॉलिडे पैकेज | सनराइज़ हॉलिडेज़" }, snippet: { en: "3 nights in North Goa from ₹18,500…", hi: "नॉर्थ गोवा में 3 रातें ₹18,500 से…" }, best: true, line: 1 }
-            callouts:
-              - { text: { en: Searching your name means they already want you, hi: आपका नाम खोजने का मतलब है कि वे पहले से आपको चाहते हैं }, line: 0 }
-              - { text: { en: Your free result is right below the ad, hi: आपका मुफ़्त नतीजा ठीक विज्ञापन के नीचे है }, accent: { en: right below the ad, hi: ठीक विज्ञापन के नीचे }, line: 1 }
-              - { text: { en: "Ask what the ad added, not what it touched", hi: "पूछिए कि विज्ञापन ने क्या जोड़ा, यह नहीं कि उसने किसे छुआ" }, accent: { en: what the ad added, hi: विज्ञापन ने क्या जोड़ा }, line: 2 }
+            set: night-desk
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: traveller, x: 18, y: 97, h: 62, enter: fade, acts: [{ do: hop, line: 0, word: { en: already want you, hi: पहले से }, amt: 5 }, { do: hop, line: 1, word: { en: click the ad, hi: विज्ञापन पर क्लिक }, amt: 4 }] }
+            words:
+              - { kind: card, line: 0, word: { en: by name, hi: नाम से }, after: -0.2, icon: search, text: { en: "sunrise holidays", hi: "sunrise holidays" }, x: 64, y: 22, w: 96, size: 5 }
+              - { kind: card, line: 1, word: { en: under your ad, hi: विज्ञापन के नीचे }, after: -0.5, icon: megaphone, text: { en: "Ad · Sunrise Holidays", hi: "विज्ञापन · सनराइज़ हॉलिडेज़" }, x: 64, y: 40, w: 96, size: 5 }
+              - { kind: card, line: 1, word: { en: free listing, hi: मुफ़्त लिस्टिंग }, after: 0.0, icon: house, text: { en: "Free result · Sunrise Holidays", hi: "मुफ़्त नतीजा · सनराइज़ हॉलिडेज़" }, x: 64, y: 58, w: 96, size: 5 }
+              - { kind: stamp, style: ink, tone: gold, line: 1, word: { en: gets the credit, hi: श्रेय विज्ञापन }, after: 0.0, text: { en: "Credit: the ad", hi: "श्रेय: विज्ञापन" }, x: 82, y: 33, size: 5, rot: -4, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: board, line: 2, word: { en: what the ad added, hi: क्या जोड़ा }, after: 0.0, text: { en: "What did it add?", hi: "इसने क्या जोड़ा?" }, x: 64, y: 78, size: 5.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Picture someone searching for your company by name. They already want you.
             hi: सोचिए कोई आपकी कंपनी को नाम से खोज रहा है। वे पहले से आपको चाहते हैं।
@@ -94,23 +116,27 @@ chapters:
       - id: ga4-models
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            equal: true
-            title: { en: Google retired four attribution models, hi: गूगल ने चार एट्रिब्यूशन मॉडल हटा दिए }
-            left:
-              label: { en: Until October 2023, hi: अक्टूबर 2023 तक }
-              text: { en: "First click, linear, time decay and position based", hi: "फ़र्स्ट क्लिक, लीनियर, टाइम डिके और पोज़िशन बेस्ड" }
-              note: { en: "Fewer than 3% of Google Ads conversions used them", hi: "गूगल ऐड्स के 3% से भी कम कन्वर्ज़न इन पर थे" }
-              line: 0
-            right:
-              label: { en: Now, hi: अब }
-              text: { en: "Data-driven attribution by default, or last click", hi: "डिफ़ॉल्ट रूप से डेटा-ड्रिवन एट्रिब्यूशन, या लास्ट क्लिक" }
-              accent: { en: Data-driven attribution, hi: डेटा-ड्रिवन एट्रिब्यूशन }
-              note: { en: Anything on a removed model moved over on its own, hi: हटाए गए मॉडल वाला सब कुछ अपने आप इस पर आ गया }
-              line: 1
-            verdict: { text: { en: "More conversions counted is not more sales", hi: "ज़्यादा कन्वर्ज़न गिने जाना ज़्यादा बिक्री नहीं है" }, accent: { en: not more sales, hi: ज़्यादा बिक्री नहीं }, line: 2 }
-            source: "Google, via Search Engine Land, 2023"
+            set: tribunal
+            source: "Search Engine Land, 2023"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: judge, on_set: true, x: 22, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 0, word: { en: removed, hi: हटा दिए }, amt: 4 }, { do: shake, line: 2, word: { en: Notice the words, hi: शब्दों पर }, amt: 1.2 }] }
+              - { art: gavel, x: 40, y: 92, h: 22, line: 0, word: { en: removed, hi: हटा दिए }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: First click, hi: फ़र्स्ट क्लिक }, after: -0.1, text: { en: "First click", hi: "फ़र्स्ट क्लिक" }, tone: bad, x: 56, y: 24, w: 40, size: 5, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: linear, hi: लीनियर }, after: -0.1, text: { en: "Linear", hi: "लीनियर" }, tone: bad, x: 80, y: 24, w: 40, size: 5, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: time decay, hi: टाइम डिके }, after: -0.1, text: { en: "Time decay", hi: "टाइम डिके" }, tone: bad, x: 56, y: 34, w: 40, size: 5, until: { line: 1, after: -0.2 } }
+              - { kind: line, line: 0, word: { en: position based, hi: पोज़िशन बेस्ड }, after: -0.1, text: { en: "Position based", hi: "पोज़िशन बेस्ड" }, tone: bad, x: 80, y: 34, w: 40, size: 5, until: { line: 1, after: -0.2 } }
+              - { kind: count, line: 0, word: { en: three percent, hi: तीन प्रतिशत }, after: -0.3, to: 3, prefix: "<", suffix: "%", dur: 0.6, label: { en: "of conversions used them", hi: "कन्वर्ज़न इन पर थे" }, x: 68, y: 56, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: data-driven, hi: डेटा-ड्रिवन }, after: 0.0, text: { en: "Data-driven", hi: "डेटा-ड्रिवन" }, x: 56, y: 30, size: 5.4, rot: -2, until: { line: 2, after: -0.2 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: last click, hi: लास्ट क्लिक }, after: 0.0, text: { en: "Last click", hi: "लास्ट क्लिक" }, x: 80, y: 30, size: 5.4, rot: 2, until: { line: 2, after: -0.2 } }
+              - { kind: count, line: 2, word: { en: six percent, hi: छह प्रतिशत }, after: -0.3, to: 6, prefix: "+", suffix: "%", dur: 0.8, label: { en: "conversions credited to ads", hi: "कन्वर्ज़न, विज्ञापनों के नाम" }, x: 66, y: 28 }
+              - { kind: line, line: 2, word: { en: not more holidays, hi: ज़्यादा छुट्टियाँ }, after: -0.1, text: { en: "Not more holidays sold", hi: "ज़्यादा छुट्टियाँ नहीं बिकीं" }, tone: bad, x: 66, y: 56, w: 100, size: 6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: In mid-October 2023, Google removed four ways of sharing credit from Google Ads and Google Analytics. First click, linear, time decay and position based. Fewer than three percent of conversions were counted with them.
             hi: अक्टूबर 2023 के बीच में, गूगल ने गूगल ऐड्स और गूगल एनालिटिक्स से श्रेय बाँटने के चार तरीके हटा दिए। फ़र्स्ट क्लिक, लीनियर, टाइम डिके और पोज़िशन बेस्ड। तीन प्रतिशत से भी कम कन्वर्ज़न इन पर थे।
@@ -121,20 +147,26 @@ chapters:
       - id: double-count
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "One month, example numbers", hi: "एक महीना, उदाहरण के आँकड़े" }
-            title: { en: Every platform claims the same sale, hi: हर प्लेटफ़ॉर्म एक ही बिक्री पर दावा करता है }
-            value: 60
-            label: { en: bookings in your own system, hi: आपके अपने सिस्टम में बुकिंग }
-            accent: { en: your own system, hi: आपके अपने सिस्टम }
-            line: 2
-            bars:
-              - { label: { en: Meta Ads says, hi: मेटा ऐड्स कहता है }, value: 42, line: 0 }
-              - { label: { en: Google Ads says, hi: गूगल ऐड्स कहता है }, value: 38, line: 0 }
-              - { label: { en: Your email tool says, hi: आपका ईमेल टूल कहता है }, value: 15, line: 1 }
-              - { label: { en: Bookings that happened, hi: जो बुकिंग असल में हुईं }, value: 60, best: true, line: 2 }
-            source: "Illustrative example"
+            set: stage
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+              - { line: 2, word: { en: sixty, hi: साठ }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-images, x: 20, y: 86, h: 26, line: 0, word: { en: Meta, hi: मेटा }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-search, x: 40, y: 86, h: 26, line: 0, word: { en: thirty-eight, hi: अड़तीस }, after: -0.4, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-mail, x: 60, y: 86, h: 26, line: 1, word: { en: fifteen, hi: पंद्रह }, after: -0.4, enter: pop, idle: none, shadow: 1 }
+              - { art: icon-receipt, x: 79, y: 90, h: 28, line: 2, word: { en: sixty, hi: साठ }, after: -0.4, enter: rise, idle: none, shadow: 1, acts: [{ do: glow, line: 2, word: { en: Count sales once, hi: एक बार गिनिए }, to: 0.9 }] }
+            words:
+              - { kind: line, line: 0, word: { en: forty-two, hi: बयालीस }, after: 0.0, text: { en: "Meta: 42", hi: "मेटा: 42" }, x: 20, y: 55, w: 30, size: 5.4 }
+              - { kind: line, line: 0, word: { en: thirty-eight, hi: अड़तीस }, after: 0.0, text: { en: "Google: 38", hi: "गूगल: 38" }, x: 40, y: 55, w: 30, size: 5.4 }
+              - { kind: line, line: 1, word: { en: fifteen, hi: पंद्रह }, after: 0.0, text: { en: "Email: 15", hi: "ईमेल: 15" }, x: 60, y: 55, w: 30, size: 5.4 }
+              - { kind: count, line: 1, word: { en: ninety-five, hi: पचानबे }, after: -0.3, to: 95, dur: 0.8, label: { en: "bookings claimed", hi: "बुकिंग के दावे" }, tone: bad, x: 36, y: 36 }
+              - { kind: count, line: 2, word: { en: sixty, hi: साठ }, after: -0.3, to: 60, dur: 0.8, label: { en: "bookings, really", hi: "असली बुकिंग" }, accent: { en: really, hi: असली }, x: 78, y: 36 }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: Count sales once, hi: एक बार गिनिए }, after: 0.0, text: { en: "Count each sale once", hi: "हर बिक्री एक बार" }, x: 68, y: 16, size: 5.4 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Now add up what each platform tells you. Say Meta claims forty-two bookings this month, and Google Ads claims thirty-eight.
             hi: अब हर प्लेटफ़ॉर्म जो बताता है, उसे जोड़िए। मान लीजिए इस महीने मेटा बयालीस बुकिंग का दावा करता है, और गूगल ऐड्स अड़तीस का।
@@ -146,15 +178,25 @@ chapters:
       - id: tags
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Tag the links that platforms can't see", hi: "उन लिंक पर टैग लगाइए जो प्लेटफ़ॉर्म नहीं देख पाते" }
-            steps:
-              - { icon: message-circle, title: { en: "source", hi: "source" }, note: { en: "Where it came from: whatsapp", hi: "कहाँ से आई: whatsapp" }, line: 0 }
-              - { icon: megaphone, title: { en: "medium", hi: "medium" }, note: { en: "What kind of link: broadcast", hi: "किस तरह का लिंक: broadcast" }, line: 1 }
-              - { icon: party-popper, title: { en: "campaign", hi: "campaign" }, note: { en: "Which push: diwali", hi: "कौन-सा अभियान: diwali" }, line: 1 }
-              - { icon: list-checks, title: { en: One spelling for the team, hi: पूरी टीम के लिए एक वर्तनी }, note: { en: "whatsapp, never WhatsApp or wa", hi: "whatsapp, कभी WhatsApp या wa नहीं" }, best: true, line: 2 }
+            set: airport
             source: "Google Analytics Help, URL builders"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-assistant, x: 16, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 1, word: { en: Three tags, hi: तीन टैग }, amt: 5 }, { do: shake, line: 2, word: { en: split in two, hi: दो हिस्सों }, after: 0.2, amt: 1.2 }] }
+              - { art: icon-message-circle, x: 42, y: 90, h: 26, line: 0, word: { en: WhatsApp broadcasts, hi: व्हाट्सऐप ब्रॉडकास्ट }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-mail, x: 62, y: 90, h: 26, line: 0, word: { en: emails, hi: ईमेल }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+              - { art: icon-images, x: 82, y: 90, h: 26, line: 0, word: { en: Instagram, hi: इंस्टाग्राम }, after: -0.3, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: stay invisible, hi: दिखते ही नहीं }, after: 0.0, text: { en: "Invisible without tags", hi: "टैग बिना, दिखते नहीं" }, tone: bad, x: 62, y: 26, w: 100, size: 6, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: The source, hi: सोर्स }, after: 0.0, text: { en: "source", hi: "source" }, x: 42, y: 58, size: 5, rot: -3 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: the medium, hi: मीडियम }, after: 0.0, text: { en: "medium", hi: "medium" }, x: 62, y: 58, size: 5, rot: 2 }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: the campaign, hi: कैंपेन }, after: 0.0, text: { en: "campaign", hi: "campaign" }, x: 82, y: 58, size: 5, rot: -2 }
+              - { kind: line, line: 2, word: { en: capital letter, hi: बड़े अक्षर }, after: 0.0, text: { en: "WhatsApp, whatsapp: split in two", hi: "WhatsApp, whatsapp: दो हिस्से" }, tone: bad, x: 62, y: 26, w: 100, size: 7 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Ad platforms only see their own clicks. Your WhatsApp broadcasts, emails and Instagram bio link stay invisible unless you add tags to the end of the link.
             hi: विज्ञापन प्लेटफ़ॉर्म सिर्फ़ अपने क्लिक देखते हैं। आपके व्हाट्सऐप ब्रॉडकास्ट, ईमेल और इंस्टाग्राम बायो का लिंक तब तक दिखते ही नहीं, जब तक आप लिंक के आख़िर में टैग न जोड़ें।
@@ -170,17 +212,23 @@ chapters:
       - id: uber
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: Uber, hi: ऊबर }
-            title: { en: Ad spend switched off, hi: विज्ञापन खर्च जो बंद किया गया }
-            value: 100
-            prefix: { en: "$", hi: "$" }
-            suffix: { en: "m", hi: "m" }
-            label: { en: "two thirds of the budget, with no significant drop in new users", hi: "बजट का दो तिहाई, और नए यूज़र्स में कोई खास कमी नहीं" }
-            accent: { en: no significant drop, hi: कोई खास कमी नहीं }
-            line: 0
-            source: "The Hustle, January 2021, on Kevin Frisch's account"
+            set: road
+            tag: { en: "Kevin Frisch's account · Uber", hi: "केविन फ़्रिश का अनुभव · ऊबर" }
+            source: "The Hustle, January 2021"
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: minibus, on_set: true, x: 30, y: 99, h: 34, enter: fade, idle: none, flip: true, acts: [{ do: move, line: 0, after: 0.4, x: 18, y: 82, h: 22, dur: 5, steps: 10 }] }
+              - { art: icon-banknote-arrow-up, x: 62, y: 90, h: 28, line: 0, word: { en: two thirds, hi: दो तिहाई }, after: -0.6, enter: pop, idle: none, shadow: 1, acts: [{ do: dim, line: 0, word: { en: two thirds, hi: दो तिहाई }, after: 0.3 }] }
+              - { art: icon-users, x: 82, y: 90, h: 30, line: 1, after: 0.0, enter: rise, idle: none, shadow: 1, acts: [{ do: hop, line: 1, word: { en: anyway, hi: वैसे भी }, amt: 5 }] }
+            words:
+              - { kind: count, line: 0, word: { en: one hundred and fifty, hi: पंद्रह करोड़ }, after: -0.3, to: 150, prefix: "$", suffix: "M", dur: 1.0, label: { en: "ad budget, about", hi: "विज्ञापन बजट, लगभग" }, x: 62, y: 30 }
+              - { kind: stamp, style: board, tone: bad, line: 0, word: { en: two thirds, hi: दो तिहाई }, after: 0.0, text: { en: "Cut by two thirds", hi: "दो तिहाई कटा" }, x: 62, y: 52, size: 5.6, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: did not drop, hi: कोई खास कमी }, after: 0.0, text: { en: "New users: no real drop", hi: "नए यूज़र: कोई खास कमी नहीं" }, x: 62, y: 52, size: 5.6 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Uber has a bigger version, in Kevin Frisch's account of his time working on its ads. Uber cut about two thirds of a roughly one hundred and fifty million dollar ad budget.
             speak: { en: "[Uber](/ˈubəɹ/) has a bigger version, in [Kevin](/kˈɛvɪn/) Frisch's account of his time working on its ads. [Uber](/ˈubəɹ/) cut about two thirds of a roughly one hundred and fifty million dollar ad budget." }
@@ -190,15 +238,25 @@ chapters:
       - id: lift
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "A lift test: the honest way to measure an ad", hi: "लिफ़्ट टेस्ट: विज्ञापन मापने का ईमानदार तरीका" }
-            steps:
-              - { icon: users, title: { en: Split people at random, hi: लोगों को रैंडम तरीके से बाँटिए }, line: 0 }
-              - { icon: megaphone, title: { en: Test group sees your ads, hi: टेस्ट ग्रुप आपके विज्ञापन देखता है }, line: 1 }
-              - { icon: circle-pause, title: { en: Control group sees none, hi: कंट्रोल ग्रुप कोई नहीं देखता }, line: 1 }
-              - { icon: target, title: { en: The gap is what ads caused, hi: फ़र्क ही विज्ञापनों का असर है }, note: { en: Incremental conversions, hi: अतिरिक्त कन्वर्ज़न }, best: true, line: 2 }
-            source: "Meta Marketing API, Lift studies"
+            set: stage
+            source: "Meta for Developers, Lift studies"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: family, x: 26, y: 97, h: 56, line: 0, word: { en: two groups, hi: दो ग्रुप }, after: -0.2, enter: left, acts: [{ do: hop, line: 2, word: { en: compared, hi: तुलना }, amt: 5 }] }
+              - { art: traveller, x: 76, y: 97, h: 58, line: 0, word: { en: two groups, hi: दो ग्रुप }, after: 0.0, enter: right, flip: true }
+              - { art: icon-megaphone, x: 51, y: 80, h: 22, line: 1, word: { en: test group, hi: टेस्ट ग्रुप }, after: -0.2, enter: pop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, after: 0.2, text: { en: "A conversion lift study", hi: "कन्वर्ज़न लिफ़्ट स्टडी" }, accent: { en: lift, hi: लिफ़्ट }, x: 50, y: 30, w: 80, size: 6.4, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: test group, hi: टेस्ट ग्रुप }, after: 0.0, text: { en: "Sees the ads", hi: "विज्ञापन देखता है" }, x: 26, y: 32, size: 5, rot: -2 }
+              - { kind: stamp, style: luggage, line: 1, word: { en: holdout, hi: होल्डआउट }, after: 0.0, text: { en: "Holdout: no ads", hi: "होल्डआउट: विज्ञापन नहीं" }, x: 76, y: 32, size: 5, rot: 2 }
+              - { kind: line, line: 2, word: { en: Only the difference, hi: सिर्फ़ वह फ़र्क }, after: 0.0, text: { en: "The difference = what ads caused", hi: "फ़र्क = विज्ञापन का असर" }, accent: { en: what ads caused, hi: विज्ञापन का असर }, x: 50, y: 17, w: 120, size: 6 }
+            fx:
+              - { fx: burst, line: 2, word: { en: Only the difference, hi: सिर्फ़ वह फ़र्क }, after: 0.1, at: [50, 17], size: 30 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: Experiments settle this. Meta calls it a conversion lift study. People are split at random into two groups.
             hi: इसका फ़ैसला एक्सपेरिमेंट करते हैं। मेटा इसे कन्वर्ज़न लिफ़्ट स्टडी कहता है। लोगों को रैंडम तरीके से दो ग्रुप में बाँटा जाता है।
@@ -209,16 +267,25 @@ chapters:
       - id: google-lift
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Conversion Lift in Google Ads", hi: "गूगल ऐड्स में कन्वर्ज़न लिफ़्ट" }
-            items:
-              - { icon: users, text: { en: "Hold back 1 to 50% of people from your ads", hi: "1 से 50% लोगों को अपने विज्ञापनों से दूर रखिए" }, accent: { en: 1 to 50%, hi: 1 से 50% }, line: 0 }
-              - { icon: coins, text: { en: "Needs 1,000 conversions a month and a $5,000 budget", hi: "हर महीने 1,000 कन्वर्ज़न और 5,000 डॉलर का बजट चाहिए" }, line: 1 }
-              - { icon: calendar, text: { en: "Run it for more than 14 days", hi: "इसे 14 दिन से ज़्यादा चलाइए" }, line: 2 }
-              - { icon: shield-check, text: { en: "Aim for 90% study power or more", hi: "90% या ज़्यादा स्टडी पावर का लक्ष्य रखिए" }, accent: { en: 90% study power, hi: 90% या ज़्यादा स्टडी पावर }, line: 2 }
-              - { icon: lightbulb, text: { en: "Too small? Pause one channel for a few weeks and watch total bookings", hi: "इतने बड़े नहीं? कुछ हफ़्तों के लिए एक चैनल रोकिए और कुल बुकिंग देखिए" }, line: 3 }
-            source: "Google Ads Help, Conversion Lift based on users"
+            set: night-desk
+            source: "Google Ads Help, Conversion Lift"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+              - { line: 3, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 22, y: 97, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: hold back, hi: रोकते }, amt: 4 }, { do: hop, line: 3, word: { en: Pause one channel, hi: एक चैनल रोकिए }, amt: 6 }] }
+              - { art: icon-circle-pause, x: 80, y: 90, h: 28, line: 3, word: { en: Pause one channel, hi: एक चैनल रोकिए }, after: -0.2, enter: drop, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: between one and fifty, hi: एक से पचास }, after: 0.0, text: { en: "Hold back 1 to 50% of people", hi: "1 से 50% लोगों को रोकिए" }, x: 60, y: 22, w: 100, size: 5.4, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: a thousand conversions, hi: एक हज़ार कन्वर्ज़न }, after: 0.0, text: { en: "1,000+ conversions a month", hi: "हर महीने 1,000+ कन्वर्ज़न" }, x: 60, y: 34, w: 100, size: 5.4, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 1, word: { en: five thousand dollars, hi: पाँच हज़ार डॉलर }, after: 0.0, text: { en: "$5,000+ campaign budget", hi: "$5,000+ कैंपेन बजट" }, x: 60, y: 46, w: 100, size: 5.4, until: { line: 3, after: -0.2 } }
+              - { kind: line, line: 2, word: { en: fourteen days, hi: चौदह दिन }, after: 0.0, text: { en: "14+ days, 90% power", hi: "14+ दिन, 90% पावर" }, x: 60, y: 58, w: 100, size: 5.4, until: { line: 3, after: -0.2 } }
+              - { kind: stamp, style: board, tone: gold, line: 3, word: { en: Pause one channel, hi: एक चैनल रोकिए }, after: 0.0, text: { en: "Small? Pause one channel", hi: "छोटे हैं? एक चैनल रोकिए" }, x: 58, y: 30, size: 5 }
+              - { kind: line, line: 3, word: { en: same weeks, hi: उन्हीं हफ़्तों }, after: 0.0, text: { en: "Compare with the same weeks last year", hi: "पिछले साल के उन्हीं हफ़्तों से तुलना" }, x: 58, y: 48, w: 100, size: 5 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Google Ads offers the same idea, called Conversion Lift. You hold back between one and fifty percent of people from seeing your ads.
             hi: गूगल ऐड्स यही तरीका देता है, जिसे कन्वर्ज़न लिफ़्ट कहते हैं। आप एक से पचास प्रतिशत लोगों को अपने विज्ञापन देखने से रोकते हैं।
@@ -235,23 +302,22 @@ chapters:
       - id: mmm-vs-attribution
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            equal: true
-            title: { en: Two ways to share out the credit, hi: श्रेय बाँटने के दो तरीके }
-            left:
-              label: { en: Attribution, hi: एट्रिब्यूशन }
-              text: { en: "Follows tagged visits and ad clicks, one person at a time", hi: "टैग की गई विज़िट और विज्ञापन क्लिक को फ़ॉलो करता है, एक-एक व्यक्ति के हिसाब से" }
-              note: { en: "Blind to anything that left no click", hi: "जो क्लिक छोड़कर नहीं गया, वह इसे नहीं दिखता" }
-              line: 0
-            right:
-              label: { en: "A mix model, like Google's Meridian", hi: "मिक्स मॉडल, जैसे गूगल का मेरिडियन" }
-              text: { en: "Weekly totals of spend and sales, no personal data", hi: "हर हफ़्ते के कुल खर्च और कुल बिक्री, कोई निजी डेटा नहीं" }
-              accent: { en: no personal data, hi: कोई निजी डेटा नहीं }
-              note: { en: "Open source since January 2025", hi: "जनवरी 2025 से ओपन सोर्स" }
-              line: 1
-            verdict: { text: { en: "Counts reach and frequency, and learns from your lift tests", hi: "पहुँच और फ़्रीक्वेंसी गिनता है, और आपके लिफ़्ट टेस्ट से सीखता है" }, accent: { en: learns from your lift tests, hi: आपके लिफ़्ट टेस्ट से सीखता है }, line: 2 }
+            set: airport
             source: "Google, 29 January 2025"
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+            cast:
+              - { art: hero-search, x: 20, y: 97, h: 68, enter: fade, acts: [{ do: hop, line: 0, word: { en: one person, hi: एक-एक व्यक्ति }, amt: 4 }, { do: shake, line: 0, word: { en: blind, hi: नहीं दिखता }, after: 0.2, amt: 1.2 }] }
+              - { art: hero-data, x: 82, y: 97, h: 60, flip: true, line: 1, after: 0.0, enter: right, acts: [{ do: hop, line: 1, word: { en: Meridian, hi: मेरिडियन }, amt: 6 }] }
+            words:
+              - { kind: line, line: 0, after: 0.2, text: { en: "Attribution: click by click", hi: "एट्रिब्यूशन: क्लिक दर क्लिक" }, accent: { en: click by click, hi: क्लिक दर क्लिक }, x: 52, y: 24, w: 70, size: 5.4 }
+              - { kind: line, line: 1, after: 0.2, text: { en: "Mix model: weekly totals", hi: "मिक्स मॉडल: हफ़्ते के कुल" }, accent: { en: weekly totals, hi: हफ़्ते के कुल }, x: 52, y: 38, w: 70, size: 5.4 }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: Meridian, hi: मेरिडियन }, after: 0.0, text: { en: "Meridian: open to all", hi: "मेरिडियन: सबके लिए" }, x: 52, y: 52, size: 5.4 }
+              - { kind: line, line: 2, word: { en: festivals, hi: त्योहारों }, after: 0.0, text: { en: "Reach · festivals · lift tests", hi: "पहुँच · त्योहार · लिफ़्ट टेस्ट" }, x: 52, y: 66, w: 80, size: 5 }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 55 }
         say:
           - en: Attribution follows tagged visits and ad clicks, one person at a time. It is blind to anything that left no click.
             hi: एट्रिब्यूशन टैग की गई विज़िट और विज्ञापन क्लिक को फ़ॉलो करता है, एक-एक व्यक्ति के हिसाब से। जो क्लिक छोड़कर नहीं गया, वह इसे नहीं दिखता।
@@ -262,12 +328,22 @@ chapters:
       - id: rule
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: The rule to remember, hi: याद रखने वाला नियम }
-            lines:
-              - { text: { en: Attribution shares the credit., hi: एट्रिब्यूशन श्रेय बाँटता है। }, line: 0 }
-              - { text: { en: Experiments find the cause., hi: एक्सपेरिमेंट कारण खोजते हैं। }, accent: { en: find the cause, hi: कारण खोजते हैं }, line: 1 }
+            set: tribunal
+            camera:
+              - { x: 50, y: 52, zoom: 1.04 }
+              - { line: 1, word: { en: holdout, hi: होल्डआउट }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: judge, on_set: true, x: 24, y: 97, h: 60, enter: fade, acts: [{ do: hop, line: 1, word: { en: ask an experiment, hi: एक्सपेरिमेंट से }, amt: 5 }] }
+              - { art: icon-flask-conical, x: 76, y: 92, h: 30, line: 1, word: { en: ask an experiment, hi: एक्सपेरिमेंट से }, after: -0.2, enter: rise, idle: none, shadow: 1 }
+            words:
+              - { kind: line, line: 0, word: { en: shares out the credit, hi: श्रेय बाँटता }, after: 0.0, text: { en: "Attribution: compare campaigns", hi: "एट्रिब्यूशन: कैंपेन की तुलना" }, x: 64, y: 30, w: 100, size: 5.6, until: { line: 1, after: -0.2 } }
+              - { kind: stamp, style: board, tone: good, line: 1, word: { en: holdout, hi: होल्डआउट }, after: 0.0, text: { en: "Moving money? Test first", hi: "पैसा बदलें? पहले टेस्ट" }, x: 64, y: 34, size: 5.2 }
+            fx:
+              - { fx: confetti, line: 1, word: { en: holdout, hi: होल्डआउट }, after: 0.3, at: [64, 30], n: 70, over: true }
+            shade:
+              - { side: top, line: 0, after: -2, amt: 0.4, reach: 60 }
         say:
           - en: So use each tool for its job. Attribution shares out the credit, and it is useful for comparing campaigns week to week.
             say_as: { use: verb }

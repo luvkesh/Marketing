@@ -27155,6 +27155,19 @@
             "title": "Picks",
             "type": "array"
           },
+          "picture_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The post's first picture (an asset version), if it has one.",
+            "title": "Picture Version Id"
+          },
           "post_url": {
             "anyOf": [
               {
@@ -27243,6 +27256,7 @@
           "publication_id",
           "channel",
           "post_url",
+          "picture_version_id",
           "opens_at",
           "closes_at",
           "timezone",
@@ -27368,6 +27382,19 @@
             "title": "Id",
             "type": "string"
           },
+          "picture_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The post's first picture (an asset version), if it has one.",
+            "title": "Picture Version Id"
+          },
           "published_at": {
             "anyOf": [
               {
@@ -27397,7 +27424,8 @@
           "channel",
           "url",
           "published_at",
-          "caption"
+          "caption",
+          "picture_version_id"
         ],
         "title": "GiveawayPostOut",
         "type": "object"

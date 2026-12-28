@@ -4,7 +4,7 @@ APIs; all of that is in activities (CLAUDE.md coding standards)."""
 import asyncio
 import contextlib
 from collections.abc import Awaitable, Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 from uuid import UUID
 
 from temporalio import workflow
@@ -333,6 +333,13 @@ class SignInReleaseWorkflow:
             return given_up
 
 
+# The AccountSync change that reads comments between rounds (First Hello); runs started
+# before it replay without it.
+FAST_READS = "account-sync-fast-reads"
+# Fast reads one run makes before it continues as new (each is a child workflow).
+MAX_FAST_READS_PER_RUN = 400
+
+
 @workflow.defn(name="AccountSync")
 class AccountSyncWorkflow:
     """Scheduled syncs of one connected account (backlog 2.6.7). Every interval (the
@@ -396,12 +403,44 @@ class AccountSyncWorkflow:
                 )
                 if review.alert is not None:
                     report.alerts.append(review.alert)
-            left = started + interval - workflow.now()
-            if left > timedelta(0):
-                with contextlib.suppress(asyncio.TimeoutError):
-                    await workflow.wait_condition(lambda: self._changed, timeout=left)
+            await self._between_rounds(request, plan, started + interval, report)
+            if report.fast_reads >= MAX_FAST_READS_PER_RUN:
+                break  # keeps the run's history short
         # Syncs still retrying carry on by themselves (abandoned, not cancelled).
         workflow.continue_as_new(request)
+
+    async def _between_rounds(
+        self, request: AccountSyncRequest, plan: SyncPlan, due: datetime, report: AccountSyncReport
+    ) -> None:
+        """Waits for the next round, or a change. With fast resources (comments, while the
+        brand has First Hello on) it reads them meanwhile every ``fast_interval_seconds``,
+        over yesterday and today, so a new comment waits minutes, not hours."""
+        fast = plan.fast_resources if plan.sync and workflow.patched(FAST_READS) else []
+        while not self._changed:
+            left = due - workflow.now()
+            if left <= timedelta(0) or report.fast_reads >= MAX_FAST_READS_PER_RUN:
+                return
+            wait = left
+            if fast:
+                today = workflow.now().date()
+                for resource in fast:
+                    key = f"fast:{resource}"
+                    if key in self._running:
+                        continue
+                    read = SyncRequest(
+                        org_id=request.org_id,
+                        brand_id=request.brand_id,
+                        account_id=request.account_id,
+                        resource=resource,
+                        window_start=today - timedelta(days=1),
+                        window_end=today,
+                    )
+                    self._running[key] = asyncio.create_task(_sync(read))
+                    report.fast_reads += 1
+                wait = min(left, timedelta(seconds=plan.fast_interval_seconds))
+            with contextlib.suppress(asyncio.TimeoutError):
+                await workflow.wait_condition(lambda: self._changed, timeout=wait)
+            self._collect(report)
 
     def _collect(self, report: AccountSyncReport) -> None:
         """Forgets finished syncs, counting the ones that failed."""

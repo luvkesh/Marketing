@@ -184,12 +184,12 @@ chapters:
       - id: leads-page
         type: app
         route: /leads
-        caption: { en: "Leads: every score shows its traces", hi: "Leads: हर स्कोर अपने निशान दिखाता है" }
+        caption: { en: "Lead Hunter: every score shows its traces", hi: "Lead Hunter: हर स्कोर अपने निशान दिखाता है" }
         say:
-          - en: AutoGrow X keeps traces like these. On Leads, open Why this score under any name.
-            say_as: { leads: to-lead }
-            speak: { hi: "ऑटोग्रो एक्स ऐसे निशान सँभालकर रखता है। लीड्स पर किसी भी नाम के नीचे वाय दिस स्कोर खोलिए।" }
-            hi: AutoGrow X ऐसे निशान सँभालकर रखता है। Leads पर किसी भी नाम के नीचे Why this score खोलिए।
+          - en: AutoGrow X keeps traces like these. In Lead Hunter, open Why this score under any name.
+            say_as: { lead: to-lead }
+            speak: { hi: "ऑटोग्रो एक्स ऐसे निशान सँभालकर रखता है। लीड हंटर में किसी भी नाम के नीचे वाय दिस स्कोर खोलिए।" }
+            hi: AutoGrow X ऐसे निशान सँभालकर रखता है। Lead Hunter में किसी भी नाम के नीचे Why this score खोलिए।
           - en: It lists what that person did, and the date. Proof you can open.
             hi: वहाँ लिखा है कि उस व्यक्ति ने क्या किया, और किस तारीख़ को। ऐसा सबूत जिसे आप खोलकर देख सकते हैं।
         steps:

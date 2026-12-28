@@ -706,12 +706,12 @@ export const DESTINATION_WORDS: Record<Destination, { label: string; hint: strin
   website: { label: "Your website", hint: "The ad links to a page of yours.", art: "globe" },
   whatsapp: {
     label: "A WhatsApp chat",
-    hint: "A tap opens a chat with your WhatsApp number, and your sales assistant can answer at once.",
+    hint: "A tap opens a chat with your number. Your sales assistant answers at once.",
     art: "message-circle",
   },
   lead_form: {
     label: "A form in the ad",
-    hint: "People leave their name and number without leaving Facebook or Instagram. Leads land in Contacts.",
+    hint: "People leave their details inside Facebook or Instagram. They land in Contacts.",
     art: "clipboard-list",
   },
 };
@@ -1008,4 +1008,14 @@ export function initials(name: string | null | undefined): string {
     .slice(0, 2)
     .map((p) => p[0]!.toUpperCase())
     .join("");
+}
+
+/** The form's own questions by their key ("When do you want to travel?"), and "City:". */
+export function answerLabels(c: Pick<AdCampaign, "destination_detail">): Record<string, string> {
+  const form = (c.destination_detail?.form ?? {}) as { questions?: { key?: string; label?: string }[] };
+  const out: Record<string, string> = { city: "City:" };
+  for (const q of form.questions ?? []) {
+    if (q.key && q.label) out[q.key] = /[?:]$/.test(q.label) ? q.label : `${q.label}:`;
+  }
+  return out;
 }

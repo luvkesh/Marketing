@@ -6,6 +6,7 @@ import {
   destinationLine,
   destinationObjective,
   destinationOf,
+  answerLabels,
   destinationsOffered,
   initials,
   leadDays,
@@ -193,5 +194,8 @@ describe("people ads bring", () => {
     expect(leadNote({ ...lead, kind: "chat", consented: null })).toBe("Started a WhatsApp chat · gave phone");
     expect(initials("Asha Rao")).toBe("AR");
     expect(initials(null)).toBe("?");
+    expect(
+      answerLabels({ destination_detail: { form: { questions: [{ key: "travel_month", label: "When do you travel?" }, { key: "size", label: "Group size" }] } } }),
+    ).toEqual({ city: "City:", travel_month: "When do you travel?", size: "Group size:" });
   });
 });

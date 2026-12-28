@@ -267,10 +267,10 @@ type Asset = components["schemas"]["AssetOut"];
 
 /**
  * Files the video maker keeps for itself: a person's portrait, the shots and clips of a
- * video and its voice-over. They are in the Media library, but none is a product picture
- * or music to choose for another video.
+ * video, its voice-over and a person's own voice recording (Starring You). They are in the
+ * Media library, but none is a product picture or music to choose for another video.
  */
-const WORKING_TAGS = new Set(["presenter", "video-maker", "voice-over"]);
+const WORKING_TAGS = new Set(["presenter", "video-maker", "voice-over", "starring-you"]);
 
 /** Whether a file with these tags is one the video maker keeps for itself, not one to post. */
 export function isWorkingFile(tags: readonly string[]): boolean {

@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Request
+from fastapi import APIRouter, Depends, Path, Query, Request
 from pydantic import BaseModel, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
@@ -84,6 +84,15 @@ class BookingOut(BaseModel):
     cancelled_at: datetime | None
     cancel_reason: str | None
     created_at: datetime
+
+
+class BookedCallOut(BookingOut):
+    lead_name: str = Field(description="The lead's name as the brand knows it.")
+
+
+class BookedCallsOut(BaseModel):
+    calls: list[BookedCallOut]
+    time_zone: str = Field(description="The brand's time zone, to draw the calls in.")
 
 
 class BookingLinkOut(BaseModel):
@@ -193,6 +202,27 @@ async def book_for_lead(s: Manage, maker: Maker, lead_id: UUID, body: BookIn) ->
             now=datetime.now(UTC),
         )
         return booking_out(row)
+
+
+@router.get("/lead-hunter/bookings", response_model=BookedCallsOut)
+async def list_bookings(
+    s: Read,
+    maker: Maker,
+    start: Annotated[datetime, Query(alias="from")],
+    end: Annotated[datetime, Query(alias="to")],
+    cancelled: bool = False,
+) -> Any:
+    """The brand's calls starting from ``from`` up to ``to`` (at most 62 days), soonest
+    first; cancelled ones only with ``cancelled=true``."""
+    async with tenant_session(s.ctx, maker) as session:
+        rows = await booking.between(session, s.brand_id, start, end, with_cancelled=cancelled)
+        brand, _ = await booking.times_of(session, s.brand_id)
+        return BookedCallsOut(
+            calls=[
+                BookedCallOut(**booking_out(row).model_dump(), lead_name=name) for row, name in rows
+            ],
+            time_zone=booking.zone_of(brand).key,
+        )
 
 
 @router.post("/lead-hunter/bookings/{booking_id}/cancel", response_model=BookingOut)

@@ -4462,6 +4462,19 @@
             "title": "Payload Hash",
             "type": "string"
           },
+          "picture_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first picture of what it would post (an asset version, shown as a thumbnail through its download link). Null when it posts no picture.",
+            "title": "Picture Version Id"
+          },
           "required_permission": {
             "title": "Required Permission",
             "type": "string"
@@ -19757,7 +19770,7 @@
             "type": "string"
           },
           "numbers": {
-            "description": "KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes.",
+            "description": "KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes. Orders' change is their value's; count_change is the number of orders'.",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -19772,7 +19785,7 @@
             "type": "object"
           },
           "posts": {
-            "description": "Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).",
+            "description": "Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them) and its first picture_version_id (null for a video or text post).",
             "items": {
               "additionalProperties": true,
               "type": "object"

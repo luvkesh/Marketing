@@ -12,6 +12,7 @@ tokens check the approval as well when they are issued and when they are redeeme
 
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, and_, func, or_, select
@@ -675,3 +676,22 @@ async def outcomes(session: AsyncSession, request_ids: list[UUID]) -> dict[UUID,
         for row in rows:
             found[row.action_request_id].append(row)
     return {request_id: outcome_of(rows) for request_id, rows in found.items()}
+
+
+def picture_of(payload: dict[str, Any]) -> UUID | None:
+    """The first picture of what a request would post (``payload.media``, as publishing
+    asks it: asset version ids with their file type), for a thumbnail. None when it has no
+    picture: a video, a text, or a request that posts nothing."""
+    media = payload.get("media")
+    if not isinstance(media, list):
+        return None
+    for item in media:
+        if not isinstance(item, dict):
+            continue
+        mime, version = item.get("mime"), item.get("asset_version_id")
+        if isinstance(mime, str) and mime.startswith("image/") and isinstance(version, str):
+            try:
+                return UUID(version)
+            except ValueError:
+                continue
+    return None

@@ -14729,6 +14729,11 @@ export interface components {
             outcome?: components["schemas"]["ApprovalOutcomeOut"] | null;
             /** Payload Hash */
             payload_hash: string;
+            /**
+             * Picture Version Id
+             * @description The first picture of what it would post (an asset version, shown as a thumbnail through its download link). Null when it posts no picture.
+             */
+            picture_version_id?: string | null;
             /** Required Permission */
             required_permission: string;
             /**
@@ -20769,7 +20774,7 @@ export interface components {
             method: string;
             /**
              * Numbers
-             * @description KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes.
+             * @description KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes. Orders' change is their value's; count_change is the number of orders'.
              */
             numbers: {
                 [key: string]: unknown;
@@ -20783,7 +20788,7 @@ export interface components {
             };
             /**
              * Posts
-             * @description Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).
+             * @description Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them) and its first picture_version_id (null for a video or text post).
              */
             posts: {
                 [key: string]: unknown;

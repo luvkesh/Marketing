@@ -39,6 +39,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import not_found
 from mos.core.money import exponent
 from mos.customers.groups import brand_zone
+from mos.governance import approvals
 from mos.integrations.models import IntegrationAccount
 from mos.marketing_review.service import (
     Week,
@@ -115,6 +116,11 @@ async def _kpi_facts(
     return out
 
 
+def _picture(content: dict[str, Any] | None) -> str | None:
+    found = approvals.picture_of(content or {})
+    return None if found is None else str(found)
+
+
 async def _posts(
     session: AsyncSession, brand_id: UUID, day: Week, zone: ZoneInfo, realm: str, today: date
 ) -> list[dict[str, Any]]:
@@ -173,6 +179,8 @@ async def _posts(
                     "url": post.url,
                     "published_at": post.published_at.isoformat() if post.published_at else None,
                     "impressions": impressions,
+                    # Its first picture, for a thumbnail (None: a video or text post).
+                    "picture_version_id": _picture(post.content),
                 },
             )
         )
@@ -319,6 +327,14 @@ async def edition(
             session, brand_id, day, zone, realm, currency, labels=LABELS, span="day"
         ),
     ]
+    for fact in numbers:
+        if fact["kind"] == "orders":
+            # The money's change is "change"; the number of orders moves on its own (fewer,
+            # larger orders can raise the value).
+            pct, why = change_pct(fact[LABELS[0]], fact[LABELS[1]], "day")
+            fact["count_change"] = _mv(
+                "orders_change", pct, "percent", day, realm, classification="calculated", reason=why
+            )
     counts = await _now_facts(session, brand_id, day, realm, moment)
     found = candidates(counts, await _best_idea(session, brand_id, realm))
     actions = top_three([a for a in found if not a.key.startswith("look_into:")])

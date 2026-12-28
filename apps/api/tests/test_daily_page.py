@@ -5,6 +5,7 @@ the brand's own members."""
 
 from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime, time
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -14,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit.models import AuditEvent
 from mos.core.storage import S3ObjectStore
+from mos.governance import approvals
 from mos.marketing_review import daily, service
 from mos.measurement.models import MetricCalculation
 from tests.conftest import DbHandles
@@ -41,6 +43,18 @@ def test_bounds_cover_the_whole_day_in_the_brand_zone() -> None:
         "2027-01-01T00:00:00+05:30",
         "2027-01-02T00:00:00+05:30",
     )
+
+
+def test_a_post_s_thumbnail_is_its_first_picture() -> None:
+    picture, video = str(UUID(int=7)), str(UUID(int=8))
+    media = [
+        {"asset_version_id": video, "mime": "video/mp4"},
+        {"asset_version_id": picture, "mime": "image/jpeg"},
+    ]
+    assert approvals.picture_of({"media": media}) == UUID(int=7)
+    assert approvals.picture_of({"media": media[:1]}) is None
+    assert approvals.picture_of({"text": "words only"}) is None
+    assert approvals.picture_of({"media": [{"asset_version_id": "x", "mime": "image/png"}]}) is None
 
 
 @pytest.fixture
@@ -97,6 +111,11 @@ async def test_the_page_sets_yesterday_against_the_day_before_and_stores_nothing
     assert (sales["yesterday"]["value"], sales["day_before"]["value"]) == ("2", "1")
     assert sales["value_yesterday"]["value"] == "2000.00"
     assert sales["change"]["value"] == "100.0"
+    # The number of orders has its own change (2 against 1).
+    assert (sales["count_change"]["value"], sales["count_change"]["kpi"]) == (
+        "100.0",
+        "orders_change",
+    )
     spent = numbers["spend:INR"]
     assert spent["yesterday"]["reason"] == "no spend was reported for this day"
     # Orders came with no visit we can trace: said so, not spread or zero.

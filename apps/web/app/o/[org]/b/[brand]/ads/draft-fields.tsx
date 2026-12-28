@@ -4,6 +4,7 @@ import { AdPreview, CurrencyPicker, Field, InlineAlert, Input, OptionTiles, Sele
 import { useState } from "react";
 
 import { Art } from "@/components/art";
+import type { ArtName } from "@/lib/art";
 import { LanguageChips } from "@/components/language-chips";
 import { MoreFields } from "@/components/more-fields";
 import { PlacePicker } from "@/components/place-picker";
@@ -365,7 +366,7 @@ function ChatFields({ hasWhatsApp }: { hasWhatsApp: boolean }) {
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-medium">Questions people can tap (optional)</legend>
         <p className="text-[0.8125rem] text-fg-muted">Up to three. The chat starts with the one they tap.</p>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid max-w-xl gap-2">
           {[1, 2, 3].map((n) => (
             <Input key={n} name="chat_question" aria-label={`Question ${n}`} maxLength={80} placeholder={n === 1 ? "What does it cost?" : ""} />
           ))}
@@ -374,6 +375,9 @@ function ChatFields({ hasWhatsApp }: { hasWhatsApp: boolean }) {
     </div>
   );
 }
+
+/** A picture for each detail a form asks for. */
+const FORM_FIELD_ART: Record<string, ArtName> = { full_name: "contact", phone: "smartphone", email: "mail", city: "building" };
 
 /** The form inside a form ad: what it asks, the brand's privacy page and what people see after. */
 function FormFields({ button, onButton }: { button: string; onButton: (b: string) => void }) {
@@ -387,7 +391,8 @@ function FormFields({ button, onButton }: { button: string; onButton: (b: string
         options={Object.entries(FORM_FIELD_WORDS).map(([value, label]) => ({
           value,
           label,
-          hint: value === "phone" || value === "email" ? "Filled in from their profile." : undefined,
+          hint: "Filled in from their profile.",
+          icon: <Art name={FORM_FIELD_ART[value] ?? "contact"} size={32} />,
         }))}
       />
       <p className="text-[0.8125rem] text-fg-muted">A phone number or an email address is needed, so you can reach them.</p>

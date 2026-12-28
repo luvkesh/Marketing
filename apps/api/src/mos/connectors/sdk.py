@@ -320,6 +320,10 @@ class CapabilityProfile:
     freshness_sla_hours: int = 36
     # How often its accounts are synced (AccountSync workflow); well inside the SLA.
     sync_interval_hours: int = 6
+    # Resources read again every couple of minutes, up to and including today, while the
+    # brand wants instant replies (First Hello): comments, so a reply need not wait for the
+    # next scheduled round. Each read is one small window, within the platform's limits.
+    fast_resources: tuple[str, ...] = ()
     # Days the platform may still change after the day ends: scheduled syncs read them
     # again, and the source a connected account fills settles after them.
     settlement_days: int = 0

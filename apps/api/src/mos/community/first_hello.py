@@ -140,6 +140,17 @@ async def setting_of(
     return await session.scalar(query.with_for_update() if lock else query)
 
 
+async def is_on(session: AsyncSession, brand_id: UUID, kind: str = KIND) -> bool:
+    """Whether the brand has First Hello on for ``kind`` (its comments are then read every
+    couple of minutes, ``mos.orchestration`` AccountSync)."""
+    on = await session.scalar(
+        select(FirstHelloSetting.enabled).where(
+            FirstHelloSetting.brand_id == brand_id, FirstHelloSetting.kind == kind
+        )
+    )
+    return bool(on)
+
+
 async def level(session: AsyncSession, brand_id: UUID, channel: str, action: str = ACTION) -> int:
     return await governance.resolve_autonomy(session, brand_id, DEPARTMENT, channel, action)
 

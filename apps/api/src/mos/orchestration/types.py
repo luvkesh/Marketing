@@ -178,6 +178,8 @@ class AccountSyncRequest(BaseModel):
     account_id: UUID
     # None: the connector's sync interval. Tests shorten it.
     interval_seconds: int | None = Field(default=None, ge=1, le=7 * 86_400)
+    # None: ``first_hello_read_seconds``. Tests shorten it.
+    fast_interval_seconds: int | None = Field(default=None, ge=1, le=3_600)
     # Rounds before the run continues as new, so its history stays short.
     rounds_per_run: int = Field(default=100, ge=1, le=1000)
 
@@ -196,6 +198,10 @@ class SyncPlan(BaseModel):
     window_end: date | None = None
     interval_seconds: int
     data_source_id: UUID | None = None
+    # Read every ``fast_interval_seconds`` over yesterday and today, between rounds: comments
+    # while the brand has First Hello on. Empty: nothing between rounds.
+    fast_resources: list[str] = []
+    fast_interval_seconds: int = 120
 
 
 class FreshnessOutcome(BaseModel):
@@ -207,6 +213,8 @@ class FreshnessOutcome(BaseModel):
 class AccountSyncReport(BaseModel):
     rounds: int = 0
     syncs_started: int = 0
+    # Reads of fast resources between rounds (comments, while First Hello is on).
+    fast_reads: int = 0
     syncs_failed: int = 0
     alerts: list[str] = []
     # Why the syncs stopped (the account's status), or None when the run continued as new.

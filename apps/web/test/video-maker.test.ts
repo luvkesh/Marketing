@@ -5,6 +5,7 @@ import {
   choicesOf,
   findingPlace,
   formatsFrom,
+  personPhotos,
   placeOf,
   platformSoundFrom,
   SCENE_CAMERAS,
@@ -199,5 +200,30 @@ describe("video maker plan form", () => {
     }
     // The hook starts on a slow push in, then scene 1 and scene 2.
     expect(new Set(["slow_push_in", SCENE_CAMERAS[0], SCENE_CAMERAS[1]]).size).toBeGreaterThan(1);
+  });
+});
+
+describe("photos a person in a video is made from", () => {
+  const photo = (id: string, version: Record<string, unknown>) =>
+    ({
+      id,
+      kind: "image",
+      status: "active",
+      title: id,
+      tags: [],
+      licence_state: "valid",
+      current_version: { id: `v-${id}`, status: "stored", origin: "uploaded", detected_type: "image/jpeg", width: 800, height: 1000, ...version },
+    }) as unknown as Parameters<typeof personPhotos>[0][number];
+
+  it("offers only JPEG or PNG photos the video maker takes, 512 to 4096 pixels a side", () => {
+    const photos = [
+      photo("ok", {}),
+      photo("png", { detected_type: "image/png", width: 512, height: 4096 }),
+      photo("small", { width: 400, height: 500 }),
+      photo("huge", { width: 5000, height: 3000 }),
+      photo("webp", { detected_type: "image/webp" }),
+      photo("unread", { width: null }),
+    ];
+    expect(personPhotos(photos).map((a) => a.id)).toEqual(["ok", "png"]);
   });
 });

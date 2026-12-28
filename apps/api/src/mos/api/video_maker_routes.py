@@ -193,13 +193,25 @@ class PresenterOut(BaseModel):
     id: UUID
     name: str
     kind: Literal["own_photos", "ai_made"]
-    status: Literal["active", "archived"]
+    status: Literal["active", "archived", "erased"]
     description: str | None
     photo_version_ids: list[UUID]
     consent_by: UUID | None
     consent_at: datetime | None
     consent_text: str | None
     created_at: datetime
+    person_user_id: UUID | None = Field(
+        default=None, description="The member who is this person (Starring You)."
+    )
+    own_voice: bool = Field(default=False, description="Videos with them speak in their voice.")
+    voice_consent_at: datetime | None = None
+    erased_at: datetime | None = None
+
+    @classmethod
+    def of(cls, row: Presenter) -> "PresenterOut":
+        out = cls.model_validate(row)
+        out.own_voice = row.voice_ref is not None and row.status == "active"
+        return out
 
 
 class OwnPresenterIn(BaseModel):
@@ -230,9 +242,10 @@ class PresenterMadeOut(BaseModel):
 
 
 @router.get("/presenters", response_model=list[PresenterOut])
-async def list_presenters(s: Read, maker: Maker, archived: bool = False) -> list[Presenter]:
+async def list_presenters(s: Read, maker: Maker, archived: bool = False) -> list[PresenterOut]:
     async with tenant_session(s.ctx, maker) as session:
-        return await video_maker.list_presenters(session, s.brand_id, archived=archived)
+        rows = await video_maker.list_presenters(session, s.brand_id, archived=archived)
+        return [PresenterOut.of(r) for r in rows]
 
 
 @router.post("/presenters", response_model=PresenterMadeOut, status_code=201)
@@ -256,14 +269,14 @@ async def add_presenter(
                 photo_version_ids=body.photo_version_ids, consent=body.consent,
                 description=body.description,
             )  # fmt: skip
-            return PresenterMadeOut(presenter=PresenterOut.model_validate(row), cost_nanos=0)
+            return PresenterMadeOut(presenter=PresenterOut.of(row), cost_nanos=0)
         made = await video_maker.add_ai_presenter(
             session, s.ctx, media, store, s.brand_id, name=body.name,
             description=body.description, seed=body.seed,
             max_cost_nanos=_nanos(body.max_cost_minor),
         )  # fmt: skip
         out = PresenterMadeOut(
-            presenter=PresenterOut.model_validate(made.presenter), cost_nanos=made.cost_nanos
+            presenter=PresenterOut.of(made.presenter), cost_nanos=made.cost_nanos
         )
         portrait = made.portrait
     if portrait.status == "verifying":
@@ -274,9 +287,94 @@ async def add_presenter(
 
 
 @router.post("/presenters/{presenter_id}/archive", response_model=PresenterOut)
-async def archive_presenter(presenter_id: UUID, s: Write, maker: Maker) -> Presenter:
+async def archive_presenter(presenter_id: UUID, s: Write, maker: Maker) -> PresenterOut:
     async with tenant_session(s.ctx, maker) as session:
-        return await video_maker.archive_presenter(session, s.ctx, s.brand_id, presenter_id)
+        row = await video_maker.archive_presenter(session, s.ctx, s.brand_id, presenter_id)
+        return PresenterOut.of(row)
+
+
+@router.post("/presenters/{presenter_id}/erase", response_model=PresenterOut)
+async def erase_presenter(
+    presenter_id: UUID, s: Write, maker: Maker, store: Store, media: Media
+) -> PresenterOut:
+    """Deletes the person's face and voice for good: their own voice at the provider, their
+    photos and recording. Videos already made stay until deleted. 409 ``presenter_in_use``
+    while a video with them is being made; 503 ``voice_lab_unavailable`` when the voice
+    cannot be deleted just now (nothing is deleted then)."""
+    async with tenant_session(s.ctx, maker) as session:
+        row = await video_maker.erase_presenter(
+            session, s.ctx, media, store, s.brand_id, presenter_id
+        )
+        return PresenterOut.of(row)
+
+
+# --- Starring You (ADR-045) -----------------------------------------------------------------
+
+
+class StarringYouOut(BaseModel):
+    """What the member needs to star in the brand's videos, and their twin if made."""
+
+    turned_on: bool = Field(description="Own voices can be cloned and read here.")
+    talking: bool = Field(description="The person can say their lines on camera here.")
+    consent_script: str = Field(description="What to read aloud at the start of the recording.")
+    min_seconds: int
+    max_seconds: int
+    max_photos: int
+    mine: PresenterOut | None
+
+
+class StarringYouIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=80)
+    photo_version_ids: list[UUID] = Field(min_length=1, max_length=MAX_PHOTOS)
+    recording_version_id: UUID
+    consent: bool = Field(description="This is me, and I read the consent aloud.")
+
+
+async def _brand_name(session: Any, brand_id: UUID) -> str:
+    from mos.tenancy.models import Brand
+
+    brand = await session.get(Brand, brand_id)
+    return str(brand.name) if brand is not None else "this brand"
+
+
+@router.get("/starring-you", response_model=StarringYouOut)
+async def starring_you(s: Write, maker: Maker, media: Media) -> StarringYouOut:
+    async with tenant_session(s.ctx, maker) as session:
+        mine = (
+            await video_maker.starring_you(session, s.brand_id, s.ctx.actor_id)
+            if s.ctx.actor_type == "user" and s.ctx.actor_id
+            else None
+        )
+        name = await _brand_name(session, s.brand_id)
+        return StarringYouOut(
+            turned_on=bool(media is not None and media.own_voice_routes),
+            talking=bool(media is not None and media.talking_routes),
+            consent_script=video_maker.starring_consent(name),
+            min_seconds=video_maker.MIN_RECORDING_MS // 1000,
+            max_seconds=video_maker.MAX_RECORDING_MS // 1000,
+            max_photos=MAX_PHOTOS,
+            mine=PresenterOut.of(mine) if mine else None,
+        )
+
+
+@router.post("/starring-you", response_model=PresenterOut, status_code=201)
+async def add_starring_you(
+    body: StarringYouIn, s: Write, maker: Maker, store: Store, media: Media
+) -> PresenterOut:
+    """The signed-in member stars in the brand's videos: their photos and their own voice,
+    cloned from a recording that starts with the consent script read aloud. 422
+    ``consent_required``, ``photo_unusable``, ``recording_unusable``, ``voice_refused``;
+    409 ``already_starring``; 503 ``no_own_voice_provider``, ``voice_lab_unavailable``."""
+    async with tenant_session(s.ctx, maker) as session:
+        script = video_maker.starring_consent(await _brand_name(session, s.brand_id))
+        row = await video_maker.add_starring_you(
+            session, s.ctx, media, store, s.brand_id, name=body.name,
+            photo_version_ids=body.photo_version_ids,
+            recording_version_id=body.recording_version_id, consent=body.consent,
+            consent_read=script,
+        )  # fmt: skip
+        return PresenterOut.of(row)
 
 
 # --- projects -----------------------------------------------------------------------------

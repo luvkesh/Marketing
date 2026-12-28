@@ -58,12 +58,17 @@ from mos.model_gateway.media import (
     KEYFRAME_MAX_SIDE,
     KEYFRAME_MIN_SIDE,
     KEYFRAME_TYPES,
+    TALKING_SECONDS,
+    ClonedVoice,
     ImageRequest,
     MediaGateway,
     Reference,
     SpeechRequest,
+    SpeechTrack,
     VideoRequest,
+    VoiceSample,
 )
+from mos.model_gateway.types import ProviderRejectedError, ProviderUnavailableError
 from mos.outbox import service as outbox
 
 MAKE_REQUESTED: Final = "creative.video_project_make_requested"
@@ -84,6 +89,8 @@ MAX_PICTURE_BYTES: Final = 7 * 1024 * 1024
 MAX_VOICE_BYTES: Final = 20 * 1024 * 1024
 # How many of the brand's latest voiced videos a new video's voice is chosen against.
 RECENT_VOICES: Final = 12
+# What a video's voice is called when it is the person's own (Starring You, ADR-045).
+OWN_VOICE: Final = "own"
 
 
 # --- people ---------------------------------------------------------------------------------
@@ -261,12 +268,252 @@ async def archive_presenter(
 ) -> Presenter:
     """The person is no longer used in new videos (videos already made keep them)."""
     row = await get_presenter(session, brand_id, presenter_id)
-    if row.status != "archived":
+    if row.status == "active":
         row.status = "archived"
         await session.flush()
         await audit.record(
             session, ctx, "presenter.archived", "presenter", row.id, {"brand_id": str(brand_id)}
         )
+    return row
+
+
+# --- Starring You: the member themselves, with their own voice (ADR-045) ---------------------
+
+STARRING_CONSENT: Final = (
+    "I am the person in these photos and this recording. I agree to my face and my voice "
+    "being used to make videos for {brand}, and I know I can delete them at any time."
+)
+STARRING_CONSENT_TEXT: Final = (
+    "I am this person. I recorded my own voice, read the consent aloud at its start, and "
+    "agree to my face and voice being used in AI-made videos for this brand."
+)
+# ElevenLabs asks for at least a minute of clean speech for an instant clone; 30 s is the
+# least this app takes, 5 minutes the most (one recording, one file).
+MIN_RECORDING_MS: Final = 30_000
+MAX_RECORDING_MS: Final = 5 * 60_000
+MAX_RECORDING_BYTES: Final = 20 * 1024 * 1024
+ERASED_REASON: Final = "erased: the person deleted their face and voice"
+
+
+def starring_consent(brand_name: str) -> str:
+    """The words the person reads aloud at the start of their recording."""
+    return STARRING_CONSENT.format(brand=" ".join(brand_name.split())[:120] or "this brand")
+
+
+async def _recording(session: AsyncSession, brand_id: UUID, version_id: UUID) -> AssetVersion:
+    version = await session.get(AssetVersion, version_id)
+    if version is None or version.brand_id != brand_id:
+        raise not_found("asset version")
+    asset = await session.get(CreativeAsset, version.asset_id)
+    duration = version.duration_ms
+    usable = (
+        version.status == "stored"
+        and asset is not None
+        and asset.status == "active"
+        and asset.kind == "audio"
+        and version.size_bytes <= MAX_RECORDING_BYTES
+        and (duration is None or MIN_RECORDING_MS <= duration <= MAX_RECORDING_MS)
+    )
+    if not usable:
+        raise ProblemError(
+            422,
+            "recording_unusable",
+            "the recording is one stored audio file of 30 seconds to 5 minutes, at most 20 MB",
+            {"version_id": str(version_id)},
+        )
+    return version
+
+
+async def starring_you(session: AsyncSession, brand_id: UUID, user_id: UUID) -> Presenter | None:
+    """The member's own twin in this brand, if they made one."""
+    found: Presenter | None = await session.scalar(
+        select(Presenter).where(
+            Presenter.brand_id == brand_id,
+            Presenter.person_user_id == user_id,
+            Presenter.status != "erased",
+        )
+    )
+    return found
+
+
+async def add_starring_you(
+    session: AsyncSession,
+    ctx: OrgContext,
+    media: MediaGateway | None,
+    store: ObjectStore,
+    brand_id: UUID,
+    *,
+    name: str,
+    photo_version_ids: list[UUID],
+    recording_version_id: UUID,
+    consent: bool,
+    consent_read: str,
+) -> Presenter:
+    """The member themselves in the brand's videos: their photos, and their own voice
+    cloned from a recording they made that starts with the consent they read aloud. Only
+    the person can do this for themselves; a member has one twin per brand."""
+    user = _person(ctx)
+    if not consent:
+        raise ProblemError(422, "consent_required", "confirm that this is you and that you agree")
+    if media is None or not media.own_voice_routes:
+        raise ProblemError(
+            503, "no_own_voice_provider", "videos in your own voice are not turned on here yet"
+        )
+    if await starring_you(session, brand_id, user) is not None:
+        raise ProblemError(
+            409, "already_starring", "you are already in this brand's videos; delete it first"
+        )
+    ids = list(dict.fromkeys(photo_version_ids))
+    if not 1 <= len(ids) <= MAX_PHOTOS:
+        raise ProblemError(422, "validation_failed", f"give 1 to {MAX_PHOTOS} photos")
+    for version_id in ids:
+        await _photo(session, brand_id, version_id)
+    recording = await _recording(session, brand_id, recording_version_id)
+    data = await _read(store, recording, MAX_RECORDING_BYTES)
+    clean = " ".join(name.split())[:80]
+    try:
+        route, cloned = await media.clone_voice(
+            session, ctx, f"{clean} (own voice)",
+            [VoiceSample(data, recording.detected_type or "audio/wav", recording.filename)],
+            brand_id=brand_id,
+        )  # fmt: skip
+    except ProviderUnavailableError as exc:
+        raise ProblemError(
+            503, "voice_lab_unavailable", "your voice could not be copied just now; try again"
+        ) from exc
+    except ProviderRejectedError as exc:
+        raise ProblemError(
+            422,
+            "voice_refused",
+            "the recording could not be used to copy your voice",
+            {"reason": exc.kind},
+        ) from exc
+    if cloned.needs_verification:
+        await _forget_voice(media, route.provider, cloned)
+        raise ProblemError(
+            422, "voice_needs_verification", "this recording needs checks we cannot do here yet"
+        )
+    now = datetime.now(UTC)
+    row = Presenter(
+        id=uuid7(),
+        organization_id=ctx.org_id,
+        brand_id=brand_id,
+        name=clean,
+        kind="own_photos",
+        status="active",
+        description=None,
+        photo_version_ids=[str(v) for v in ids],
+        consent_by=user,
+        consent_at=now,
+        consent_text=STARRING_CONSENT_TEXT,
+        created_by_type="user",
+        created_by_id=user,
+        person_user_id=user,
+        voice_provider=route.provider,
+        voice_ref=cloned.ref,
+        voice_sample_version_id=recording.id,
+        voice_consent_at=now,
+        voice_consent_text=" ".join(consent_read.split())[:600],
+    )
+    session.add(row)
+    try:
+        await session.flush()
+    except Exception:
+        await _forget_voice(media, route.provider, cloned)
+        raise
+    await audit.record(
+        session,
+        ctx,
+        "presenter.starring_you_added",
+        "presenter",
+        row.id,
+        {
+            "brand_id": str(brand_id),
+            "person_user_id": str(user),
+            "photos": row.photo_version_ids,
+            "recording_version_id": str(recording.id),
+            "voice_provider": route.provider,
+            "consent_text": STARRING_CONSENT_TEXT,
+            "consent_read": row.voice_consent_text,
+        },
+    )
+    return row
+
+
+async def _forget_voice(media: MediaGateway, provider: str, cloned: ClonedVoice) -> None:
+    """Best effort: a clone that is not kept is deleted at once."""
+    try:
+        await media.delete_voice(provider, cloned.ref)
+    except (ProviderUnavailableError, ProviderRejectedError):
+        return
+
+
+async def erase_presenter(
+    session: AsyncSession,
+    ctx: OrgContext,
+    media: MediaGateway | None,
+    store: ObjectStore,
+    brand_id: UUID,
+    presenter_id: UUID,
+) -> Presenter:
+    """Deletes the person's face and voice: the clone at the provider, the photos and the
+    recording (files deleted, versions marked erased), and stops their use in new videos.
+    Videos already made stay in the media library until someone deletes them. A Starring
+    You twin is erased by the person themselves or by a member who manages videos."""
+    _person(ctx)
+    row = await session.get(Presenter, presenter_id, with_for_update=True)
+    if row is None or row.brand_id != brand_id:
+        raise not_found("presenter")
+    if row.status == "erased":
+        return row
+    busy = await session.scalar(
+        select(func.count()).select_from(VideoProject).where(
+            VideoProject.presenter_id == row.id, VideoProject.status.in_(OPEN_PROJECT)
+        )
+    )  # fmt: skip
+    if busy:
+        raise ProblemError(
+            409, "presenter_in_use", "a video with this person is being made; try when it is done"
+        )
+    if row.voice_ref and row.voice_provider:
+        if media is None:
+            raise ProblemError(503, "voice_lab_unavailable", "the voice cannot be deleted just now")
+        try:
+            await media.delete_voice(row.voice_provider, row.voice_ref)
+        except ProviderUnavailableError as exc:
+            raise ProblemError(
+                503, "voice_lab_unavailable", "the voice cannot be deleted just now; try again"
+            ) from exc
+    files = [*row.photo_version_ids]
+    if row.voice_sample_version_id is not None:
+        files.append(str(row.voice_sample_version_id))
+    erased: list[str] = []
+    for version_id in files:
+        version = await session.get(AssetVersion, UUID(version_id), with_for_update=True)
+        if version is None or version.brand_id != brand_id:
+            continue
+        if version.status == "stored":
+            await store.delete(version.storage_key)
+            version.status, version.status_reason = "rejected", ERASED_REASON
+            erased.append(version_id)
+    had_voice = row.voice_ref is not None
+    row.status, row.erased_at = "erased", datetime.now(UTC)
+    row.photo_version_ids, row.description = [], None
+    row.voice_ref = row.voice_sample_version_id = None
+    await session.flush()
+    await audit.record(
+        session,
+        ctx,
+        "presenter.erased",
+        "presenter",
+        row.id,
+        {
+            "brand_id": str(brand_id),
+            "person_user_id": str(row.person_user_id) if row.person_user_id else None,
+            "voice_deleted": had_voice,
+            "files_erased": erased,
+        },
+    )
     return row
 
 
@@ -531,14 +778,34 @@ async def voice_for(session: AsyncSession, row: VideoProject) -> str:
     return voices.pick(narration.language, recent, narration.gender).id
 
 
-def speech_request(board: video_plan.Storyboard, voice: str, line: str) -> SpeechRequest:
+def speech_request(
+    board: video_plan.Storyboard, voice: str, line: str, own_voice: str | None = None
+) -> SpeechRequest:
     return SpeechRequest(
         voices.sentences(line),
         voice,
         board.narration.language,
         rate_percent=voices.RATE[board.pace],
         pause_ms=voices.PAUSE_MS[board.pace],
+        own_voice=own_voice,
     )
+
+
+def own_voice_of(person: Presenter | None) -> str | None:
+    """The person's own cloned voice, when the video stars them (ADR-045)."""
+    if person is None or person.status != "active" or not person.voice_ref:
+        return None
+    return person.voice_ref
+
+
+def talks(shot: video_plan.Shot, person: Presenter | None) -> bool:
+    """A shot where the person who stars in it says its line on camera."""
+    return bool(shot.presenter and shot.voice and own_voice_of(person))
+
+
+def talking_seconds(shot: video_plan.Shot) -> int:
+    """The shortest talking clip that holds the shot."""
+    return next((s for s in TALKING_SECONDS if s >= shot.seconds - 1e-9), TALKING_SECONDS[-1])
 
 
 async def review(session: AsyncSession, media: MediaGateway | None, row: VideoProject) -> Review:
@@ -554,27 +821,43 @@ async def review(session: AsyncSession, media: MediaGateway | None, row: VideoPr
     )
     found += sound_findings(board, row.formats, row.music_version_id is not None)
     made = video_plan.made_shots(board)
+    person = (
+        await get_presenter(session, row.brand_id, row.presenter_id) if row.presenter_id else None
+    )
+    own = own_voice_of(person)
     estimate: int | None = None
     currency: str | None = None
     if media is not None and media.video_routes:
         route = media.video_routes[0]
         estimate = 0
         for shot in made:
-            estimate += media.video_cost(
-                route, VideoRequest("estimate", video_plan.MASTER_ASPECT, shot.clip_seconds)
-            )
+            if talks(shot, person) and media.talking_routes:
+                estimate += media.video_cost(
+                    media.talking_routes[0],
+                    VideoRequest(
+                        "estimate", video_plan.MASTER_ASPECT, talking_seconds(shot),
+                        speech=SpeechTrack(b"RIFF"),
+                    ),
+                )  # fmt: skip
+            else:
+                estimate += media.video_cost(
+                    route, VideoRequest("estimate", video_plan.MASTER_ASPECT, shot.clip_seconds)
+                )
             if _needs_still(shot) and media.routes:
                 estimate += media.price(media.routes[0])
-        if media.speech_routes:
+        reader = media.own_voice_routes if own else media.speech_routes
+        if reader:
             estimate += sum(
-                media.speech_cost(media.speech_routes[0], len(" ".join(voices.sentences(line))))
+                media.speech_cost(reader[0], len(" ".join(voices.sentences(line))))
                 for _, line in video_plan.spoken_lines(board)
             )
         currency = media.currency
     spoken = video_plan.spoken_lines(board)
     voice = None
     named = board.narration.voice
-    if (
+    if spoken and own:
+        voice = OWN_VOICE
+    elif (
         spoken
         and board.narration.language in voices.LANGUAGES
         and (named is None or voices.offered(named, board.narration.language))
@@ -644,7 +927,20 @@ async def make(
     if row.status == "drafting":
         raise ProblemError(409, "being_planned", "wait until the AI has planned the video")
     found = await review(session, media, row)
-    if video_plan.spoken_lines(board_of(row)) and not media.speech_routes:
+    person = await get_presenter(session, brand_id, row.presenter_id) if row.presenter_id else None
+    spoken = video_plan.spoken_lines(board_of(row))
+    if spoken and own_voice_of(person):
+        if not media.own_voice_routes:
+            raise ProblemError(
+                503, "no_own_voice_provider", "videos in your own voice are not turned on here yet"
+            )
+        if any(talks(s, person) for s in video_plan.made_shots(board_of(row))) and not (
+            media.talking_routes
+        ):
+            raise ProblemError(
+                503, "no_talking_provider", "talking clips are not turned on here yet"
+            )
+    elif spoken and not media.speech_routes:
         raise ProblemError(
             503, "no_voice_provider", "voice-overs are not turned on here; remove the voice lines"
         )
@@ -909,21 +1205,31 @@ async def voice_overs(
         row.shots = plan
         await session.flush()
         return StillsDone([], row.status)
-    if not media.speech_routes:
+    person = (
+        await get_presenter(session, row.brand_id, row.presenter_id) if row.presenter_id else None
+    )
+    own = own_voice_of(person)
+    if own and not media.own_voice_routes:
+        status = await fail(
+            session, ctx, row.id, "no_own_voice_provider",
+            "Videos in your own voice are not turned on here yet.",
+        )  # fmt: skip
+        return StillsDone([], status)
+    if not own and not media.speech_routes:
         status = await fail(
             session, ctx, row.id, "no_voice_provider",
             'Voice-overs are not turned on here yet. Clear the "Said aloud" lines to make '
             "the video without a voice.",
         )  # fmt: skip
         return StillsDone([], status)
-    voice = await voice_for(session, row)
+    voice = OWN_VOICE if own else await voice_for(session, row)
     plan["_voice"], plan["_language"] = voice, board.narration.language
     to_verify: list[UUID] = []
     said = {where for where, _ in spoken}
     for where, line in spoken:
         entry = dict(plan.get(where) or {})
         made = await generations.generate_speech(
-            session, ctx, media, store, row.brand_id, speech_request(board, voice, line),
+            session, ctx, media, store, row.brand_id, speech_request(board, voice, line, own),
             asset_id=_uuid(plan.get("_voice_asset")),
             title=f"Voice-over for {row.title}", tags=["video-maker", "voice-over"],
             max_cost_nanos=row.max_cost_nanos,
@@ -994,15 +1300,20 @@ async def clips(
         start = _start_for(shot, entry, row, person)
         if start is not None:
             start = (await _version(session, row.brand_id, str(start))).id
+        # Starring You: the person says the shot's line on camera, lips in time (ADR-045).
+        talking = talks(shot, person) and bool(entry.get("voice_version_id"))
+        entry["talking"] = talking
         try:
             asked = await videos.request_video(
                 session, ctx, media, row.brand_id,
                 prompt=video_plan.prompt_for(shot, board, person=who),
-                aspect_ratio=video_plan.MASTER_ASPECT, seconds=shot.clip_seconds,
+                aspect_ratio=video_plan.MASTER_ASPECT,
+                seconds=talking_seconds(shot) if talking else shot.clip_seconds,
                 resolution=CLIP_RESOLUTION, loop=False, start_version_id=start,
                 asset_id=_uuid(plan.get("_clips_asset")),
                 title=f"Clips for {row.title}", tags=["video-maker"],
                 max_cost_nanos=row.max_cost_nanos,
+                speech_version_id=_uuid(entry.get("voice_version_id")) if talking else None,
             )  # fmt: skip
         except ProblemError as problem:
             where = video_plan.place_name(shot.where)
@@ -1140,7 +1451,10 @@ async def cut(
         voice_ids[where] = str(voice_version.id)
     target.status = "cutting"
     try:
-        made_cut = await video_cut.cut(board, format_id, data, music, logo, said)
+        talking = frozenset(
+            where for where in said if (plan.get(where) or {}).get("talking") is True
+        )
+        made_cut = await video_cut.cut(board, format_id, data, music, logo, said, talking)
     except video_cut.CutError as exc:
         target.status, target.error_kind = "failed", exc.code[:40]
         target.error_detail, target.finished_at = exc.detail or None, datetime.now(UTC)

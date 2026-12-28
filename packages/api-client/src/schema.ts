@@ -7931,6 +7931,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters/{presenter_id}/erase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Erase Presenter
+         * @description Deletes the person's face and voice for good: their own voice at the provider, their
+         *     photos and recording. Videos already made stay until deleted. 409 ``presenter_in_use``
+         *     while a video with them is being made; 503 ``voice_lab_unavailable`` when the voice
+         *     cannot be deleted just now (nothing is deleted then).
+         */
+        post: operations["erase_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__erase_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/products": {
         parameters: {
             query?: never;
@@ -10583,6 +10606,51 @@ export interface paths {
          *     409 ``not_alerted``, ``already_acknowledged``.
          */
         post: operations["acknowledge_spend_check_api_v1_orgs__org_id__brands__brand_id__spend_checks__check_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/starring-you": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Starring You */
+        get: operations["starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_get"];
+        put?: never;
+        /**
+         * Add Starring You
+         * @description The signed-in member stars in the brand's videos: their photos and their own voice,
+         *     cloned from a recording that starts with the consent script read aloud. 422
+         *     ``consent_required``, ``photo_unusable``, ``recording_unusable``, ``voice_refused``;
+         *     409 ``already_starring``; 503 ``no_own_voice_provider``, ``voice_lab_unavailable``.
+         */
+        post: operations["add_starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/starring-you/recording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Recording Upload
+         * @description An upload ticket for the member's own voice recording (Starring You, ADR-045): one
+         *     WAV file, checked like any upload, then used by ``POST .../starring-you``.
+         */
+        post: operations["start_recording_upload_api_v1_orgs__org_id__brands__brand_id__starring_you_recording_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -29016,6 +29084,8 @@ export interface components {
             created_at: string;
             /** Description */
             description: string | null;
+            /** Erased At */
+            erased_at?: string | null;
             /**
              * Id
              * Format: uuid
@@ -29028,13 +29098,26 @@ export interface components {
             kind: "own_photos" | "ai_made";
             /** Name */
             name: string;
+            /**
+             * Own Voice
+             * @description Videos with them speak in their voice.
+             * @default false
+             */
+            own_voice: boolean;
+            /**
+             * Person User Id
+             * @description The member who is this person (Starring You).
+             */
+            person_user_id?: string | null;
             /** Photo Version Ids */
             photo_version_ids: string[];
             /**
              * Status
              * @enum {string}
              */
-            status: "active" | "archived";
+            status: "active" | "archived" | "erased";
+            /** Voice Consent At */
+            voice_consent_at?: string | null;
         };
         /** PriceOut */
         PriceOut: {
@@ -30546,6 +30629,13 @@ export interface components {
             rejected: number;
             /** Updated */
             updated: number;
+        };
+        /** RecordingUploadIn */
+        RecordingUploadIn: {
+            /** Filename */
+            filename: string;
+            /** Size Bytes */
+            size_bytes: number;
         };
         /** RecoveryMessageOut */
         RecoveryMessageOut: {
@@ -34643,6 +34733,51 @@ export interface components {
             /** Estimated Minor */
             estimated_minor: number;
             value: components["schemas"]["MetricValue"];
+        };
+        /** StarringYouIn */
+        StarringYouIn: {
+            /**
+             * Consent
+             * @description This is me, and I read the consent aloud.
+             */
+            consent: boolean;
+            /** Name */
+            name: string;
+            /** Photo Version Ids */
+            photo_version_ids: string[];
+            /**
+             * Recording Version Id
+             * Format: uuid
+             */
+            recording_version_id: string;
+        };
+        /**
+         * StarringYouOut
+         * @description What the member needs to star in the brand's videos, and their twin if made.
+         */
+        StarringYouOut: {
+            /**
+             * Consent Script
+             * @description What to read aloud at the start of the recording.
+             */
+            consent_script: string;
+            /** Max Photos */
+            max_photos: number;
+            /** Max Seconds */
+            max_seconds: number;
+            /** Min Seconds */
+            min_seconds: number;
+            mine: components["schemas"]["PresenterOut"] | null;
+            /**
+             * Talking
+             * @description The person can say their lines on camera here.
+             */
+            talking: boolean;
+            /**
+             * Turned On
+             * @description Own voices can be cloned and read here.
+             */
+            turned_on: boolean;
         };
         /** StartIn */
         StartIn: {
@@ -56378,6 +56513,39 @@ export interface operations {
             };
         };
     };
+    erase_presenter_api_v1_orgs__org_id__brands__brand_id__presenters__presenter_id__erase_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presenter_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresenterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_products_api_v1_orgs__org_id__brands__brand_id__products_get: {
         parameters: {
             query?: {
@@ -61968,6 +62136,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpendCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StarringYouOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_starring_you_api_v1_orgs__org_id__brands__brand_id__starring_you_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StarringYouIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresenterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_recording_upload_api_v1_orgs__org_id__brands__brand_id__starring_you_recording_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordingUploadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetUploadStarted"];
                 };
             };
             /** @description Validation Error */

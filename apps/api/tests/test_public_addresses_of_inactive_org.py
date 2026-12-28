@@ -69,6 +69,7 @@ async def test_an_inactive_organization_s_public_addresses_answer_like_unknown_o
     token = page_token(t, pay)
     long_go = f"/api/v1/pay/go/{long_token(t, go_link['id'], tokens.GO_PURPOSE)}"
     bio = f"/api/v1/pay/links/{long_token(t, t.brand, tokens.BIO_PURPOSE)}"
+    wall = f"/api/v1/pay/love/{long_token(t, t.brand, tokens.WALL_PURPOSE)}"
     pay_short = api_path(pay["page_url"])
     go_short = api_path(go_link["go_url"])
     bio_short = api_path(page["url"])
@@ -79,6 +80,7 @@ async def test_an_inactive_organization_s_public_addresses_answer_like_unknown_o
     assert (await client.post(f"/api/v1/pay/{token}/opened")).status_code == 204
     assert (await client.post(long_go)).status_code == 200
     assert (await client.get(bio)).status_code == 200
+    assert (await client.get(wall)).status_code == 200
     for short in (pay_short, go_short, bio_short):
         assert (await client.post(short)).status_code == 200
     before = await _counted(test_db, t.org)
@@ -92,6 +94,7 @@ async def test_an_inactive_organization_s_public_addresses_answer_like_unknown_o
         await client.post(long_go),
         await client.post(f"{long_go}?count=false"),
         await client.get(bio),
+        await client.get(wall),
         await client.post(pay_short),
         await client.post(go_short),
         await client.post(bio_short),

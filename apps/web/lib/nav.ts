@@ -139,6 +139,12 @@ export const NAV: readonly NavItem[] = [
     aliases: ["ask for reviews", "get more reviews", "review requests", "google review link"],
   },
   {
+    segment: "praise-posts",
+    label: "Praise Posts",
+    group: "reach",
+    aliases: ["testimonials", "wall of love", "review pictures", "share reviews", "customer quotes"],
+  },
+  {
     segment: "listing",
     label: "Google listing",
     group: "reach",

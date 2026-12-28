@@ -21,6 +21,7 @@ LENGTH: Final = 64
 HOOK_PURPOSE: Final = b"mos-payment-hook-v1"
 GO_PURPOSE: Final = b"mos-tracked-link-v1"
 BIO_PURPOSE: Final = b"mos-bio-page-v1"
+WALL_PURPOSE: Final = b"mos-praise-wall-v1"
 
 
 def _sign(key: bytes, body: bytes, purpose: bytes = PURPOSE) -> bytes:

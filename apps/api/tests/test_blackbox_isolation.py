@@ -132,6 +132,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "comments/": "community_comment",
     "community-sources/": "community_source",
     "reviews/": "review",
+    "praise/": "praise_quote",
     "review-replies/": "review_reply",
     "listing-updates/": "listing_update",
     "competitor-watches/": "competitor_watch",
@@ -294,6 +295,8 @@ UNSCOPED = {
     "POST /api/v1/pay/go/{token}",
     "POST /api/v1/pay/short/{code}",
     "GET /api/v1/pay/links/{token}",
+    # A brand's wall of love (mos.praise): allowed quotes only; the token names the brand.
+    "GET /api/v1/pay/love/{token}",
     "GET /admin/v1/tenants",
     "GET /admin/v1/plans",
     "POST /admin/v1/plans",
@@ -811,6 +814,21 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
         headers=auth(t.subs["owner"]),
     )
     assert replied.status_code == 201, replied.text
+    # A good review whose writer said yes, as a quote for the wall of love.
+    reviews = (await client.get(f"{t.base}/reviews", headers=auth(t.subs["owner"]))).json()
+    good = next(r for r in reviews if r["rating"] >= 4 and len(r["text"]) >= 12)
+    quoted = await client.post(
+        f"{t.base}/praise",
+        json={
+            "review_id": good["id"],
+            "excerpt": good["text"][:40],
+            "name_style": "anonymous",
+            "permission_how": "message",
+            "permission_note": MARKER,
+        },
+        headers=auth(t.subs["owner"]),
+    )
+    assert quoted.status_code == 201, quoted.text
 
     # An update post asked for on the brand's business listing.
     listing = await connect(t, "simulated_google_business", f"b-gbp-{uuid4().hex[:8]}")

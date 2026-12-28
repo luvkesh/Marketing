@@ -38320,6 +38320,448 @@
         "title": "PostedOut",
         "type": "object"
       },
+      "PraiseCandidateOut": {
+        "properties": {
+          "ask_words": {
+            "description": "A reply that asks the writer's permission.",
+            "title": "Ask Words",
+            "type": "string"
+          },
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "channel_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel Name"
+          },
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          },
+          "review_id": {
+            "format": "uuid",
+            "title": "Review Id",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review_id",
+          "rating",
+          "author_name",
+          "text",
+          "channel",
+          "channel_name",
+          "reviewed_at",
+          "data_realm",
+          "ask_words"
+        ],
+        "title": "PraiseCandidateOut",
+        "type": "object"
+      },
+      "PraiseOut": {
+        "properties": {
+          "candidates": {
+            "description": "4 and 5 star reviews with words and no quote yet, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/PraiseCandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "embed_html": {
+            "description": "Code to put the wall on the business's website.",
+            "title": "Embed Html",
+            "type": "string"
+          },
+          "on_wall": {
+            "description": "Quotes the public wall shows now (real reviews only).",
+            "title": "On Wall",
+            "type": "integer"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/PraiseQuoteOut"
+            },
+            "title": "Quotes",
+            "type": "array"
+          },
+          "wall_url": {
+            "description": "The public wall of love.",
+            "title": "Wall Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quotes",
+          "candidates",
+          "wall_url",
+          "embed_html",
+          "on_wall"
+        ],
+        "title": "PraiseOut",
+        "type": "object"
+      },
+      "PraiseQuoteChange": {
+        "properties": {
+          "excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 280,
+                "minLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "name_style": {
+            "anyOf": [
+              {
+                "enum": [
+                  "full",
+                  "first_initial",
+                  "anonymous"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Style"
+          },
+          "on_wall": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Wall"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "enum": [
+                  "night",
+                  "paper",
+                  "sky",
+                  "leaf"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style"
+          }
+        },
+        "title": "PraiseQuoteChange",
+        "type": "object"
+      },
+      "PraiseQuoteIn": {
+        "properties": {
+          "excerpt": {
+            "description": "A part of the review, word for word (spaces may differ).",
+            "maxLength": 280,
+            "minLength": 12,
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "name_style": {
+            "enum": [
+              "full",
+              "first_initial",
+              "anonymous"
+            ],
+            "title": "Name Style",
+            "type": "string"
+          },
+          "on_wall": {
+            "default": true,
+            "title": "On Wall",
+            "type": "boolean"
+          },
+          "permission_how": {
+            "description": "How the writer said yes: in a reply to the review, a message, in person.",
+            "enum": [
+              "review_reply",
+              "message",
+              "in_person",
+              "other"
+            ],
+            "title": "Permission How",
+            "type": "string"
+          },
+          "permission_note": {
+            "description": "What they said and when, so the yes can be shown later.",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Permission Note",
+            "type": "string"
+          },
+          "review_id": {
+            "format": "uuid",
+            "title": "Review Id",
+            "type": "string"
+          },
+          "style": {
+            "default": "night",
+            "enum": [
+              "night",
+              "paper",
+              "sky",
+              "leaf"
+            ],
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review_id",
+          "excerpt",
+          "name_style",
+          "permission_how",
+          "permission_note"
+        ],
+        "title": "PraiseQuoteIn",
+        "type": "object"
+      },
+      "PraiseQuoteOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "channel_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel Name"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_realm": {
+            "enum": [
+              "live",
+              "demo",
+              "test"
+            ],
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name_style": {
+            "enum": [
+              "full",
+              "first_initial",
+              "anonymous"
+            ],
+            "title": "Name Style",
+            "type": "string"
+          },
+          "on_wall": {
+            "title": "On Wall",
+            "type": "boolean"
+          },
+          "permission_how": {
+            "enum": [
+              "review_reply",
+              "message",
+              "in_person",
+              "other"
+            ],
+            "title": "Permission How",
+            "type": "string"
+          },
+          "permission_note": {
+            "title": "Permission Note",
+            "type": "string"
+          },
+          "picture_asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture Asset Id"
+          },
+          "picture_drawable": {
+            "description": "Whether the picture font can draw the words and the name.",
+            "title": "Picture Drawable",
+            "type": "boolean"
+          },
+          "picture_status": {
+            "enum": [
+              "none",
+              "checking",
+              "ready",
+              "failed"
+            ],
+            "title": "Picture Status",
+            "type": "string"
+          },
+          "picture_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A short-lived link (an hour) to the picture.",
+            "title": "Picture Url"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          },
+          "recorded_by": {
+            "format": "uuid",
+            "title": "Recorded By",
+            "type": "string"
+          },
+          "review_id": {
+            "format": "uuid",
+            "title": "Review Id",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "shown_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the writer is named; null for no name.",
+            "title": "Shown Name"
+          },
+          "status": {
+            "enum": [
+              "allowed",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "style": {
+            "enum": [
+              "night",
+              "paper",
+              "sky",
+              "leaf"
+            ],
+            "title": "Style",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          }
+        },
+        "required": [
+          "id",
+          "review_id",
+          "status",
+          "excerpt",
+          "name_style",
+          "shown_name",
+          "rating",
+          "channel",
+          "channel_name",
+          "reviewed_at",
+          "permission_how",
+          "permission_note",
+          "recorded_by",
+          "on_wall",
+          "style",
+          "version",
+          "picture_asset_id",
+          "picture_status",
+          "picture_url",
+          "picture_drawable",
+          "data_realm",
+          "created_at",
+          "withdrawn_at"
+        ],
+        "title": "PraiseQuoteOut",
+        "type": "object"
+      },
       "PresenterMadeOut": {
         "properties": {
           "cost_nanos": {
@@ -39906,6 +40348,93 @@
           "upi_uri"
         ],
         "title": "PublicLinkOut",
+        "type": "object"
+      },
+      "PublicPraiseQuoteOut": {
+        "properties": {
+          "channel_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel Name"
+          },
+          "excerpt": {
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "shown_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown Name"
+          },
+          "style": {
+            "description": "The look the business chose for it.",
+            "enum": [
+              "night",
+              "paper",
+              "sky",
+              "leaf"
+            ],
+            "title": "Style",
+            "type": "string"
+          }
+        },
+        "required": [
+          "excerpt",
+          "shown_name",
+          "rating",
+          "style",
+          "channel_name",
+          "reviewed_at"
+        ],
+        "title": "PublicPraiseQuoteOut",
+        "type": "object"
+      },
+      "PublicPraiseWallOut": {
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPraiseQuoteOut"
+            },
+            "title": "Quotes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "brand",
+          "quotes",
+          "as_of"
+        ],
+        "title": "PublicPraiseWallOut",
         "type": "object"
       },
       "PublicationChangeOut": {
@@ -99699,6 +100228,349 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/praise": {
+      "get": {
+        "description": "The brand's quotes, the good reviews still to ask about, and the wall's address.",
+        "operationId": "read_praise_api_v1_orgs__org_id__brands__brand_id__praise_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Praise",
+        "tags": [
+          "praise"
+        ]
+      },
+      "post": {
+        "description": "Records the writer's yes and makes the quote. 403 ``people_only``; 422 ``not_good``,\n``not_their_words``, ``excerpt_length``; 409 ``already_made``.",
+        "operationId": "allow_quote_api_v1_orgs__org_id__brands__brand_id__praise_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PraiseQuoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Allow Quote",
+        "tags": [
+          "praise"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/praise/{quote_id}": {
+      "patch": {
+        "description": "Changes the words, the name, the picture style or whether it is on the wall. 409\n``withdrawn``.",
+        "operationId": "change_quote_api_v1_orgs__org_id__brands__brand_id__praise__quote_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quote Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PraiseQuoteChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Quote",
+        "tags": [
+          "praise"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/praise/{quote_id}/picture": {
+      "post": {
+        "description": "Draws the quote as a square post picture in the media library (``checking`` until\nthe upload checks finish; the same quote and style give the same picture). 409\n``withdrawn``; 422 ``picture_letters``.",
+        "operationId": "make_picture_api_v1_orgs__org_id__brands__brand_id__praise__quote_id__picture_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quote Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Picture",
+        "tags": [
+          "praise"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/praise/{quote_id}/withdraw": {
+      "post": {
+        "description": "The writer changed their mind: off the wall at once, no new pictures.",
+        "operationId": "withdraw_quote_api_v1_orgs__org_id__brands__brand_id__praise__quote_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quote Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseQuoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Quote",
+        "tags": [
+          "praise"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters": {
       "get": {
         "operationId": "list_presenters_api_v1_orgs__org_id__brands__brand_id__presenters_get",
@@ -121894,6 +122766,52 @@
         "summary": "Read Link Page",
         "tags": [
           "tracked links"
+        ]
+      }
+    },
+    "/api/v1/pay/love/{token}": {
+      "get": {
+        "description": "What a brand's wall of love shows: quotes its writers allowed, from real reviews.\nChanges nothing. 404 for a wall that is not ours or whose organization is not active.",
+        "operationId": "read_wall_api_v1_pay_love__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPraiseWallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Wall",
+        "tags": [
+          "praise"
         ]
       }
     },

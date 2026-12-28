@@ -44,6 +44,7 @@ class TrackedLinkOut(BaseModel):
     )
     go_url: str = Field(description="The address to share: it counts the click and sends on.")
     campaign_id: UUID | None
+    calendar_entry_id: UUID | None = Field(description="The planned post it was made for.")
     on_bio: bool
     status: service.Status
     clicks: int = Field(description=CLICKS)
@@ -90,7 +91,8 @@ async def public_limit(request: Request, kind: str, target: str) -> bool:
     )
 
 
-def _go_url(settings: Settings, row: TrackedLink, code: str | None = None) -> str:
+def go_address(settings: Settings, row: TrackedLink, code: str | None = None) -> str:
+    """The address to share for a tracked link: its short one when it has a code."""
     if code is not None:
         return f"{settings.short_link_base}/{code}"
     token = tokens.token(
@@ -116,8 +118,9 @@ def _out(
         placement=row.placement,
         url=row.url,
         destination=links.tagged(row),
-        go_url=_go_url(settings, row, code),
+        go_url=go_address(settings, row, code),
         campaign_id=row.campaign_id,
+        calendar_entry_id=row.calendar_entry_id,
         on_bio=row.on_bio,
         status=row.status,
         clicks=clicks,
@@ -140,7 +143,8 @@ async def _many(
 async def create_tracked_link(
     body: links.LinkIn, s: Write, request: Request, maker: Maker
 ) -> TrackedLinkOut:
-    """Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409
+    """Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``,
+    ``unknown_calendar_entry``; 409
     ``bio_full``."""
     async with tenant_session(s.ctx, maker) as session:
         row = await links.create(session, s.ctx, s.brand_id, body)
@@ -271,7 +275,7 @@ async def read_link_page(token: Token, request: Request, maker: Maker) -> Public
     return PublicBioOut(
         brand=page.brand,
         links=[
-            PublicBioLinkOut(name=r.name, go_url=_go_url(settings, r, codes.get(r.id)))
+            PublicBioLinkOut(name=r.name, go_url=go_address(settings, r, codes.get(r.id)))
             for r in page.links
         ],
     )

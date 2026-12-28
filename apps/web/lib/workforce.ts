@@ -99,6 +99,7 @@ export const OBJECTIVE_LABEL: Record<string, string> = {
   answers_sent_without_a_person_rate: "answers sent without a person",
   approved_without_changes_rate: "approved without changes",
   category_changed_by_person_rate: "sortings a person changed",
+  clips_posted_rate: "clips that were posted",
   citation_refusal_rate: "claims refused for want of a source",
   drafts_approved_without_changes_rate: "drafts approved without changes",
   entries_kept_rate: "calendar entries kept",

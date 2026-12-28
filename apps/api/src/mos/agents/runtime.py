@@ -148,6 +148,8 @@ CREDIT_FREE: Final = frozenset(
         "d4.social_writer",
         "d4.translator",
         "d4.video_director",
+        # Paid by Clip Mine's own credits (minutes heard, clips cut).
+        "d4.clip_finder",
         "d5.brand_guardian",
         "d5.content_critic",
         "d9.community_manager",

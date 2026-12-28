@@ -36,7 +36,8 @@ export async function proxy(request: NextRequest) {
     // Pictures in the media library and on ads are short-lived links to object storage;
     // setup also shows the pictures found on the business's own website.
     `img-src 'self' data: blob:${uploadOrigin ? ` ${uploadOrigin}` : ""}${siteImages}`,
-    `media-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}${stockPage}`,
+    // blob: lets a page read a video the person just chose (its length, before it is sent).
+    `media-src 'self' blob:${uploadOrigin ? ` ${uploadOrigin}` : ""}${stockPage}`,
     "font-src 'self' data:",
     `connect-src 'self'${uploadOrigin ? ` ${uploadOrigin}` : ""}`,
     framable ? "frame-ancestors *" : "frame-ancestors 'none'",

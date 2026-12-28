@@ -3280,6 +3280,119 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clip-mine/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Options */
+        get: operations["options_api_v1_orgs__org_id__brands__brand_id__clip_mine_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clip-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_api_v1_orgs__org_id__brands__brand_id__clip_sources_get"];
+        put?: never;
+        /**
+         * Start Source
+         * @description A long video and an upload ticket for it: POST the file to ``url`` with ``fields``,
+         *     then call ``.../uploaded``.
+         */
+        post: operations["start_source_api_v1_orgs__org_id__brands__brand_id__clip_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clip-sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Source */
+        get: operations["get_source_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clip-sources/{source_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Source */
+        post: operations["retry_source_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clip-sources/{source_id}/uploaded": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Source Uploaded
+         * @description The file is sent: checking, hearing, finding and cutting start.
+         */
+        post: operations["source_uploaded_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__uploaded_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clips/{clip_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Clip
+         * @description Change a clip's opening line, times or frame (it is cut again), its name, or drop it.
+         */
+        patch: operations["change_clip_api_v1_orgs__org_id__brands__brand_id__clips__clip_id__patch"];
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/comment-triages": {
         parameters: {
             query?: never;
@@ -5107,6 +5220,183 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fan Photos
+         * @description Newest first, each with its record.
+         */
+        get: operations["list_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_get"];
+        put?: never;
+        /**
+         * Add Fan Photo
+         * @description Add a customer's post by its link. 409 ``already_added`` names the one on the list.
+         */
+        post: operations["add_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count Fan Photos */
+        get: operations["count_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Fan Photo */
+        get: operations["get_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fan Photo Answer
+         * @description Record the owner's answer in their own words. A yes needs their words and must come
+         *     from who posted it; a yes in a comment must hold the yes words.
+         */
+        post: operations["fan_photo_answer_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Draft Fan Photo Ask
+         * @description The ask, written in code, for a person to edit and send from their own account.
+         */
+        get: operations["draft_fan_photo_ask_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__ask_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/asked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fan Photo Asked
+         * @description You sent the ask yourself: the words are kept, and must hold the yes words.
+         */
+        post: operations["fan_photo_asked_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__asked_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Fan Photo */
+        post: operations["dismiss_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Fan Photo
+         * @description After a yes: the file in Files that holds the photo. Its licence is recorded.
+         */
+        post: operations["keep_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__photo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/withdrawn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fan Photo Withdrawn
+         * @description The owner changed their mind: the licence ends and the file is archived, so no new
+         *     post can show it. ``uses`` lists the posts to take down.
+         */
+        post: operations["fan_photo_withdrawn_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__withdrawn_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue": {
         parameters: {
             query?: never;
@@ -5198,8 +5488,8 @@ export interface paths {
         };
         /**
          * List First Hello Answers
-         * @description What First Hello did with each comment, newest first (at most 200), with the
-         *     comment's words and how long the reply took.
+         * @description What First Hello did with each comment (or, ``kind=reviews``, each review), newest
+         *     first (at most 200), with its words and how long the reply took.
          */
         get: operations["list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get"];
         put?: never;
@@ -5223,7 +5513,8 @@ export interface paths {
          * Set First Hello
          * @description Turn First Hello on or off. Refused while the community manager has not passed its
          *     evaluation for sending replies (``assistant_not_ready``). Turning it on starts it on the
-         *     comments nobody has looked at yet; turning it off stops its replies that have not gone.
+         *     comments nobody has looked at yet (or the 4 and 5 star reviews waiting for a reply);
+         *     turning it off stops its replies that have not gone.
          */
         put: operations["set_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__put"];
         post?: never;
@@ -5248,6 +5539,126 @@ export interface paths {
         get: operations["format_limits_api_v1_orgs__org_id__brands__brand_id__format_limits_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaway-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Giveaway Posts
+         * @description The brand's published Instagram and Facebook posts a giveaway can run on.
+         */
+        get: operations["list_giveaway_posts_api_v1_orgs__org_id__brands__brand_id__giveaway_posts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Giveaways */
+        get: operations["list_giveaways_api_v1_orgs__org_id__brands__brand_id__giveaways_get"];
+        put?: never;
+        /**
+         * Open Giveaway
+         * @description Opens a giveaway on a published post. Its rules and the fingerprint of the draw's
+         *     secret are fixed from now on. 422 ``unknown_post``, ``mentions_not_allowed`` (Facebook).
+         */
+        post: operations["open_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Giveaway */
+        get: operations["read_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Giveaway
+         * @description Calls it off before the draw, with the reason (shown on the public record).
+         */
+        post: operations["cancel_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/draw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draw Giveaway
+         * @description Freezes the entries, reveals the secret and picks the winners, once. 409
+         *     ``entries_still_open``, ``comments_not_read`` (read the post's comments after close).
+         */
+        post: operations["draw_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__draw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/giveaways/{giveaway_id}/picks/{pick_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Giveaway Pick
+         * @description Confirms a winner, or sets one aside with the reason, which draws the next one.
+         */
+        post: operations["decide_giveaway_pick_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__picks__pick_id__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6329,6 +6740,110 @@ export interface paths {
         /** Programme Summary */
         get: operations["programme_summary_api_v1_orgs__org_id__brands__brand_id__loyalty_programme_summary_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Checks
+         * @description Checks newest first, each with its summary (for the trend over weeks).
+         */
+        get: operations["list_checks_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_get"];
+        put?: never;
+        /**
+         * Start Check
+         * @description Checks one search word over the grid. One a day per word. A live check is
+         *     ``running`` until the worker has ranked each point.
+         */
+        post: operations["start_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-checks/{check_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Check */
+        get: operations["get_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks__check_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid-points/{point_id}/ahead": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who Is Ahead
+         * @description The first three places at one point, by name, read from Google now (Place Details;
+         *     billed per place) and never stored.
+         */
+        get: operations["who_is_ahead_api_v1_orgs__org_id__brands__brand_id__map_grid_points__point_id__ahead_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid/find": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find Place
+         * @description Google's matches for the business's name, to pick one. Nothing here is stored.
+         */
+        post: operations["find_place_api_v1_orgs__org_id__brands__brand_id__map_grid_find_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/map-grid/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Setup
+         * @description The business's place, its search words and the grid's shape.
+         */
+        get: operations["get_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_get"];
+        /** Put Setup */
+        put: operations["put_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -8740,6 +9255,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Quizzes */
+        get: operations["list_quizzes_api_v1_orgs__org_id__brands__brand_id__quizzes_get"];
+        put?: never;
+        /**
+         * Create Quiz
+         * @description Saves a draft quiz. It is on its page only once it is put live.
+         */
+        post: operations["create_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Quiz */
+        get: operations["read_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__get"];
+        /**
+         * Update Quiz
+         * @description Changes the quiz. Once it has been live, a change is a new version; answers given
+         *     before keep the version they were given under.
+         */
+        put: operations["update_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}/responses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Quiz Responses
+         * @description The newest 50 finished quizzes, with who left details. Addresses are not shown here:
+         *     the contact's own page has them.
+         */
+        get: operations["list_quiz_responses_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__responses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/quizzes/{quiz_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Quiz Status
+         * @description ``live`` puts it on its page (again); ``closed`` ends it (the page says so).
+         */
+        post: operations["set_quiz_status_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/radar-accounts": {
         parameters: {
             query?: never;
@@ -10161,6 +10760,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Share Packs
+         * @description Newest first, each with the asking person's own link and numbers.
+         */
+        get: operations["list_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_get"];
+        put?: never;
+        /**
+         * Create Share Pack
+         * @description Offer one approved post to the team. 404 unknown post; 409 ``not_approved``,
+         *     ``already_offered``; 422 ``invalid_url``.
+         */
+        post: operations["create_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count Share Packs */
+        get: operations["count_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Share Pack */
+        get: operations["get_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Share Pack
+         * @description No longer offered to the team; links already shared keep working.
+         */
+        post: operations["close_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/my-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take My Share Link
+         * @description The asking person's own link for this post, made the first time (the same after).
+         *     409 ``not_joined``, ``pack_closed``.
+         */
+        post: operations["take_my_share_link_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__my_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/share-packs/{pack_id}/taps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count Share Tap
+         * @description Counts the asking person opening a share screen (or copying the words) for this post.
+         *     409 ``not_joined``, ``pack_closed``.
+         */
+        post: operations["count_share_tap_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__taps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/sites": {
         parameters: {
             query?: never;
@@ -11131,6 +11851,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/team-sharing/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Team Sharing Board
+         * @description Who brought in clicks in the last ``days`` days (UTC, today included), most first.
+         *     Only people who took a link are listed: not taking part is never shown.
+         */
+        get: operations["team_sharing_board_api_v1_orgs__org_id__brands__brand_id__team_sharing_board_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/team-sharing/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Team Sharing
+         * @description Whether the asking person takes part (for the whole account, not one brand).
+         */
+        get: operations["get_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_get"];
+        /**
+         * Set My Team Sharing
+         * @description Join or leave, only for oneself. Leaving keeps the links already shared working.
+         */
+        put: operations["set_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links": {
         parameters: {
             query?: never;
@@ -11146,7 +11911,8 @@ export interface paths {
         put?: never;
         /**
          * Create Tracked Link
-         * @description Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409
+         * @description Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``,
+         *     ``unknown_calendar_entry``; 409
          *     ``bio_full``.
          */
         post: operations["create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post"];
@@ -11577,7 +12343,7 @@ export interface paths {
         };
         /**
          * List Projects
-         * @description Newest first.
+         * @description Newest first; ``presenter_id`` keeps the videos that person is in.
          */
         get: operations["list_projects_api_v1_orgs__org_id__brands__brand_id__video_projects_get"];
         put?: never;
@@ -11616,6 +12382,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Week
+         * @description A talking video a day from each script, starring the person, as drafts planned for
+         *     their days (201). 422 ``script_too_long`` names the script.
+         */
+        post: operations["plan_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week/make": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Week
+         * @description Starts every video whose plan nothing blocks (202); the others are held with the
+         *     reason's code (``plan_not_ready``, ``over_budget``...).
+         */
+        post: operations["make_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_make_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}": {
         parameters: {
             query?: never;
@@ -11636,6 +12444,27 @@ export interface paths {
          *     as null to clear the person, product picture or music.
          */
         patch: operations["change_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/cuts/{format_id}/captions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Captions
+         * @description The spoken lines' captions of one size, timed to its voice (SRT for YouTube and
+         *     LinkedIn, WebVTT); 404 while the size has none.
+         */
+        get: operations["get_captions_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__cuts__format_id__captions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/make": {
@@ -13175,6 +14004,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pay/draw/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Draw Record
+         * @description A giveaway's public record. Changes nothing. 404 for one that is not ours or of an
+         *     organization that is not active.
+         */
+        get: operations["read_draw_record_api_v1_pay_draw__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pay/go/{token}": {
         parameters: {
             query?: never;
@@ -13259,6 +14109,91 @@ export interface paths {
         get: operations["read_wall_api_v1_pay_love__token__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/quiz/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Public Quiz
+         * @description What the quiz's page shows. Changes nothing. 404 for a quiz that is not ours, a
+         *     draft, or one of an organization that is not active.
+         */
+        get: operations["read_public_quiz_api_v1_pay_quiz__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/quiz/{token}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Public Quiz
+         * @description Works out the result of one answer per question and keeps it. 409 ``quiz_closed``
+         *     once the quiz has ended; 422 ``invalid_answers`` for answers that do not fit.
+         */
+        post: operations["answer_public_quiz_api_v1_pay_quiz__token__answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/quiz/{token}/answers/{answer_token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Public Result
+         * @description The result of one finished quiz, to show it again (the page after answering).
+         *     Changes nothing. 404 for an answer that is not this quiz's.
+         */
+        get: operations["read_public_result_api_v1_pay_quiz__token__answers__answer_token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/quiz/{token}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave Quiz Details
+         * @description The person's name and address for one finished quiz (once, within a day), and the
+         *     boxes they ticked. 409 ``details_given`` the second time; 422 ``invalid_email`` or
+         *     ``invalid_phone`` for an address that cannot be read.
+         */
+        post: operations["leave_quiz_details_api_v1_pay_quiz__token__details_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -15430,6 +16365,29 @@ export interface components {
             sync_run_id: string | null;
             value: components["schemas"]["MetricValue"];
         };
+        /** AnswerIn */
+        AnswerIn: {
+            /**
+             * From Owner
+             * @description The answer came from who posted it.
+             * @default false
+             */
+            from_owner: boolean;
+            /** Proof Url */
+            proof_url?: string | null;
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "comment" | "message" | "email" | "in_person" | "other";
+            /**
+             * Words
+             * @description Their own words.
+             */
+            words?: string | null;
+            /** Yes */
+            yes: boolean;
+        };
         /** AppliedOut */
         AppliedOut: {
             /** Notes */
@@ -15505,6 +16463,11 @@ export interface components {
             outcome?: components["schemas"]["ApprovalOutcomeOut"] | null;
             /** Payload Hash */
             payload_hash: string;
+            /**
+             * Picture Version Id
+             * @description The first picture of what it would post (an asset version, shown as a thumbnail through its download link). Null when it posts no picture.
+             */
+            picture_version_id?: string | null;
             /** Required Permission */
             required_permission: string;
             /**
@@ -15674,6 +16637,11 @@ export interface components {
             /** Template Id */
             template_id?: string | null;
         };
+        /** AskOut */
+        AskOut: {
+            /** Text */
+            text: string;
+        };
         /** AskRuleStatusIn */
         AskRuleStatusIn: {
             /**
@@ -15696,6 +16664,24 @@ export interface components {
              * @description The asks due in this many days up to now are counted.
              */
             days: number;
+        };
+        /** AskedIn */
+        AskedIn: {
+            /**
+             * Request
+             * @description As you sent it.
+             */
+            request: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "posts" | "posts_and_ads";
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "comment" | "message" | "email" | "in_person" | "other";
         };
         /** AskedPlanOut */
         AskedPlanOut: {
@@ -16660,6 +17646,61 @@ export interface components {
              * @description The brand's link page, for an Instagram bio.
              */
             url: string;
+        };
+        /** BoardOut */
+        BoardOut: {
+            /**
+             * Classification
+             * @description Counted by us when each address is opened.
+             * @default measured
+             */
+            classification: string;
+            /** People */
+            people: components["schemas"]["BoardRowOut"][];
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Total Clicks */
+            total_clicks: number;
+            /** Total Taps */
+            total_taps: number;
+            /**
+             * Until
+             * Format: date
+             */
+            until: string;
+        };
+        /** BoardRowOut */
+        BoardRowOut: {
+            /**
+             * Clicks
+             * @description Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.
+             */
+            clicks: number;
+            /**
+             * Joined
+             * @description False once the person left Team Megaphone.
+             */
+            joined: boolean;
+            /**
+             * Links
+             * @description Posts this person took their own link for (all time).
+             */
+            links: number;
+            /** Name */
+            name: string;
+            /**
+             * Taps
+             * @description Times this person opened a platform's share screen, their phone's share sheet or copied the words. Opening is not posting: we never learn whether they posted.
+             */
+            taps: number;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /** BookIn */
         BookIn: {
@@ -18976,11 +20017,6 @@ export interface components {
              */
             waiting_launch: boolean;
         };
-        /** CancelIn */
-        CancelIn: {
-            /** Reason */
-            reason?: string | null;
-        };
         /** Candidate */
         Candidate: {
             /**
@@ -19509,6 +20545,247 @@ export interface components {
             valid_from?: string | null;
             /** Valid To */
             valid_to?: string | null;
+        };
+        /** ClipLengthOut */
+        ClipLengthOut: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "short" | "medium" | "long";
+            /** Label */
+            label: string;
+            /** Max Seconds */
+            max_seconds: number;
+            /** Min Seconds */
+            min_seconds: number;
+        };
+        /** ClipOptionsOut */
+        ClipOptionsOut: {
+            /**
+             * Ai Finder
+             * @description Whether the AI picks the moments (else the rules do).
+             */
+            ai_finder: boolean;
+            /** Credits Per Clip */
+            credits_per_clip: number;
+            /**
+             * Credits Per Minute
+             * @description Credits for each started minute of the video.
+             */
+            credits_per_minute: number;
+            /** Default Count */
+            default_count: number;
+            /** Languages */
+            languages: string[];
+            /** Lengths */
+            lengths: components["schemas"]["ClipLengthOut"][];
+            /** Max Bytes */
+            max_bytes: number;
+            /** Max Count */
+            max_count: number;
+            /** Max Seconds */
+            max_seconds: number;
+            /** Min Seconds */
+            min_seconds: number;
+            /** Rights Text */
+            rights_text: string;
+        };
+        /** ClipSourceDetailOut */
+        ClipSourceDetailOut: {
+            /** Captions */
+            captions: boolean;
+            /** Clip Count */
+            clip_count: number;
+            /** Clip Length */
+            clip_length: string;
+            /** Clips */
+            clips: components["schemas"]["MinedClipOut"][];
+            /**
+             * Clips Ready
+             * @default 0
+             */
+            clips_ready: number;
+            /**
+             * Cover Url
+             * @description A link to watch the best ready clip (1 h), as the cover.
+             */
+            cover_url?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Error Detail */
+            error_detail: string | null;
+            /** Error Kind */
+            error_kind: string | null;
+            /** Filename */
+            filename: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Frame */
+            frame: string;
+            /** Heard Language */
+            heard_language: string | null;
+            /** Height */
+            height: number | null;
+            /**
+             * Hooks
+             * @description Ready clips' opening lines.
+             */
+            hooks?: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Picked By */
+            picked_by: string | null;
+            /**
+             * Problem
+             * @description Why it stopped, in words.
+             */
+            problem?: string | null;
+            /**
+             * Rights At
+             * Format: date-time
+             */
+            rights_at: string;
+            /** Rights Text */
+            rights_text: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Width */
+            width: number | null;
+        };
+        /** ClipSourceIn */
+        ClipSourceIn: {
+            /**
+             * Captions
+             * @default true
+             */
+            captions: boolean;
+            /**
+             * Clip Count
+             * @default 10
+             */
+            clip_count: number;
+            /**
+             * Clip Length
+             * @default medium
+             * @enum {string}
+             */
+            clip_length: "short" | "medium" | "long";
+            /** Filename */
+            filename: string;
+            /**
+             * Frame
+             * @default fill
+             * @enum {string}
+             */
+            frame: "fill" | "fit";
+            /**
+             * Language
+             * @default auto
+             */
+            language: string;
+            /**
+             * Rights
+             * @description The person's tick on ``rights_text``.
+             */
+            rights: boolean;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Title */
+            title: string;
+        };
+        /** ClipSourceOut */
+        ClipSourceOut: {
+            /** Captions */
+            captions: boolean;
+            /** Clip Count */
+            clip_count: number;
+            /** Clip Length */
+            clip_length: string;
+            /**
+             * Clips Ready
+             * @default 0
+             */
+            clips_ready: number;
+            /**
+             * Cover Url
+             * @description A link to watch the best ready clip (1 h), as the cover.
+             */
+            cover_url?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Error Detail */
+            error_detail: string | null;
+            /** Error Kind */
+            error_kind: string | null;
+            /** Filename */
+            filename: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Frame */
+            frame: string;
+            /** Heard Language */
+            heard_language: string | null;
+            /** Height */
+            height: number | null;
+            /**
+             * Hooks
+             * @description Ready clips' opening lines.
+             */
+            hooks?: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Picked By */
+            picked_by: string | null;
+            /**
+             * Problem
+             * @description Why it stopped, in words.
+             */
+            problem?: string | null;
+            /**
+             * Rights At
+             * Format: date-time
+             */
+            rights_at: string;
+            /** Rights Text */
+            rights_text: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Width */
+            width: number | null;
+        };
+        /** ClipSourceStarted */
+        ClipSourceStarted: {
+            source: components["schemas"]["ClipSourceOut"];
+            upload: components["schemas"]["UploadTicket"];
         };
         /** CloseIn */
         CloseIn: {
@@ -21476,6 +22753,11 @@ export interface components {
          */
         Cues: {
             /**
+             * Captions
+             * @default true
+             */
+            captions: boolean;
+            /**
              * Font
              * @default clean_sans
              * @enum {string}
@@ -21850,14 +23132,21 @@ export interface components {
             method: string;
             /**
              * Numbers
-             * @description KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes.
+             * @description KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes. Orders' change is their value's; count_change is the number of orders'.
              */
             numbers: {
                 [key: string]: unknown;
             }[];
             /**
+             * Post Sales
+             * @description What each post brought in yesterday: orders whose last visit came through a tracked link made for that planned post, with posts_with_links (how many posts have such a link; the others cannot be credited).
+             */
+            post_sales: {
+                [key: string]: unknown;
+            };
+            /**
              * Posts
-             * @description Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).
+             * @description Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them) and its first picture_version_id (null for a video or text post).
              */
             posts: {
                 [key: string]: unknown;
@@ -23538,6 +24827,261 @@ export interface components {
             /** Proposals */
             proposals: components["schemas"]["mos__api__knowledge_routes__FactOut"][];
         };
+        /** FanPhotoCountsOut */
+        FanPhotoCountsOut: {
+            /**
+             * Counts
+             * @description Fan photos in each state, zero included.
+             */
+            counts: {
+                [key: string]: number;
+            };
+        };
+        /** FanPhotoDetailOut */
+        FanPhotoDetailOut: {
+            /**
+             * Agree Tag
+             * @description The words the owner replies with to say yes.
+             */
+            agree_tag: string;
+            /**
+             * Asset Id
+             * @description The photo in Files, kept after the yes.
+             */
+            asset_id: string | null;
+            /** Author Handle */
+            author_handle: string;
+            /** Caption */
+            caption: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Found By
+             * @enum {string}
+             */
+            found_by: "person" | "instagram_tag" | "instagram_mention";
+            /**
+             * History
+             * @description Every step, oldest first.
+             */
+            history: components["schemas"]["FanPhotoEventOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Media Url */
+            media_url: string | null;
+            /**
+             * Photo Type
+             * @description That version's type, such as image/jpeg.
+             */
+            photo_type: string | null;
+            /**
+             * Photo Version Id
+             * @description The file's newest stored version, to show the photo; none without a file.
+             */
+            photo_version_id: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "threads" | "other";
+            /** Post Url */
+            post_url: string;
+            /**
+             * Request
+             * @description The ask as sent: what a yes agrees to.
+             */
+            request: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "posts" | "posts_and_ads";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "asked" | "agreed" | "declined" | "withdrawn" | "dismissed";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Uses
+             * @description Posts that show the photo: scheduled, waiting or live.
+             */
+            uses: components["schemas"]["FanPhotoUseOut"][];
+        };
+        /** FanPhotoEventOut */
+        FanPhotoEventOut: {
+            /** Asset Id */
+            asset_id: string | null;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By User */
+            by_user: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "added" | "asked" | "agreed" | "declined" | "withdrawn" | "dismissed" | "reopened" | "photo_kept";
+            /** Proof Url */
+            proof_url: string | null;
+            /** Via */
+            via: ("comment" | "message" | "email" | "in_person" | "other") | null;
+            /**
+             * Words
+             * @description The ask as sent, or the owner's own words.
+             */
+            words: string | null;
+        };
+        /** FanPhotoIn */
+        FanPhotoIn: {
+            /** Author Handle */
+            author_handle: string;
+            /** Caption */
+            caption?: string | null;
+            /**
+             * Post Url
+             * @description The post's link.
+             */
+            post_url: string;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+            /**
+             * Scope
+             * @default posts
+             * @enum {string}
+             */
+            scope: "posts" | "posts_and_ads";
+        };
+        /** FanPhotoOut */
+        FanPhotoOut: {
+            /**
+             * Agree Tag
+             * @description The words the owner replies with to say yes.
+             */
+            agree_tag: string;
+            /**
+             * Asset Id
+             * @description The photo in Files, kept after the yes.
+             */
+            asset_id: string | null;
+            /** Author Handle */
+            author_handle: string;
+            /** Caption */
+            caption: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Found By
+             * @enum {string}
+             */
+            found_by: "person" | "instagram_tag" | "instagram_mention";
+            /**
+             * History
+             * @description Every step, oldest first.
+             */
+            history: components["schemas"]["FanPhotoEventOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Media Url */
+            media_url: string | null;
+            /**
+             * Photo Type
+             * @description That version's type, such as image/jpeg.
+             */
+            photo_type: string | null;
+            /**
+             * Photo Version Id
+             * @description The file's newest stored version, to show the photo; none without a file.
+             */
+            photo_version_id: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "threads" | "other";
+            /** Post Url */
+            post_url: string;
+            /**
+             * Request
+             * @description The ask as sent: what a yes agrees to.
+             */
+            request: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "posts" | "posts_and_ads";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "asked" | "agreed" | "declined" | "withdrawn" | "dismissed";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** FanPhotoUseOut */
+        FanPhotoUseOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description Its post page, where it can be taken down.
+             */
+            adaptation_id: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /**
+             * Scheduled At
+             * Format: date-time
+             */
+            scheduled_at: string;
+            /** Status */
+            status: string;
+            /** Url */
+            url: string | null;
+        };
         /** FatigueOut */
         FatigueOut: {
             /** Acted At */
@@ -23667,9 +25211,9 @@ export interface components {
             channel: string;
             /**
              * Comment Id
-             * Format: uuid
+             * @description The comment it answered (comments).
              */
-            comment_id: string;
+            comment_id: string | null;
             /** Confidence */
             confidence: string;
             /**
@@ -23688,7 +25232,7 @@ export interface components {
             id: string;
             /**
              * Post Text
-             * @description The copy of the brand's post the comment is on, when we published it.
+             * @description The copy of the brand's post the comment is on, when we published it (none for a review).
              */
             post_text: string | null;
             /**
@@ -23703,9 +25247,19 @@ export interface components {
             replied_in_seconds: number | null;
             /**
              * Reply Id
-             * @description The reply asked of the Action Gateway, if any.
+             * @description The comment reply asked of the gateway, if any.
              */
             reply_id: string | null;
+            /**
+             * Review Id
+             * @description The review it answered (reviews).
+             */
+            review_id: string | null;
+            /**
+             * Review Reply Id
+             * @description The review reply asked of the Action Gateway, if any.
+             */
+            review_reply_id: string | null;
             /**
              * Status
              * @enum {string}
@@ -23713,7 +25267,7 @@ export interface components {
             status: "replied" | "suggested" | "handed_off" | "skipped";
             /**
              * Text
-             * @description The comment's words.
+             * @description The comment's words, or the review's stars and words.
              */
             text: string;
         };
@@ -23752,9 +25306,9 @@ export interface components {
             enabled: boolean;
             /**
              * Kind
-             * @constant
+             * @enum {string}
              */
-            kind: "comments";
+            kind: "comments" | "reviews";
             /**
              * Ready
              * @description The community manager passed its evaluation for sending replies; First Hello cannot be turned on before.
@@ -24022,6 +25576,247 @@ export interface components {
             message: string;
             /** Step */
             step: string;
+        };
+        /** GiveawayEntryOut */
+        GiveawayEntryOut: {
+            /**
+             * Commented At
+             * Format: date-time
+             */
+            commented_at: string;
+            /** Entry Hash */
+            entry_hash: string;
+            /**
+             * Name
+             * @description Shortened, as on the public record.
+             */
+            name: string;
+            /** Position */
+            position: number;
+        };
+        /** GiveawayIn */
+        GiveawayIn: {
+            /**
+             * Claim Days
+             * @default 7
+             */
+            claim_days: number;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
+            /**
+             * Currency
+             * @default INR
+             */
+            currency: string;
+            /** Excluded */
+            excluded?: string[];
+            /** Keyword */
+            keyword?: string | null;
+            /**
+             * Min Age
+             * @default 18
+             */
+            min_age: number;
+            /**
+             * Min Mentions
+             * @default 0
+             */
+            min_mentions: number;
+            /**
+             * Opens At
+             * Format: date-time
+             */
+            opens_at: string;
+            /**
+             * Prize
+             * @description What the winner gets.
+             */
+            prize: string;
+            /**
+             * Prize Value Minor
+             * @description What the prize is worth (market value).
+             */
+            prize_value_minor?: number | null;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /**
+             * Residency
+             * @default India
+             */
+            residency: string;
+            /**
+             * Tax Paid By
+             * @default brand
+             * @enum {string}
+             */
+            tax_paid_by: "brand" | "winner";
+            /** Title */
+            title: string;
+            /**
+             * Winners
+             * @default 1
+             */
+            winners: number;
+        };
+        /** GiveawayOut */
+        GiveawayOut: {
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Channel */
+            channel: string;
+            /** Claim Days */
+            claim_days: number;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
+            /**
+             * Comments Read At
+             * @description When the post's comments were last read; the draw needs a read after close.
+             */
+            comments_read_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Drawn At */
+            drawn_at: string | null;
+            /**
+             * Entries
+             * @description Entries counted at the draw; 0 before it.
+             */
+            entries: number;
+            /** Excluded */
+            excluded: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Keyword */
+            keyword: string | null;
+            /** Min Age */
+            min_age: number;
+            /** Min Mentions */
+            min_mentions: number;
+            /**
+             * Opens At
+             * Format: date-time
+             */
+            opens_at: string;
+            /** Picks */
+            picks: components["schemas"]["GiveawayPickOut"][];
+            /**
+             * Picture Version Id
+             * @description The post's first picture (an asset version), if it has one.
+             */
+            picture_version_id: string | null;
+            /** Post Url */
+            post_url: string | null;
+            /** Prize */
+            prize: string;
+            /** Prize Value Minor */
+            prize_value_minor: number | null;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /**
+             * Record Url
+             * @description The public record: rules now, the result after the draw.
+             */
+            record_url: string;
+            /** Residency */
+            residency: string;
+            /** Rules Text */
+            rules_text: string;
+            /** Seed Hash */
+            seed_hash: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "drawn" | "cancelled";
+            /**
+             * Tax Paid By
+             * @enum {string}
+             */
+            tax_paid_by: "brand" | "winner";
+            /** Timezone */
+            timezone: string;
+            /** Title */
+            title: string;
+            /** Winners */
+            winners: number;
+        };
+        /** GiveawayPickOut */
+        GiveawayPickOut: {
+            /** Author Ref */
+            author_ref: string;
+            /** Comment Id */
+            comment_id: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Name
+             * @description The winner's name as their comment shows it.
+             */
+            name: string;
+            /** Position */
+            position: number;
+            /** Round */
+            round: number;
+            /** Set Aside Reason */
+            set_aside_reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "picked" | "confirmed" | "set_aside";
+        };
+        /** GiveawayPostOut */
+        GiveawayPostOut: {
+            /**
+             * Caption
+             * @description The start of the post's words.
+             */
+            caption: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Picture Version Id
+             * @description The post's first picture (an asset version), if it has one.
+             */
+            picture_version_id: string | null;
+            /** Published At */
+            published_at: string | null;
+            /** Url */
+            url: string | null;
         };
         /** GrantOut */
         GrantOut: {
@@ -25068,6 +26863,11 @@ export interface components {
              */
             refunds_added: number;
         };
+        /** JoinIn */
+        JoinIn: {
+            /** Joined */
+            joined: boolean;
+        };
         JsonValue: unknown;
         /** KitIdeaOut */
         KitIdeaOut: {
@@ -25867,7 +27667,7 @@ export interface components {
         /** ListingUpdateIn */
         ListingUpdateIn: {
             /** Change */
-            change: components["schemas"]["OfferIn"] | components["schemas"]["UpdateIn"] | components["schemas"]["HoursIn"] | components["schemas"]["SpecialHoursIn"] | components["schemas"]["PhotoIn"];
+            change: components["schemas"]["OfferIn"] | components["schemas"]["UpdateIn"] | components["schemas"]["HoursIn"] | components["schemas"]["SpecialHoursIn"] | components["schemas"]["mos__listing__service__PhotoIn"];
             /** Idempotency Key */
             idempotency_key: string;
             /**
@@ -26105,6 +27905,323 @@ export interface components {
              */
             realm: "live" | "demo";
         };
+        /** MapGridAheadListOut */
+        MapGridAheadListOut: {
+            /**
+             * Attribution
+             * @default Google Maps
+             */
+            attribution: string;
+            /** Places */
+            places: components["schemas"]["MapGridAheadOut"][];
+            /**
+             * Point Id
+             * Format: uuid
+             */
+            point_id: string;
+            /**
+             * Stored
+             * @description These names are read from Google now, not stored.
+             * @default false
+             */
+            stored: boolean;
+        };
+        /** MapGridAheadOut */
+        MapGridAheadOut: {
+            /** Name */
+            name: string;
+            /** Own */
+            own: boolean;
+            /** Place Id */
+            place_id: string;
+            /** Position */
+            position: number;
+        };
+        /** MapGridCandidateOut */
+        MapGridCandidateOut: {
+            /** Address */
+            address: string;
+            /** Name */
+            name: string;
+            /** Place Id */
+            place_id: string;
+        };
+        /** MapGridCheckDetailOut */
+        MapGridCheckDetailOut: {
+            /**
+             * Attribution
+             * @default Google Maps
+             */
+            attribution: string;
+            /**
+             * Cells
+             * @description Row by row from the north-west corner.
+             */
+            cells: components["schemas"]["MapGridPointOut"][];
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Keyword */
+            keyword: string;
+            /** Language */
+            language: string;
+            /**
+             * Method
+             * @default map_grid@1
+             */
+            method: string;
+            /** Place Id */
+            place_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Region */
+            region: string;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Size */
+            size: number;
+            /** Spacing M */
+            spacing_m: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            summary: components["schemas"]["MapGridSummaryOut"];
+        };
+        /** MapGridCheckIn */
+        MapGridCheckIn: {
+            /** Keyword */
+            keyword: string;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** MapGridCheckOut */
+        MapGridCheckOut: {
+            /**
+             * Attribution
+             * @default Google Maps
+             */
+            attribution: string;
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Keyword */
+            keyword: string;
+            /** Language */
+            language: string;
+            /**
+             * Method
+             * @default map_grid@1
+             */
+            method: string;
+            /** Place Id */
+            place_id: string;
+            /** Reason */
+            reason: string | null;
+            /** Region */
+            region: string;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Size */
+            size: number;
+            /** Spacing M */
+            spacing_m: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "done";
+            summary: components["schemas"]["MapGridSummaryOut"];
+        };
+        /** MapGridFindIn */
+        MapGridFindIn: {
+            /**
+             * Query
+             * @description The business's name and town.
+             */
+            query: string;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+        };
+        /** MapGridFindOut */
+        MapGridFindOut: {
+            /**
+             * Attribution
+             * @default Google Maps
+             */
+            attribution: string;
+            /** Candidates */
+            candidates: components["schemas"]["MapGridCandidateOut"][];
+            /**
+             * Stored
+             * @description Names and addresses here are never stored.
+             * @default false
+             */
+            stored: boolean;
+        };
+        /** MapGridPointOut */
+        MapGridPointOut: {
+            /** Col */
+            col: number;
+            /**
+             * East M
+             * @description Metres east of the business (negative: west).
+             */
+            east_m: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * North M
+             * @description Metres north of the business (negative: south).
+             */
+            north_m: number;
+            /**
+             * Position
+             * @description 1 is first. Null when ranked: not among `seen`.
+             */
+            position: number | null;
+            /** Reason */
+            reason: string | null;
+            /** Row */
+            row: number;
+            /**
+             * Seen
+             * @description How many places Google listed there.
+             */
+            seen: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "ranked" | "failed";
+            /** Top Place Ids */
+            top_place_ids: string[];
+        };
+        /** MapGridSetupIn */
+        MapGridSetupIn: {
+            /**
+             * Keywords
+             * @description Search words customers use, without the business's name.
+             */
+            keywords?: string[];
+            /**
+             * Language
+             * @default en
+             */
+            language: string;
+            /**
+             * Place Id
+             * @description The business's own place.
+             */
+            place_id?: string | null;
+            /**
+             * Region
+             * @description ISO 3166-1 alpha-2.
+             * @default IN
+             */
+            region: string;
+            /**
+             * Size
+             * @default 7
+             * @enum {integer}
+             */
+            size: 3 | 5 | 7 | 9;
+            /**
+             * Spacing M
+             * @default 1000
+             */
+            spacing_m: number;
+        };
+        /** MapGridSetupOut */
+        MapGridSetupOut: {
+            /** Keywords */
+            keywords: string[];
+            /** Language */
+            language: string;
+            /**
+             * Live
+             * @description The platform has a Places API key, so live checks can run.
+             */
+            live: boolean;
+            /**
+             * Needs
+             * @description What a live check needs, when it cannot run.
+             */
+            needs: string | null;
+            /** Place Id */
+            place_id: string | null;
+            /** Region */
+            region: string;
+            /** Size */
+            size: number;
+            /** Spacing M */
+            spacing_m: number;
+        };
+        /** MapGridSummaryOut */
+        MapGridSummaryOut: {
+            /** @description Over the points where it was found. */
+            average_position: components["schemas"]["MetricValue"];
+            /** @description Points where the business was in Google's list. */
+            found: components["schemas"]["MetricValue"];
+            /** Points */
+            points: number;
+            /** @description Points Google answered. */
+            ranked: components["schemas"]["MetricValue"];
+            /** @description Points where the business was in the first three. */
+            top3: components["schemas"]["MetricValue"];
+            /** @description Percent of the points Google answered. */
+            top3_share: components["schemas"]["MetricValue"];
+        };
         /** MarginOut */
         MarginOut: {
             /** Reason */
@@ -26341,20 +28458,6 @@ export interface components {
             matched: number;
             /** Refused */
             refused: number;
-        };
-        /** MeOut */
-        MeOut: {
-            /** Email */
-            email: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Memberships */
-            memberships: components["schemas"]["MyMembership"][];
-            /** Name */
-            name?: string | null;
         };
         /** MediaModelOut */
         MediaModelOut: {
@@ -26643,6 +28746,68 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** MinedClipIn */
+        MinedClipIn: {
+            /** Drop */
+            drop?: boolean | null;
+            /** End Ms */
+            end_ms?: number | null;
+            /** Focus */
+            focus?: number | null;
+            /** Frame */
+            frame?: ("fill" | "fit") | null;
+            /** Hook */
+            hook?: string | null;
+            /** Start Ms */
+            start_ms?: number | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** MinedClipOut */
+        MinedClipOut: {
+            /** Asset Id */
+            asset_id: string | null;
+            /** Asset Version Id */
+            asset_version_id: string | null;
+            /** End Ms */
+            end_ms: number;
+            /** Error Kind */
+            error_kind: string | null;
+            /** Focus */
+            focus: number;
+            /** Frame */
+            frame: string | null;
+            /** Hook */
+            hook: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Play Url
+             * @description A link to watch the clip (1 h).
+             */
+            play_url?: string | null;
+            /** Position */
+            position: number;
+            /**
+             * Said
+             * @description The words said in the clip.
+             * @default
+             */
+            said: string;
+            /** Score */
+            score: number;
+            /** Start Ms */
+            start_ms: number;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
+        };
         /** MissingFeatureOut */
         MissingFeatureOut: {
             /**
@@ -26921,6 +29086,19 @@ export interface components {
             from_channel?: string | null;
             /** To Channel */
             to_channel: string;
+        };
+        /** MyLinkOut */
+        MyLinkOut: {
+            /**
+             * Code
+             * @description Sent on as utm_content (utm_source is staff).
+             */
+            code: string;
+            /**
+             * Go Url
+             * @description The person's own address to share: it counts clicks.
+             */
+            go_url: string;
         };
         /** MyMembership */
         MyMembership: {
@@ -28253,6 +30431,118 @@ export interface components {
              */
             used_percent: number;
         };
+        /** PackCountOut */
+        PackCountOut: {
+            /** Count */
+            count: number;
+        };
+        /** PackIn */
+        PackIn: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description An approved post (channel adaptation).
+             */
+            adaptation_id: string;
+            /**
+             * Message
+             * @description Words suggested to the team; defaults to the post's own words.
+             */
+            message?: string | null;
+            /**
+             * Title
+             * @description Defaults from the post's words.
+             */
+            title?: string | null;
+            /**
+             * Url
+             * @description The business's own page, https://.
+             */
+            url: string;
+        };
+        /** PackOut */
+        PackOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             */
+            adaptation_id: string;
+            /**
+             * Asset Version Ids
+             * @description The post's pictures, in order.
+             */
+            asset_version_ids: string[];
+            /**
+             * Channel
+             * @description The channel the approved post was made for.
+             */
+            channel: string;
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Message
+             * @description Words suggested; each person may change them.
+             */
+            message: string;
+            /**
+             * My Clicks
+             * @description Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.
+             */
+            my_clicks: number;
+            /** @description The asking person's own link, if taken. */
+            my_link: components["schemas"]["MyLinkOut"] | null;
+            /**
+             * My Taps
+             * @description Times this person opened a platform's share screen, their phone's share sheet or copied the words. Opening is not posting: we never learn whether they posted.
+             */
+            my_taps: number;
+            /**
+             * Post Url
+             * @description The business's own post, once it went out.
+             */
+            post_url: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "closed";
+            /**
+             * Team Clicks
+             * @description Times the link's address was asked for. Link previews made by messaging apps count too, so this is a ceiling, not a count of people.
+             */
+            team_clicks: number;
+            /**
+             * Team Sharers
+             * @description People who took their own link for this post.
+             */
+            team_sharers: number;
+            /** Title */
+            title: string;
+            /**
+             * Url
+             * @description The business's own page the links lead to.
+             */
+            url: string;
+        };
         /** PageAccountOut */
         PageAccountOut: {
             /** Channel */
@@ -28775,25 +31065,6 @@ export interface components {
             /** Number */
             number: string;
         };
-        /** PhotoIn */
-        PhotoIn: {
-            /**
-             * Asset Version Id
-             * Format: uuid
-             */
-            asset_version_id: string;
-            /**
-             * Category
-             * @default ADDITIONAL
-             * @enum {string}
-             */
-            category: "COVER" | "PROFILE" | "EXTERIOR" | "INTERIOR" | "PRODUCT" | "AT_WORK" | "FOOD_AND_DRINK" | "MENU" | "COMMON_AREA" | "ROOMS" | "TEAMS" | "ADDITIONAL";
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "photo";
-        };
         /** PhotoLookOut */
         PhotoLookOut: {
             /**
@@ -29020,6 +31291,16 @@ export interface components {
              */
             reused: boolean;
             version: components["schemas"]["AssetVersionOut"];
+        };
+        /** PickDecisionIn */
+        PickDecisionIn: {
+            /**
+             * Confirm
+             * @description true: the winner is confirmed; false: set aside.
+             */
+            confirm: boolean;
+            /** Reason */
+            reason?: string | null;
         };
         /** PillarIn */
         PillarIn: {
@@ -30533,6 +32814,53 @@ export interface components {
             /** Where */
             where: string;
         };
+        /** PublicDrawOut */
+        PublicDrawOut: {
+            /** Brand */
+            brand: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Channel */
+            channel: string;
+            /**
+             * Closes At
+             * Format: date-time
+             */
+            closes_at: string;
+            /** Drawn At */
+            drawn_at: string | null;
+            /** Entries */
+            entries: components["schemas"]["GiveawayEntryOut"][];
+            /** Entries Hash */
+            entries_hash: string | null;
+            /**
+             * Opens At
+             * Format: date-time
+             */
+            opens_at: string;
+            /** Picks */
+            picks: components["schemas"]["PublicPickOut"][];
+            /** Post Url */
+            post_url: string | null;
+            /** Prize */
+            prize: string;
+            /** Rules Text */
+            rules_text: string;
+            /**
+             * Seed
+             * @description Revealed at the draw; null before it.
+             */
+            seed: string | null;
+            /** Seed Hash */
+            seed_hash: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "drawn" | "cancelled";
+            /** Title */
+            title: string;
+        };
         /** PublicLinkOut */
         PublicLinkOut: {
             /**
@@ -30559,6 +32887,25 @@ export interface components {
             upi_id: string;
             /** Upi Uri */
             upi_uri: string;
+        };
+        /** PublicPickOut */
+        PublicPickOut: {
+            /**
+             * Name
+             * @description In full for a winner; shortened once set aside.
+             */
+            name: string;
+            /** Position */
+            position: number;
+            /** Round */
+            round: number;
+            /** Set Aside Reason */
+            set_aside_reason: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "picked" | "confirmed" | "set_aside";
         };
         /** PublicPraiseQuoteOut */
         PublicPraiseQuoteOut: {
@@ -30593,6 +32940,69 @@ export interface components {
             brand: string;
             /** Quotes */
             quotes: components["schemas"]["PublicPraiseQuoteOut"][];
+        };
+        /** PublicQuizAnswerOut */
+        PublicQuizAnswerOut: {
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
+        /** PublicQuizOut */
+        PublicQuizOut: {
+            /** Asks Email */
+            asks_email: boolean;
+            /** Asks Phone */
+            asks_phone: boolean;
+            /** Brand */
+            brand: string;
+            /** Intro */
+            intro: string | null;
+            /**
+             * Notice
+             * @description What the page says beside the details form.
+             */
+            notice: string;
+            /**
+             * Questions
+             * @description Empty once the quiz has ended.
+             */
+            questions: components["schemas"]["PublicQuizQuestionOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "closed";
+            /** Title */
+            title: string;
+        };
+        /** PublicQuizQuestionOut */
+        PublicQuizQuestionOut: {
+            /** Answers */
+            answers: components["schemas"]["PublicQuizAnswerOut"][];
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
+        /** PublicQuizResultOut */
+        PublicQuizResultOut: {
+            /**
+             * Details Given
+             * @description The person has left their details already.
+             */
+            details_given: boolean;
+            /**
+             * Details Open
+             * @description Details can still be left (within a day).
+             */
+            details_open: boolean;
+            /** Link Url */
+            link_url: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
         };
         /** PublicationChangeOut */
         PublicationChangeOut: {
@@ -31199,6 +33609,249 @@ export interface components {
             key: string;
             /** Label */
             label: string;
+        };
+        /** QuizAnswerIn */
+        QuizAnswerIn: {
+            /** Key */
+            key: string;
+            /**
+             * Points
+             * @description Points this answer gives each result it leans towards (1 to 5).
+             */
+            points: {
+                [key: string]: number;
+            };
+            /** Text */
+            text: string;
+        };
+        /** QuizAnswerOut */
+        QuizAnswerOut: {
+            /** Key */
+            key: string;
+            /** Points */
+            points: {
+                [key: string]: number;
+            };
+            /** Text */
+            text: string;
+        };
+        /** QuizAnswersIn */
+        QuizAnswersIn: {
+            /** Answers */
+            answers: string[];
+        };
+        /** QuizDetailsBody */
+        QuizDetailsBody: {
+            /** Answer Token */
+            answer_token: string;
+            /** Email */
+            email?: string | null;
+            /**
+             * Email Ok
+             * @description Ticked: offers by email.
+             * @default false
+             */
+            email_ok: boolean;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Whatsapp Ok
+             * @description Ticked: offers on WhatsApp.
+             * @default false
+             */
+            whatsapp_ok: boolean;
+        };
+        /** QuizDetailsOut */
+        QuizDetailsOut: {
+            /** Kept */
+            kept: boolean;
+        };
+        /** QuizIn */
+        QuizIn: {
+            /**
+             * Asks Email
+             * @default true
+             */
+            asks_email: boolean;
+            /**
+             * Asks Phone
+             * @default true
+             */
+            asks_phone: boolean;
+            /** Intro */
+            intro?: string | null;
+            /** Outcomes */
+            outcomes: components["schemas"]["QuizOutcomeIn"][];
+            /** Questions */
+            questions: components["schemas"]["QuizQuestionIn"][];
+            /** Title */
+            title: string;
+        };
+        /** QuizOut */
+        QuizOut: {
+            /** Asks Email */
+            asks_email: boolean;
+            /** Asks Phone */
+            asks_phone: boolean;
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Email Ok
+             * @description Of those, how many ticked offers by email.
+             */
+            email_ok: number;
+            /**
+             * Finished
+             * @description Times the quiz was finished (a result was shown).
+             */
+            finished: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Intro */
+            intro: string | null;
+            /**
+             * Left Details
+             * @description Finished quizzes where the person left details.
+             */
+            left_details: number;
+            /** Outcomes */
+            outcomes: components["schemas"]["QuizOutcomeOut"][];
+            /** Published At */
+            published_at: string | null;
+            /** Questions */
+            questions: components["schemas"]["QuizQuestionOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "live" | "closed";
+            /** Title */
+            title: string;
+            /**
+             * Url
+             * @description The quiz's public page, to share once it is live.
+             */
+            url: string;
+            /** Version */
+            version: number;
+            /**
+             * Whatsapp Ok
+             * @description Of those, how many ticked offers on WhatsApp.
+             */
+            whatsapp_ok: number;
+        };
+        /** QuizOutcomeIn */
+        QuizOutcomeIn: {
+            /** Key */
+            key: string;
+            /**
+             * Link Url
+             * @description A page of the business's own to send them to (HTTPS).
+             */
+            link_url?: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** QuizOutcomeOut */
+        QuizOutcomeOut: {
+            /**
+             * Finished
+             * @description Finished quizzes that gave this result.
+             */
+            finished: number;
+            /** Key */
+            key: string;
+            /** Link Url */
+            link_url: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** QuizQuestionIn */
+        QuizQuestionIn: {
+            /** Answers */
+            answers: components["schemas"]["QuizAnswerIn"][];
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
+        /** QuizQuestionOut */
+        QuizQuestionOut: {
+            /** Answers */
+            answers: components["schemas"]["QuizAnswerOut"][];
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
+        /** QuizResponseOut */
+        QuizResponseOut: {
+            /** Contact Id */
+            contact_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Details At */
+            details_at: string | null;
+            /** Email Ok */
+            email_ok: boolean;
+            /** Has Email */
+            has_email: boolean;
+            /** Has Phone */
+            has_phone: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string | null;
+            /** Outcome Key */
+            outcome_key: string;
+            /** Quiz Version */
+            quiz_version: number;
+            /** Whatsapp Ok */
+            whatsapp_ok: boolean;
+        };
+        /** QuizResultOut */
+        QuizResultOut: {
+            /**
+             * Answer Token
+             * @description To leave details for this result, within a day.
+             */
+            answer_token: string;
+            /** Link Url */
+            link_url: string | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** QuizStatusIn */
+        QuizStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "live" | "closed";
         };
         /** QuotaIn */
         QuotaIn: {
@@ -33275,6 +35928,11 @@ export interface components {
              */
             requested_by: string;
             /**
+             * Requested By Agent
+             * @description The agent that wrote it (First Hello on reviews), asked in its own name.
+             */
+            requested_by_agent: string | null;
+            /**
              * Review Id
              * Format: uuid
              */
@@ -34009,7 +36667,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest" | "daily_grow";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -34080,7 +36738,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest" | "daily_grow";
             /**
              * Params
              * @description As the kind's params_schema describes.
@@ -34135,7 +36793,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
+            key: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest" | "daily_grow";
             /** Name */
             name: string;
             /**
@@ -34189,7 +36847,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest";
+            kind: "results_report" | "trend_check" | "research_question" | "weekly_review" | "ai_search_check" | "approval_digest" | "daily_grow";
             /** Kind Name */
             kind_name: string;
             /** Last Run At */
@@ -36453,6 +39111,14 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** TapIn */
+        TapIn: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "x" | "threads" | "telegram" | "bluesky" | "facebook" | "linkedin" | "instagram" | "phone" | "copy";
+        };
         /** TaskOut */
         TaskOut: {
             /**
@@ -36988,6 +39654,11 @@ export interface components {
         TrackedLinkOut: {
             /** Archived At */
             archived_at: string | null;
+            /**
+             * Calendar Entry Id
+             * @description The planned post it was made for.
+             */
+            calendar_entry_id: string | null;
             /** Campaign Id */
             campaign_id: string | null;
             /**
@@ -37846,6 +40517,29 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** VideoCaptionCue */
+        VideoCaptionCue: {
+            /** End */
+            end: number;
+            /** Start */
+            start: number;
+            /** Text */
+            text: string;
+        };
+        /** VideoCaptionsOut */
+        VideoCaptionsOut: {
+            /** Cues */
+            cues: components["schemas"]["VideoCaptionCue"][];
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square";
+            /** Srt */
+            srt: string;
+            /** Vtt */
+            vtt: string;
+        };
         /** VideoCutOut */
         VideoCutOut: {
             /**
@@ -37855,6 +40549,8 @@ export interface components {
             asset_id: string;
             /** Asset Version Id */
             asset_version_id: string | null;
+            /** Cover Version Id */
+            cover_version_id?: string | null;
             /** Error Kind */
             error_kind: string | null;
             /** Finished At */
@@ -37863,7 +40559,12 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "shorts" | "reel" | "post" | "square";
+            format: "shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square";
+            /**
+             * Has Captions
+             * @default false
+             */
+            has_captions: boolean;
             /**
              * Id
              * Format: uuid
@@ -37984,6 +40685,16 @@ export interface components {
             reused: boolean;
             /** @description The version kept, when reused. */
             version: components["schemas"]["AssetVersionOut"] | null;
+        };
+        /** VideoHeldOut */
+        VideoHeldOut: {
+            /** Code */
+            code: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
         };
         /** VideoJobOut */
         VideoJobOut: {
@@ -38174,7 +40885,7 @@ export interface components {
             /** Ending Words */
             ending_words?: string | null;
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /** Hook Words */
             hook_words?: string | null;
             /** Idea */
@@ -38256,7 +40967,7 @@ export interface components {
         /** VideoProjectIn */
         VideoProjectIn: {
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /** Music Version Id */
             music_version_id?: string | null;
             /** Presenter Id */
@@ -38297,7 +41008,7 @@ export interface components {
             /** Findings */
             findings: components["schemas"]["VideoFindingOut"][];
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /**
              * Id
              * Format: uuid
@@ -38342,7 +41053,7 @@ export interface components {
         /** VideoProjectPatch */
         VideoProjectPatch: {
             /** Formats */
-            formats?: ("shorts" | "reel" | "post" | "square")[] | null;
+            formats?: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[] | null;
             /** Music Version Id */
             music_version_id?: string | null;
             /** Presenter Id */
@@ -38357,13 +41068,15 @@ export interface components {
         };
         /** VideoProjectSummaryOut */
         VideoProjectSummaryOut: {
+            /** Cover Version Id */
+            cover_version_id?: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
             /**
              * Id
              * Format: uuid
@@ -38371,6 +41084,10 @@ export interface components {
             id: string;
             /** Made At */
             made_at: string | null;
+            /** Planned For */
+            planned_for?: string | null;
+            /** Presenter Id */
+            presenter_id?: string | null;
             /**
              * Seconds
              * @description What the shots add up to.
@@ -38389,7 +41106,7 @@ export interface components {
         /** VideoSizesIn */
         VideoSizesIn: {
             /** Formats */
-            formats: ("shorts" | "reel" | "post" | "square")[];
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
         };
         /** VideoSummary */
         VideoSummary: {
@@ -38429,6 +41146,43 @@ export interface components {
             languages: string[];
             /** Name */
             name: string;
+        };
+        /** VideoWeekIn */
+        VideoWeekIn: {
+            /** Formats */
+            formats: ("shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square")[];
+            /**
+             * Language
+             * @default en-IN
+             */
+            language: string;
+            /**
+             * Presenter Id
+             * Format: uuid
+             */
+            presenter_id: string;
+            /**
+             * Scripts
+             * @description What is said, one a day.
+             */
+            scripts: string[];
+            /**
+             * Start On
+             * Format: date
+             */
+            start_on: string;
+        };
+        /** VideoWeekMadeOut */
+        VideoWeekMadeOut: {
+            /** Held */
+            held: components["schemas"]["VideoHeldOut"][];
+            /** Started */
+            started: string[];
+        };
+        /** VideoWeekMakeIn */
+        VideoWeekMakeIn: {
+            /** Project Ids */
+            project_ids: string[];
         };
         /** VitalsAccountOut */
         VitalsAccountOut: {
@@ -39210,6 +41964,18 @@ export interface components {
              */
             used_minor: number;
         };
+        /** WithdrawnIn */
+        WithdrawnIn: {
+            /** Proof Url */
+            proof_url?: string | null;
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "comment" | "message" | "email" | "in_person" | "other";
+            /** Words */
+            words?: string | null;
+        };
         /** WorkbookOut */
         WorkbookOut: {
             /** Brief */
@@ -39603,6 +42369,11 @@ export interface components {
             /** Updated */
             updated: number;
         };
+        /** CancelIn */
+        mos__api__booking_routes__CancelIn: {
+            /** Reason */
+            reason?: string | null;
+        };
         /** AlertOut */
         mos__api__brand_safety_routes__AlertOut: {
             /** Data Realm */
@@ -39901,6 +42672,23 @@ export interface components {
             /** Step */
             step: string;
         };
+        /** DismissIn */
+        mos__api__fan_photo_routes__DismissIn: {
+            /**
+             * Back
+             * @description Put a dismissed one back to found.
+             * @default false
+             */
+            back: boolean;
+        };
+        /** PhotoIn */
+        mos__api__fan_photo_routes__PhotoIn: {
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+        };
         /** CheckOut */
         mos__api__fatigue_routes__CheckOut: {
             /** Data Realm */
@@ -39963,6 +42751,11 @@ export interface components {
              * @description Why it needs no attention.
              */
             note: string;
+        };
+        /** CancelIn */
+        mos__api__giveaway_routes__CancelIn: {
+            /** Reason */
+            reason: string;
         };
         /** DecisionIn */
         mos__api__governance_routes__DecisionIn: {
@@ -40426,6 +43219,20 @@ export interface components {
              */
             status: "new" | "dismissed";
         };
+        /** MeOut */
+        mos__api__schemas__MeOut: {
+            /** Email */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Memberships */
+            memberships: components["schemas"]["MyMembership"][];
+            /** Name */
+            name?: string | null;
+        };
         /** SearchOut */
         mos__api__search_routes__SearchOut: {
             /** Query */
@@ -40469,6 +43276,15 @@ export interface components {
             default: string;
             /** Thresholds */
             thresholds: components["schemas"]["CurrencyThresholdOut"][];
+        };
+        /** MeOut */
+        mos__api__team_sharing_routes__MeOut: {
+            /** Joined */
+            joined: boolean;
+            /** Joined At */
+            joined_at: string | null;
+            /** Left At */
+            left_at: string | null;
         };
         /** DetectIn */
         mos__api__trend_routes__DetectIn: {
@@ -40607,8 +43423,32 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** PhotoIn */
+        mos__listing__service__PhotoIn: {
+            /**
+             * Asset Version Id
+             * Format: uuid
+             */
+            asset_version_id: string;
+            /**
+             * Category
+             * @default ADDITIONAL
+             * @enum {string}
+             */
+            category: "COVER" | "PROFILE" | "EXTERIOR" | "INTERIOR" | "PRODUCT" | "AT_WORK" | "FOOD_AND_DRINK" | "MENU" | "COMMON_AREA" | "ROOMS" | "TEAMS" | "ADDITIONAL";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "photo";
+        };
         /** LinkIn */
         mos__paylinks__links__LinkIn: {
+            /**
+             * Calendar Entry Id
+             * @description The planned post it is for: orders that come through it are that post's (the morning page's "what each post brought in").
+             */
+            calendar_entry_id?: string | null;
             /** Campaign Id */
             campaign_id?: string | null;
             /**
@@ -41416,7 +44256,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MeOut"];
+                    "application/json": components["schemas"]["mos__api__schemas__MeOut"];
                 };
             };
         };
@@ -41440,7 +44280,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MeOut"];
+                    "application/json": components["schemas"]["mos__api__schemas__MeOut"];
                 };
             };
             /** @description Validation Error */
@@ -47471,6 +50311,242 @@ export interface operations {
             };
         };
     };
+    options_api_v1_orgs__org_id__brands__brand_id__clip_mine_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipOptionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_orgs__org_id__brands__brand_id__clip_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipSourceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_source_api_v1_orgs__org_id__brands__brand_id__clip_sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClipSourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipSourceStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_source_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipSourceDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_source_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipSourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    source_uploaded_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__uploaded_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipSourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_clip_api_v1_orgs__org_id__brands__brand_id__clips__clip_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MinedClipIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinedClipOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_triages_api_v1_orgs__org_id__brands__brand_id__comment_triages_get: {
         parameters: {
             query?: never;
@@ -51387,6 +54463,363 @@ export interface operations {
             };
         };
     };
+    list_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_get: {
+        parameters: {
+            query?: {
+                status?: ("found" | "asked" | "agreed" | "declined" | "withdrawn" | "dismissed") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FanPhotoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_counts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoCountsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fan_photo_answer_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_fan_photo_ask_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__ask_get: {
+        parameters: {
+            query?: {
+                scope?: ("posts" | "posts_and_ads") | null;
+            };
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fan_photo_asked_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__asked_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__fan_photo_routes__DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__photo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__fan_photo_routes__PhotoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fan_photo_withdrawn_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__withdrawn_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_fatigue_api_v1_orgs__org_id__brands__brand_id__fatigue_get: {
         parameters: {
             query?: {
@@ -51539,6 +54972,7 @@ export interface operations {
         parameters: {
             query?: {
                 comment_id?: string | null;
+                kind?: "comments" | "reviews";
             };
             header?: never;
             path: {
@@ -51574,7 +55008,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "comments";
+                kind: "comments" | "reviews";
                 org_id: string;
                 brand_id: string;
             };
@@ -51607,7 +55041,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "comments";
+                kind: "comments" | "reviews";
                 org_id: string;
                 brand_id: string;
             };
@@ -51658,6 +55092,247 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FormatLimits"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_giveaway_posts_api_v1_orgs__org_id__brands__brand_id__giveaway_posts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayPostOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_giveaways_api_v1_orgs__org_id__brands__brand_id__giveaways_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveawayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                giveaway_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                giveaway_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__giveaway_routes__CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draw_giveaway_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__draw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                giveaway_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_giveaway_pick_api_v1_orgs__org_id__brands__brand_id__giveaways__giveaway_id__picks__pick_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                giveaway_id: string;
+                pick_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PickDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiveawayOut"];
                 };
             };
             /** @description Validation Error */
@@ -52992,7 +56667,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CancelIn"];
+                "application/json": components["schemas"]["mos__api__booking_routes__CancelIn"];
             };
         };
         responses: {
@@ -53943,6 +57618,248 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoyaltySummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_checks_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_get: {
+        parameters: {
+            query?: {
+                realm?: ("live" | "demo") | null;
+                keyword?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridCheckOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapGridCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridCheckDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_check_api_v1_orgs__org_id__brands__brand_id__map_grid_checks__check_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                check_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridCheckDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    who_is_ahead_api_v1_orgs__org_id__brands__brand_id__map_grid_points__point_id__ahead_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                point_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridAheadListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_place_api_v1_orgs__org_id__brands__brand_id__map_grid_find_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapGridFindIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridFindOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridSetupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_setup_api_v1_orgs__org_id__brands__brand_id__map_grid_setup_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapGridSetupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapGridSetupOut"];
                 };
             };
             /** @description Validation Error */
@@ -59191,6 +63108,214 @@ export interface operations {
             };
         };
     };
+    list_quizzes_api_v1_orgs__org_id__brands__brand_id__quizzes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quiz_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_quiz_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quiz_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_quiz_responses_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__responses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quiz_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizResponseOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_quiz_status_api_v1_orgs__org_id__brands__brand_id__quizzes__quiz_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quiz_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_accounts_api_v1_orgs__org_id__brands__brand_id__radar_accounts_get: {
         parameters: {
             query?: never;
@@ -62280,6 +66405,246 @@ export interface operations {
             };
         };
     };
+    list_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "closed") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_share_packs_api_v1_orgs__org_id__brands__brand_id__share_packs_count_get: {
+        parameters: {
+            query?: {
+                status?: ("active" | "closed") | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackCountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_share_pack_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_my_share_link_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__my_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_share_tap_api_v1_orgs__org_id__brands__brand_id__share_packs__pack_id__taps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TapIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_sites_api_v1_orgs__org_id__brands__brand_id__sites_get: {
         parameters: {
             query?: never;
@@ -64259,6 +68624,108 @@ export interface operations {
             };
         };
     };
+    team_sharing_board_api_v1_orgs__org_id__brands__brand_id__team_sharing_board_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__team_sharing_routes__MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_my_team_sharing_api_v1_orgs__org_id__brands__brand_id__team_sharing_me_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["mos__api__team_sharing_routes__MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_tracked_links_api_v1_orgs__org_id__brands__brand_id__tracked_links_get: {
         parameters: {
             query?: {
@@ -65084,6 +69551,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                presenter_id?: string | null;
             };
             header?: never;
             path: {
@@ -65186,6 +69654,78 @@ export interface operations {
             };
         };
     };
+    plan_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoWeekIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoProjectSummaryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_make_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoWeekMakeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoWeekMadeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__get: {
         parameters: {
             query?: never;
@@ -65243,6 +69783,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VideoProjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_captions_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__cuts__format_id__captions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                format_id: "shorts" | "reel" | "tiktok" | "post" | "linkedin" | "square";
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoCaptionsOut"];
                 };
             };
             /** @description Validation Error */
@@ -68633,6 +73207,37 @@ export interface operations {
             };
         };
     };
+    read_draw_record_api_v1_pay_draw__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicDrawOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     follow_tracked_link_api_v1_pay_go__token__post: {
         parameters: {
             query?: {
@@ -68747,6 +73352,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicPraiseWallOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_public_quiz_api_v1_pay_quiz__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicQuizOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_public_quiz_api_v1_pay_quiz__token__answers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizAnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_public_result_api_v1_pay_quiz__token__answers__answer_token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+                answer_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicQuizResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_quiz_details_api_v1_pay_quiz__token__details_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizDetailsBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizDetailsOut"];
                 };
             };
             /** @description Validation Error */

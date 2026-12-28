@@ -17,6 +17,11 @@ on:
         default: plan
         type: choice
         options: [certificate, plan, apply, errors]
+      snapshot:
+        description: "apply only: take a manual database snapshot first (before a resize)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -41,6 +46,8 @@ jobs:
       TF_INPUT: "0"
       TF_VAR_region: ${{ vars.AWS_REGION || 'ap-south-1' }}
       TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
+      # Graviton (ARM64, the default) or X86_64: the deploy workflow builds images for the same.
+      TF_VAR_cpu_architecture: ${{ vars.CPU_ARCHITECTURE || 'ARM64' }}
       TF_VAR_certificate_arn: ${{ vars.CERTIFICATE_ARN }}
       TF_VAR_oidc_issuer: ${{ vars.OIDC_ISSUER }}
       TF_VAR_oidc_client_id: ${{ vars.OIDC_CLIENT_ID }}
@@ -71,6 +78,8 @@ jobs:
       TF_VAR_gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
       TF_VAR_perplexity_api_key: ${{ secrets.PERPLEXITY_API_KEY }}
       TF_VAR_deepseek_api_key: ${{ secrets.DEEPSEEK_API_KEY }}
+      # Optional, for Map Grid: a Google Maps Platform key with Places API (New) on.
+      TF_VAR_google_places_api_key: ${{ secrets.GOOGLE_PLACES_API_KEY }}
       # WorkOS API key (sk_...): the two-step sign-in card in Preferences and company sign-in
       # (SSO) in the sign-in pop-up. Unset: both are off.
       TF_VAR_workos_api_key: ${{ secrets.WORKOS_API_KEY }}
@@ -151,6 +160,14 @@ jobs:
       - name: Plan
         if: inputs.step == 'plan'
         run: terraform plan
+      - name: Snapshot the database
+        if: inputs.step == 'apply' && inputs.snapshot
+        working-directory: .
+        run: |
+          id="mos-staging-before-apply-${{ github.run_id }}"
+          aws rds create-db-snapshot --db-instance-identifier mos-staging --db-snapshot-identifier "$id" > /dev/null
+          aws rds wait db-snapshot-available --db-snapshot-identifier "$id"
+          echo "Database snapshot $id taken." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Apply
         if: inputs.step == 'apply'
         run: |

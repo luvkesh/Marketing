@@ -146,11 +146,15 @@ const SECTIONS = [
   ["frame", "Frame"],
   ["preview", "Page preview"],
   ["videos", "Videos"],
+  ["clips", "Clips"],
   ["course", "Course"],
   ["numbers", "Numbers"],
+  ["photo-wall", "Photo wall"],
   ["tables", "Tables"],
   ["drops", "Drops and fixes"],
+  ["map-grid", "Map Grid"],
   ["paper", "Newspaper"],
+  ["kit", "Feature kit"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
   ["praise", "Praise"],
@@ -1103,6 +1107,83 @@ export default function CssLibrary() {
         </Section>
 
         <Section
+          id="clips"
+          title="Clips"
+          intro="Clip Mine's parts: short clips as tall phone screens in a reel, the whole long video as one bar with a mark where each clip sits, the steps of a run, and the drop zone for a long file."
+        >
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-reel, mos-clip, mos-clip-screen, mos-clip-pin, mos-clip-wait</p>
+              <ul className="mos-reel">
+                <li className="mos-clip">
+                  <span className="mos-clip-screen">
+                    <span className="mos-clip-wait">
+                      Why do small hotels lose money in the monsoon?
+                      <small>Ready</small>
+                    </span>
+                    <span className="mos-clip-pin" data-side="start">
+                      #1
+                    </span>
+                    <span className="mos-clip-pin" data-side="end">
+                      86
+                    </span>
+                  </span>
+                  <span className="mos-clip-hook">Why do small hotels lose money in the monsoon?</span>
+                  <span className="mos-clip-meta">0:14–0:46 · 32 s</span>
+                </li>
+                <li className="mos-clip" data-state="dropped">
+                  <span className="mos-clip-screen">
+                    <span className="mos-clip-wait" data-busy="">
+                      Never post your prices first
+                      <small>Being cut</small>
+                    </span>
+                  </span>
+                  <span className="mos-clip-hook">Never post your prices first</span>
+                  <span className="mos-clip-meta">data-state=&quot;dropped&quot; fades the screen</span>
+                </li>
+              </ul>
+              <p className="text-[0.8125rem] text-fg-muted">A video or img goes straight inside mos-clip-screen. mos-clip-wait with data-busy shows a moving line.</p>
+            </Card>
+            <div className="flex flex-col gap-4">
+              <Card className="flex flex-col gap-3">
+                <p className="font-semibold">mos-moments, mos-moment, mos-moments-scale</p>
+                <div className="mos-moments" role="img" aria-label="Three clips in a 12 minute video">
+                  <span className="mos-moment" style={{ "--at": 0.05, "--w": 0.08 } as CSSProperties}>1</span>
+                  <span className="mos-moment" aria-current="true" style={{ "--at": 0.4, "--w": 0.06 } as CSSProperties}>2</span>
+                  <span className="mos-moment" style={{ "--at": 0.78, "--w": 0.1 } as CSSProperties}>3</span>
+                </div>
+                <div className="mos-moments-scale">
+                  <span>0:00</span>
+                  <span>6:00</span>
+                  <span>12:00</span>
+                </div>
+                <p className="text-[0.8125rem] text-fg-muted">Set --at (start) and --w (length) from 0 to 1 on each mark.</p>
+              </Card>
+              <Card className="flex flex-col gap-3">
+                <p className="font-semibold">mos-run, mos-run-step</p>
+                <ol className="mos-run">
+                  <li className="mos-run-step" data-state="done">Checking</li>
+                  <li className="mos-run-step" data-state="done">Hearing</li>
+                  <li className="mos-run-step" data-state="now">Finding</li>
+                  <li className="mos-run-step" data-state="todo">Cutting</li>
+                  <li className="mos-run-step" data-state="stopped">Stopped</li>
+                </ol>
+                <p className="text-[0.8125rem] text-fg-muted">data-state: done, now, todo or stopped.</p>
+              </Card>
+              <Card className="flex flex-col gap-3">
+                <p className="font-semibold">mos-video-drop</p>
+                <label className="mos-video-drop">
+                  <input type="file" accept="video/mp4" aria-label="Example drop zone" />
+                  <span className="font-semibold">Drop your long video here, or choose it</span>
+                  <span className="text-[0.8125rem] text-fg-muted">data-chosen once a file is picked; data-over while one is dragged over.</span>
+                </label>
+              </Card>
+            </div>
+          </div>
+          <Code>{`<ul className="mos-reel"><li className="mos-clip"><span className="mos-clip-screen"><video …/><span className="mos-clip-pin" data-side="start">#1</span></span>…</li></ul>\n<div className="mos-moments"><a className="mos-moment" style={{ "--at": 0.4, "--w": 0.06 }}>2</a></div>\n<ol className="mos-run"><li className="mos-run-step" data-state="now">Finding</li></ol>`}</Code>
+        </Section>
+
+        <Section
           id="course"
           title="Course"
           intro="A course you follow from start to end: its chapters as a path with what is done and what is next, a lesson as a row, the parts of a lesson's class, and what a video offers when it ends."
@@ -1291,6 +1372,26 @@ export default function CssLibrary() {
           </div>
         </Section>
         <Section
+          id="photo-wall"
+          title="Photo wall"
+          intro="Customers' own photos, each with its credit (Fan photos). mos-photo-wall is a grid of square mos-photo-wall-item tiles; mos-photo-wall-credit names who took it over the picture's foot. mos-photo-wall-empty stands in until the photo is in the library, and data-state=&quot;stopped&quot; greys one whose owner changed their mind."
+        >
+          <ul className="mos-photo-wall" data-testid="lib-photo-wall">
+            <li className="mos-photo-wall-item">
+              <span className="mos-photo-wall-empty">@goa_trips</span>
+              <span className="mos-photo-wall-credit">
+                @goa_trips<small>mos-photo-wall-empty</small>
+              </span>
+            </li>
+            <li className="mos-photo-wall-item" data-state="stopped">
+              <span className="mos-photo-wall-empty">@hill_days</span>
+              <span className="mos-photo-wall-credit">
+                @hill_days<small>data-state=&quot;stopped&quot;</small>
+              </span>
+            </li>
+          </ul>
+        </Section>
+        <Section
           id="tables"
           title="Tables"
           intro="Wide tables on phones. mos-table-scroll is a box the table scrolls sideways in; the edge with more to see fades out, so a cut-off column reads as more this way. mos-table-stack, on the table, turns each row into a short list in a main column under 40rem: the first cell is the title and every other cell names its column from data-label."
@@ -1414,6 +1515,41 @@ export default function CssLibrary() {
           </ul>
           <Code>{`<a className="mos-fix" data-first href="…">\n  <Art name="star" size={56} className="mos-fix-icon" />\n  <span><span className="mos-fix-title">…</span><span className="mos-fix-why">…</span><span className="mos-fix-go">Start here ›</span></span>\n</a>`}</Code>
         </Section>
+        <Section id="map-grid" title="Map Grid" intro="Where a business comes on Google at each point round its shop: plain squares, never a map underneath (Google's terms). Each square says its position in words; data-band repeats it in colour (top, mid, low, out, none). The shop's square has data-centre. Google's credit uses mos-mapgrid-credit, untranslated.">
+          <div className="flex flex-col gap-3">
+            <div className="mos-mapgrid" style={{ "--size": 3 } as CSSProperties} role="list" aria-label="Sample grid">
+              {(
+                [
+                  ["top", "2"],
+                  ["mid", "5"],
+                  ["low", "14"],
+                  ["top", "1"],
+                  ["top", "1"],
+                  ["mid", "7"],
+                  ["out", "60+"],
+                  ["none", "–"],
+                  ["low", "22"],
+                ] as const
+              ).map(([b, label], n) => (
+                <span key={n} role="listitem" className="mos-mapgrid-cell" data-band={b} data-centre={n === 4 ? "true" : undefined}>
+                  {label}
+                </span>
+              ))}
+            </div>
+            <div className="mos-mapgrid-legend">
+              <span>
+                <i className="mos-mapgrid-cell" data-band="top" /> Top 3
+              </span>
+              <span>
+                <i className="mos-mapgrid-cell" data-band="out" /> Not listed
+              </span>
+            </div>
+            <p className="text-[0.75rem]">
+              Results from <span className="mos-mapgrid-credit" translate="no">Google Maps</span>
+            </p>
+          </div>
+          <Code>{`<div className="mos-mapgrid" style={{ "--size": 7 }}>\n  <a className="mos-mapgrid-cell" data-band="top" data-centre="true">1</a>\n</div>\n<div className="mos-mapgrid-legend">…</div>\n<span className="mos-mapgrid-credit" translate="no">Google Maps</span>`}</Code>
+        </Section>
         <Section
           id="paper"
           title="Newspaper"
@@ -1455,6 +1591,397 @@ export default function CssLibrary() {
             </div>
           </div>
           <Code>{`<div className="mos-paper">\n  <header className="mos-masthead"><span className="mos-masthead-name">The Daily Grow</span><span className="mos-masthead-line"><span>…date…</span></span></header>\n  <div className="mos-paper-columns">\n    <article className="mos-story"><span className="mos-story-kicker">…</span><h2 className="mos-story-head">…</h2>…</article>\n  </div>\n</div>`}</Code>
+        </Section>
+        <Section
+          id="kit"
+          title="Feature kit"
+          intro="The parts the new feature pages share (Spark Radar, The Daily Grow and the ones after them): panels in a grid, video tiles, bars against the usual, a dark why panel, lines in a table, a week strip, bars across, rows with a small picture, a trend line and big numbers. Pictures and numbers first, one surface per panel. The examples here use made-up sample numbers."
+        >
+          <div className="flex flex-col gap-6">
+            <span className="mos-figure-label">mos-panels · mos-panel · mos-panel-head · mos-panel-title · mos-panel-count · mos-live</span>
+            <div className="mos-panels">
+              <section className="mos-panel">
+                <div className="mos-panel-head">
+                  <h3 className="mos-panel-title">Taking off</h3>
+                  <span className="mos-panel-count">
+                    <b>3</b>videos far above usual
+                  </span>
+                </div>
+                <span className="mos-live">Watching 3 accounts</span>
+                <span className="mos-live" data-tone="quiet">
+                  Not watching yet
+                </span>
+                <span className="mos-live" data-tone="warning">
+                  Sample numbers
+                </span>
+              </section>
+              <section className="mos-panel">
+                <span className="mos-figure-label">mos-quiet</span>
+                <p className="mos-quiet">Nothing was published yesterday.</p>
+                <span className="mos-figure-label">mos-quiet-rows · mos-quiet-row · mos-quiet-row-head · mos-quiet-row-body</span>
+                <div className="mos-quiet-rows">
+                  <div className="mos-quiet-row">
+                    <Art name="calendar" size={32} />
+                    <span>
+                      <span className="mos-quiet-row-head">Nothing planned</span>
+                      <span className="mos-quiet-row-body">A free day: Plan my month can fill it.</span>
+                    </span>
+                    <a className="text-sm font-medium text-accent" href="#kit">
+                      Calendar ›
+                    </a>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <span className="mos-figure-label">
+              mos-vtiles · mos-vtile (data-hue 0–5, data-chosen) · mos-vtile-face · mos-vtile-chips · mos-vchip (data-tone grow, demo) · mos-vtile-line · mos-vtile-cap
+            </span>
+            <ul className="mos-vtiles">
+              {["I stopped meal prepping on Sundays", "I tried the cheapest flight for a month", "Why does nobody talk about this?"].map((line, i) => (
+                <li key={line}>
+                  <span className="mos-vtile" data-hue={i * 2} data-chosen={i === 0 ? "" : undefined}>
+                    <span className="mos-vtile-face">
+                      <span className="mos-vtile-chips">
+                        <span className="mos-vchip" data-tone="grow">
+                          {["6.5×", "6.1×", "4.4×"][i]} usual
+                        </span>
+                        <span className="mos-vchip" data-tone="demo">
+                          Demo
+                        </span>
+                      </span>
+                      <span className="flex flex-col gap-1.5">
+                        <span className="mos-vtile-line">{line}</span>
+                        <span className="mos-vchip self-start">▶ {["64.7K", "60.1K", "27.9K"][i]}</span>
+                      </span>
+                    </span>
+                    <span className="mos-vtile-cap">
+                      <span>@sample_account</span>
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <span className="mos-figure-label">mos-spot · mos-spot-story · mos-why · mos-why-title · mos-why-meter (--at 0–1) · mos-why-chips · mos-why-list · mos-why-note</span>
+            <div className="mos-spot-story">
+              <div className="mos-why">
+                <p className="mos-why-title">✦ What was different</p>
+                <p className="text-[0.8125rem]">64,736 views, 6.54× its usual views of 9,895</p>
+                <div className="mos-why-meter" style={{ "--at": 0.65 } as CSSProperties} />
+                <p className="mos-why-chips">
+                  <span>29 s</span>
+                  <span>2,201 likes</span>
+                </p>
+                <ul className="mos-why-list">
+                  <li>It opens with a first-person story; 1 of its 17 other videos does.</li>
+                  <li>It runs 29 s, shorter than its usual 57 s.</li>
+                </ul>
+                <p className="mos-why-note">What stood out, not proof of why it worked.</p>
+              </div>
+              <figure className="flex flex-col gap-1.5">
+                <span className="mos-figure-label">mos-bars (--usual) · mos-col (--h, data-standout, data-chosen) · mos-bars-usual · mos-bars-axis</span>
+                <div className="mos-bars" style={{ "--usual": "15%" } as CSSProperties}>
+                  {[14, 18, 12, 20, 16, 100, 13, 19, 15, 17].map((h, i) => (
+                    <span
+                      key={i}
+                      className="mos-col"
+                      data-standout={h === 100 ? "" : undefined}
+                      data-chosen={h === 100 ? "" : undefined}
+                      style={{ "--h": `${h}%` } as CSSProperties}
+                    />
+                  ))}
+                  <span className="mos-bars-usual">
+                    <span>usual 9.9K</span>
+                  </span>
+                </div>
+                <span className="mos-bars-axis">
+                  <span>Older</span>
+                  <span>Newest</span>
+                </span>
+              </figure>
+            </div>
+
+            <span className="mos-figure-label">mos-front · mos-front-number</span>
+            <div className="mos-front">
+              <div className="mos-story mos-story-lead">
+                <span className="mos-story-kicker">Yesterday&apos;s big story</span>
+                <h3 className="mos-story-head">Times shown up 247.6% on the day before</h3>
+              </div>
+              <span className="mos-front-number">17,809</span>
+            </div>
+
+            <span className="mos-figure-label">mos-inline-form (an ActionForm with one field: field and button on one line)</span>
+            <form className="mos-inline-form" action="#kit">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[0.8125rem] font-medium" htmlFor="kit-handle">
+                  Handle
+                </label>
+                <Input id="kit-handle" />
+              </div>
+              <div>
+                <Button type="button">Watch</Button>
+              </div>
+            </form>
+
+            <span className="mos-figure-label">
+              mos-board · mos-board-col · mos-board-head (data-stage,
+              aria-current; mos-board-head-small) · mos-board-empty
+            </span>
+            <div className="mos-board">
+              {(
+                [
+                  ["watching", "Just watching", 1],
+                  ["ready", "Ready to buy", 1],
+                  ["booked", "Call booked", 0],
+                ] as const
+              ).map(([stage, label, n]) => (
+                <div key={stage} className="mos-board-col" data-stage={stage}>
+                  <a
+                    className="mos-board-head"
+                    href="#kit"
+                    aria-current={stage === "ready" ? "page" : undefined}
+                  >
+                    <span>{label}</span>
+                    <b>{n}</b>
+                  </a>
+                  {n ? (
+                    <ul className="flex flex-col gap-2">
+                      <li
+                        className="mos-lead"
+                        data-stage={stage}
+                        data-chosen={stage === "ready" ? "" : undefined}
+                      >
+                        <span
+                          className="mos-avatar"
+                          data-hue={stage === "ready" ? 2 : 1}
+                          aria-hidden="true"
+                        >
+                          {stage === "ready" ? "P" : "R"}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="mos-lead-name">
+                            {stage === "ready" ? "Priya N." : "Rahul S."}
+                          </span>
+                          <span className="mos-lead-meta">
+                            Instagram · 2 signs, last 27 Dec
+                          </span>
+                        </span>
+                        <q className="mos-lead-quote">
+                          How much for two nights in Goa?
+                        </q>
+                        <p className="mos-lead-why text-fg-muted">
+                          Asked the price.
+                        </p>
+                        <div className="mos-lead-foot">
+                          <span className="mos-tag">{label}</span>
+                          <span className="mos-tag" data-tone="demo">
+                            Sample
+                          </span>
+                        </div>
+                      </li>
+                    </ul>
+                  ) : (
+                    <p className="mos-board-empty">Booked calls show here.</p>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <a
+                className="mos-board-head mos-board-head-small"
+                data-stage="won"
+                href="#kit"
+              >
+                <span>Won</span>
+                <b>4</b>
+              </a>
+              <a
+                className="mos-board-head mos-board-head-small"
+                data-stage="lost"
+                href="#kit"
+              >
+                <span>Lost</span>
+                <b>1</b>
+              </a>
+            </div>
+            <span className="mos-figure-label">
+              mos-lead (data-chosen) · mos-avatar (data-hue 0–5, mos-avatar-badge for the channel) · mos-lead-name
+              · mos-lead-meta · mos-lead-quote · mos-lead-why · mos-lead-foot ·
+              mos-tag (data-tone good, warning, demo)
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {[0, 1, 2, 3, 4, 5].map((h) => (
+                <span key={h} className="mos-avatar" data-hue={h}>
+                  {"ABCDEF"[h]}
+                </span>
+              ))}
+              <span className="mos-avatar" data-hue={2}>
+                K
+                <ChannelLogo channel="instagram" tile size={18} className="mos-avatar-badge" />
+              </span>
+              <span className="mos-tag" data-tone="good">
+                Call Tue, 10:30 am
+              </span>
+              <span className="mos-tag" data-tone="warning">
+                Follow up today
+              </span>
+            </div>
+            <span className="mos-figure-label">
+              mos-week with mos-week-calls · mos-call (booked calls by day)
+            </span>
+            <ol className="mos-week">
+              <li className="mos-week-day">
+                <span className="mos-week-name">Mon 29</span>
+                <ul className="mos-week-calls">
+                  <li className="mos-call">
+                    <b>10:30 am</b>
+                    <span>Priya N.</span>
+                  </li>
+                  <li className="mos-call">
+                    <b>4:00 pm</b>
+                    <span>Anil K.</span>
+                  </li>
+                </ul>
+              </li>
+              <li className="mos-week-day" data-empty="">
+                <span className="mos-week-name">Tue 30</span>
+                <span className="mos-week-slot">No calls</span>
+              </li>
+            </ol>
+
+            <span className="mos-figure-label">mos-figure-icon (a small picture before a big number&apos;s label)</span>
+            <div className="mos-figure">
+              <span className="mos-figure-label">
+                <Check className="mos-figure-icon" aria-hidden="true" />
+                Replied on its own
+              </span>
+              <span className="mos-figure-value">12</span>
+            </div>
+            <span className="mos-figure-label">mos-quiz-preview · mos-quiz-phone · mos-quiz-step · mos-quiz-answers · mos-quiz-answer (data-chosen)</span>
+            <div className="mos-quiz-preview">
+              <div className="mos-quiz-phone">
+                <span className="mos-quiz-step">Question 1 of 3</span>
+                <p className="font-semibold">Which trip suits you?</p>
+                <ul className="mos-quiz-answers">
+                  {["Beaches", "Hills", "Old towns"].map((a, i) => (
+                    <li key={a} className="mos-quiz-answer" data-chosen={i === 0 ? "" : undefined}>
+                      {a}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <span className="mos-figure-label">mos-script (words to read out loud)</span>
+            <blockquote className="mos-script">“I am the person in these photos and this recording.”</blockquote>
+            <span className="mos-figure-label">mos-photo-picks · mos-photo-pick · mos-photo-pick-face (lights up when ticked)</span>
+            <ul className="mos-photo-picks">
+              {["At the shop", "On the beach", "With a guest"].map((t, i) => (
+                <li key={t}>
+                  <label className="mos-photo-pick">
+                    <input type="checkbox" defaultChecked={i === 0} />
+                    <span className="mos-photo-pick-face mos-vtile" data-hue={i}>
+                      <span className="mos-vtile-face h-full" />
+                    </span>
+                    <span>{t}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <span className="mos-figure-label">mos-portrait · mos-portrait-face · mos-portrait-name</span>
+            <div className="mos-portrait">
+              <span className="mos-portrait-face mos-vtile" data-hue={2}>
+                <span className="mos-vtile-face h-full" />
+              </span>
+              <span className="flex flex-col gap-2">
+                <span className="mos-portrait-name">Asha</span>
+                <span className="mos-live">Your own voice</span>
+              </span>
+            </div>
+
+            <span className="mos-figure-label">mos-lines · mos-lines-row (data-chosen) · mos-lines-text · mos-lines-meta · mos-lines-num</span>
+            <ul className="mos-lines">
+              <li className="mos-lines-row" data-chosen="">
+                <input type="checkbox" defaultChecked aria-label="Use this line" />
+                <span>
+                  <span className="mos-lines-text">“I stopped booking hotels on Sundays”</span>
+                  <span className="mos-lines-meta">@sample_account on Instagram</span>
+                </span>
+                <span className="mos-lines-num">410K</span>
+              </li>
+              <li className="mos-lines-row">
+                <input type="checkbox" aria-label="Use this line" />
+                <span>
+                  <span className="mos-lines-text">“3 beaches, 1 bus pass, 20 minutes”</span>
+                  <span className="mos-lines-meta">Written by you</span>
+                </span>
+                <span className="mos-lines-num">260K</span>
+              </li>
+            </ul>
+
+            <span className="mos-figure-label">mos-week · mos-week-day (data-empty) · mos-week-name · mos-week-slot</span>
+            <ol className="mos-week">
+              {["Day 1", "Day 2", "Day 3", "Day 4"].map((d, i) => (
+                <li key={d} className="mos-week-day" data-empty={i > 1 ? "" : undefined}>
+                  <span className="mos-week-name">{d}</span>
+                  <span className="mos-week-slot">{i > 1 ? "Tick a line" : "“I stopped booking hotels on Sundays”"}</span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mos-panels">
+              <section className="mos-panel">
+                <span className="mos-figure-label">mos-hbars · mos-hbar (--share, data-tone quiet) · mos-hbar-name · mos-hbar-num</span>
+                <div className="mos-hbars">
+                  <div className="mos-hbar" style={{ "--share": "100%" } as CSSProperties}>
+                    <span className="mos-hbar-name">Google Ads · 2 orders</span>
+                    <span className="mos-hbar-num">₹12,961</span>
+                  </div>
+                  <div className="mos-hbar" data-tone="quiet" style={{ "--share": "68%" } as CSSProperties}>
+                    <span className="mos-hbar-name">No visit we can trace · 2 orders</span>
+                    <span className="mos-hbar-num">₹8,804</span>
+                  </div>
+                </div>
+              </section>
+              <section className="mos-panel">
+                <span className="mos-figure-label">mos-thumb-row · mos-thumb (data-channel) · mos-thumb-title · mos-thumb-meta</span>
+                <div className="mos-thumb-row">
+                  <span className="mos-thumb" data-channel="instagram">
+                    <Inbox aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="mos-thumb-title">Sunday prep is a trap</span>
+                    <span className="mos-thumb-meta">Instagram · 2 hours left</span>
+                  </span>
+                  <span className="mos-lines-num">12.4K</span>
+                </div>
+              </section>
+              <section className="mos-panel">
+                <span className="mos-figure-label">mos-spark-box · mos-spark · mos-spark-fill · mos-spark-line · mos-spark-pin (--x, --y)</span>
+                <div className="mos-spark-box">
+                  <svg className="mos-spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                    <path className="mos-spark-fill" d="M0 30 L20 26 L40 28 L60 18 L80 20 L100 6 L100 40 L0 40 Z" />
+                    <path className="mos-spark-line" d="M0 30 L20 26 L40 28 L60 18 L80 20 L100 6" />
+                  </svg>
+                  <span className="mos-spark-pin" style={{ "--x": "100%", "--y": "15%" } as CSSProperties} />
+                </div>
+              </section>
+              <section className="mos-panel">
+                <span className="mos-figure-label">mos-figures (each a mos-figure)</span>
+                <div className="mos-figures">
+                  <div className="mos-figure">
+                    <span className="mos-figure-label">Times shown</span>
+                    <span className="mos-figure-value">48,200</span>
+                  </div>
+                  <div className="mos-figure">
+                    <span className="mos-figure-label">Booked calls</span>
+                    <span className="mos-figure-value">6</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
         </Section>
         <Section
           id="flow"

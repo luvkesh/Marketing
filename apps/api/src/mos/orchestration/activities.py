@@ -25,6 +25,7 @@ from mos.ads import pausing as ad_pausing
 from mos.audit import service as audit
 from mos.commerce import api as commerce
 from mos.commerce.models import CustomerOrder
+from mos.community import first_hello as community_first_hello
 from mos.community import replies
 from mos.community import sales_assistant as whatsapp_inbox
 from mos.community import service as community
@@ -35,6 +36,7 @@ from mos.connectors.sdk import SyncWindow
 from mos.connectors.search_console import PAGES as SEARCH_PAGES
 from mos.connectors.search_console import QUERIES as SEARCH_QUERIES
 from mos.connectors.search_console import QUERY_PAGES as SEARCH_QUERY_PAGES
+from mos.core.config import get_settings
 from mos.core.db import OrgContext, stepped_session, tenant_session
 from mos.core.errors import ProblemError, not_found
 from mos.core.malware import Scanner
@@ -1262,6 +1264,11 @@ class AccountSyncActivities:
                 )
             except ProblemError as problem:
                 raise as_application_error(problem) from None
+            # Comments are read every couple of minutes only while the brand has First Hello
+            # on: an instant reply needs the comment first.
+            fast = bool(next_sync.fast_resources) and await community_first_hello.is_on(
+                session, request.brand_id
+            )
         window = next_sync.window
         return SyncPlan(
             status=next_sync.status,
@@ -1272,6 +1279,9 @@ class AccountSyncActivities:
             window_end=window.end if window else None,
             interval_seconds=request.interval_seconds or next_sync.interval_hours * 3600,
             data_source_id=next_sync.data_source_id,
+            fast_resources=list(next_sync.fast_resources) if fast else [],
+            fast_interval_seconds=request.fast_interval_seconds
+            or get_settings().first_hello_read_seconds,
         )
 
     @activity.defn(name="source_freshness_review")

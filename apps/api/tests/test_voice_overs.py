@@ -190,12 +190,71 @@ def test_the_music_eases_down_while_a_voice_speaks() -> None:
         path = Path(folder) / "v.wav"
         path.write_bytes(_tone(1.0, 300, 0.3))
         job = {"shots": [{"seconds": 2, "voice": None}, {"seconds": 3, "voice": str(path)}]}
-        track, speaking = video_cut._voices(job, 5.0)
+        track, speaking, spans = video_cut._voices(job, 5.0)
     rate = 48_000
     assert track.shape == (2, 5 * rate)
     assert speaking[int(1.0 * rate)] == 0.0
     assert speaking[int(2.7 * rate)] == pytest.approx(1.0)
     assert speaking[int(4.5 * rate)] == 0.0
+    assert spans == []  # a line nobody asked to caption
     # Not a jump: halfway up at the voice's first sample.
     assert 0.3 < speaking[int(2.2 * rate)] < 0.7
     assert float(np.abs(track[:, : int(2.1 * rate)]).max()) == 0.0
+
+
+def test_a_spoken_line_is_captioned_in_short_phrases_timed_to_its_voice() -> None:
+    assert video_cut.caption_phrases(
+        "Every jar is made by hand. In small batches, every week."
+    ) == [
+        "Every jar is made by hand.",
+        "In small batches,",
+        "every week.",
+    ]
+    assert video_cut.caption_phrases("हर जार हाथ से बनता है। छोटे बैच में।") == [
+        "हर जार हाथ से बनता है।",
+        "छोटे बैच में।",
+    ]
+    cues = video_cut.caption_cues([(1, 2.2, 3.0, "Made by hand. Every week.")])
+    assert [c["text"] for c in cues] == ["Made by hand.", "Every week."]
+    # Each phrase lasts its share of the letters, end to end over the voice.
+    assert cues[0]["start"] == 2.2
+    assert cues[-1]["end"] == pytest.approx(5.2)
+    assert cues[0]["end"] == cues[1]["start"]
+    assert video_cut.captions_file(cues, "srt").startswith(
+        "1\n00:00:02,200 --> 00:00:03,825\nMade by hand.\n\n2\n00:00:03,825 --> 00:00:05,200"
+    )
+    assert video_cut.captions_file(cues, "vtt").startswith(
+        "WEBVTT\n\n00:00:02.200 --> 00:00:03.825\nMade by hand."
+    )
+
+
+async def test_the_cut_burns_in_captions_and_keeps_a_cover_of_its_size() -> None:
+    from PIL import Image
+
+    scene = {**SHORT["scenes"][0], "voice": "Made by hand, every week."}
+    board = Storyboard.model_validate({**SHORT, "scenes": [scene]})
+    clips = {"hook": real_mp4(5, 30), "scene:1": real_mp4(5, 160)}
+    line = "Made by hand, every week."
+    voice = fake_media.speech_wav(SpeechRequest((line,), "Kajal", "en-IN"))
+    said = await video_cut.cut(board, "linkedin", clips, voices={"scene:1": voice})
+    assert (said.width, said.height) == (1080, 1350)
+    assert [c["text"] for c in said.captions] == video_cut.caption_phrases(line)
+    assert said.captions[0]["start"] == pytest.approx(2.2, abs=0.05)
+    assert said.cover is not None
+    with Image.open(io.BytesIO(said.cover)) as cover:
+        assert (cover.format, cover.size) == ("JPEG", (1080, 1350))
+    quiet = board.model_copy(update={"cues": board.cues.model_copy(update={"captions": False})})
+    plain = await video_cut.cut(quiet, "linkedin", clips, voices={"scene:1": voice})
+    assert plain.captions == []
+    # The caption is in the picture while the voice speaks, not before.
+    assert _frame_at(said.content, 2.6) != _frame_at(plain.content, 2.6)
+    assert _frame_at(said.content, 1.0) == _frame_at(plain.content, 1.0)
+
+
+def _frame_at(content: bytes, seconds: float) -> bytes:
+    with av.open(io.BytesIO(content), mode="r") as container:
+        stream = container.streams.video[0]
+        for frame in container.decode(stream):
+            if frame.time is not None and frame.time >= seconds:
+                return bytes(frame.to_ndarray(format="rgb24").tobytes())
+    raise AssertionError("no frame there")

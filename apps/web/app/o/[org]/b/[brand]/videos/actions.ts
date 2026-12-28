@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api";
 import { type FormState, problemState, text } from "@/lib/form";
-import { formatsFrom, platformSoundFrom, storyboardFrom } from "@/lib/video-maker";
+import { formatsFrom, heldReason, platformSoundFrom, storyboardFrom } from "@/lib/video-maker";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/videos`;
 
@@ -242,4 +242,49 @@ export async function erasePerson(
   revalidatePath(`${base(org, brand)}/people`);
   revalidatePath(`${base(org, brand)}/starring-you`);
   return { ok: "Deleted: the photos, the recording and the copy of the voice are gone." };
+}
+
+/** A talking video a day from each script, starring the chosen person, as drafts (ADR-045). */
+export async function planWeek(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const scripts = form
+    .getAll("script")
+    .map(String)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (scripts.length === 0) return { error: "Write at least one script." };
+  const presenter = String(form.get("presenter_id") ?? "");
+  if (!presenter) return { error: "Choose who is in the videos." };
+  const formats = formatsFrom(form);
+  if (formats.length === 0) return { error: "Choose at least one size." };
+  const startOn = String(form.get("start_on") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startOn)) return { error: "Choose the first day." };
+  const client = await api(`${base(org, brand)}/week`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { scripts, presenter_id: presenter, formats, start_on: startOn, language: String(form.get("language") ?? "en-IN") },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/week`);
+  revalidatePath(base(org, brand));
+  const n = result.data.length;
+  return { ok: `${n} ${n === 1 ? "video is" : "videos are"} planned. Check them below, then make them.` };
+}
+
+/** Makes every planned video that no check stops; says which were held and why. */
+export async function makeWeek(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const ids = form.getAll("project_id").map(String).filter(Boolean);
+  if (ids.length === 0) return { error: "There is nothing planned to make." };
+  const client = await api(`${base(org, brand)}/week`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week/make", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { project_ids: ids },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/week`);
+  revalidatePath(base(org, brand));
+  const { started, held } = result.data;
+  if (held.length === 0) return { ok: `Making ${started.length} ${started.length === 1 ? "video" : "videos"} now.` };
+  return {
+    error: `${started.length} started. ${held.length} could not start: ${held.map((h) => heldReason(h.code)).join("; ")}. Open ${held.length === 1 ? "it" : "them"} below to see why.`,
+  };
 }

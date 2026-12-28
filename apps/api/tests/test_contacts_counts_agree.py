@@ -103,8 +103,10 @@ async def seed(t: Team, other: Team, test_db: DbHandles) -> None:
     # Two events at the same moment, recorded together: the later id wins (an opt-in here).
     tie = await add(t, email="tie@example.com")
     when = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
+    # Ids made within one millisecond come in no order, so the later one is chosen here.
+    first, later_id = sorted((uuid7(), uuid7()))
     async with test_db.owner_engine.begin() as conn:
-        for status in ("opted_out", "opted_in"):
+        for event_id, status in ((first, "opted_out"), (later_id, "opted_in")):
             await conn.execute(
                 text(
                     "INSERT INTO consent_event (id, organization_id, brand_id, contact_id,"
@@ -114,7 +116,7 @@ async def seed(t: Team, other: Team, test_db: DbHandles) -> None:
                     " 'Sign-up box')"
                 ),
                 {
-                    "id": uuid7(),
+                    "id": event_id,
                     "org": UUID(t.org),
                     "brand": UUID(t.brand),
                     "contact": UUID(tie),

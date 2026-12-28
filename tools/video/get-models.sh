@@ -19,12 +19,17 @@ if [ ! -s "$asr/base.en-encoder.int8.onnx" ]; then
   rm -rf "$tmp"
 fi
 # Whisper large-v3 turbo (MIT) for listening to Hindi takes, only where it is asked for: 1 GB.
-if [ "${1:-}" = hindi ] && [ ! -s "$dir/whisper-turbo/turbo-encoder.int8.onnx" ]; then
+# Its weights are stored unsigned: on part of GitHub's machines it mishears otherwise (unsigned.py).
+if [ "${1:-}" = hindi ] && [ ! -s "$dir/whisper-turbo/turbo-tokens.txt" ]; then
   tmp="$(mktemp -d)"
   curl -fsSL -o "$tmp/w.tar.bz2" https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-turbo.tar.bz2
   tar xjf "$tmp/w.tar.bz2" -C "$tmp"
   mkdir -p "$dir/whisper-turbo"
-  mv "$tmp"/sherpa-onnx-whisper-turbo/turbo-{encoder.int8.onnx,decoder.int8.onnx,tokens.txt} "$dir/whisper-turbo/"
+  for part in encoder decoder; do
+    uv run --no-project --with onnx==1.24.0 python "$(dirname "$0")/unsigned.py" \
+      "$tmp/sherpa-onnx-whisper-turbo/turbo-$part.int8.onnx" "$dir/whisper-turbo/turbo-$part.uint8.onnx"
+  done
+  mv "$tmp/sherpa-onnx-whisper-turbo/turbo-tokens.txt" "$dir/whisper-turbo/"  # last: all is there
   rm -rf "$tmp"
 fi
 echo "models in $dir"

@@ -16,6 +16,7 @@
 """
 
 from datetime import date, datetime
+from typing import Final
 from uuid import UUID
 
 from sqlalchemy import (
@@ -49,6 +50,11 @@ EVENT_OUTCOMES = ("counted", "already_counted", "unmatched", "ignored", "refused
 PAYMENT_STATUSES = ("counted", "undone")
 MAX_REFERENCE = 40
 PLACEMENTS = ("whatsapp", "instagram", "facebook", "email", "website", "poster", "other")
+# A tracked link may also be one person's own link for a post the team shares (Team
+# Megaphone, ``mos.advocacy``): placement ``staff``, made by that module only, and kept off
+# the brand's list of links.
+STAFF: Final = "staff"
+LINK_PLACEMENTS = (*PLACEMENTS, STAFF)
 STATUSES = ("active", "archived")
 CODE_LENGTH = 8
 MAX_NAME = 120
@@ -247,11 +253,27 @@ class TrackedLink(IdMixin, TimestampMixin, Base):
             ["organization_id", "brand_id", "campaign_id"],
             ["campaign.organization_id", "campaign.brand_id", "campaign.id"],
         ),
+        # The planned post the link was made for (migration 0435).
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "calendar_entry_id"],
+            [
+                "calendar_entry.organization_id",
+                "calendar_entry.brand_id",
+                "calendar_entry.id",
+            ],
+            name="fk_tracked_link_calendar_entry",
+        ),
         UniqueConstraint("organization_id", "id"),
         UniqueConstraint("organization_id", "brand_id", "id"),
         UniqueConstraint("organization_id", "code"),
         Index("ix_tracked_link_brand", "brand_id", "status", "created_at"),
-        CheckConstraint(_in("placement", PLACEMENTS), name="placement_valid"),
+        Index(
+            "ix_tracked_link_calendar_entry",
+            "organization_id",
+            "calendar_entry_id",
+            postgresql_where=text("calendar_entry_id IS NOT NULL"),
+        ),
+        CheckConstraint(_in("placement", LINK_PLACEMENTS), name="placement_valid"),
         CheckConstraint(_in("status", STATUSES), name="status_valid"),
         CheckConstraint("code ~ '^[A-Z2-9]+$'", name="code_format"),
         CheckConstraint("url LIKE 'https://%'", name="url_https"),
@@ -267,6 +289,8 @@ class TrackedLink(IdMixin, TimestampMixin, Base):
     placement: Mapped[str] = mapped_column(String(12))
     url: Mapped[str] = mapped_column(String(MAX_URL))
     campaign_id: Mapped[UUID | None]
+    # The planned post it was made for: orders that came through it are that post's.
+    calendar_entry_id: Mapped[UUID | None]
     # Shown on the brand's link page (for an Instagram bio), in this order.
     on_bio: Mapped[bool] = mapped_column(Boolean, default=False)
     status: Mapped[str] = mapped_column(String(10), default="active")

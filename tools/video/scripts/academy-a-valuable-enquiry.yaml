@@ -5,8 +5,8 @@ title:
   en: "Forty enquiries, two hours: tell AI who gets the first call"
   hi: "चालीस पूछताछ, दो घंटे: AI को बताइए पहला कॉल किसे जाए"
 summary:
-  en: "Not every enquiry deserves the first call. Define a valuable enquiry in four parts, see what the Leads score counts and what it cannot know, and put your definition where your AI team works from it."
-  hi: "हर पूछताछ पहले कॉल की हक़दार नहीं होती। काम की पूछताछ को चार बातों में तय कीजिए, देखिए कि Leads का स्कोर क्या गिनता है और क्या नहीं जान सकता, और अपनी परिभाषा वहाँ रखिए जहाँ से आपकी AI टीम काम करती है।"
+  en: "Not every enquiry deserves the first call. Define a valuable enquiry in four parts, see what the score in Lead Hunter counts and what it cannot know, and put your definition where your AI team works from it."
+  hi: "हर पूछताछ पहले कॉल की हक़दार नहीं होती। काम की पूछताछ को चार बातों में तय कीजिए, देखिए कि Lead Hunter का स्कोर क्या गिनता है और क्या नहीं जान सकता, और अपनी परिभाषा वहाँ रखिए जहाँ से आपकी AI टीम काम करती है।"
 languages: [en, hi]
 formats: [uhd, vertical, square]
 fixture: academy-enquiries
@@ -196,12 +196,12 @@ chapters:
       - id: score-page
         type: app
         route: /leads
-        caption: { en: "Leads: ranked by what people did lately", hi: "Leads: हाल में किसने क्या किया, उसी क्रम में" }
+        caption: { en: "Lead Hunter: ranked by what people did lately", hi: "Lead Hunter: हाल में किसने क्या किया, उसी क्रम में" }
         say:
-          - en: AutoGrow X already ranks people for you. The Leads page puts them in order of what they did lately.
-            say_as: { leads: to-lead }
-            speak: { hi: "ऑटोग्रो एक्स लोगों को पहले से क्रम में लगा देता है। लीड्स पेज पर सबसे ऊपर वे हैं जिन्होंने हाल में कुछ किया।" }
-            hi: AutoGrow X लोगों को पहले से क्रम में लगा देता है। Leads पेज पर सबसे ऊपर वे हैं जिन्होंने हाल में कुछ किया।
+          - en: AutoGrow X already ranks people for you. The scores in Lead Hunter put them in order of what they did lately.
+            say_as: { lead: to-lead }
+            speak: { hi: "ऑटोग्रो एक्स लोगों को पहले से क्रम में लगा देता है। लीड हंटर के स्कोर में सबसे ऊपर वे हैं जिन्होंने हाल में कुछ किया।" }
+            hi: AutoGrow X लोगों को पहले से क्रम में लगा देता है। Lead Hunter के स्कोर में सबसे ऊपर वे हैं जिन्होंने हाल में कुछ किया।
           - en: Open How the score works. A sign-up is worth twenty points, a WhatsApp message fifteen. A fixed rule does the sum, not the AI.
             speak: { hi: "हाउ द स्कोर वर्क्स खोलिए। साइन-अप के बीस पॉइंट, व्हाट्सऐप मैसेज के पंद्रह। यह हिसाब एक तय नियम करता है, ए आई नहीं।" }
             hi: How the score works खोलिए। साइन-अप के बीस पॉइंट, WhatsApp मैसेज के पंद्रह। यह हिसाब एक तय नियम करता है, AI नहीं।
@@ -209,8 +209,8 @@ chapters:
             speak: { en: "Among these sample contacts, [Asha](/ˈɑʃə/) is on top, marked Hot. Open Why this score, and every point shows its reason.", hi: "इन सैंपल कॉन्टैक्ट्स में सबसे ऊपर आशा हैं, हॉट के निशान के साथ। वाय दिस स्कोर खोलिए, हर पॉइंट की वजह सामने है।" }
             hi: इन सैंपल कॉन्टैक्ट्स में सबसे ऊपर आशा हैं, Hot के निशान के साथ। Why this score खोलिए, हर पॉइंट की वजह सामने है।
         steps:
-          - { do: zoom, target: { text: "The people most likely to buy" }, scale: 1.5, line: 0 }
-          - { do: ring, target: { text: "The people most likely to buy" }, line: 0 }
+          - { do: zoom, target: { text: "Your contacts ranked by what they did lately" }, scale: 1.5, line: 0 }
+          - { do: ring, target: { text: "Your contacts ranked by what they did lately" }, line: 0 }
           - { do: click, target: { text: How the score works, exact: true }, line: 1 }
           - { do: zoom, target: { text: "A sign-up through a form is worth 20 points" }, scale: 1.5, line: 1 }
           - { do: ring, target: { text: "A sign-up through a form is worth 20 points" }, line: 1 }
@@ -461,9 +461,9 @@ chapters:
               - { art: minibus, x: 6, y: 94, h: 22, enter: left, acts: [{ do: move, line: 0, word: { en: Confirm the fact once, hi: एक बार पक्का }, x: 18, dur: 1.0 }, { do: move, line: 1, after: 0.1, x: 50, dur: 1.4 }, { do: move, line: 2, after: 0.1, x: 84, dur: 1.6 }],
                   tall: { y: 94, h: 12 }, square: { y: 95, h: 16 } }
             words:
-              - { kind: line, line: 0, word: { en: Confirm the fact once, hi: एक बार पक्का }, text: { en: "1 · Confirm the fact once", hi: "1 · तथ्य एक बार पक्का" }, x: 40, y: 40, w: 90, size: 7, until: { line: 0, word: { en: open Leads, hi: Leads खोलिए }, after: -0.1 },
+              - { kind: line, line: 0, word: { en: Confirm the fact once, hi: एक बार पक्का }, text: { en: "1 · Confirm the fact once", hi: "1 · तथ्य एक बार पक्का" }, x: 40, y: 40, w: 90, size: 7, until: { line: 0, word: { en: open Lead Hunter, hi: Lead Hunter खोलिए }, after: -0.1 },
                   tall: { x: 50, y: 24, size: 6.4, w: 86 }, square: { x: 50, y: 18, size: 5.6, w: 62 } }
-              - { kind: line, line: 0, word: { en: open Leads, hi: Leads खोलिए }, text: { en: "2 · Open Leads: who acted lately", hi: "2 · Leads: हाल में किसने क्या किया" }, x: 50, y: 40, w: 90, size: 7, until: { line: 1, word: { en: your definition, hi: परिभाषा }, after: -0.1 },
+              - { kind: line, line: 0, word: { en: open Lead Hunter, hi: Lead Hunter खोलिए }, text: { en: "2 · Lead Hunter: who acted lately", hi: "2 · Lead Hunter: हाल में किसने क्या किया" }, x: 50, y: 40, w: 90, size: 7, until: { line: 1, word: { en: your definition, hi: परिभाषा }, after: -0.1 },
                   tall: { x: 50, y: 36, size: 6.4, w: 86 }, square: { x: 50, y: 32, size: 5.6, w: 62 } }
               - { kind: line, line: 1, word: { en: your definition, hi: परिभाषा }, text: { en: "3 · Call by your definition", hi: "3 · परिभाषा के क्रम में कॉल" }, x: 62, y: 40, w: 90, size: 7,
                   tall: { x: 50, y: 48, size: 6.4, w: 86 }, square: { x: 50, y: 46, size: 5.6, w: 62 } }
@@ -475,10 +475,10 @@ chapters:
             shade:
               - { side: top, amt: 0.4, reach: 50 }
         say:
-          - en: Here is your routine. Confirm the fact once. Then, each time you sit down, open Leads to see who acted lately.
-            say_as: { leads: to-lead }
-            speak: { hi: "तो आपका रूटीन यह रहा। तथ्य एक बार पक्का कीजिए। फिर जब भी बैठें, लीड्स खोलिए और देखिए कि हाल में किसने कुछ किया।" }
-            hi: तो आपका रूटीन यह रहा। तथ्य एक बार पक्का कीजिए। फिर जब भी बैठें, Leads खोलिए और देखिए कि हाल में किसने कुछ किया।
+          - en: Here is your routine. Confirm the fact once. Then, each time you sit down, open Lead Hunter to see who acted lately.
+            say_as: { lead: to-lead }
+            speak: { hi: "तो आपका रूटीन यह रहा। तथ्य एक बार पक्का कीजिए। फिर जब भी बैठें, लीड हंटर खोलिए और देखिए कि हाल में किसने कुछ किया।" }
+            hi: तो आपका रूटीन यह रहा। तथ्य एक बार पक्का कीजिए। फिर जब भी बैठें, Lead Hunter खोलिए और देखिए कि हाल में किसने कुछ किया।
           - en: Call in the order your definition gives, not the score alone.
             hi: कॉल उस क्रम में कीजिए जो आपकी परिभाषा बताए, सिर्फ़ स्कोर के भरोसे नहीं।
           - en: To see it working, watch Good leads in Results. That is the count of enquiries your team judged worth following up.

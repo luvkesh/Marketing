@@ -62,6 +62,7 @@ from tests.test_brand_safety import by as lookalike_thread
 from tests.test_calendar import team
 from tests.test_channel_adaptations import adapt, approved_master, stored_image
 from tests.test_commerce_ingest import Shop
+from tests.test_community import published as giveaway_post
 from tests.test_community_external import approve as approve_reply
 from tests.test_community_external import connect as connect_community
 from tests.test_community_external import drafted as community_draft
@@ -72,11 +73,14 @@ from tests.test_creative_fatigue import send as send_snapshots
 from tests.test_email_campaigns import campaign as email_campaign
 from tests.test_email_campaigns import email_adaptation
 from tests.test_experiments import body as experiment_body
+from tests.test_giveaways import body as giveaway_body
+from tests.test_giveaways import comment as giveaway_comments
 from tests.test_metric_anomalies import SPIKE as ANOMALY_DAY
 from tests.test_metric_anomalies import history as anomaly_history
 from tests.test_page_refreshes import page_rows
 from tests.test_publications import approved_adaptation, connect, schedule
 from tests.test_query_pages import query_page_rows
+from tests.test_quizzes import quiz as quiz_body
 from tests.test_scheduled_tasks import WEEKLY_REPORT
 from tests.test_search_query_reports import synced as search_rows
 from tests.test_site_changes import page_at
@@ -108,6 +112,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "video-jobs/": "video_job",
     "video-projects/": "video_project",
     "presenters/": "presenter",
+    "clip-sources/": "clip_source",
+    "clips/": "mined_clip",
     "photo-posts/": "photo_post",
     "prompt-refinements/": "prompt_refinement",
     "auto-posts/": "auto_post",
@@ -128,6 +134,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "campaigns/": "campaign",
     "claims/": "approved_claim",
     "brand-mentions/": "brand_mention",
+    "fan-photos/": "fan_photo",
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
@@ -138,6 +145,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "competitor-watches/": "competitor_watch",
     "ai-search-questions/": "ai_search_question",
     "ai-search-checks/": "ai_search_check",
+    "map-grid-checks/": "map_grid_check",
+    "map-grid-points/": "map_grid_point",
     "voc-themes/": "voc_theme",
     "competitor-changes/": "competitor_change",
     "community-drafts/": "community_draft",
@@ -160,6 +169,10 @@ RESOURCE_TABLES: dict[str, str] = {
     "payment-links/": "payment_link",
     "payments/": "payment_link_payment",
     "tracked-links/": "tracked_link",
+    "share-packs/": "share_pack",
+    "quizzes/": "quiz",
+    "giveaways/": "giveaway",
+    "picks/": "giveaway_pick",
     "checkouts/": "checkout",
     "budget-scenarios/": "budget_scenario",
     "weekly-reviews/": "marketing_review",
@@ -234,9 +247,7 @@ UNSEEDED: dict[str, str] = {
     "adaptation_production": "started by the producer agent's run (Temporal workflow)",
     "approval": "made when the Action Gateway holds an action for a person",
     "calendar_change_proposal": "proposed by the planning agent",
-    "community_comment": "comments arrive from a platform sync",
-    "community_reply": "drafted by the community agent for a synced comment",
-    "community_triage": "the community agent sorts synced comments",
+    "mined_clip": "cut from an uploaded long video by the ClipMine workflow",
     "integration_sign_in": "an OAuth sign-in with the provider's authorization server",
     "research_profile_draft": "written once a site read has finished (workflow)",
     "search_query_report": "needs Search Console query rows from a sync",
@@ -262,6 +273,7 @@ NATURAL_KEYS: dict[str, str] = {
     "item": "goals-and-funnel",
     "lesson_id": "goals-and-funnel",
     "kpi": "impressions",
+    "format_id": "reel",
     "kind": "comments",
 }
 
@@ -305,6 +317,13 @@ UNSCOPED = {
     "POST /api/v1/pay/go/{token}",
     "POST /api/v1/pay/short/{code}",
     "GET /api/v1/pay/links/{token}",
+    # A quiz's public page (mos.quizzes): its signed token names the organization and the quiz.
+    "GET /api/v1/pay/quiz/{token}",
+    "POST /api/v1/pay/quiz/{token}/answers",
+    "GET /api/v1/pay/quiz/{token}/answers/{answer_token}",
+    "POST /api/v1/pay/quiz/{token}/details",
+    # A giveaway's public record (mos.giveaways): its signed token names the giveaway.
+    "GET /api/v1/pay/draw/{token}",
     # A brand's wall of love (mos.praise): allowed quotes only; the token names the brand.
     "GET /api/v1/pay/love/{token}",
     "GET /admin/v1/tenants",
@@ -643,8 +662,20 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /creators": {"platform": "instagram", "handle": "b_creator", "realm": "demo"},
     "POST /radar-accounts": {"platform": "instagram", "handle": "b_radar", "realm": "demo"},
     "POST /radar-hooks": {"text": "Tenant B opening line"},
+    "POST /fan-photos": {
+        "post_url": "https://www.instagram.com/p/b-fan/",
+        "author_handle": "b_fan",
+    },
     "POST /presenters": {"kind": "ai_made", "name": "B", "description": "a calm woman, thirties"},
     "POST /suppressions": {"address": "b-suppressed@example.test"},
+    "POST /clip-sources": {
+        "filename": "b-talk.mp4",
+        "size_bytes": 1_000_000,
+        "rights": True,
+        "language": "auto",
+    },
+    "POST /quizzes": quiz_body(),
+    "PUT /quizzes/{quiz_id}": quiz_body(),
 }
 
 
@@ -782,6 +813,11 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("marketer", "POST", "/brand-safety/rules", {"names": ["Tenantbee"]})
     await t.made("marketer", "POST", "/ai-search-questions", {"text": f"{MARKER} best agent"})
     await t.made("marketer", "POST", "/ai-search-checks", {"realm": "demo"})
+    grid_word = {"keywords": [f"{MARKER} agent"], "size": 3, "spacing_m": 500}
+    await t.made("marketer", "PUT", "/map-grid/setup", grid_word)
+    await t.made(
+        "marketer", "POST", "/map-grid-checks", {"keyword": f"{MARKER} agent", "realm": "demo"}
+    )
     safety_source = str((await watch_source(t, "refund"))["id"])
     await lookalike_thread(t, test_db, safety_source, "tenantbee_support")
     assert (await t.call("marketer", "POST", "/brand-safety/scans")).json()["new_alerts"] == 1
@@ -799,8 +835,35 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     await t.made("owner", "POST", f"/payment-links/{pay_link['id']}/payments", paid)
     tracked = {"name": MARKER, "placement": "instagram", "url": "https://tenantbee.example/offers"}
     await t.made("marketer", "POST", "/tracked-links", {**tracked, "on_bio": True})
+    # A post offered to the team, and one person's own link for it (Team Megaphone).
+    offered = {"adaptation_id": post["id"], "url": "https://tenantbee.example/offers"}
+    pack = await t.made("marketer", "POST", "/share-packs", {**offered, "title": MARKER})
+    await t.made("viewer", "PUT", "/team-sharing/me", {"joined": True})
+    await t.made("viewer", "POST", f"/share-packs/{pack['id']}/my-link", None)
+    b_quiz = await t.made("marketer", "POST", "/quizzes", quiz_body(title=f"Quiz {MARKER}"))
+    await t.made("marketer", "POST", f"/quizzes/{b_quiz['id']}/status", {"status": "live"})
+    quiz_page = "/api/v1/pay/quiz/" + b_quiz["url"].rsplit("/", 1)[1]
+    answered = await client.post(f"{quiz_page}/answers", json={"answers": ["slow", "fish"]})
+    left = await client.post(
+        f"{quiz_page}/details",
+        json={"answer_token": answered.json()["answer_token"], "email": "b-quiz@example.test"},
+    )
+    assert left.status_code == 200, left.text
     live_post = await video_post(t, test_db, store)
     await t.made("marketer", "POST", "/video-plans", {"publication_id": live_post["id"]})
+    # A giveaway on that post, drawn, so its picks have rows to probe.
+    draw_post, draw_ref = await giveaway_post(t, test_db, store, days=0)
+    b_giveaway = await t.made(
+        "marketer", "POST", "/giveaways", giveaway_body(draw_post, title=f"Giveaway {MARKER}")
+    )
+    await giveaway_comments(t, test_db, draw_post, draw_ref)
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE giveaway SET closes_at = now() - interval '1 minute' WHERE id = :i"),
+            {"i": b_giveaway["id"]},
+        )
+    drawn = await t.made("marketer", "POST", f"/giveaways/{b_giveaway['id']}/draw", None)
+    assert drawn["picks"], drawn
 
     mail = await connect(t, "simulated_email", f"b-email-{uuid4().hex[:8]}")
     await email_campaign(t, await email_adaptation(t, test_db), mail)

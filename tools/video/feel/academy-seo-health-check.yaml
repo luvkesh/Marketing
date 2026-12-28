@@ -1,0 +1,46 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "brisk, a doctor's round"
+hook:
+  - ["urgent, an alarm", "tight, the clock is short"]
+wrong-order:
+  - ["grim, a wasted hour", "pointed, the real question"]
+no-payment:
+  - ["bright, good news", "weighty, quoting the source"]
+own-way:
+  - ["relieved, a level field", "practical, roll up the sleeves", "bright, here is the tool"]
+fifteen:
+  - ["clear, a little proud", "firm, no guessing", "steady, the same every time"]
+five-kinds:
+  - ["one, clear", "two", "three", "four", "five, the last"]
+what-first:
+  - ["calm, a sorting job", "relaxed, no rush", "light, an example"]
+  - ["firm, the turn", "urgent", "urgent", "urgent", "serious, the stakes"]
+directors-rule:
+  - ["leaning in, a rule", "crisp, a rule to keep"]
+read-website:
+  - ["clear and helpful", "clear and helpful"]
+  - "clear and helpful"
+  - ["clear and helpful", "reassuring"]
+  - ["light, an aside", "careful, a small warning"]
+findings:
+  - ["clear and helpful", "a small lift", "plain, the count", "plain"]
+  - ["firm", "clear"]
+  - ["firm", "clear, the link to it"]
+  - ["lighter", "clear"]
+  - ["reassuring", "firm, your one job"]
+one-cause:
+  - ["thinking, a sly smile", "a reveal", "explaining, it all connects", "delighted, two for one"]
+order:
+  - ["easy", "light, a small job", "satisfied", "crisp, the plan"]
+draft-fix:
+  - ["clear and helpful", "steady"]
+  - ["light, your choice", "clear and helpful", "a small lift, found it", "light, an aside"]
+  - ["reassuring", "firm, a safety rule"]
+proof:
+  - "bright, the after picture"
+  - "delighted, all clear"
+  - ["pleased, look here", "ticking them off", "firm, proof not feeling"]
+  - ["honest", "dry, no flattery"]
+remember:
+  - ["steady, the first", "firm, the second", "sure, the third", "warm, a happy finish"]
+  - ["bright, good news", "intrigued, a question", "inviting, come and see"]

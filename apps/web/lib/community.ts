@@ -343,3 +343,85 @@ export function assistantDraft(a: AssistantAnswerLike | undefined): { text: stri
   }
   return null;
 }
+
+// --- First Hello (instant replies to comments) ----------------------------------------------
+
+export interface FirstHelloLike {
+  enabled: boolean;
+  ready: boolean;
+  channels: readonly { channel: string; level: number; sends_alone: boolean }[];
+  today: { replied: number; suggested: number; handed_off: number; skipped: number };
+}
+
+/** What First Hello does now, in one line, by the lowest level among the brand's channels:
+ * the strictest is what a person must know about. */
+export function firstHelloSummary(f: FirstHelloLike): { text: string; tone: "info" | "success" | "warning" } {
+  if (!f.enabled) {
+    return { text: "Off. New comments wait here for you, or for the Suggest button.", tone: "info" };
+  }
+  if (f.channels.length === 0) {
+    return { text: "On, but no connected account takes comment replies yet.", tone: "warning" };
+  }
+  const lowest = Math.min(...f.channels.map((c) => c.level));
+  const done = f.today.replied ? ` ${plural(f.today.replied, "reply", "replies")} in the last 24 hours.` : "";
+  if (lowest <= 1) {
+    return {
+      text: "On, suggesting only. It sorts each new comment at once and writes a reply for you to send.",
+      tone: "warning",
+    };
+  }
+  if (lowest <= 3) {
+    return {
+      text: `On, with your approval. It sorts each new comment at once and asks you to approve its replies.${done}`,
+      tone: "warning",
+    };
+  }
+  return {
+    text: `On. It thanks people and answers simple questions on its own, and hands everything else to you.${done}`,
+    tone: "success",
+  };
+}
+
+export interface FirstHelloAnswerLike {
+  status: "replied" | "suggested" | "handed_off" | "skipped";
+  reason?: string | null;
+  reply_id?: string | null;
+}
+
+/** What First Hello did with one comment, for the line under it. A reply it asked for reads
+ * "Answered" only once the platform has it (the reply's own status). */
+export function firstHelloLine(
+  a: FirstHelloAnswerLike,
+  replies: readonly AssistantReplyLike[] = [],
+): { text: string; tone: Tone } | null {
+  const reply = a.reply_id ? replies.find((r) => r.id === a.reply_id) : undefined;
+  switch (a.status) {
+    case "replied":
+      switch (reply?.status) {
+        case "sent":
+          return { text: "First Hello answered this comment.", tone: "success" };
+        case "awaiting_approval":
+          return { text: "First Hello wrote a reply that waits for approval.", tone: "warning" };
+        case "failed":
+          return { text: `First Hello's reply was not sent: ${reply.reason ?? "no reason given"}`, tone: "danger" };
+        case "unknown":
+          return { text: "First Hello's reply may have gone, but the platform has not confirmed it yet.", tone: "warning" };
+        default:
+          return { text: "First Hello wrote a reply. It has not been sent yet.", tone: "info" };
+      }
+    case "suggested":
+      return { text: "First Hello suggested a reply for you to send.", tone: "accent" };
+    case "handed_off":
+      return { text: `First Hello left this to you: ${a.reason ?? "a person answers."}`, tone: "warning" };
+    case "skipped":
+      return a.reply_id ? { text: `First Hello's reply was not sent: ${a.reason ?? "it was no longer needed."}`, tone: "info" } : null;
+    default:
+      return null;
+  }
+}
+
+export function firstHelloByComment<T extends { comment_id: string }>(rows: readonly T[]): Map<string, T> {
+  const out = new Map<string, T>();
+  for (const r of rows) if (!out.has(r.comment_id)) out.set(r.comment_id, r);
+  return out;
+}

@@ -7,7 +7,7 @@ when checking them), ``lead_signal`` (what they did that counted, once per sourc
 only from people who already engage with the brand. No address is stored here.
 
 Revision ID: 0450
-Revises: 0426
+Revises: 0430
 """
 
 import sqlalchemy as sa
@@ -17,7 +17,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0450"
-down_revision = "0426"
+down_revision = "0430"
 branch_labels = None
 depends_on = None
 

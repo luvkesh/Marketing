@@ -461,6 +461,25 @@ class VideoDirectorRunRequest(BaseModel):
         return f"video-director:{self.project_id}"
 
 
+class RadarReadRequest(BaseModel):
+    """Read one live Spark Radar account in the connector worker (``RadarRead``), with the
+    brand's own Instagram account. A running read is joined; a finished one may run again."""
+
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    account_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"radar-read:{self.account_id}"
+
+
+class RadarReadReport(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    read: bool
+    problem: str | None = None
+
+
 class PromptRefinementRunRequest(BaseModel):
     """Have the prompt writer rewrite a person's words (``PromptRefinement``); its steps and
     report have the profile draft's shapes."""

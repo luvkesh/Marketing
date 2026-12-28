@@ -85,6 +85,7 @@ from mos.orchestration.activities import (
     PublishActivities,
     PublishCheckActivities,
     QaTeamActivities,
+    RadarReadActivities,
     RecoveryActivities,
     ReleaseActivities,
     ReplyActivities,
@@ -153,6 +154,7 @@ from mos.orchestration.workflows import (
     PublicationChangeWorkflow,
     PublishWorkflow,
     QaTeamWorkflow,
+    RadarReadWorkflow,
     RecoveryWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
@@ -302,6 +304,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             BusinessDraftWorkflow,
             TrendScoutWorkflow,
             VideoDirectorWorkflow,
+            RadarReadWorkflow,
             PromptRefinementWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
@@ -527,6 +530,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     campaign_pauses = CampaignPauseActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     budget_stops = BudgetStopActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     recovery = RecoveryActivities(deps.maker, deps.credentials)
+    radar_reads = RadarReadActivities(deps.maker, deps.limiter, deps.credentials)
     decided = AdDecisionActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )
@@ -557,6 +561,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         budget_stops.round,
         decided.attempt,
         recovery.round,
+        radar_reads.read,
     ]
 
 

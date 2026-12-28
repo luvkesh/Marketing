@@ -50,6 +50,7 @@ from mos.api.draft_note_routes import router as draft_note_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
 from mos.api.fatigue_routes import router as fatigue_router
+from mos.api.first_hello_routes import router as first_hello_router
 from mos.api.format_routes import router as format_router
 from mos.api.generated_video_routes import router as generated_video_router
 from mos.api.governance_routes import router as governance_router
@@ -87,6 +88,7 @@ from mos.api.prompt_refinement_routes import router as prompt_refinement_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
 from mos.api.query_page_routes import router as query_page_router
+from mos.api.radar_routes import router as radar_router
 from mos.api.recovery_routes import router as recovery_router
 from mos.api.referral_routes import router as referral_router
 from mos.api.report_routes import router as report_router
@@ -303,6 +305,7 @@ def create_app(
     app.include_router(conversation_router)
     app.include_router(mention_router)
     app.include_router(sales_assistant_router)
+    app.include_router(first_hello_router)
     app.include_router(contacts_router)
     app.include_router(lead_router)
     app.include_router(booking_router)
@@ -330,6 +333,7 @@ def create_app(
     app.include_router(experiment_router)
     app.include_router(page_test_router)
     app.include_router(creator_router)
+    app.include_router(radar_router)
     app.include_router(learning_router)
     app.include_router(customer_group_router)
     app.include_router(referral_router)

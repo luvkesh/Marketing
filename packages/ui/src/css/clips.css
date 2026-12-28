@@ -20,7 +20,8 @@
 
 .mos-reel {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  /* Two across on a phone, as many as fit on a wide screen. */
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, calc(50% - 0.5rem)), 1fr));
   gap: 1.25rem 1rem;
 }
 .mos-clip {

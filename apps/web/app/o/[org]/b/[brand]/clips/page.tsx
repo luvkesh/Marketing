@@ -84,7 +84,7 @@ export default async function ClipMine({ params }: { params: Promise<{ org: stri
       {busy ? <PollRefresh seconds={8} /> : null}
       <PageHeader
         title="Clip Mine"
-        description="One long video becomes about ten short clips for Reels, Shorts and TikTok: the best moments, each with an opening line, captions and a tall cut."
+        description="One long video becomes about ten short clips for Reels and Shorts: the best moments, each with an opening line, captions and a tall cut."
       />
       <div className="flex flex-col gap-8">
         {sources.length ? (

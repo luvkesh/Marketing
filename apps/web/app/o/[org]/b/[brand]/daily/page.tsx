@@ -156,6 +156,12 @@ export default async function DailyGrow({
         unattributed: { orders: number; sales: Envelope }[];
       }
     | undefined;
+  const postSales = page?.post_sales as
+    | {
+        posts_with_links: number;
+        posts: { calendar_entry_id: string; topic: string | null; channel: string | null; url: string | null; orders: number; sales: Envelope }[];
+      }
+    | undefined;
   const posts = (page?.posts ?? []) as { publication_id: string; channel: string; url: string | null; impressions: Envelope }[];
   const planned = (entries ?? []).filter((e) => e.status !== "cancelled");
   const sampleHref = realm === "demo" ? `${base}/daily` : `${base}/daily?sample=1`;
@@ -341,6 +347,53 @@ export default async function DailyGrow({
               <p className="pt-2 text-[0.8125rem] text-fg-muted">By the last visit before each order. It says what came before a sale, not that the sale needed it.</p>
             </div>
           )}
+        </Story>
+
+        <Story
+          id="post-sales"
+          kicker="What posts brought in"
+          head={
+            !postSales
+              ? "Could not be read"
+              : postSales.posts.length
+                ? `${postSales.posts.length} post${postSales.posts.length === 1 ? "" : "s"} brought in sales`
+                : postSales.posts_with_links
+                  ? "No sale came through a post's link"
+                  : "Give your posts their own links"
+          }
+          more={{ href: `${base}/tracked-links`, label: "Links & bio page" }}
+        >
+          {postSales?.posts.length ? (
+            <div className="mos-story-list">
+              {postSales.posts.map((p) => (
+                <div key={`${p.calendar_entry_id}-${p.sales.currency}`} className="mos-story-row">
+                  <span className="min-w-0">
+                    {p.url ? (
+                      <a className="font-medium hover:underline" href={p.url} target="_blank" rel="noreferrer">
+                        {p.topic ?? "A post"}
+                      </a>
+                    ) : (
+                      <Link className="font-medium hover:underline" href={`${base}/calendar/${p.calendar_entry_id}`}>
+                        {p.topic ?? "A post"}
+                      </Link>
+                    )}
+                    <span className="block text-[0.8125rem] text-fg-muted">
+                      {p.channel ? `${channelName(p.channel)} · ` : ""}
+                      {p.orders} order{p.orders === 1 ? "" : "s"}
+                    </span>
+                  </span>
+                  <Value v={p.sales} />
+                </div>
+              ))}
+              <p className="pt-2 text-[0.8125rem] text-fg-muted">Orders whose last visit came through the post&apos;s own link.</p>
+            </div>
+          ) : postSales ? (
+            <p className="mos-story-body">
+              {postSales.posts_with_links
+                ? `${postSales.posts_with_links} post${postSales.posts_with_links === 1 ? " has" : "s have"} its own link; none led to an order yesterday.`
+                : "Make a link for a post on Links & bio page, and the orders it brings in show here, post by post."}
+            </p>
+          ) : null}
         </Story>
 
         <Story id="posted" kicker="Posted yesterday" head={posts.length ? `${posts.length} post${posts.length === 1 ? "" : "s"} went out` : "No post went out"} more={{ href: `${base}/calendar`, label: "Calendar" }}>

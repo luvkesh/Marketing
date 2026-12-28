@@ -119,6 +119,11 @@ class DailyPageOut(BaseModel):
         description="Yesterday's orders by where the customer came from (last visit), with "
         "status, reason and limitations; sales as MetricValue envelopes."
     )
+    post_sales: dict[str, Any] = Field(
+        description="What each post brought in yesterday: orders whose last visit came "
+        "through a tracked link made for that planned post, with posts_with_links (how many "
+        "posts have such a link; the others cannot be credited)."
+    )
     waiting: list[dict[str, Any]] = Field(
         description="Counted now: approvals waiting, unfinished bookings, new ideas."
     )

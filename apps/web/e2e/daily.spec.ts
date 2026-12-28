@@ -23,6 +23,10 @@ test("The Daily Grow: the morning page says what is missing, then shows yesterda
   await expect(yesterday.getByText(/on the day before/)).toHaveCount(0);
   await expect(page.locator("#came-from")).toContainText("No orders from your own shop in this period.");
   await expect(page.getByRole("heading", { name: "No post went out" })).toBeVisible();
+  // No post has its own link yet: the page says how to get sales post by post.
+  await expect(page.locator("#post-sales").getByRole("heading", { name: "Give your posts their own links" })).toBeVisible();
+  await openPage(page, "Links & bio page");
+  await expect(page.getByLabel("For a post (optional)")).toBeVisible();
 
   // A practice account's numbers for the last days: the sample page shows yesterday's.
   await openPage(page, "Connected accounts");

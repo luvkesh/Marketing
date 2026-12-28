@@ -10481,7 +10481,8 @@ export interface paths {
         put?: never;
         /**
          * Create Tracked Link
-         * @description Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409
+         * @description Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``,
+         *     ``unknown_calendar_entry``; 409
          *     ``bio_full``.
          */
         post: operations["create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post"];
@@ -20773,6 +20774,13 @@ export interface components {
             numbers: {
                 [key: string]: unknown;
             }[];
+            /**
+             * Post Sales
+             * @description What each post brought in yesterday: orders whose last visit came through a tracked link made for that planned post, with posts_with_links (how many posts have such a link; the others cannot be credited).
+             */
+            post_sales: {
+                [key: string]: unknown;
+            };
             /**
              * Posts
              * @description Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).
@@ -34855,6 +34863,11 @@ export interface components {
         TrackedLinkOut: {
             /** Archived At */
             archived_at: string | null;
+            /**
+             * Calendar Entry Id
+             * @description The planned post it was made for.
+             */
+            calendar_entry_id: string | null;
             /** Campaign Id */
             campaign_id: string | null;
             /**
@@ -38467,6 +38480,11 @@ export interface components {
         };
         /** LinkIn */
         mos__paylinks__links__LinkIn: {
+            /**
+             * Calendar Entry Id
+             * @description The planned post it is for: orders that come through it are that post's (the morning page's "what each post brought in").
+             */
+            calendar_entry_id?: string | null;
             /** Campaign Id */
             campaign_id?: string | null;
             /**

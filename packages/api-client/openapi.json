@@ -19765,6 +19765,12 @@
             "title": "Numbers",
             "type": "array"
           },
+          "post_sales": {
+            "additionalProperties": true,
+            "description": "What each post brought in yesterday: orders whose last visit came through a tracked link made for that planned post, with posts_with_links (how many posts have such a link; the others cannot be credited).",
+            "title": "Post Sales",
+            "type": "object"
+          },
           "posts": {
             "description": "Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).",
             "items": {
@@ -19810,6 +19816,7 @@
           "numbers",
           "posts",
           "sales_by_channel",
+          "post_sales",
           "waiting",
           "actions",
           "made_at"
@@ -54780,6 +54787,19 @@
             ],
             "title": "Archived At"
           },
+          "calendar_entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The planned post it was made for.",
+            "title": "Calendar Entry Id"
+          },
           "campaign_id": {
             "anyOf": [
               {
@@ -54878,6 +54898,7 @@
           "destination",
           "go_url",
           "campaign_id",
+          "calendar_entry_id",
           "on_bio",
           "status",
           "clicks",
@@ -63947,6 +63968,19 @@
       "mos__paylinks__links__LinkIn": {
         "additionalProperties": false,
         "properties": {
+          "calendar_entry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The planned post it is for: orders that come through it are that post's (the morning page's \"what each post brought in\").",
+            "title": "Calendar Entry Id"
+          },
           "campaign_id": {
             "anyOf": [
               {
@@ -112951,7 +112985,7 @@
         ]
       },
       "post": {
-        "description": "Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``; 409\n``bio_full``.",
+        "description": "Make a link. 422 ``invalid_url`` (HTTPS only), ``unknown_campaign``,\n``unknown_calendar_entry``; 409\n``bio_full``.",
         "operationId": "create_tracked_link_api_v1_orgs__org_id__brands__brand_id__tracked_links_post",
         "parameters": [
           {

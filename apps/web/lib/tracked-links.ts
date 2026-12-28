@@ -156,3 +156,37 @@ export function notAClick(method: string, userAgent: string | null): boolean {
   const agent = (userAgent ?? "").trim();
   return method.toUpperCase() === "HEAD" || agent === "" || PREVIEW_BOTS.test(agent) || ROBOTS.test(agent);
 }
+
+type PlannedPost = { id: string; topic: string; channel: string; status: string; planned_at: string; timezone: string };
+
+/** Days around today whose planned posts a new link can be made for. */
+const POSTS_BEFORE = 30;
+const POSTS_AFTER = 60;
+/** Most posts offered in the list (the nearest to today). */
+const POSTS_SHOWN = 100;
+
+function addDays(day: string, n: number): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * The planned posts a tracked link can be made for (its sales then show as that post's on
+ * The Daily Grow): from a month before today to two months after, not cancelled, nearest
+ * to today first, each with its own day.
+ */
+export const postChoices = {
+  from: (today: string) => addDays(today, -POSTS_BEFORE),
+  to: (today: string) => addDays(today, POSTS_AFTER),
+  list<T extends PlannedPost>(entries: readonly T[], now: Date = new Date()): (T & { day: string })[] {
+    return entries
+      .filter((e) => e.status !== "cancelled")
+      .map((e) => ({
+        ...e,
+        day: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: e.timezone }).format(new Date(e.planned_at)),
+      }))
+      .sort((a, b) => Math.abs(Date.parse(a.planned_at) - now.getTime()) - Math.abs(Date.parse(b.planned_at) - now.getTime()))
+      .slice(0, POSTS_SHOWN);
+  },
+};

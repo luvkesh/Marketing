@@ -77,7 +77,7 @@ function ClipTile({
     <li id={`clip-${clip.position}`} className="mos-clip scroll-mt-20" data-state={clip.status} data-testid="mined-clip">
       <span className="mos-clip-screen">
         {clip.play_url && clip.status === "ready" ? (
-          <video src={clip.play_url} controls playsInline preload="metadata" aria-label={`Clip ${clip.position}: ${clip.hook}`} />
+          <video src={`${clip.play_url}#t=0.1`} controls playsInline preload="metadata" aria-label={`Clip ${clip.position}: ${clip.hook}`} />
         ) : (
           <span className="mos-clip-wait" data-busy={clip.status === "queued" || clip.status === "cutting" ? "" : undefined}>
             {clip.hook}

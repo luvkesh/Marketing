@@ -247,14 +247,33 @@ def spans(all_sentences: Sequence[Sentence], length: str) -> Iterable[tuple[int,
                 yield i, j
 
 
+# Small words a cut opening line should not end on ("lose money in the...").
+_TRAILING: Final = frozenset(
+    {
+        "a", "an", "the", "in", "of", "to", "and", "or", "for", "on", "at", "with", "is",
+        "are", "was", "by", "from", "as", "that", "this", "our", "your", "my",
+    }
+)  # fmt: skip
+
+
 def opening_line(first: Sentence) -> str:
+    """The clip's first sentence as its opening line; a long one is cut at a comma when
+    one comes late enough, else before the small words at its end."""
     words = first.text.split()
-    if len(words) > MAX_HOOK_WORDS:
-        words = words[:MAX_HOOK_WORDS]
-        line = " ".join(words).rstrip(",;:-") + "\u2026"
+    if len(words) <= MAX_HOOK_WORDS:
+        return " ".join(words)[:MAX_HOOK_CHARS]
+    words = words[:MAX_HOOK_WORDS]
+    commas = [k for k, w in enumerate(words) if w.endswith((",", ";", ":")) and k >= 3]
+    if commas:
+        words = words[: commas[-1] + 1]
     else:
-        line = " ".join(words)
-    return line[:MAX_HOOK_CHARS]
+        while len(words) > 4 and words[-1].lower().strip(",;:-") in _TRAILING:
+            words.pop()
+    return (" ".join(words).rstrip(",;:-") + "\u2026")[:MAX_HOOK_CHARS]
+
+
+def _same_line(hook: str) -> str:
+    return " ".join(_tokens(hook))
 
 
 def _title(span: Sequence[Sentence]) -> str:
@@ -285,6 +304,9 @@ def rules_pick(all_sentences: Sequence[Sentence], length: str, count: int) -> li
         if any(overlaps(times, (m.start, m.end)) for m in kept):
             continue
         span = all_sentences[i : j + 1]
+        # A talk that says the same line twice gives one clip of it, not two alike.
+        if any(_same_line(m.hook) == _same_line(opening_line(span[0])) for m in kept):
+            continue
         share = 1.0 if best == worst else (score - worst) / (best - worst)
         kept.append(
             Moment(
@@ -354,6 +376,9 @@ def check_picks(
         problem = hook_problem(hook)
         if problem is not None:
             dropped.append(Dropped(n, problem))
+            continue
+        if any(_same_line(m.hook) == _same_line(hook) for m in kept):
+            dropped.append(Dropped(n, "same_hook"))
             continue
         if len(kept) >= count:
             dropped.append(Dropped(n, "too_many"))

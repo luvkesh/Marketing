@@ -546,3 +546,20 @@ async def test_the_workflow_checks_hears_finds_and_cuts_a_long_video(
     page = (await t.call("viewer", "GET", f"/clip-sources/{sid}")).json()
     assert page["clips"]
     assert all(c["status"] == "ready" for c in page["clips"])
+
+
+def test_an_opening_line_is_cut_cleanly_and_never_used_twice() -> None:
+    def sentence(i: int, text: str, start: float) -> m.Sentence:
+        words = tuple(
+            m.Word(w, start + k * 0.4, start + k * 0.4 + 0.3) for k, w in enumerate(text.split())
+        )
+        return m.Sentence(i, words[0].start, words[-1].end, words)
+
+    long = sentence(0, "Why do most small hotels lose money in the monsoon months every year?", 0.0)
+    assert m.opening_line(long) == "Why do most small hotels lose money\u2026"
+    comma = sentence(0, "Here is the rule, never post your prices first to anyone at all.", 0.0)
+    assert m.opening_line(comma) == "Here is the rule\u2026"
+    # The same lines said twice: each line opens one clip only.
+    said = m.sentences(talk(240))
+    hooks = [p.hook for p in m.rules_pick(said, "short", 15)]
+    assert len(hooks) == len({h.casefold() for h in hooks})

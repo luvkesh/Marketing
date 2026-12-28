@@ -178,7 +178,7 @@ chapters:
               - { art: hero-community, x: 78, y: 97, h: 60, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: one easy next step, hi: आसान अगला }, amt: 5 }] }
             words:
               - { kind: bubble, line: 0, word: { en: asks a price, hi: दाम पूछता }, after: -0.2, side: left, text: { en: "Price for 4 of us in January?", hi: "जनवरी में हम 4 लोगों का दाम?" }, x: 46, y: 26, w: 56, size: 6, until: { line: 1, word: { en: Their name, hi: उनका नाम }, after: -0.2 } }
-              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: one private message, hi: एक प्राइवेट }, after: 0.0, text: { en: "One private reply", hi: "एक प्राइवेट जवाब" }, x: 47, y: 60, size: 6, rot: 3, until: { line: 1, word: { en: Their name, hi: उनका नाम }, after: -0.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: one private message, hi: एक प्राइवेट }, after: 0.0, text: { en: "One private reply", hi: "एक प्राइवेट जवाब" }, x: 55, y: 62, size: 5.6, rot: 3, until: { line: 1, after: -0.4 } }
               - { kind: bubble, line: 1, word: { en: Their name, hi: उनका नाम }, after: -0.2, side: right, text: { en: "Hi Anita! 3 days for 4 starts at ₹48,000. Day-by-day plan?", hi: "नमस्ते अनीता जी! 4 लोगों के लिए 3 दिन ₹48,000 से। दिन-ब-दिन का प्लान?" }, x: 54, y: 26, w: 60, size: 5.8, until: { line: 2, after: -0.2 } }
               - { kind: bubble, line: 2, word: { en: they answer, hi: जवाब देते }, after: -0.2, side: left, text: { en: "Yes please! My parents are coming too.", hi: "हाँ ज़रूर! मेरे माता-पिता भी आ रहे हैं।" }, x: 46, y: 26, w: 56, size: 6 }
         say:

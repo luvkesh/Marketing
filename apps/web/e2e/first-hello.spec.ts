@@ -15,7 +15,7 @@ test("First Hello: a person turns instant comment replies on and off", async ({ 
   await expect(card.getByText("On", { exact: true })).toBeVisible();
   // A new business has no account that takes comment replies yet.
   await expect(card.getByText("On, but no connected account takes comment replies yet.")).toBeVisible();
-  await expect(card.getByTestId("first-hello-today")).toContainText("Last 24 hours: 0 replied");
+  await expect(card.getByTestId("first-hello-today")).toContainText("Replied on its own0");
   if (process.env.SCREENSHOT_DIR) {
     await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/first-hello-on.png`, fullPage: false });
   }

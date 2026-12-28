@@ -18,6 +18,7 @@ import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
 import { sendToCrm } from "./actions";
 import { BookingHours, type BookingTimes } from "./booking";
+import { CallWeek, type BookedCalls } from "./call-week";
 import { HunterLeads, type HuntedList } from "./hunter";
 
 type LeadOut = components["schemas"]["LeadOut"];
@@ -43,7 +44,7 @@ export default async function Leads({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ stage?: string; data?: string; due?: string }>;
+  searchParams: Promise<{ stage?: string; data?: string; due?: string; lead?: string }>;
 }) {
   const { org, brand } = await params;
   const query = await searchParams;
@@ -68,12 +69,14 @@ export default async function Leads({
   const stage = isStage(query.stage) ? query.stage : undefined;
   const realm = query.data === "demo" ? "demo" : "live";
   const due = query.due === "1";
-  const [leads, accounts, syncs, hunted, bookingTimes]: [
+  const now = new Date();
+  const [leads, accounts, syncs, hunted, bookingTimes, bookedCalls]: [
     Lead[],
     Awaited<ReturnType<typeof accountsOf>>,
     Awaited<ReturnType<typeof syncsOf>>,
     HuntedList,
     BookingTimes,
+    BookedCalls,
   ] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/leads", { params: { path, query: { limit: 100 } } }).then(data),
     accountsOf(client, path),
@@ -82,6 +85,11 @@ export default async function Leads({
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads", { params: { path, query: { stage, realm, limit: 100, due } } })
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/booking-times", { params: { path } }).then(data),
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/bookings", {
+        params: { path, query: { from: now.toISOString(), to: new Date(now.getTime() + 7 * 86_400_000).toISOString() } },
+      })
+      .then(data),
   ]);
   const canManage = can(rights, "contacts.manage");
   const crms = accounts.filter((a) => CRM_PLATFORMS.includes(a.platform) && a.status === "connected");
@@ -146,7 +154,9 @@ export default async function Leads({
         canManage={canManage}
         when={when}
         zone={zone}
+        picked={query.lead}
       />
+      <CallWeek calls={bookedCalls} now={now} />
       <BookingHours org={org} brand={brand} times={bookingTimes} canManage={canManage} />
       <h2 className="mb-1 mt-8 text-lg font-semibold">Scores from what they did</h2>
       <p className="mb-3 max-w-2xl text-[0.8125rem] text-fg-muted">

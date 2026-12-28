@@ -84,3 +84,43 @@ export function bookingProblem(code: string | undefined): string {
       return "The call could not be booked. Please try again.";
   }
 }
+
+/** "2026-12-28": the calendar day of a time in the business's time zone. */
+export function dayKey(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(iso));
+}
+
+/**
+ * The next 7 days from `now` in the business's time zone, each with its calls in time order,
+ * for a week calendar. A day with no calls has an empty list (never a made-up call).
+ */
+export function weekOfCalls<T extends { starts_at: string }>(
+  calls: T[],
+  timeZone: string,
+  now: Date,
+): { key: string; name: string; calls: T[] }[] {
+  const name = new Intl.DateTimeFormat("en-IN", {
+    timeZone,
+    weekday: "short",
+    day: "numeric",
+  });
+  const days: { key: string; name: string; calls: T[] }[] = [];
+  for (let i = 0; days.length < 7 && i < 9; i++) {
+    const at = new Date(now.getTime() + i * 86_400_000);
+    const key = dayKey(at.toISOString(), timeZone);
+    if (!days.some((d) => d.key === key))
+      days.push({ key, name: name.format(at), calls: [] });
+  }
+  const byKey = new Map(days.map((d) => [d.key, d]));
+  for (const c of [...calls].sort((a, b) =>
+    a.starts_at.localeCompare(b.starts_at),
+  )) {
+    byKey.get(dayKey(c.starts_at, timeZone))?.calls.push(c);
+  }
+  return days;
+}

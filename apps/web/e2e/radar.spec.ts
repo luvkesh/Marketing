@@ -17,9 +17,10 @@ test("Spark Radar: watch an account, see what is taking off and save an opening 
   await page.getByRole("button", { name: "Watch", exact: true }).click();
   await expect(page.getByText("Watching it now. Its videos are read.")).toBeVisible();
 
-  const sparks = page.getByTestId("spark");
-  await expect(sparks).toHaveCount(2);
-  const top = sparks.first();
+  // Both videos taking off as tiles; the top one in the spotlight, with what was different.
+  await expect(page.getByTestId("spark-tile")).toHaveCount(2);
+  const top = page.getByTestId("spark");
+  await expect(top).toHaveCount(1);
   await expect(top).toContainText("its usual views");
   await expect(top).toContainText("What was different");
   await expect(top.getByText("Demo data")).toBeVisible();

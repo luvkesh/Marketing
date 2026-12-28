@@ -107,23 +107,27 @@ export default async function ClipMine({ params }: { params: Promise<{ org: stri
         {upload}
         {!sources.length ? (
           <section aria-labelledby="how-clips" className="flex flex-col gap-4">
-            <h2 id="how-clips" className="text-lg font-semibold">
-              What you get
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 id="how-clips" className="text-lg font-semibold">
+                What you get
+              </h2>
+              <span className="mos-tag" data-tone="demo">
+                Sample
+              </span>
+            </div>
             <ul className="mos-reel" aria-label="How a clip looks">
               {[
-                ["Why do small hotels lose money in the monsoon?", "Opens on a question"],
-                ["Never post your prices first", "Opens on a rule"],
-                ["Thirty days, one video a day", "Opens on a number"],
-              ].map(([hook, why]) => (
+                ["Why do small hotels lose money in the monsoon?", "Opens on a question", "/landing/plan/hotel-season.webp"],
+                ["Never post your prices first", "Opens on a rule", "/landing/plan/travel-team.webp"],
+                ["Thirty days, one video a day", "Opens on a number", "/landing/plan/travel-ad.webp"],
+              ].map(([hook, why, still]) => (
                 <li key={hook} className="mos-clip">
                   <span className="mos-clip-screen">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a small sample still from the app's own files */}
+                    <img src={still} alt="" width={560} height={560} loading="lazy" />
                     <span className="mos-clip-wait">
                       {hook}
                       <small>Captions follow each word</small>
-                    </span>
-                    <span className="mos-clip-pin" data-side="start">
-                      Example
                     </span>
                   </span>
                   <span className="mos-clip-meta">{why}</span>

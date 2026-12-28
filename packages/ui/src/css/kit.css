@@ -1,0 +1,1167 @@
+/*
+ * The feature kit (owner, 2026-12-28: "the designs are not as they should be"): the parts the
+ * new feature pages share (Spark Radar, The Daily Grow, Lead Hunter, First Hello, Starring
+ * You and the ten after them), so each is a compact, lively screen rather than lists of
+ * words and form fields. Pictures first, big numbers, small charts drawn from real counts,
+ * and one surface per panel: rows and tiles inside a panel are never boxes in a box (owner
+ * rule). Run-time values (a bar's height, a meter's share, the usual line) go in an inline
+ * style as custom properties: --h, --share, --at, --usual. Part of the library (styles.css
+ * imports it); shown on /css-lib under "Feature kit".
+ */
+
+:root {
+  /* A dark panel that reads the same in light and dark: deep ink with an emerald glow. */
+  --mos-ink: #14171a;
+  --mos-ink-fg: #f5f5f7;
+  --mos-ink-muted: #a9b0b6;
+  --mos-ink-line: rgb(255 255 255 / 0.12);
+  /* The standout bar and meters: emerald into gold, the brand's two colours. */
+  --mos-grow: linear-gradient(180deg, #f2c14e 0%, #2fae7a 55%, #07704d 100%);
+  --mos-grow-x: linear-gradient(90deg, #07704d 0%, #2fae7a 60%, #f2c14e 100%);
+  --mos-bar-quiet: rgb(0 0 0 / 0.1);
+  --mos-slot-line: rgb(0 0 0 / 0.16);
+  --mos-tile-shade: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.62) 100%);
+}
+:root[data-theme="dark"] {
+  --mos-ink: #0b0d0f;
+  --mos-ink-line: rgb(255 255 255 / 0.1);
+  --mos-bar-quiet: rgb(255 255 255 / 0.16);
+  --mos-slot-line: rgb(255 255 255 / 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --mos-ink: #0b0d0f;
+    --mos-ink-line: rgb(255 255 255 / 0.1);
+    --mos-bar-quiet: rgb(255 255 255 / 0.16);
+    --mos-slot-line: rgb(255 255 255 / 0.2);
+  }
+}
+
+@layer components {
+  /* A panel: one raised surface, a title row (title on the left, a count or a status on the
+     right), then its content. Panels sit in the page's grid, side by side when there is room. */
+  .mos-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-width: 0;
+    padding: 1.125rem 1.25rem 1.25rem;
+    border-radius: 22px;
+    background: var(--mos-surface-raised);
+    box-shadow: var(--mos-lift);
+    color: var(--mos-text);
+  }
+  .mos-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+  }
+  .mos-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .mos-panel-count {
+    font-size: 0.8125rem;
+    color: var(--mos-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .mos-panel-count b {
+    margin-right: 0.25rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--mos-text);
+  }
+  /* The page's panels: one column on a phone, two when the page column has room, and a
+     panel may span both (data-wide). */
+  .mos-panels {
+    display: grid;
+    gap: 1rem;
+  }
+  @container main (min-width: 48rem) {
+    .mos-panels {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .mos-panels > [data-wide] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* A small live status, like a machine at work: a dot and a few capital letters. */
+  .mos-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mos-accent-fill);
+    white-space: nowrap;
+  }
+  .mos-live::before {
+    content: "";
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 999px;
+    background: currentColor;
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+  }
+  .mos-live[data-tone="quiet"] {
+    color: var(--mos-text-muted);
+  }
+  .mos-live[data-tone="warning"] {
+    color: #a15c00;
+  }
+  :root[data-theme="dark"] .mos-live {
+    color: #43d396;
+  }
+  :root[data-theme="dark"] .mos-live[data-tone="quiet"] {
+    color: var(--mos-text-muted);
+  }
+  :root[data-theme="dark"] .mos-live[data-tone="warning"] {
+    color: #ffb340;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .mos-live {
+      color: #43d396;
+    }
+    :root:not([data-theme="light"]) .mos-live[data-tone="quiet"] {
+      color: var(--mos-text-muted);
+    }
+    :root:not([data-theme="light"]) .mos-live[data-tone="warning"] {
+      color: #ffb340;
+    }
+  }
+
+  /* Video tiles: a row of upright tiles that scrolls sideways on a phone. A tile shows the
+     video's picture when there is one, otherwise its opening line in big letters on a brand
+     gradient (data-hue 0 to 5 picks one), so a tile never pretends to be a picture. */
+  .mos-vtiles {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(8.5rem, 1fr);
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.25rem;
+    scrollbar-width: thin;
+  }
+  .mos-vtiles > * {
+    scroll-snap-align: start;
+  }
+  @container main (min-width: 48rem) {
+    .mos-vtiles {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+      overflow: visible;
+    }
+  }
+  .mos-vtile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .mos-vtile-face {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 16px;
+    padding: 0.625rem;
+    background: linear-gradient(150deg, #0d6b4b, #1e9c6b 55%, #f2c14e);
+    color: #fff;
+    isolation: isolate;
+  }
+  .mos-vtile[data-hue="1"] .mos-vtile-face {
+    background: linear-gradient(150deg, #20304f, #3e6fd8 60%, #8ecbff);
+  }
+  .mos-vtile[data-hue="2"] .mos-vtile-face {
+    background: linear-gradient(150deg, #5a1d3c, #d24f7a 60%, #f7b267);
+  }
+  .mos-vtile[data-hue="3"] .mos-vtile-face {
+    background: linear-gradient(150deg, #2c1f55, #7d5ae6 60%, #f19bd0);
+  }
+  .mos-vtile[data-hue="4"] .mos-vtile-face {
+    background: linear-gradient(150deg, #5b3a00, #d98b13 55%, #ffe08a);
+  }
+  .mos-vtile[data-hue="5"] .mos-vtile-face {
+    background: linear-gradient(150deg, #0e3e45, #178f95 55%, #9be7d3);
+  }
+  .mos-vtile-face > img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mos-vtile-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--mos-tile-shade);
+  }
+  .mos-vtile-line {
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .mos-vtile[data-chosen] .mos-vtile-face {
+    box-shadow:
+      0 0 0 2px var(--mos-surface-raised),
+      0 0 0 4px #2fae7a;
+  }
+  /* Chips on a tile: the lift top left, the views bottom left (over the line, above it). */
+  .mos-vtile-chips {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .mos-vchip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: #fff;
+    background: rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(6px);
+  }
+  .mos-vchip[data-tone="grow"] {
+    color: #1d1d1f;
+    background: #f2c14e;
+  }
+  .mos-vchip[data-tone="demo"] {
+    color: #5b3a00;
+    background: #ffe3b0;
+  }
+  .mos-vtile-cap {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    font-size: 0.75rem;
+    color: var(--mos-text-muted);
+  }
+  .mos-vtile-cap > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Bars against the usual: one bar per video (or day), the usual as a dashed line across,
+     the standout bars in the brand gradient. Set each bar's --h (0% to 100%) and the
+     chart's --usual (0% to 100%) inline. The figure's words carry every value too. */
+  .mos-bars {
+    --usual: 0%;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.375rem;
+    height: 9rem;
+    padding-top: 1.25rem;
+    border-bottom: 1px solid var(--mos-border);
+  }
+  .mos-col {
+    --h: 0%;
+    flex: 1 1 0;
+    min-width: 0.375rem;
+    max-width: 3rem;
+    height: max(var(--h), 3px);
+    border-radius: 6px 6px 2px 2px;
+    background: var(--mos-bar-quiet);
+  }
+  .mos-col[data-standout] {
+    background: var(--mos-grow);
+  }
+  .mos-col[data-chosen] {
+    box-shadow: 0 0 0 2px var(--mos-surface-raised), 0 0 0 3.5px #f2c14e;
+  }
+  .mos-bars-usual {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--usual);
+    border-top: 1.5px dashed var(--mos-text-muted);
+    pointer-events: none;
+  }
+  .mos-bars-usual > span {
+    position: absolute;
+    left: 0;
+    bottom: 0.25rem;
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--mos-text-muted);
+    background: var(--mos-surface-raised);
+  }
+  .mos-bars-axis {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.6875rem;
+    color: var(--mos-text-muted);
+  }
+
+  /* The dark "why" panel: what stood out, on deep ink, with a meter and small chips. */
+  .mos-why {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1rem 1.125rem;
+    border-radius: 18px;
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgb(47 174 122 / 0.22), transparent 60%),
+      var(--mos-ink);
+    color: var(--mos-ink-fg);
+  }
+  .mos-why-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .mos-why-note {
+    font-size: 0.75rem;
+    color: var(--mos-ink-muted);
+  }
+  .mos-why-meter {
+    --at: 0;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--mos-ink-line);
+    overflow: hidden;
+  }
+  .mos-why-meter::before {
+    content: "";
+    display: block;
+    height: 100%;
+    width: calc(var(--at) * 100%);
+    border-radius: inherit;
+    background: var(--mos-grow-x);
+  }
+  .mos-why-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .mos-why-list > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .mos-why-list > li::before {
+    content: "";
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-top: 0.4rem;
+    border-radius: 999px;
+    background: #f2c14e;
+  }
+  .mos-why-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .mos-why-chips > * {
+    padding: 0.2rem 0.625rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  /* A spotlight: a big tile on the left, its story on the right (the dark panel, then rows). */
+  .mos-spot {
+    display: grid;
+    gap: 1rem;
+  }
+  @container main (min-width: 40rem) {
+    .mos-spot {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  /* The spotlight's story beside its chart when there is room: the dark panel, then the bars. */
+  .mos-spot-story {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+  }
+  @container main (min-width: 64rem) {
+    .mos-spot-story {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+  }
+
+  /* Lines in a table: a quoted line, where it came from, a number, and an action, with
+     hairlines between rows. A chosen row is tinted (data-chosen). */
+  .mos-lines {
+    display: flex;
+    flex-direction: column;
+  }
+  .mos-lines-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.625rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.8125rem;
+  }
+  .mos-lines-row + .mos-lines-row {
+    box-shadow: 0 -1px 0 var(--mos-border);
+  }
+  .mos-lines-row[data-chosen] {
+    background: var(--mos-chosen-tint);
+    box-shadow: none;
+  }
+  .mos-lines-row[data-chosen] + .mos-lines-row {
+    box-shadow: none;
+  }
+  .mos-lines-text {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .mos-lines-meta {
+    display: block;
+    font-weight: 400;
+    color: var(--mos-text-muted);
+  }
+  .mos-lines-num {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* A week strip: seven day slots in a row (scrolls sideways on a phone). A filled slot is a
+     small gradient card with its line; an empty slot is a dashed outline. */
+  .mos-week {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(6.5rem, 1fr);
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    scrollbar-width: thin;
+  }
+  .mos-week-day {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+  .mos-week-name {
+    align-self: center;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--mos-accent-fill);
+  }
+  .mos-week-slot {
+    display: flex;
+    align-items: flex-end;
+    min-height: 6.5rem;
+    padding: 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+    background: linear-gradient(160deg, #0d6b4b, #2fae7a 70%, #f2c14e);
+    overflow-wrap: anywhere;
+  }
+  .mos-week-day[data-empty] .mos-week-name {
+    color: var(--mos-text-muted);
+    background: var(--mos-surface-muted);
+  }
+  .mos-week-day[data-empty] .mos-week-slot {
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    color: var(--mos-text-muted);
+    background: transparent;
+    border: 1.5px dashed var(--mos-slot-line);
+  }
+
+  /* Bars across: a name, a bar sized by --share (0% to 100%), and the number. For customers
+     by channel or by post, or any "how much each brought". */
+  .mos-hbars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .mos-hbar {
+    --share: 0%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+    font-size: 0.8125rem;
+  }
+  .mos-hbar::after {
+    content: "";
+    grid-column: 1 / -1;
+    height: 8px;
+    width: max(var(--share), 6px);
+    border-radius: 999px;
+    background: var(--mos-grow-x);
+  }
+  .mos-hbar[data-tone="quiet"]::after {
+    background: var(--mos-bar-quiet);
+  }
+  .mos-hbar-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mos-hbar-num {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A row with a small square picture: a picture or a channel mark on a tint, a title over a
+     quiet line, and an action on the right. For posts to approve, posts that went out. */
+  .mos-thumb-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    font-size: 0.8125rem;
+  }
+  .mos-thumb-row + .mos-thumb-row {
+    border-top: 1px solid var(--mos-border);
+  }
+  .mos-thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    overflow: hidden;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(150deg, #0d6b4b, #2fae7a 60%, #f2c14e);
+  }
+  .mos-thumb > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mos-thumb > svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  .mos-thumb[data-channel="instagram"] {
+    background: linear-gradient(150deg, #833ab4, #fd1d1d 60%, #fcb045);
+  }
+  .mos-thumb[data-channel="facebook"],
+  .mos-thumb[data-channel="meta_ads"] {
+    background: linear-gradient(150deg, #0a4fc4, #1877f2);
+  }
+  .mos-thumb[data-channel="youtube"] {
+    background: linear-gradient(150deg, #9c0000, #ff0000);
+  }
+  .mos-thumb[data-channel="linkedin"] {
+    background: linear-gradient(150deg, #004182, #0a66c2);
+  }
+  .mos-thumb[data-channel="x"],
+  .mos-thumb[data-channel="tiktok"],
+  .mos-thumb[data-channel="threads"] {
+    background: linear-gradient(150deg, #000, #3a3a3c);
+  }
+  .mos-thumb[data-channel="email"] {
+    background: linear-gradient(150deg, #5c3bd6, #8f74ff);
+  }
+  .mos-thumb[data-channel="whatsapp"] {
+    background: linear-gradient(150deg, #128c4a, #25d366);
+  }
+  .mos-thumb-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .mos-thumb-meta {
+    display: block;
+    color: var(--mos-text-muted);
+  }
+
+  /* A small trend: an area under a line, the last point marked, drawn in an SVG whose points
+     the page works out (viewBox 0 0 100 40, preserveAspectRatio none). The line keeps its
+     width when the chart stretches (vector-effect). */
+  .mos-spark {
+    display: block;
+    width: 100%;
+    height: 6rem;
+    overflow: visible;
+  }
+  .mos-spark-line {
+    fill: none;
+    stroke: #1e9c6b;
+    stroke-width: 2.25;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .mos-spark-fill {
+    fill: rgb(47 174 122 / 0.14);
+    stroke: none;
+  }
+  /* The chart's box, and the last point's mark over it (--x, --y as percentages), drawn
+     outside the stretched SVG so it stays round. */
+  .mos-spark-box {
+    position: relative;
+  }
+  .mos-spark-pin {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 0.75rem;
+    height: 0.75rem;
+    margin: -0.375rem 0 0 -0.375rem;
+    border-radius: 999px;
+    background: #f2c14e;
+    box-shadow: 0 0 0 3px var(--mos-surface-raised);
+  }
+  /* Big numbers in a row, as many as fit (two on a phone). Each is a mos-figure. */
+  .mos-figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+    gap: 0.75rem;
+  }
+  .mos-figures .mos-figure {
+    padding: 1rem 1.125rem;
+    border-radius: 20px;
+    gap: 0.375rem;
+  }
+  /* Sized to the figure, so a long amount (₹32,637.40) stays on one line inside it. */
+  .mos-figures .mos-figure {
+    container-type: inline-size;
+  }
+  .mos-figures .mos-figure-value {
+    font-size: clamp(1.25rem, 16.5cqi, 2.5rem);
+    white-space: nowrap;
+  }
+
+  /* A quiet line: what a section would say on a day with nothing in it, kept to one line
+     with a small icon, so empty sections don't fill the page with headings. */
+  .mos-quiet {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.8125rem;
+    color: var(--mos-text-muted);
+    background: var(--mos-surface-muted);
+  }
+}
+
+@layer components {
+  /* A change chip under a big number may wrap in a narrow figure. */
+  .mos-figures .mos-delta {
+    white-space: normal;
+  }
+
+  /* Quiet sections folded together: one panel of short rows (a small picture, the section's
+     headline over what it would say, and its link), instead of a panel each. */
+  .mos-quiet-rows {
+    display: flex;
+    flex-direction: column;
+  }
+  .mos-quiet-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0;
+    font-size: 0.8125rem;
+  }
+  .mos-quiet-row + .mos-quiet-row {
+    border-top: 1px solid var(--mos-border);
+  }
+  /* A tag that leads a row keeps one width, so the words of every row line up. */
+  .mos-quiet-row > .mos-tag:first-child {
+    min-width: 6.75rem;
+    text-align: center;
+  }
+  .mos-quiet-row-head {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .mos-quiet-row-body {
+    display: block;
+    color: var(--mos-text-muted);
+  }
+}
+
+@layer components {
+  /* On a phone a row's action goes under its words, so the words keep the width. */
+  @container main (max-width: 40rem) {
+    .mos-thumb-row,
+    .mos-lines-row,
+    .mos-quiet-row {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .mos-thumb-row > :nth-child(3),
+    .mos-lines-row > :nth-child(3),
+    .mos-quiet-row > :nth-child(3) {
+      grid-column: 2 / -1;
+      justify-self: start;
+    }
+    /* The spotlight's tile stays small: the row of tiles above already shows it large. */
+    .mos-spot > .mos-vtile {
+      max-width: 9.5rem;
+    }
+  }
+}
+
+@layer components {
+  /* A front page: the lead story beside its picture or chart when there is room. */
+  .mos-front {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  @container main (min-width: 48rem) {
+    .mos-front {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+  /* The lead's big number, over the chart: the serif headline's partner. */
+  .mos-front-number {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A one-line form: its field and its button side by side, anything else (more options,
+     what the form said) on the lines under them. For an ActionForm with one field. */
+  .mos-inline-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.5rem 0.75rem;
+  }
+  /* The field is the form's first box (hidden inputs before it take no room). */
+  .mos-inline-form > div:first-of-type {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .mos-inline-form > :last-child {
+    grid-column: 2;
+    grid-row: 1;
+    /* Level with the field's box, under its label. */
+    padding-top: 1.65rem;
+  }
+  .mos-inline-form > :not(div:first-of-type):not(:last-child) {
+    grid-column: 1 / -1;
+  }
+}
+
+@layer components {
+  /* A board: one column per stage, side by side (scrolls sideways on a phone). Columns are
+     open lanes on the page, not boxes; the cards in them are the raised surfaces. */
+  .mos-board {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(15rem, 1fr);
+    gap: 0.875rem;
+    overflow-x: auto;
+    padding: 0.125rem 0.125rem 0.5rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .mos-board > * {
+    scroll-snap-align: start;
+  }
+  .mos-board-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+  /* A lane's head: its name over a big count, a coloured rule under it by stage. */
+  .mos-board-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 14px;
+    background: var(--mos-surface-raised);
+    box-shadow: inset 0 -3px 0 var(--mos-board-tone, var(--mos-border)), var(--mos-lift);
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .mos-board-head b {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--mos-board-tone, var(--mos-text));
+  }
+  .mos-board-head[aria-current="page"] {
+    background: var(--mos-chosen-tint);
+  }
+  [data-stage="watching"] {
+    --mos-board-tone: #8e8e93;
+  }
+  [data-stage="checking"] {
+    --mos-board-tone: #2f7fd8;
+  }
+  [data-stage="ready"] {
+    --mos-board-tone: #0a8a5c;
+  }
+  [data-stage="booked"] {
+    --mos-board-tone: #c28a00;
+  }
+  [data-stage="won"] {
+    --mos-board-tone: #0a8a5c;
+  }
+  [data-stage="lost"] {
+    --mos-board-tone: #c5221f;
+  }
+  .mos-board-empty {
+    padding: 0.875rem;
+    border: 1.5px dashed var(--mos-slot-line);
+    border-radius: 14px;
+    font-size: 0.8125rem;
+    text-align: center;
+    color: var(--mos-text-muted);
+  }
+
+  /* A lead on the board: an initial, the name over where they came from, the reason in at
+     most two lines, and a small tag. The picked one is tinted (data-chosen). */
+  .mos-lead {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.375rem 0.625rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: 14px;
+    background: var(--mos-surface-raised);
+    box-shadow: var(--mos-lift);
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.8125rem;
+    transition: box-shadow 0.15s ease;
+  }
+  .mos-lead:hover {
+    box-shadow: var(--mos-shadow-md);
+  }
+  .mos-lead[data-chosen] {
+    background: var(--mos-chosen-tint);
+    box-shadow: 0 0 0 1.5px var(--mos-chosen-ring);
+  }
+  .mos-lead-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .mos-lead-meta {
+    display: block;
+    color: var(--mos-text-muted);
+  }
+  .mos-lead-why {
+    grid-column: 1 / -1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .mos-lead-foot {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  /* A round initial for a person with no picture, its colour from data-hue 0 to 5. */
+  .mos-avatar {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(150deg, #0d6b4b, #2fae7a);
+  }
+  .mos-avatar[data-hue="1"] {
+    background: linear-gradient(150deg, #20304f, #3e6fd8);
+  }
+  .mos-avatar[data-hue="2"] {
+    background: linear-gradient(150deg, #8a2350, #d24f7a);
+  }
+  .mos-avatar[data-hue="3"] {
+    background: linear-gradient(150deg, #4a2c8f, #7d5ae6);
+  }
+  .mos-avatar[data-hue="4"] {
+    background: linear-gradient(150deg, #8a5a00, #d98b13);
+  }
+  .mos-avatar[data-hue="5"] {
+    background: linear-gradient(150deg, #0e5a61, #178f95);
+  }
+  /* The channel's logo tile on a person's initial, for lists that mix channels. */
+  .mos-avatar {
+    position: relative;
+  }
+  .mos-avatar-badge {
+    position: absolute;
+    right: -0.3rem;
+    bottom: -0.3rem;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px var(--mos-surface-raised);
+  }
+  /* A small capital tag on a card, such as BUYER or SAMPLE. */
+  .mos-tag {
+    padding: 0.0625rem 0.4375rem;
+    border-radius: 6px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mos-board-tone, var(--mos-text-muted));
+    background: color-mix(in srgb, var(--mos-board-tone, #8e8e93) 13%, transparent);
+  }
+  /* A smaller lane head, for the closed stages (won, lost) shown as counts beside the board. */
+  .mos-board-head.mos-board-head-small {
+    padding: 0.3125rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+  }
+  .mos-board-head.mos-board-head-small b {
+    font-size: 1rem;
+  }
+  .mos-tag[data-tone="good"] {
+    --mos-board-tone: #0a8a5c;
+  }
+  .mos-tag[data-tone="warning"] {
+    --mos-board-tone: #b25e00;
+  }
+  .mos-tag[data-tone="demo"] {
+    --mos-board-tone: #8a5a00;
+  }
+  /* A day of booked calls in a mos-week: one small block per call, time over the name. */
+  .mos-week-calls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-height: 6.5rem;
+  }
+  .mos-call {
+    display: flex;
+    flex-direction: column;
+    gap: 0.0625rem;
+    padding: 0.4375rem 0.5rem;
+    border-radius: 10px;
+    border-left: 3px solid #c28a00;
+    background: color-mix(in srgb, #c28a00 13%, var(--mos-surface-raised));
+    font-size: 0.75rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .mos-call b {
+    font-weight: 700;
+  }
+  /* What the lead last wrote, in quotes, at most two lines. */
+  .mos-lead-quote {
+    grid-column: 1 / -1;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-weight: 500;
+  }
+  /* Big numbers inside a panel: no card of their own (no box in a box), a thin rule between. */
+  .mos-panel .mos-figures .mos-figure {
+    padding: 0.25rem 0 0.25rem 1rem;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    border-left: 2px solid var(--mos-border);
+  }
+  .mos-panel .mos-figures {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  }
+  .mos-panel .mos-figures .mos-figure:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Photos to pick: square pictures that light up and show a tick when their box is ticked. */
+  .mos-photo-picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 0.625rem;
+  }
+  .mos-photo-pick {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .mos-photo-pick-face {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--mos-surface-muted);
+    box-shadow: var(--mos-lift);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .mos-photo-pick input {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1;
+    width: 1.125rem;
+    height: 1.125rem;
+    accent-color: var(--mos-accent-fill);
+  }
+  .mos-photo-pick:has(input:checked) .mos-photo-pick-face {
+    box-shadow: 0 0 0 3px var(--mos-chosen-ring), var(--mos-lift);
+    transform: scale(0.97);
+  }
+  .mos-photo-pick:has(input:focus-visible) .mos-photo-pick-face {
+    outline: 2px solid var(--mos-focus, var(--mos-chosen-ring));
+    outline-offset: 2px;
+  }
+
+  /* Words to read out loud: large, in quotes, on a soft tint. */
+  .mos-script {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border-radius: 16px;
+    background: var(--mos-chosen-tint);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  /* A person's portrait beside their name and what is on (Starring You). */
+  .mos-portrait {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .mos-portrait-face {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--mos-surface-muted);
+    box-shadow: var(--mos-shadow-md);
+  }
+  .mos-portrait-name {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  /* A small picture before a big number's label, so a row of numbers reads at a glance. */
+  .mos-figure-icon {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.375rem;
+    vertical-align: -0.1875rem;
+    color: var(--mos-accent-fill);
+  }
+
+  /* A quiz drawn as it looks on a phone: one question, its answers as pills (Quizzes). */
+  .mos-quiz-preview {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+  }
+  @container main (min-width: 48rem) {
+    .mos-quiz-preview {
+      grid-template-columns: minmax(14rem, 19rem) 1fr;
+    }
+  }
+  .mos-quiz-phone {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem 1rem;
+    border: 1px solid var(--mos-border);
+    border-radius: 28px;
+    background: var(--mos-surface-raised);
+    box-shadow: var(--mos-lift);
+  }
+  .mos-quiz-step {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--mos-text-muted);
+  }
+  .mos-quiz-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mos-quiz-answer {
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--mos-border);
+    border-radius: 999px;
+    font-size: 0.875rem;
+  }
+  .mos-quiz-answer[data-chosen] {
+    border-color: var(--mos-accent);
+    background: var(--mos-chosen-tint);
+    font-weight: 500;
+  }
+}

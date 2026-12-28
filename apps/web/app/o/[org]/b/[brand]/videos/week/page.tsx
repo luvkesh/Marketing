@@ -1,4 +1,5 @@
-import { Badge, Card, Field, FieldGroup, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { Badge, Field, FieldGroup, Input, PageHeader, Select, Textarea } from "@mos/ui";
+import { CalendarDays, Clapperboard, UserRoundPlus } from "lucide-react";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -52,8 +53,9 @@ export default async function VideoWeek({ params }: { params: Promise<{ org: str
       />
       <div className="flex flex-col gap-5">
         {active.length === 0 ? (
-          <Card>
-            <p className="text-sm">
+          <p className="mos-quiet">
+            <UserRoundPlus className="size-6 shrink-0 text-accent" aria-hidden="true" />
+            <span>
               First add yourself in{" "}
               <Link className="text-accent hover:underline" href={`${base}/starring-you`}>
                 Starring You
@@ -63,8 +65,8 @@ export default async function VideoWeek({ params }: { params: Promise<{ org: str
                 People in your videos
               </Link>
               .
-            </p>
-          </Card>
+            </span>
+          </p>
         ) : (
           <ActionForm action={planWeek.bind(null, org, brand)} submitLabel="Plan the week" pendingLabel="Planning…">
             <div className="flex flex-col gap-5">
@@ -117,25 +119,30 @@ export default async function VideoWeek({ params }: { params: Promise<{ org: str
         )}
 
         {planned.length ? (
-          <section className="flex flex-col gap-3" aria-labelledby="planned-week">
-            <h2 id="planned-week" className="text-[0.9375rem] font-semibold text-fg">
-              Planned
-            </h2>
-            <ul className="grid gap-3" data-testid="planned-week">
+          <section className="mos-panel" aria-labelledby="planned-week">
+            <div className="mos-panel-head">
+              <div className="flex min-w-0 items-center gap-3">
+                <CalendarDays className="size-6 shrink-0 text-accent" aria-hidden="true" />
+                <h2 id="planned-week" className="mos-panel-title">
+                  Planned
+                </h2>
+              </div>
+              <span className="mos-panel-count">{planned.length}</span>
+            </div>
+            <ul className="mos-lines" data-testid="planned-week">
               {planned.map((p) => (
-                <li key={p.id}>
-                  <Card className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="flex min-w-0 flex-col gap-1">
-                      <span className="text-[0.8125rem] text-fg-muted">{p.planned_for ? plannedDay(p.planned_for) : null}</span>
-                      <Link className="font-medium text-fg hover:underline wrap-anywhere" href={`${base}/${p.id}`}>
-                        {p.title}
-                      </Link>
-                      <span className="text-[0.8125rem] text-fg-muted">
-                        {p.seconds} s · {p.formats.map((f) => FORMAT_LABEL[f]).join(", ")}
-                      </span>
+                <li key={p.id} className="mos-lines-row">
+                  <Clapperboard className="size-5 text-fg-muted" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <Link className="mos-lines-text hover:underline wrap-anywhere" href={`${base}/${p.id}`}>
+                      {p.title}
+                    </Link>
+                    <span className="mos-lines-meta">
+                      {p.planned_for ? `${plannedDay(p.planned_for)} · ` : ""}
+                      {p.seconds} s · {p.formats.map((f) => FORMAT_LABEL[f]).join(", ")}
                     </span>
-                    <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>
-                  </Card>
+                  </span>
+                  <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge>
                 </li>
               ))}
             </ul>

@@ -31,15 +31,17 @@ test("lead hunter: a contact added by hand is checked, staged ready to buy, book
   await openPage(owner, "Lead Hunter");
   await expect(owner.getByTestId("stage-checking")).toContainText("1");
   const card = owner.getByTestId("hunted-leads").getByRole("listitem").filter({ hasText: "Asha Rao" });
-  await expect(card).toContainText("Checking");
+  await expect(owner.getByRole("list", { name: "Checking" })).toContainText("Asha Rao");
   await expect(card.getByTestId("lead-reason")).toHaveText("Asked about buying; still to find out what they need and when they want it.");
-  await card.getByText("Check this lead").click();
-  await hydrated(card.getByLabel("What do they need?"));
-  await card.getByLabel("What do they need?").fill("Goa trip for two in January");
-  await card.getByLabel("When do they want it?").selectOption({ label: "This month" });
-  await card.getByLabel("Does the budget fit?").selectOption({ label: "Fits what you sell" });
-  await card.getByRole("button", { name: "Save the check" }).click();
-  await expect(card.getByText("Saved.")).toBeVisible();
+  // Picking a lead opens its check in one panel under the board.
+  await card.getByRole("link", { name: "Check this lead ›" }).click();
+  const check = owner.getByRole("region", { name: "Check Asha Rao" });
+  await hydrated(check.getByLabel("What do they need?"));
+  await check.getByLabel("What do they need?").fill("Goa trip for two in January");
+  await check.getByLabel("When do they want it?").selectOption({ label: "This month" });
+  await check.getByLabel("Does the budget fit?").selectOption({ label: "Fits what you sell" });
+  await check.getByRole("button", { name: "Save the check" }).click();
+  await expect(check.getByText("Saved.")).toBeVisible();
   await owner.reload();
   await expect(owner.getByTestId("stage-ready")).toContainText("1");
   await expect(owner.getByTestId("hunted-leads")).toContainText("Ready to buy");
@@ -59,9 +61,8 @@ test("lead hunter: a contact added by hand is checked, staged ready to buy, book
   await expect(owner.getByText("Saved. Leads can book calls now.")).toBeVisible();
   await owner.reload();
   await expect(owner.getByTestId("booking-state")).toHaveText("Taking calls");
-  const booked = owner.getByTestId("hunted-leads").getByRole("listitem").filter({ hasText: "Asha Rao" });
-  await booked.getByText("Send a booking link").click();
-  const url = await booked.getByTestId("booking-link").getByRole("textbox").inputValue();
+  // The picked lead's check panel carries the booking link to send.
+  const url = await check.getByTestId("booking-link").getByRole("textbox").inputValue();
   expect(url).toMatch(/\/book\/[A-Za-z0-9_-]{64}$/);
 
   const visitor = await browser.newPage();
@@ -80,9 +81,10 @@ test("lead hunter: a contact added by hand is checked, staged ready to buy, book
   await owner.reload();
   await expect(owner.getByTestId("stage-booked")).toContainText("1");
   await expect(owner.getByTestId("lead-call")).toBeVisible();
+  await expect(owner.getByTestId("call-week")).toContainText("Asha Rao");
   if (process.env.LEAD_HUNTER_SHOT) {
     await owner.setViewportSize({ width: 1280, height: 900 });
-    await owner.getByTestId("hunted-leads").getByText("Check this lead").click();
+    await owner.getByTestId("hunted-leads").getByRole("link", { name: "Check this lead ›" }).click();
     await expect(owner.getByLabel("What do they need?")).toBeVisible();
     await owner.waitForTimeout(600);
     await owner.screenshot({ path: process.env.LEAD_HUNTER_SHOT });

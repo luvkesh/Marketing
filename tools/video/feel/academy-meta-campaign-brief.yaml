@@ -1,0 +1,59 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "playful warning, a raised eyebrow"
+open:
+  - "surprised, so many choices"
+  - ["lazy, scrolling past", "a little quicker", "curious, leaning in", "delighted, the real prize"]
+  - "dramatic, everything hangs on it"
+confusion:
+  - ["comforting, you are not alone", "quoting, a little amused"]
+eleven-to-six:
+  - "storytelling, back then"
+  - ["matter of fact", "clear, this matters today"]
+priya:
+  - "brisk, the target"
+  - ["clear, the money", "aside, just our example"]
+  - "cheerful, reading her note"
+  - ["agreeable, sounds fine", "doubtful, something missing"]
+instruction:
+  - ["leaning in", "firm, the key idea"]
+  - ["clear and helpful", "broad, as many as possible", "even, explaining"]
+  - ["a new option", "even, explaining"]
+  - ["slow, let it land", "certain, it obeys"]
+six:
+  - ["clear and helpful", "listing, one", "listing, two"]
+  - ["listing, warm", "listing, interested"]
+  - ["listing, the big one", "light, a shrug"]
+wish:
+  - ["encouraging, let's fix it", "pointing out the gap", "doubtful, a small shrug"]
+six-parts:
+  - ["steady, building it up", "curious, asking for help"]
+  - ["counting, crisp", "satisfied, it all fits"]
+ask-page:
+  - "clear and helpful"
+answer:
+  - ["bright, look at this", "clear and helpful", "careful, the condition"]
+  - ["firm, the right yardstick", "helpful, handing over"]
+checks:
+  - ["careful, before you go", "asking, the first check"]
+  - "asking, the second check"
+  - ["asking, the third check", "firm, close to home"]
+mismatch:
+  - ["warning, here it comes", "building, it goes wrong", "exasperated, of course not"]
+form-aim:
+  - ["clear and helpful", "clear and helpful", "reading, a small lift"]
+  - ["honest, plain", "clear and helpful", "steady, your part"]
+  - "pleased, it does more"
+form-who:
+  - ["clear and helpful", "light, it helps you", "reading, sensible advice"]
+  - ["clear and helpful", "honest, the limits", "steady, your own count"]
+running:
+  - ["bright, here it is", "clear, a small lift"]
+  - ["inviting, come and see", "clear, exact"]
+measure:
+  - ["confident, it all fits", "rhythmic, a short list"]
+worked:
+  - "satisfied, no questions"
+  - "warm, the good news arriving"
+next:
+  - ["firm, the lesson", "confident, a promise"]
+  - ["lively, moving on", "teasing, a twist", "intriguing, who wins"]

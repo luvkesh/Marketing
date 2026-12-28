@@ -13,59 +13,97 @@ fixture: academy-paid-ads
 music: bright
 narrator: aoede
 icon: coins
+title_after: hook
 sources:
-  - { title: "AutoGrow X pricing: plans, what credits buy, and the note on ad spend (marketing.aertrip.com, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
-  - { title: "AutoGrow X, the Plan & usage, Costs, Budgets and Money pages (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "AutoGrow X pricing: plans, what credits buy, and the note on ad spend (marketing.aertrip.com, read 27 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "AutoGrow X, the Plan & usage, Costs, Budgets and Money pages (the app's own words, read 27 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
     title: { en: "One number, two bills", hi: "एक आँकड़ा, दो बिल" }
     scenes:
+      # The hook: a hundred rupees fly from the brand into a billboard; AutoGrow X's share is zero.
       - id: hook
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "From AutoGrow X's pricing page", hi: "AutoGrow X के प्राइसिंग पेज से" }
-            title: { en: "Of every ₹100 you spend on ads, AutoGrow X takes", hi: "विज्ञापन पर लगे हर ₹100 में से AutoGrow X लेता है" }
-            value: 0
-            prefix: { en: "₹", hi: "₹" }
-            label: { en: "“paid by you to Google and Meta directly, with nothing added by us”", hi: "“आप सीधे गूगल और मेटा को देते हैं, हम उसमें कुछ नहीं जोड़ते”" }
-            accent: { en: "nothing added by us", hi: "हम उसमें कुछ नहीं जोड़ते" }
-            source: "AutoGrow X pricing page (shown in English)"
-            line: 0
-            # The two meters, drawn as the lines name them (equal bars: no amounts claimed).
-            bars:
-              - { label: { en: "Meter one: ad spend", hi: "पहला मीटर: विज्ञापन का ख़र्च" }, value: 1, text: { en: "rupees, to Google and Meta", hi: "रुपये, गूगल और मेटा को" }, line: 1 }
-              - { label: { en: "Meter two: credits", hi: "दूसरा मीटर: क्रेडिट" }, value: 1, text: { en: "work, done in AutoGrow X", hi: "काम, AutoGrow X में" }, best: true, line: 2 }
+            set: bazaar
+            tag: { en: "AutoGrow X pricing page", hi: "AutoGrow X का प्राइसिंग पेज" }
+            camera:
+              - { x: 40, y: 50, zoom: 1.15, narrow: { x: 46, y: 54, zoom: 1.05 } }
+              - { line: 0, word: { en: Zero, hi: एक पैसा }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-brand, x: 22, y: 97, h: 58, acts: [{ do: hop, line: 0, after: 0.3, amt: 5 }, { do: tilt, line: 0, word: { en: How much, hi: कितना लेता }, rot: -6 }, { do: tilt, line: 0, word: { en: Zero, hi: एक पैसा }, rot: 0 }, { do: move, line: 2, word: { en: Work, hi: काम के }, x: 34, dur: 0.8 }],
+                  tall: { x: 30, y: 86, h: 40 }, square: { x: 20, y: 98, h: 44 } }
+              - { art: billboard, x: 70, y: 97, h: 50, acts: [{ do: hop, line: 0, word: { en: hundred rupees, hi: सौ रुपये }, after: 0.9, amt: 3 }, { do: shake, line: 2, word: { en: numbers lie, hi: आँकड़े झूठ }, amt: 0.8 }],
+                  tall: { x: 72, y: 86, h: 46 }, square: { x: 80, y: 98, h: 50 } }
+            words:
+              - { kind: count, line: 0, after: 0.3, to: 100, prefix: "₹", dur: 0.7, label: { en: "into ads", hi: "विज्ञापन में" }, x: 70, y: 60, until: { line: 0, word: { en: How much, hi: कितना लेता }, after: -0.15 },
+                  tall: { x: 50, y: 30 }, square: { x: 50, y: 28 } }
+              - { kind: bubble, line: 0, word: { en: How much, hi: कितना लेता }, side: left, text: { en: "And AutoGrow X takes…?", hi: "और AutoGrow X कितना लेता है…?" }, x: 44, y: 36, w: 46, size: 5.6, dur: 0.6, dots: 0.15, until: { line: 0, word: { en: Zero, hi: एक पैसा }, after: -0.15 },
+                  tall: { x: 50, y: 36, w: 76, size: 5.6 }, square: { x: 46, y: 34, w: 50, size: 4.6 } }
+              - { kind: stamp, style: board, line: 0, word: { en: Zero, hi: एक पैसा }, text: { en: "₹0 to AutoGrow X", hi: "AutoGrow X को ₹0" }, tone: good, x: 70, y: 62, size: 5.2, until: { line: 1, word: { en: pricing page, hi: प्राइसिंग पेज }, after: -0.15 },
+                  tall: { x: 50, y: 38, size: 4.6 }, square: { x: 50, y: 38, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: pricing page, hi: प्राइसिंग पेज }, icon: message-quote, text: { en: "“Paid by you to Google and Meta directly, with nothing added by us.”", hi: "“Paid by you to Google and Meta directly, with nothing added by us.”" }, note: { en: "AutoGrow X pricing page", hi: "AutoGrow X का प्राइसिंग पेज: आप सीधे गूगल और मेटा को देते हैं, हम कुछ नहीं जोड़ते" }, accent: { en: nothing added, hi: nothing added }, x: 70, y: 62, w: 72, size: 4.2, until: { line: 2, word: { en: Work, hi: काम के }, after: -0.15 },
+                  tall: { x: 50, y: 40, w: 86, size: 4.6 }, square: { x: 50, y: 40, w: 70, size: 4 } }
+              - { kind: card, line: 2, word: { en: Work, hi: काम के }, icon: sparkles, text: { en: "Work is counted in credits", hi: "काम क्रेडिट में गिना जाता है" }, accent: { en: credits, hi: क्रेडिट }, x: 70, y: 62, w: 66, size: 4.6, until: { line: 2, word: { en: Two meters, hi: दो मीटर }, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 84, size: 4.6 }, square: { x: 52, y: 28, w: 60, size: 4.2 } }
+              - { kind: line, line: 2, word: { en: Two meters, hi: दो मीटर }, text: { en: "Two meters.", hi: "दो मीटर।" }, accent: { en: Two, hi: दो }, x: 70, y: 58, w: 66, size: 8,
+                  tall: { x: 50, y: 30, w: 84, size: 9 }, square: { x: 52, y: 28, w: 60, size: 7 } }
+              - { kind: stamp, line: 2, word: { en: numbers lie, hi: आँकड़े झूठ }, text: { en: "Mixed up, they lie", hi: "मिलाए, तो झूठ" }, x: 70, y: 72, size: 5, rot: 6,
+                  tall: { x: 50, y: 50, size: 5.4 }, square: { x: 52, y: 52, size: 4.8 } }
+            fx:
+              - { fx: coins, line: 0, word: { en: hundred rupees, hi: सौ रुपये }, after: 0.1, from: [24, 60], to: [70, 60], n: 16, dur: 1.2, tall: { from: [30, 66], to: [72, 60] }, square: { from: [22, 64], to: [80, 58] } }
+              - { fx: burst, line: 0, word: { en: Zero, hi: एक पैसा }, after: 0.2, at: [70, 62], size: 30, over: true, tall: { at: [50, 38] }, square: { at: [50, 38] } }
+              - { fx: quake, line: 2, word: { en: numbers lie, hi: आँकड़े झूठ }, after: 0.3, amt: 0.8 }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 55 }
         say:
           - en: You put a hundred rupees into ads. How much of it does AutoGrow X take? Zero.
             hi: आप विज्ञापन में सौ रुपये लगाते हैं। उसमें से AutoGrow X कितना लेता है? एक पैसा भी नहीं।
             speak: { hi: "आप विज्ञापन में सौ रुपये लगाते हैं। उसमें से ऑटोग्रो एक्स कितना लेता है? एक पैसा भी नहीं।" }
           - en: Its pricing page says, ad spend is paid by you to Google and Meta directly, with nothing added by us.
             hi: उसका प्राइसिंग पेज कहता है, विज्ञापन का ख़र्च आप सीधे गूगल और मेटा को देते हैं, हम उसमें कुछ नहीं जोड़ते।
-            speak: { hi: "उसका प्राइसिंग पेज कहता है, विज्ञापन का ख़र्च आप सीधे गूगल और मेटा को देते हैं, हम उसमें कुछ नहीं जोड़ते।" }
           - en: So what do you pay AutoGrow X for? Work. And work is counted in credits. Two meters. Mix them up, and your numbers lie!
             hi: तो आप AutoGrow X को किस चीज़ के पैसे देते हैं? काम के। और काम क्रेडिट में गिना जाता है। दो मीटर। इन्हें मिला दिया, तो आपके आँकड़े झूठ बोलेंगे!
             speak: { hi: "तो आप ऑटोग्रो एक्स को किस चीज़ के पैसे देते हैं? काम के। और काम क्रेडिट में गिना जाता है। दो मीटर। इन्हें मिला दिया, तो आपके आँकड़े झूठ बोलेंगे!" }
+      # Priya's monthly note lands on the owner's chair: one tidy number that hides two bills.
       - id: priya
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: whatsapp
-            format: chat
-            side: right
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "One tidy number. Two different bills", hi: "एक साफ़-सुथरा आँकड़ा। दो अलग बिल" }
-            handle: Priya
-            messages:
-              - { from: them, text: { en: "Monthly note: marketing cost this month, ₹55,999. All in.", hi: "महीने का नोट: इस महीने मार्केटिंग का ख़र्च, ₹55,999। सब मिलाकर।" }, time: "18:40", line: 0 }
-              - { from: us, text: { en: "How much of that went to Google and Meta? And what did the rest buy?", hi: "इसमें से गूगल और मेटा को कितना गया? और बाक़ी से क्या ख़रीदा?" }, time: "18:42", line: 1 }
-            callouts:
-              - { icon: megaphone, text: { en: "₹50,000: ads, paid to Google and Meta", hi: "₹50,000: विज्ञापन, गूगल और मेटा को" }, line: 2 }
-              - { icon: sparkles, text: { en: "₹5,999: the AutoGrow X plan, for work", hi: "₹5,999: AutoGrow X का प्लान, काम के लिए" }, accent: { en: "for work", hi: "काम के लिए" }, line: 2 }
-            source: "Example chat, example numbers"
+            set: home
+            tag: { en: "An example business, example numbers", hi: "एक उदाहरण वाला बिज़नेस, उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: look again, hi: दोबारा देखिए }, after: -0.3, x: 52, y: 44, zoom: 1.12, dur: 0.9, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: priya-happy, x: 76, y: 97, h: 72, acts: [{ do: hop, line: 0, word: { en: monthly note, hi: नोट भेजती }, amt: 6 }, { do: swap, line: 1, word: { en: look again, hi: दोबारा देखिए }, art: priya-worried }, { do: move, line: 2, x: 84, dur: 0.6 }],
+                  tall: { x: 70, y: 86, h: 48 }, square: { x: 78, y: 98, h: 50 } }
+              - { art: director-chair, x: 16, y: 97, h: 46, line: 0, word: { en: monthly note, hi: नोट भेजती }, after: 0.4, enter: left, idle: none, acts: [{ do: tilt, line: 1, word: { en: cannot tell, hi: नहीं बता }, rot: -4 }],
+                  tall: { x: 26, y: 86, h: 30 }, square: { x: 16, y: 98, h: 32 } }
+            words:
+              - { kind: count, line: 0, word: { en: one number, hi: एक ही आँकड़ा }, to: 14419, prefix: "₹", dur: 1.0, label: { en: "marketing cost, one number", hi: "मार्केटिंग का ख़र्च, एक ही आँकड़ा" }, note: { en: "example", hi: "उदाहरण" }, x: 44, y: 30, until: { line: 2, after: -0.15 },
+                  tall: { x: 50, y: 26 }, square: { x: 46, y: 26 } }
+              - { kind: card, line: 0, word: { en: Inside it, hi: उसके अंदर }, icon: receipt, text: { en: "Ads + AutoGrow X plan, added", hi: "विज्ञापन + AutoGrow X प्लान, जोड़कर" }, x: 44, y: 56, w: 52, size: 4.6, until: { line: 1, word: { en: looks tidy, hi: साफ़-सुथरा }, after: -0.15 },
+                  tall: { x: 50, y: 44, w: 80, size: 4.4 }, square: { x: 46, y: 50, w: 56, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: looks tidy, hi: साफ़-सुथरा }, text: { en: "Looks tidy", hi: "साफ़-सुथरा" }, tone: good, x: 42, y: 58, size: 5.6, rot: -3, until: { line: 1, word: { en: Google and Meta, hi: गूगल और मेटा }, after: -0.15 },
+                  tall: { x: 40, y: 48, size: 4.8 }, square: { x: 36, y: 58, size: 4 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: Google and Meta, hi: गूगल और मेटा }, text: { en: "To Google and Meta?", hi: "गूगल और मेटा को?" }, x: 42, y: 58, size: 5.6, rot: 3, until: { line: 1, word: { en: the rest buy, hi: बाक़ी से }, after: -0.15 },
+                  tall: { x: 40, y: 48, size: 4.8 }, square: { x: 36, y: 58, size: 4 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: the rest buy, hi: बाक़ी से }, text: { en: "The rest bought what?", hi: "बाक़ी से क्या?" }, x: 42, y: 58, size: 5.6, rot: -2, until: { line: 2, after: -0.15 },
+                  tall: { x: 40, y: 48, size: 4.8 }, square: { x: 36, y: 58, size: 4 } }
+              - { kind: card, line: 2, word: { en: different companies, hi: अलग कंपनियों }, icon: megaphone, text: { en: "Ads: to Google and Meta", hi: "विज्ञापन: गूगल और मेटा को" }, x: 30, y: 36, w: 44, size: 4.6,
+                  tall: { x: 50, y: 28, w: 80, size: 4.4 }, square: { x: 32, y: 30, w: 46, size: 3.8 } }
+              - { kind: card, line: 2, word: { en: different things, hi: अलग चीज़ें }, icon: sparkles, text: { en: "Plan: to AutoGrow X, for work", hi: "प्लान: AutoGrow X को, काम के लिए" }, x: 56, y: 60, w: 44, size: 4.6,
+                  tall: { x: 50, y: 44, w: 80, size: 4.4 }, square: { x: 52, y: 54, w: 46, size: 3.8 } }
+            fx:
+              - { fx: beam, line: 0, word: { en: monthly note, hi: नोट भेजती }, after: 0.5, path: [[70, 56], [46, 46], [22, 62]], dur: 0.6, tall: { path: [[66, 64], [48, 56], [30, 70]] }, square: { path: [[72, 60], [46, 50], [22, 66]] } }
+              - { fx: burst, line: 2, after: 0.1, at: [44, 46], size: 30, tall: { at: [50, 36] }, square: { at: [46, 42] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: Priya sends her monthly note. It has one number for marketing cost. An example number. Inside it, ads and the AutoGrow X plan are added together.
             hi: प्रिया महीने का नोट भेजती है। उसमें मार्केटिंग के ख़र्च का एक ही आँकड़ा है। यह उदाहरण का आँकड़ा है। उसके अंदर विज्ञापन और AutoGrow X का प्लान, दोनों जुड़े हुए हैं।
@@ -74,22 +112,41 @@ chapters:
             hi: देखने में साफ़-सुथरा है। पर दोबारा देखिए। गूगल और मेटा को कितना गया? और बाक़ी से क्या ख़रीदा गया? नोट यह नहीं बता सकता।
           - en: The two bills go to different companies, buy different things, and stop in different ways.
             hi: ये दोनों बिल अलग कंपनियों को जाते हैं, अलग चीज़ें ख़रीदते हैं, और अलग तरीक़ों से रुकते हैं।
+
   - id: concept
     title: { en: "What each meter buys", hi: "हर मीटर क्या ख़रीदता है" }
     scenes:
+      # On the road: the bus of ad money brings people; the copywriter's credits make the work.
       - id: two-meters
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Two meters, two pages", hi: "दो मीटर, दो पेज" }
-            items:
-              - { icon: megaphone, text: { en: "Ad spend: rupees, paid to Google and Meta", hi: "विज्ञापन का ख़र्च: रुपये, गूगल और मेटा को" }, accent: { en: "Ad spend", hi: "विज्ञापन का ख़र्च" }, tone: do, line: 0 }
-              - { icon: sparkles, text: { en: "Credits: they come with your AutoGrow X plan", hi: "क्रेडिट: AutoGrow X के प्लान के साथ आते हैं" }, accent: { en: "Credits", hi: "क्रेडिट" }, tone: do, line: 1 }
-              - { icon: target, text: { en: "Buys attention: views and clicks", hi: "लोगों का ध्यान ख़रीदता है: व्यू और क्लिक" }, tone: do, line: 0 }
-              - { icon: images, text: { en: "Pay for work: posts, pictures, plans, answers", hi: "काम के लिए: पोस्ट, तस्वीरें, योजनाएँ, जवाब" }, tone: do, line: 1 }
-              - { icon: shield-check, text: { en: "Guarded on Budgets", hi: "Budgets पर इसकी रखवाली" }, tone: do, line: 2 }
-              - { icon: coins, text: { en: "Counted on Plan & usage", hi: "Plan & usage पर गिनती" }, tone: do, line: 2 }
+            set: road
+            camera:
+              - { x: 40, y: 50, zoom: 1.1, narrow: { x: 46, y: 52, zoom: 1.04 } }
+              - { line: 1, after: -0.3, x: 60, y: 50, zoom: 1.1, dur: 1.0, narrow: { x: 54, y: 52, zoom: 1.04 } }
+              - { line: 2, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: minibus, x: -12, y: 96, h: 40, idle: none, acts: [{ do: move, line: 0, word: { en: attention, hi: ध्यान }, x: 26, dur: 1.4 }, { do: hop, line: 0, word: { en: Views and clicks, hi: व्यू और क्लिक }, amt: 3 }],
+                  tall: { x: -20, y: 84, h: 26 }, square: { x: -14, y: 97, h: 30 } }
+              - { art: hero-copywriter, x: 80, y: 97, h: 54, line: 1, after: -0.3, enter: right, acts: [{ do: hop, line: 1, word: { en: pay for work, hi: काम के लिए }, amt: 5 }],
+                  tall: { x: 72, y: 86, h: 36 }, square: { x: 80, y: 98, h: 40 } }
+            words:
+              - { kind: card, line: 0, word: { en: ad spend, hi: विज्ञापन का ख़र्च }, icon: megaphone, text: { en: "Meter 1: ad spend", hi: "मीटर 1: विज्ञापन का ख़र्च" }, note: { en: "Rupees to Google and Meta. Buys views and clicks.", hi: "गूगल और मेटा को रुपये। व्यू और क्लिक ख़रीदता है।" }, x: 30, y: 30, w: 46, size: 4.8,
+                  tall: { x: 50, y: 26, w: 84, size: 4.4 }, square: { x: 50, y: 20, w: 80, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: credits, hi: क्रेडिट }, icon: sparkles, text: { en: "Meter 2: credits", hi: "मीटर 2: क्रेडिट" }, note: { en: "With your plan. Pays for posts, pictures, plans, answers.", hi: "आपके प्लान के साथ। पोस्ट, तस्वीरें, योजनाएँ, जवाब।" }, x: 70, y: 30, w: 46, size: 4.8,
+                  tall: { x: 50, y: 44, w: 84, size: 4.4 }, square: { x: 50, y: 42, w: 80, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: guarded on Budgets, hi: रखवाली Budgets }, text: { en: "Budgets", hi: "Budgets" }, tone: good, x: 30, y: 54, size: 4.4,
+                  tall: { x: 50, y: 54, size: 4.6 }, square: { x: 30, y: 56, size: 3.8 } }
+              - { kind: stamp, style: board, line: 2, word: { en: Plan and usage, hi: Plan & usage }, text: { en: "Plan & usage", hi: "Plan & usage" }, tone: good, x: 58, y: 70, size: 4.4,
+                  tall: { x: 50, y: 68, size: 4.6 }, square: { x: 68, y: 72, size: 3.8 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: attention, hi: ध्यान }, after: 1.2, at: [26, 86], amt: 0.7, tall: { at: [24, 80] }, square: { at: [24, 86] } }
+              - {fx: posts, line: 1, word: {en: pay for work, hi: काम के लिए}, from: [80, 64], n: 8, dur: 1.2, wall: [36, 52, 30, 30], cols: 4, gone: {line: 2, after: -0.1}, tall: {from: [72, 72], wall: [8.5, 28, 42, 60], cols: 2}, square: {from: [80, 66], wall: [7.5, 38.0, 58.0, 42], cols: 4}}
+              - { fx: burst, line: 2, word: { en: Two meters, hi: दो मीटर }, after: 0.1, at: [50, 58], size: 28, tall: { at: [50, 62] }, square: { at: [50, 54] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 55 }
         say:
           - en: Meter one, ad spend. Rupees you pay to Google and Meta. It buys attention. Views and clicks.
             hi: पहला मीटर, विज्ञापन का ख़र्च। रुपये, जो आप गूगल और मेटा को देते हैं। इससे लोगों का ध्यान ख़रीदा जाता है। व्यू और क्लिक।
@@ -99,65 +156,130 @@ chapters:
           - en: Ad spend is guarded on Budgets. Credits are counted on Plan and usage. Two meters, two pages.
             hi: विज्ञापन के ख़र्च की रखवाली Budgets पर होती है। क्रेडिट Plan & usage पर गिने जाते हैं। दो मीटर, दो पेज।
             speak: { hi: "विज्ञापन के ख़र्च की रखवाली बजट्स पर होती है। क्रेडिट प्लान ऐंड यूसेज पर गिने जाते हैं। दो मीटर, दो पेज।" }
+      # The plan shop: 6,500 credits for ₹5,999, so one credit costs under a rupee.
       - id: credits-buy
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Sunrise's plan: Growth", hi: "Sunrise का प्लान: Growth" }
-            title: { en: "Credits each month", hi: "हर महीने के क्रेडिट" }
-            value: 6500
-            label: { en: "for ₹5,999 a month before GST", hi: "GST से पहले ₹5,999 महीने में" }
-            accent: { en: "₹5,999", hi: "₹5,999" }
-            source: "AutoGrow X pricing page. ₹5,999 ÷ 6,500 = ₹0.92"
-            line: 0
-            # One credit against one rupee, as the second line says it.
-            bars:
-              - { label: { en: "One rupee", hi: "एक रुपया" }, value: 100, text: { en: "100 paise", hi: "100 पैसे" }, line: 1 }
-              - { label: { en: "One credit", hi: "एक क्रेडिट" }, value: 92, text: { en: "about 92 paise", hi: "क़रीब 92 पैसे" }, best: true, line: 1 }
+            set: shop
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-brand, x: 50, y: 97, h: 54, acts: [{ do: hop, line: 0, word: { en: Growth plan, hi: Growth प्लान }, amt: 5 }, { do: move, line: 1, x: 66, dur: 0.7, square: { x: 72 } }, { do: glow, line: 1, word: { en: under a rupee, hi: एक रुपये से }, to: 0.7 }],
+                  tall: { x: 50, y: 86, h: 38 }, square: { x: 80, y: 98, h: 40 } }
+            words:
+              - { kind: count, line: 0, word: { en: Six thousand five hundred, hi: साढ़े छह हज़ार }, to: 6500, dur: 0.9, label: { en: "credits a month, Growth plan", hi: "क्रेडिट हर महीने, Growth प्लान" }, x: 26, y: 46,
+                  tall: { x: 50, y: 40 }, square: { x: 44, y: 36 } }
+              - { kind: count, line: 0, word: { en: six thousand rupees, hi: छह हज़ार रुपये }, to: 5999, prefix: "₹", dur: 0.9, label: { en: "a month, before GST", hi: "हर महीने, GST से पहले" }, x: 74, y: 46,
+                  tall: { x: 50, y: 56 }, square: { x: 44, y: 62 } }
+              - { kind: card, line: 1, word: { en: under a rupee, hi: एक रुपये से }, icon: coins, text: { en: "1 credit < ₹1", hi: "1 क्रेडिट < ₹1" }, tone: good, x: 36, y: 68, w: 40, size: 5,
+                  tall: { x: 50, y: 68, w: 80, size: 4.6 }, square: { x: 44, y: 84, w: 46, size: 3.4 } }
+            fx:
+              - { fx: paint, on_set: true, line: 0, after: -2, dur: 0.01, at: [49.8, 19.7], w: 46, text: { en: "AutoGrow X plans", hi: "AutoGrow X plans" }, tall: { w: 29 } }
+              - { fx: coins, line: 0, word: { en: six thousand rupees, hi: छह हज़ार रुपये }, after: 0.1, from: [52, 70], to: [74, 46], n: 12, dur: 1.0, tall: { from: [50, 74], to: [50, 56] }, square: { from: [80, 72], to: [44, 64] } }
+              - { fx: spot, line: 1, at: [36, 66], size: 30, tall: { at: [50, 68] }, square: { at: [44, 84] } }
         say:
           - en: Sunrise Holidays is on the Growth plan. Six thousand five hundred credits a month, for about six thousand rupees before GST.
             hi: Sunrise Holidays Growth प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, GST से पहले क़रीब छह हज़ार रुपये में।
             speak: { hi: "सनराइज़ हॉलिडेज़ ग्रोथ प्लान पर है। हर महीने साढ़े छह हज़ार क्रेडिट, जी एस टी से पहले क़रीब छह हज़ार रुपये में।" }
           - en: So one credit costs under a rupee.
             hi: यानी एक क्रेडिट एक रुपये से भी कम का।
-      # What the credits buy, in its own scene so it also fits the vertical film.
+      # In the film studio the AI makes things, and each one has a price tag in credits.
       - id: what-costs
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "On the Growth plan", hi: "Growth प्लान पर" }
-            title: { en: "A finished post costs", hi: "एक तैयार पोस्ट की क़ीमत" }
-            value: 60
-            label: { en: "credits, about ₹55", hi: "क्रेडिट, यानी क़रीब ₹55" }
-            accent: { en: "about ₹55", hi: "क़रीब ₹55" }
-            source: "AutoGrow X pricing page. ₹55 = ₹5,999 ÷ 6,500 × 60"
-            line: 0
-            bars:
-              - { label: { en: "A picture", hi: "एक तस्वीर" }, value: 20, text: { en: "20 credits", hi: "20 क्रेडिट" } }
-              - { label: { en: "A question to the assistant", hi: "असिस्टेंट से एक सवाल" }, value: 10, text: { en: "10 credits", hi: "10 क्रेडिट" } }
-              - { label: { en: "Publishing, reading results", hi: "पब्लिश करना, नतीजे पढ़ना" }, value: 0, text: { en: "free", hi: "मुफ़्त" }, line: 1 }
+            set: film-studio
+            tag: { en: "AutoGrow X price list", hi: "AutoGrow X की रेट लिस्ट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chatbot-happy, x: 20, y: 97, h: 46, acts: [{ do: hop, line: 0, word: { en: finished post, hi: तैयार पोस्ट }, amt: 5 }, { do: hop, line: 0, word: { en: A picture, hi: एक तस्वीर }, amt: 5 }, { do: hop, line: 0, word: { en: A question, hi: एक सवाल }, amt: 5 }],
+                  tall: { x: 50, y: 86, h: 30 }, square: { x: 18, y: 98, h: 32 } }
+            words:
+              - { kind: count, line: 0, word: { en: sixty credits, hi: साठ क्रेडिट }, to: 60, dur: 0.7, label: { en: "a post, about ₹55", hi: "एक पोस्ट, क़रीब ₹55" }, x: 34, y: 32,
+                  tall: { x: 50, y: 24 }, square: { x: 40, y: 22 } }
+              - { kind: count, line: 0, word: { en: twenty credits, hi: बीस क्रेडिट }, to: 20, dur: 0.6, label: { en: "a picture", hi: "एक तस्वीर" }, x: 55, y: 32,
+                  tall: { x: 50, y: 40 }, square: { x: 76, y: 22 } }
+              - { kind: count, line: 0, word: { en: A question, hi: सवाल }, to: 10, dur: 0.5, label: { en: "a question to the assistant", hi: "असिस्टेंट से एक सवाल" }, x: 80, y: 32,
+                  tall: { x: 50, y: 56 }, square: { x: 58, y: 50 } }
+            fx:
+              - { fx: coins, line: 0, word: { en: sixty credits, hi: साठ क्रेडिट }, after: 0.1, from: [24, 66], to: [34, 34], n: 10, dur: 0.8, tall: { from: [50, 74], to: [50, 26] }, square: { from: [22, 70], to: [40, 24] } }
+              - { fx: coins, line: 0, word: { en: twenty credits, hi: बीस क्रेडिट }, after: 0.1, from: [24, 66], to: [55, 34], n: 6, dur: 0.7, tall: { from: [50, 74], to: [50, 42] }, square: { from: [22, 70], to: [76, 24] } }
+              - { fx: coins, line: 0, word: { en: ten, hi: दस }, after: 0.1, from: [24, 66], to: [80, 34], n: 4, dur: 0.6, tall: { from: [50, 74], to: [50, 58] }, square: { from: [22, 70], to: [58, 52] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: A finished post costs sixty credits, about fifty five rupees. A picture, twenty credits. A question to the assistant, ten.
             hi: एक तैयार पोस्ट साठ क्रेडिट की है, यानी क़रीब पचपन रुपये। एक तस्वीर, बीस क्रेडिट। असिस्टेंट से एक सवाल, दस।
-          - en: Publishing, and reading your results, are free. And work that fails gives its credits back.
-            hi: पब्लिश करना, और अपने नतीजे पढ़ना, मुफ़्त है। और जो काम पूरा न हो पाए, उसके क्रेडिट वापस मिल जाते हैं।
+      # Up in the hills: publishing and results walk through free, and failed work hands its credits back.
+      - id: free-back
+        type: motion
+        motion:
+          template: story
+          data:
+            set: hills
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.3, x: 56, y: 46, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: hero-social, x: 30, y: 97, h: 54, acts: [{ do: hop, line: 0, word: { en: Publishing, hi: पब्लिश करना }, amt: 5 }, { do: move, line: 0, word: { en: are free, hi: मुफ़्त है }, x: 40, dur: 0.6 }],
+                  tall: { x: 34, y: 86, h: 36 }, square: { x: 28, y: 98, h: 40 } }
+              - { art: chatbot-worried, x: 78, y: 97, h: 42, line: 1, after: -0.3, enter: right, acts: [{ do: shake, line: 1, word: { en: fails, hi: पूरा न }, amt: 0.6 }, { do: swap, line: 1, word: { en: credits back, hi: वापस मिल }, art: chatbot-happy }],
+                  tall: { x: 70, y: 86, h: 28 }, square: { x: 78, y: 98, h: 30 } }
+            words:
+              - { kind: stamp, style: ribbon, line: 0, word: { en: Publishing, hi: पब्लिश करना }, text: { en: "Publishing: free", hi: "पब्लिश करना: मुफ़्त" }, tone: good, x: 34, y: 34, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 26, size: 4.6 }, square: { x: 32, y: 30, size: 4.0 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: your results, hi: अपने नतीजे }, text: { en: "Results: free", hi: "नतीजे पढ़ना: मुफ़्त" }, tone: good, x: 60, y: 46, size: 5.0, rot: 3,
+                  tall: { x: 50, y: 38, size: 4.6 }, square: { x: 60, y: 42, size: 4.0 } }
+              - { kind: card, line: 1, word: { en: credits back, hi: वापस मिल }, icon: gift, tone: good, text: { en: "Failed work? Credits back.", hi: "काम पूरा न हुआ? क्रेडिट वापस।" }, x: 58, y: 66, w: 50, size: 4.8,
+                  tall: { x: 50, y: 54, w: 80, size: 4.4 }, square: { x: 56, y: 62, w: 54, size: 3.8 } }
+            fx:
+              - { fx: confetti, line: 0, word: { en: are free, hi: मुफ़्त है }, at: [46, 40], n: 30, tall: { at: [50, 32] }, square: { at: [46, 36] } }
+              - { fx: coins, line: 1, word: { en: credits back, hi: वापस मिल }, after: 0.2, from: [78, 58], to: [32, 70], n: 10, dur: 1.0, tall: { from: [70, 70], to: [34, 72] }, square: { from: [78, 62], to: [28, 72] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
+        say:
+          - en: Publishing, and reading your results, are free.
+            hi: पब्लिश करना, और अपने नतीजे पढ़ना, मुफ़्त है।
+          - en: And work that fails gives its credits back.
+            hi: और जो काम पूरा न हो पाए, उसके क्रेडिट वापस मिल जाते हैं।
 
   - id: direct
     title: { en: "Ask for two lists, not one total", hi: "एक जोड़ नहीं, दो लिस्ट माँगिए" }
     scenes:
+      # In the lab the researcher throws out the one-total question and writes two lists.
       - id: two-lists
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Ask for two lists, never one total", hi: "दो लिस्ट माँगिए, एक जोड़ कभी नहीं" }
-            items:
-              - { icon: megaphone, text: { en: "Paid to ad platforms, in rupees", hi: "विज्ञापन प्लैटफ़ॉर्म को दिया, रुपयों में" }, tone: do, line: 0 }
-              - { icon: sparkles, text: { en: "Credits used, and the work they bought", hi: "लगे क्रेडिट, और उनसे हुआ काम" }, tone: do, line: 1 }
-              - { icon: compass, text: { en: "The page that shows each one", hi: "हर एक किस पेज पर दिखता है" }, tone: do, line: 2 }
-              - { icon: coins, text: { en: "One total with both inside, unlabelled", hi: "दोनों को मिलाकर एक जोड़, बिना बताए" }, accent: { en: "unlabelled", hi: "बिना बताए" }, tone: dont, line: 3 }
+            set: lab
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 20, y: 97, h: 58, acts: [{ do: shake, line: 0, word: { en: what did marketing cost, hi: मार्केटिंग पर }, after: 0.4, amt: 0.6 }, { do: hop, line: 0, word: { en: two lists, hi: दो लिस्ट }, amt: 5 }, { do: tilt, line: 3, word: { en: one rule, hi: एक नियम }, rot: 5 }],
+                  tall: { x: 30, y: 86, h: 38 }, square: { x: 18, y: 98, h: 42 } }
+            words:
+              - { kind: card, line: 0, word: { en: what did marketing cost, hi: मार्केटिंग पर }, icon: message-circle, text: { en: "“What did marketing cost?”", hi: "“मार्केटिंग पर कितना ख़र्च हुआ?”" }, x: 62, y: 30, w: 54, size: 5, until: { line: 0, word: { en: two lists, hi: दो लिस्ट }, after: -0.15 },
+                  tall: { x: 50, y: 26, w: 84, size: 4.6 }, square: { x: 60, y: 26, w: 60, size: 4 } }
+              - { kind: stamp, style: board, line: 0, word: { en: what did marketing cost, hi: मार्केटिंग पर }, after: 0.7, text: { en: "One total", hi: "एक ही जोड़" }, x: 62, y: 54, size: 5.4, until: { line: 0, word: { en: two lists, hi: दो लिस्ट }, after: -0.15 },
+                  tall: { x: 62, y: 40, size: 4.6 }, square: { x: 70, y: 44, size: 3.8 } }
+              - { kind: card, line: 0, word: { en: First, hi: पहली }, icon: megaphone, text: { en: "1. Paid to ad platforms, in ₹", hi: "1. विज्ञापन प्लैटफ़ॉर्म को, ₹ में" }, x: 62, y: 28, w: 56, size: 4.6,
+                  tall: { x: 50, y: 24, w: 84, size: 4.4 }, square: { x: 60, y: 24, w: 62, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: credits used, hi: लगे हुए क्रेडिट }, icon: sparkles, text: { en: "2. Credits used, and the work", hi: "2. लगे क्रेडिट, और उनसे हुआ काम" }, x: 62, y: 44, w: 56, size: 4.6,
+                  tall: { x: 50, y: 36, w: 84, size: 4.4 }, square: { x: 60, y: 38, w: 62, size: 3.8 } }
+              - { kind: card, line: 2, word: { en: the page, hi: वह पेज }, icon: clipboard-list, text: { en: "The page for each one", hi: "हर एक का पेज" }, x: 62, y: 60, w: 56, size: 4.6,
+                  tall: { x: 50, y: 48, w: 84, size: 4.4 }, square: { x: 60, y: 52, w: 62, size: 3.8 } }
+              - { kind: stamp, style: board, line: 3, word: { en: Never add, hi: कभी मत }, text: { en: "No secret total", hi: "छिपा जोड़ नहीं" }, x: 62, y: 78, size: 5,
+                  tall: { x: 50, y: 62, size: 4.6 }, square: { x: 60, y: 70, size: 3.8 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: two lists, hi: दो लिस्ट }, after: -0.1, at: [64, 36], amt: 0.7, tall: { at: [50, 30] }, square: { at: [62, 32] } }
+              - { fx: lamp, line: 1, at: [20, 40], size: 24, amt: 0.6, tall: { at: [30, 62] }, square: { at: [18, 50] } }
+            shade:
+              - { side: right, line: 0, amt: 0.4, reach: 60, tall: { side: top, reach: 60 } }
         say:
           - en: So never ask an AI, what did marketing cost? Ask for two lists. First, money paid to ad platforms, in rupees.
             hi: तो AI से कभी यह मत पूछिए, मार्केटिंग पर कितना ख़र्च हुआ? दो लिस्ट माँगिए। पहली, विज्ञापन प्लैटफ़ॉर्म को दिया पैसा, रुपयों में।
@@ -180,25 +302,31 @@ chapters:
         steps:
           - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "Give me two lists for this month. One: what we paid ad platforms, in rupees. Two: AutoGrow X credits used. Do not add them together. Tell me which page shows each." }
+      # The assistant at the bedroom desk reads one meter and points to the page for the other.
       - id: answer
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: left
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "One meter read, one gap admitted", hi: "एक मीटर पढ़ा, एक कमी मानी" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "Two lists for this month: money paid to ad platforms, and credits used.", hi: "इस महीने की दो लिस्ट: विज्ञापन प्लैटफ़ॉर्म को दिया पैसा, और लगे क्रेडिट।" }, time: "18:50", line: 0 }
-              - { from: them, text: { en: "Ad spend this month is ₹8,420.00 so far. Three days are still estimates. See it on Money, and its limits on Budgets.", hi: "इस महीने अब तक विज्ञापन का ख़र्च ₹8,420.00 है। तीन दिन अभी अनुमान हैं। इसे Money पर देखिए, और इसकी सीमाएँ Budgets पर।" }, time: "18:50", line: 0 }
-              - { from: them, text: { en: "I cannot see your credits from this chat. They are on Plan & usage.", hi: "मैं इस चैट से आपके क्रेडिट नहीं देख सकता। वे Plan & usage पर हैं।" }, button: { en: "Go to Plan & usage", hi: "Go to Plan & usage" }, time: "18:50", line: 1 }
-            callouts:
-              - { icon: megaphone, text: { en: "Ad spend, with estimates named", hi: "विज्ञापन का ख़र्च, अनुमान बताकर" }, line: 0 }
-              - { icon: shield-check, text: { en: "Credits: a gap, not a guess", hi: "क्रेडिट: कमी मानी, अंदाज़ा नहीं" }, accent: { en: "not a guess", hi: "अंदाज़ा नहीं" }, line: 1 }
-            source: "Example chat, example numbers"
+            set: bedroom
+            tag: { en: "An example answer, example numbers", hi: "जवाब का एक उदाहरण, उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.3, x: 58, y: 46, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: hero-assistant, x: 74, y: 97, h: 60, acts: [{ do: hop, line: 0, after: 0.3, amt: 5 }, { do: tilt, line: 1, word: { en: cannot see, hi: नहीं देख }, rot: -6 }, { do: tilt, line: 1, word: { en: sends you, hi: भेजता है }, rot: 0 }],
+                  tall: { x: 66, y: 86, h: 40 }, square: { x: 76, y: 98, h: 42 } }
+            words:
+              - { kind: count, line: 0, word: { en: Ad spend so far, hi: अब तक का }, to: 8420, prefix: "₹", dur: 0.9, label: { en: "ad spend so far", hi: "अब तक का विज्ञापन का ख़र्च" }, note: { en: "3 days still estimates", hi: "3 दिन अभी अनुमान" }, x: 32, y: 30,
+                  tall: { x: 50, y: 24 }, square: { x: 32, y: 26 } }
+              - { kind: card, line: 0, word: { en: pages that show, hi: वे पेज }, icon: clipboard-list, text: { en: "See it on Money and Budgets", hi: "इसे Money और Budgets पर देखिए" }, x: 32, y: 54, w: 50, size: 4.6, until: { line: 1, word: { en: cannot see, hi: नहीं देख }, after: -0.15 },
+                  tall: { x: 50, y: 40, w: 84, size: 4.4 }, square: { x: 34, y: 50, w: 54, size: 3.8 } }
+              - { kind: bubble, line: 1, word: { en: cannot see, hi: नहीं देख }, side: right, text: { en: "I can't see your credits from here. They're on Plan & usage.", hi: "मैं यहाँ से आपके क्रेडिट नहीं देख सकता। वे Plan & usage पर हैं।" }, x: 34, y: 60, w: 52, size: 4.6, dur: 0.8, dots: 0.15,
+                  tall: { x: 50, y: 56, w: 84, size: 4.6 }, square: { x: 36, y: 70, w: 56, size: 3.8 } }
+            fx:
+              - { fx: arrow, line: 1, word: { en: sends you, hi: भेजता है }, from: [60, 62], to: [96, 56], tall: { from: [70, 60], to: [96, 50] }, square: { from: [62, 70], to: [96, 58] } }
+            shade:
+              - { side: left, line: 0, amt: 0.4, reach: 60, tall: { side: top, reach: 60 } }
         say:
           - en: Here is an example answer, with example numbers. Ad spend so far, with its estimates named, and the pages that show it.
             hi: यह रहा जवाब का एक उदाहरण, उदाहरण के आँकड़ों के साथ। अब तक का विज्ञापन का ख़र्च, उसके अनुमान बताकर, और वे पेज जहाँ वह दिखता है।
@@ -259,6 +387,7 @@ chapters:
           - { do: scroll, target: { text: "Change the daily limit", exact: true }, line: 2 }
           - { do: zoom, target: { text: "Change the daily limit", exact: true }, scale: 2, line: 2 }
           - { do: ring, target: { text: "Raising asks you to confirm", exact: false, nth: 0 }, line: 2 }
+
   - id: apply
     title: { en: "A cost note you can trust", hi: "ख़र्च का नोट, जिस पर भरोसा हो" }
     scenes:
@@ -280,16 +409,34 @@ chapters:
           - { do: scroll, target: { text: "Marketing cost here is ad spend only", exact: false }, line: 1 }
           - { do: zoom, target: { text: "Marketing cost here is ad spend only", exact: false }, scale: 1.2, line: 1 }
           - { do: ring, target: { text: "Marketing cost here is ad spend only", exact: false }, line: 1 }
+      # At the night desk Priya tears up the one-number note and writes two meters.
       - id: note
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Priya's note, rewritten", hi: "प्रिया का नोट, नए सिरे से" }
-            steps:
-              - { icon: megaphone, title: { en: "Ad spend", hi: "विज्ञापन का ख़र्च" }, note: { en: "In rupees, to Google and Meta", hi: "रुपयों में, गूगल और मेटा को" }, line: 0 }
-              - { icon: sparkles, title: { en: "Credits used", hi: "लगे क्रेडिट" }, note: { en: "And the work they bought", hi: "और उनसे हुआ काम" }, line: 1 }
-              - { icon: list-checks, title: { en: "Any total", hi: "कोई भी जोड़" }, note: { en: "Says what is inside it", hi: "बताता है कि उसमें क्या है" }, best: true, line: 2 }
+            set: night-desk
+            set_at: { y: 78 }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya-happy, x: 50, y: 97, h: 58, acts: [{ do: hop, line: 0, word: { en: rewrites, hi: दोबारा लिखती }, amt: 6 }, { do: move, line: 2, x: 30, dur: 0.8 }],
+                  tall: { x: 50, y: 86, h: 46 }, square: { x: 24, y: 98, h: 46 } }
+            words:
+              - { kind: count, line: 0, after: 0.2, to: 14419, prefix: "₹", dur: 0.01, label: { en: "the old note: one number", hi: "पुराना नोट: एक ही आँकड़ा" }, x: 50, y: 22, until: { line: 0, word: { en: Line one, hi: पहली लाइन }, after: -0.15 },
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 26 } }
+              - { kind: count, line: 0, word: { en: Line one, hi: पहली लाइन }, to: 8420, prefix: "₹", dur: 0.9, label: { en: "line 1: ad spend", hi: "लाइन 1: विज्ञापन का ख़र्च" }, x: 28, y: 22,
+                  tall: { x: 50, y: 22 }, square: { x: 56, y: 20 } }
+              - { kind: count, line: 1, word: { en: credits used, hi: लगे हुए क्रेडिट }, to: 2140, dur: 0.9, label: { en: "line 2: credits used", hi: "लाइन 2: लगे क्रेडिट" }, x: 72, y: 22,
+                  tall: { x: 50, y: 44 }, square: { x: 56, y: 46 } }
+              - { kind: card, line: 2, word: { en: what is inside, hi: क्या-क्या है }, icon: list-checks, text: { en: "Every total says what's inside", hi: "हर जोड़ बताता है, अंदर क्या है" }, tone: good, x: 62, y: 62, w: 40, size: 4.1,
+                  tall: { x: 50, y: 62, w: 80, size: 3.6 }, square: { x: 60, y: 68, w: 46, size: 3.1 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: Line one, hi: पहली लाइन }, after: -0.2, at: [50, 32], amt: 0.9, tall: { at: [50, 30] }, square: { at: [50, 28] } }
+              - { fx: burst, line: 1, word: { en: credits used, hi: लगे हुए क्रेडिट }, after: 0.4, at: [72, 22], size: 24, tall: { at: [50, 44] }, square: { at: [56, 46] } }
+              - { fx: lamp, line: 2, word: { en: one thing, hi: एक ही }, at: [30, 50], size: 26, amt: 0.6, tall: { at: [50, 70] }, square: { at: [30, 56] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: So Priya rewrites her note. Line one, ad spend, in rupees, paid to Google and Meta.
             hi: तो प्रिया अपना नोट दोबारा लिखती है। पहली लाइन, विज्ञापन का ख़र्च, रुपयों में, गूगल और मेटा को दिया गया।
@@ -299,15 +446,31 @@ chapters:
             say_as: { used: verb }
           - en: And any total says what is inside it. Now every number means one thing.
             hi: और हर जोड़ बताता है कि उसमें क्या-क्या है। अब हर आँकड़े का एक ही मतलब है।
+      # On stage: the line to remember, then Monday morning's tea and the question for next time.
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Two meters, two pages", hi: "दो मीटर, दो पेज" }
-            lines:
-              - { text: { en: "Know what is inside every total.", hi: "हर जोड़ के अंदर क्या है, यह जानिए।" }, accent: { en: "inside", hi: "अंदर" }, line: 0 }
-              - { text: { en: "Next: Monday morning. What changed this week?", hi: "आगे: सोमवार की सुबह। इस हफ़्ते क्या बदला?" }, small: true, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, after: -0.3, x: 56, y: 48, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: director-chair, x: 24, y: 97, h: 48, acts: [{ do: glow, line: 0, word: { en: locked, hi: ताला }, to: 0.7 }],
+                  tall: { x: 30, y: 86, h: 32 }, square: { x: 22, y: 98, h: 34 } }
+              - { art: tea, x: 74, y: 97, h: 26, line: 1, word: { en: Monday morning, hi: सोमवार की सुबह }, after: -0.2, enter: drop, acts: [{ do: hop, line: 1, word: { en: two hours, hi: दो घंटे }, amt: 3 }],
+                  tall: { x: 70, y: 86, h: 18 }, square: { x: 76, y: 98, h: 20 } }
+            words:
+              - { kind: line, line: 0, after: 0.2, text: { en: "Two meters. Two pages. One clear note.", hi: "दो मीटर। दो पेज। एक साफ़ नोट।" }, accent: { en: Two pages, hi: दो पेज }, x: 54, y: 32, w: 70, size: 7.6, until: { line: 1, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 84, size: 7.6 }, square: { x: 54, y: 30, w: 70, size: 6 } }
+              - { kind: card, line: 1, word: { en: One question, hi: एक सवाल }, icon: alarm-clock, text: { en: "Next: what changed this week?", hi: "आगे: इस हफ़्ते क्या बदला?" }, accent: { en: "what changed", hi: "क्या बदला" }, x: 52, y: 34, w: 60, size: 5.2,
+                  tall: { x: 50, y: 34, w: 84, size: 4.8 }, square: { x: 52, y: 32, w: 64, size: 4.2 } }
+            fx:
+              - { fx: spot, line: 0, at: [24, 66], size: 30, tall: { at: [30, 70] }, square: { at: [22, 70] } }
+              - { fx: steam, line: 1, word: { en: two hours, hi: दो घंटे }, at: [74, 80], tall: { at: [70, 78] }, square: { at: [76, 82] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: Two meters, each on its own page, and a note you can trust. Your money is locked, and your costs are clear.
             hi: दो मीटर, हर एक अपने पेज पर, और एक ऐसा नोट जिस पर भरोसा किया जा सके। आपके पैसे पर ताला है, और आपके ख़र्च साफ़ हैं।

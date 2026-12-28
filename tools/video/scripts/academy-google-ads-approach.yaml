@@ -35,7 +35,7 @@ chapters:
               - { x: 56, y: 52, zoom: 1.12, narrow: { x: 50, y: 56, zoom: 1.05 } }
               - { line: 0, word: { en: four words, hi: चार शब्द }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
-              - { art: traveller, x: 76, y: 98, h: 80, front: true, shadow: false, acts: [{ do: tilt, line: 0, word: { en: picks up, hi: फ़ोन उठाकर }, rot: -4 }, { do: hop, line: 1, word: { en: ready to book, hi: बुक करने }, amt: 5 }, { do: glow, line: 1, word: { en: ready to book, hi: बुक करने }, to: 0.7 }],
+              - { art: customer-mum, x: 76, y: 98, h: 72, front: true, shadow: false, acts: [{ do: tilt, line: 0, word: { en: picks up, hi: फ़ोन उठाकर }, rot: -4 }, { do: hop, line: 1, word: { en: ready to book, hi: बुक करने }, amt: 5 }, { do: glow, line: 1, word: { en: ready to book, hi: बुक करने }, to: 0.7 }],
                   tall: { x: 66, y: 85, h: 64 }, square: { x: 78, y: 99, h: 58 } }
             words:
               - { kind: bubble, line: 0, after: 0.4, side: right, text: { en: "goa family package may", hi: "goa family package may" }, x: 36, y: 34, w: 74, size: 6.4, dur: 3.2, dots: 0.2,

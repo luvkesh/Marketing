@@ -13,76 +13,134 @@ fixture: academy-paid-ads
 music: upbeat
 narrator: fenrir
 icon: wallet
+title_after: hook
 sources:
-  - { title: "About overdelivery and your average daily budget (Google Ads Help, read 22 Dec 2026)", url: "https://support.google.com/google-ads/answer/2375423?hl=en" }
-  - { title: "AutoGrow X, the Budgets page, a campaign's page and Ask (the app's own words, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
+  - { title: "About overdelivery and your average daily budget (Google Ads Help, read 27 Dec 2026)", url: "https://support.google.com/google-ads/answer/2375423?hl=en" }
+  - { title: "AutoGrow X, the Budgets page, a campaign's page and Ask (the app's own words, read 27 Dec 2026)", url: "https://marketing.aertrip.com/" }
 
 chapters:
   - id: challenge
     title: { en: "A daily budget is not a wall", hi: "रोज़ का बजट दीवार नहीं है" }
     scenes:
+      # The hook: the control room's meter set at ₹1,000 swings to ₹2,000 on a busy day.
       - id: hook
         type: motion
         motion:
-          template: chart
+          template: story
           data:
-            title: { en: "A budget of ₹1,000 a day, day by day (example week)", hi: "₹1,000 रोज़ का बजट, दिन-ब-दिन (उदाहरण का हफ़्ता)" }
-            kind: bar
-            unit: { en: "₹ spent that day", hi: "उस दिन ख़र्च हुए ₹" }
-            points:
-              - { x: { en: "Mon", hi: "सोम" }, y: 800, label: { en: "₹800", hi: "₹800" } }
-              - { x: { en: "Tue", hi: "मंगल" }, y: 1000, label: { en: "₹1,000", hi: "₹1,000" } }
-              - { x: { en: "Wed", hi: "बुध" }, y: 600, label: { en: "₹600", hi: "₹600" } }
-              - { x: { en: "Thu", hi: "गुरु" }, y: 2000, label: { en: "₹2,000", hi: "₹2,000" } }
-              - { x: { en: "Fri", hi: "शुक्र" }, y: 900, label: { en: "₹900", hi: "₹900" } }
-              - { x: { en: "Sat", hi: "शनि" }, y: 700, label: { en: "₹700", hi: "₹700" } }
-              - { x: { en: "Sun", hi: "रवि" }, y: 1000, label: { en: "₹1,000", hi: "₹1,000" } }
-            highlight: { index: 3, text: { en: "2× the daily budget", hi: "रोज़ के बजट का दोगुना तक" }, line: 0 }
-            source: "Rule: Google Ads Help, About overdelivery and your average daily budget. The daily amounts are an example."
-            line: 0
+            set: control-room
+            tag: { en: "Google Ads Help · About overdelivery", hi: "Google Ads Help · About overdelivery" }
+            camera:
+              - { x: 40, y: 46, zoom: 1.2 }
+              - { line: 0, word: { en: two thousand, hi: दो हज़ार }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: hero-strategist, x: 80, y: 97, h: 62, acts: [{ do: tilt, line: 0, word: { en: busy day, hi: ज़्यादा लोग }, rot: -5 }, { do: shake, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: 0.3, amt: 0.8 }, { do: tilt, line: 0, word: { en: own rule, hi: अपना नियम }, rot: 0 }],
+                  tall: { x: 70, y: 86, h: 44 }, square: { x: 80, y: 98, h: 46 } }
+            words:
+              - { kind: count, line: 0, after: 0.4, to: 1000, prefix: "₹", dur: 0.8, label: { en: "a day, your setting", hi: "रोज़, आपकी सेटिंग" }, x: 36, y: 38, until: { line: 0, word: { en: two thousand, hi: दो हज़ार }, after: -0.15 },
+                  tall: { x: 50, y: 30 }, square: { x: 38, y: 32 } }
+              - { kind: count, line: 0, word: { en: two thousand, hi: दो हज़ार }, from: 1000, to: 2000, prefix: "₹", dur: 0.8, label: { en: "spent on one busy day", hi: "एक भीड़ वाले दिन ख़र्च" }, accent: { en: one busy day, hi: एक भीड़ वाले दिन }, x: 36, y: 38,
+                  tall: { x: 50, y: 30 }, square: { x: 38, y: 32 } }
+              - { kind: card, line: 0, word: { en: own rule, hi: अपना नियम }, icon: message-quote, text: { en: "“Up to twice your average daily budget”", hi: "“Up to twice your average daily budget”" }, note: { en: "Google's own rule", hi: "गूगल का अपना नियम: औसत रोज़ के बजट का दोगुना तक" }, accent: { en: twice, hi: twice }, x: 36, y: 72, w: 78, size: 5,
+                  tall: { x: 50, y: 50, w: 86, size: 4.6 }, square: { x: 40, y: 58, w: 66, size: 4 } }
+            fx:
+              - { fx: dial, line: 0, after: 0.2, at: [36, 38], size: 22, from: 0, steps: [{ line: 0, after: 0.4, to: 0.5, dur: 0.8 }, { line: 0, word: { en: two thousand, hi: दो हज़ार }, to: 1, dur: 0.8 }], under: true, tall: { at: [50, 30], size: 20 }, square: { at: [38, 32], size: 18 } }
+              - { fx: coins, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: 0.2, from: [36, 44], to: [104, 70], n: 20, dur: 1.4, tall: { from: [50, 32], to: [104, 60] }, square: { from: [38, 32], to: [104, 66] } }
+              - { fx: quake, line: 0, word: { en: two thousand, hi: दो हज़ार }, after: 0.8, amt: 0.8 }
+            shade:
+              - { side: right, line: 0, amt: 0.4, reach: 60, tall: { side: top, reach: 60 } }
         say:
           - en: Set a Google campaign to a thousand rupees a day. On a busy day, Google may spend two thousand. That is Google's own rule. Up to twice your average daily budget.
             hi: गूगल के किसी कैंपेन का बजट हज़ार रुपये रोज़ रखिए। जिस दिन ज़्यादा लोग खोज रहे हों, उस दिन गूगल दो हज़ार ख़र्च कर सकता है। यह गूगल का अपना नियम है। आपके औसत रोज़ के बजट का दोगुना तक।
-      # The monthly side of the same rule, as a number (was one long line under the chart).
+      # Thirty days stack up in the warehouse: over a month it evens out.
       - id: average
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Google's own rule", hi: "गूगल का अपना नियम" }
-            title: { en: "Over a month, Google may spend up to", hi: "महीने भर में गूगल इतना तक ख़र्च कर सकता है" }
-            value: 30.4
-            decimals: 1
-            suffix: { en: "×", hi: "×" }
-            label: { en: "your daily budget, and no more. An average, not a wall", hi: "आपके रोज़ के बजट का, इससे ज़्यादा नहीं। यह औसत है, दीवार नहीं" }
-            accent: { en: "not a wall", hi: "दीवार नहीं" }
-            source: "Google Ads Help, About overdelivery and your average daily budget"
-            line: 0
+            set: warehouse
+            tag: { en: "Google Ads Help · About overdelivery", hi: "Google Ads Help · About overdelivery" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-data, x: 22, y: 97, h: 50, acts: [{ do: hop, line: 0, word: { en: thirty point four, hi: तीस पॉइंट चार }, amt: 5 }, { do: glow, line: 0, word: { en: not a wall, hi: दीवार नहीं }, to: 0.7 }],
+                  tall: { x: 50, y: 86, h: 36 }, square: { x: 20, y: 98, h: 38 } }
+            words:
+              - { kind: count, line: 0, word: { en: thirty point four, hi: तीस पॉइंट चार }, to: 30.4, decimals: 1, suffix: "×", dur: 0.9, label: { en: "the daily figure, at most, in a month", hi: "रोज़ के बजट का, महीने भर में ज़्यादा से ज़्यादा" }, x: 64, y: 30,
+                  tall: { x: 50, y: 26 }, square: { x: 56, y: 24 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: an average, hi: एक औसत }, text: { en: "An average", hi: "एक औसत" }, tone: good, x: 46, y: 84, size: 5.0, rot: -3,
+                  tall: { x: 36, y: 48, size: 4.6 }, square: { x: 52, y: 58, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: not a wall, hi: दीवार नहीं }, text: { en: "Not a wall", hi: "दीवार नहीं" }, x: 78, y: 84, size: 5.5, rot: 3,
+                  tall: { x: 64, y: 56, size: 5.0 }, square: { x: 76, y: 70, size: 4.1 } }
+            fx:
+              - {fx: posts, line: 0, word: {en: Over a month, hi: महीने भर}, from: [22, 70], n: 12, dur: 1.6, wall: [34, 50, 56, 28], cols: 6, gone: {line: 0, word: {en: not a wall, hi: दीवार नहीं}}, tall: {from: [50, 70], wall: [15.6, 14.0, 68.8, 36.9], cols: 4}, square: {from: [20, 72], wall: [6.5, 14.0, 87.0, 42], cols: 6}}
+              - { fx: dust, line: 0, word: { en: not a wall, hi: दीवार नहीं }, at: [64, 60], amt: 0.8, tall: { at: [50, 46] }, square: { at: [62, 54] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 55 }
         say:
           - en: Over a month it evens out, to no more than thirty point four times the daily figure. So a daily budget is an average. It is not a wall!
             hi: महीने भर में हिसाब बराबर हो जाता है, रोज़ के बजट के तीस पॉइंट चार गुना से ज़्यादा नहीं। यानी रोज़ का बजट एक औसत है। दीवार नहीं!
+      # Priya's plan: say the limit to the AI.
       - id: priya
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two ways to hold ₹60,000", hi: "₹60,000 सँभालने के दो तरीक़े" }
-            left:
-              label: { en: "A sentence", hi: "एक वाक्य" }
-              text: { en: "“Stay within ₹60,000.”", hi: "“₹60,000 के अंदर रहना।”" }
-              note: { en: "A request: it can be misread, or forgotten", hi: "एक गुज़ारिश: ग़लत समझी या भुलाई जा सकती है" }
-              line: 0
-            right:
-              label: { en: "A limit", hi: "एक सीमा" }
-              text: { en: "Hard budget: ₹60,000 in total, until 15 April", hi: "पक्का बजट: कुल ₹60,000, 15 अप्रैल तक" }
-              accent: { en: "Hard budget", hi: "पक्का बजट" }
-              note: { en: "A lock: checked by code before anything runs", hi: "एक ताला: कुछ भी चलने से पहले कोड जाँचता है" }
-              line: 1
-            verdict: { text: { en: "Tell the AI your goal. Lock your money yourself.", hi: "AI को लक्ष्य बताइए। पैसे पर ताला ख़ुद लगाइए।" }, line: 2 }
+            set: office
+            tag: { en: "An example business", hi: "एक उदाहरण वाला बिज़नेस" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya-happy, x: 50, y: 97, h: 74, acts: [{ do: hop, line: 0, word: { en: simple plan, hi: प्लान सीधा }, amt: 6 }],
+                  tall: { x: 40, y: 86, h: 52 }, square: { x: 46, y: 98, h: 52 } }
+              - { art: chatbot-happy, x: 84, y: 97, h: 40, line: 0, word: { en: Just tell, hi: बस कह दो }, after: -0.3, enter: right, acts: [{ do: hop, line: 0, word: { en: stay within, hi: अंदर रहना }, after: 0.3, amt: 4 }],
+                  tall: { x: 80, y: 86, h: 28 }, square: { x: 84, y: 98, h: 30 } }
+            words:
+              - { kind: count, line: 0, word: { en: sixty thousand rupees, hi: साठ हज़ार रुपये }, to: 60000, prefix: "₹", dur: 0.9, label: { en: "for the whole May campaign", hi: "मई के पूरे कैंपेन के लिए" }, x: 22, y: 32, until: { line: 0, word: { en: Just tell, hi: बस कह दो }, after: -0.15 },
+                  tall: { x: 50, y: 28 }, square: { x: 50, y: 24 } }
+              - { kind: bubble, line: 0, word: { en: Just tell, hi: बस कह दो }, side: right, text: { en: "AI, stay within ₹60,000.", hi: "AI, ₹60,000 के अंदर रहना।" }, x: 24, y: 34, w: 50, size: 6, dur: 0.8, dots: 0.15,
+                  tall: { x: 50, y: 30, w: 76, size: 6 }, square: { x: 28, y: 30, w: 50, size: 4.8 } }
+            fx:
+              - { fx: spot, line: 0, at: [50, 66], size: 36, tall: { at: [40, 68] }, square: { at: [46, 72] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 50 }
         say:
           - en: Sunrise Holidays has sixty thousand rupees for the whole May campaign. And Priya has a simple plan. Just tell the AI, stay within sixty thousand.
             hi: Sunrise Holidays के पास मई के पूरे कैंपेन के लिए साठ हज़ार रुपये हैं। और प्रिया का प्लान सीधा है। AI से बस कह दो, साठ हज़ार के अंदर रहना।
             speak: { en: "Sunrise Holidays has sixty thousand rupees for the whole May campaign. And [Priya](/pɹˈiə/) has a simple plan. Just tell the AI, stay within sixty thousand.", hi: "सनराइज़ हॉलिडेज़ के पास मई के पूरे कैंपेन के लिए साठ हज़ार रुपये हैं। और प्रिया का प्लान सीधा है। ए आई से बस कह दो, साठ हज़ार के अंदर रहना।" }
+      # The sentence goes astray in the mailroom; a lock does not.
+      - id: lock
+        type: motion
+        motion:
+          template: story
+          data:
+            set: mailroom
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: postman, x: 76, y: 97, h: 70, acts: [{ do: shake, line: 0, word: { en: misread, hi: ग़लत समझा }, amt: 0.8 }, { do: dim, line: 0, word: { en: forgotten, hi: भुलाया }, to: 0.45 }, { do: light, line: 1, dur: 0.4 }],
+                  tall: { x: 66, y: 86, h: 50 }, square: { x: 78, y: 98, h: 50 } }
+              - { art: director-chair, x: 18, y: 97, h: 44, line: 1, word: { en: your goal, hi: अपना लक्ष्य }, after: -0.3, enter: left, idle: none, acts: [{ do: glow, line: 1, word: { en: Lock your money, hi: ताला ख़ुद }, to: 0.8 }],
+                  tall: { x: 26, y: 86, h: 30 }, square: { x: 18, y: 98, h: 32 } }
+            words:
+              - { kind: card, line: 0, word: { en: a request, hi: गुज़ारिश }, icon: mail, text: { en: "A sentence is a request", hi: "वाक्य सिर्फ़ एक गुज़ारिश है" }, x: 34, y: 30, w: 64, size: 5, until: { line: 0, word: { en: a lock, hi: एक ताला }, after: -0.15 },
+                  tall: { x: 50, y: 24, w: 84, size: 4.6 }, square: { x: 38, y: 26, w: 58, size: 4 } }
+              - { kind: stamp, line: 0, word: { en: misread, hi: ग़लत समझा }, text: { en: "Misread", hi: "ग़लत समझा" }, x: 22, y: 52, size: 5, rot: -6, until: { line: 0, word: { en: a lock, hi: एक ताला }, after: -0.15 },
+                  tall: { x: 36, y: 36, size: 5 }, square: { x: 28, y: 46, size: 4 } }
+              - { kind: stamp, line: 0, word: { en: forgotten, hi: भुलाया }, text: { en: "Forgotten", hi: "भुलाया" }, x: 48, y: 68, size: 5, rot: 5, until: { line: 0, word: { en: a lock, hi: एक ताला }, after: -0.15 },
+                  tall: { x: 62, y: 44, size: 5 }, square: { x: 48, y: 60, size: 4 } }
+              - { kind: line, line: 0, word: { en: a lock, hi: एक ताला }, text: { en: "A limit is a lock.", hi: "सीमा एक ताला है।" }, accent: { en: a lock, hi: एक ताला }, x: 40, y: 40, w: 70, size: 9, until: { line: 1, word: { en: your goal, hi: अपना लक्ष्य }, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 84, size: 9.4 }, square: { x: 42, y: 36, w: 66, size: 7 } }
+              - { kind: card, line: 1, word: { en: your goal, hi: अपना लक्ष्य }, icon: target, text: { en: "Tell the AI your goal", hi: "AI को अपना लक्ष्य बताइए" }, x: 50, y: 28, w: 64, size: 5.2,
+                  tall: { x: 50, y: 24, w: 84, size: 4.8 }, square: { x: 52, y: 24, w: 60, size: 4.2 } }
+              - { kind: card, line: 1, word: { en: Lock your money, hi: ताला ख़ुद }, icon: key, tone: good, text: { en: "Lock your money yourself", hi: "पैसे पर ताला ख़ुद लगाइए" }, accent: { en: yourself, hi: ख़ुद }, x: 50, y: 46, w: 64, size: 5.2,
+                  tall: { x: 50, y: 34, w: 84, size: 4.8 }, square: { x: 52, y: 42, w: 60, size: 4.2 } }
+            fx:
+              - {fx: posts, line: 0, word: {en: misread, hi: ग़लत समझा}, from: [76, 60], n: 10, dur: 1.2, wall: [26.8, 26.0, 36.7, 62.0], cols: 4, gone: {line: 0, word: {en: a lock, hi: एक ताला}}, tall: {from: [66, 66], wall: [27.6, 14.0, 44.8, 24.0], cols: 4}, square: {from: [78, 66], wall: [7.5, 9.0, 84.9, 41.0], cols: 6}}
+              - { fx: burst, line: 1, word: { en: Lock your money, hi: ताला ख़ुद }, after: 0.3, at: [50, 46], size: 34, over: true, tall: { at: [50, 34] }, square: { at: [52, 42] } }
+            shade:
+              - { side: top, line: 0, amt: 0.45, reach: 55 }
+        say:
           - en: But a sentence is a request. It can be misread, or forgotten. A limit is a lock.
             hi: पर एक वाक्य सिर्फ़ एक गुज़ारिश है। उसे ग़लत समझा जा सकता है, या भुलाया जा सकता है। सीमा एक ताला है।
           - en: So here is today's rule. Tell the AI your goal. Lock your money yourself.
@@ -92,16 +150,33 @@ chapters:
   - id: concept
     title: { en: "Three parts of a real boundary", hi: "असली सीमा के तीन हिस्से" }
     scenes:
+      # Three questions in the library, one at a time: how much, until when, what happens at the limit.
       - id: three
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "A real boundary answers three questions", hi: "असली सीमा तीन सवालों का जवाब देती है" }
-            steps:
-              - { icon: wallet, title: { en: "How much?", hi: "कितना?" }, note: { en: "₹60,000 in total", hi: "कुल ₹60,000" }, line: 0 }
-              - { icon: calendar, title: { en: "Until when?", hi: "कब तक?" }, note: { en: "Today to 15 April", hi: "आज से 15 अप्रैल तक" }, line: 1 }
-              - { icon: shield-check, title: { en: "And at the limit?", hi: "और सीमा पर?" }, note: { en: "The answer people forget", hi: "वह जवाब जो लोग भूल जाते हैं" }, best: true, line: 2 }
+            set: library
+            tag: { en: "A real boundary", hi: "असली सीमा" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-researcher, x: 50, y: 97, h: 56, acts: [{ do: hop, line: 0, word: { en: how much, hi: कितना }, amt: 4 }, { do: hop, line: 1, word: { en: until when, hi: कब तक }, amt: 4 }, { do: tilt, line: 2, word: { en: what happens, hi: क्या होगा }, rot: 7 }, { do: shake, line: 2, word: { en: forget, hi: भूल जाते }, amt: 0.6 }],
+                  tall: { x: 50, y: 86, h: 40 }, square: { x: 22, y: 98, h: 42 } }
+            words:
+              - { kind: card, line: 0, word: { en: how much, hi: कितना }, icon: wallet, text: { en: "1 · How much?", hi: "1 · कितना?" }, note: { en: "₹60,000 in total", hi: "कुल ₹60,000" }, x: 18, y: 28, w: 50, size: 4.6, until: { line: 1, word: { en: until when, hi: कब तक }, after: -0.15 },
+                  tall: { x: 50, y: 22, w: 84, size: 4.4 }, square: { x: 64, y: 20, w: 58, size: 3.6 } }
+              - { kind: card, line: 1, word: { en: until when, hi: कब तक }, icon: calendar, text: { en: "2 · Until when?", hi: "2 · कब तक?" }, note: { en: "To 15 April", hi: "15 अप्रैल तक" }, x: 50, y: 22, w: 50, size: 4.6, until: { line: 2, word: { en: what happens, hi: क्या होगा }, after: -0.15 },
+                  tall: { x: 50, y: 31, w: 84, size: 4.4 }, square: { x: 64, y: 34, w: 58, size: 3.6 } }
+              - { kind: card, line: 2, word: { en: what happens, hi: क्या होगा }, icon: circle-pause, text: { en: "3 · At the limit?", hi: "3 · सीमा पर?" }, note: { en: "The one people forget", hi: "जिसे लोग भूल जाते हैं" }, accent: { en: "At the limit?", hi: "सीमा पर?" }, x: 82, y: 28, w: 50, size: 4.6,
+                  tall: { x: 50, y: 40, w: 84, size: 4.4 }, square: { x: 64, y: 48, w: 58, size: 3.6 } }
+              - { kind: card, line: 2, word: { en: forget, hi: भूल जाते }, icon: alarm-clock, text: { en: "Often forgotten", hi: "अक्सर भूले" }, x: 82, y: 48, w: 40, size: 4.1,
+                  tall: { x: 50, y: 50, w: 80, size: 4.2 }, square: { x: 64, y: 62, w: 46, size: 3.2 } }
+            fx:
+              - { fx: lamp, line: 0, word: { en: how much, hi: कितना }, at: [18, 28], size: 20, amt: 0.4, tall: { at: [50, 22] }, square: { at: [64, 20] } }
+              - { fx: spot, line: 2, word: { en: what happens, hi: क्या होगा }, at: [82, 36], size: 30, tall: { at: [50, 42] }, square: { at: [64, 48] } }
+            shade:
+              - { side: top, line: 0, amt: 0.4, reach: 55 }
         say:
           - en: A real boundary answers three questions. First, how much? For Sunrise, sixty thousand rupees in total, for the whole campaign.
             hi: असली सीमा तीन सवालों का जवाब देती है। पहला, कितना? Sunrise के लिए, पूरे कैंपेन पर कुल साठ हज़ार रुपये।
@@ -110,62 +185,140 @@ chapters:
             hi: दूसरा, कब तक? आज से पंद्रह अप्रैल तक, जो बुकिंग का आख़िरी दिन है।
           - en: Third, what happens at the limit? That is the answer people forget.
             hi: तीसरा, सीमा पर पहुँचकर क्या होगा? यही जवाब लोग भूल जाते हैं।
-      - id: promise
+      # Hard or soft, in the pub: the bus stops at a hard line, and waits for a yes at a soft one.
+      - id: hard-soft
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "At the limit: the app's own words", hi: "सीमा पर: ऐप के अपने शब्द" }
-            items:
-              - { icon: shield-check, text: { en: "“Hard: nothing passes it”", hi: "“Hard: nothing passes it”" }, accent: { en: "nothing passes it", hi: "nothing passes it" }, tone: do, line: 0 }
-              - { icon: handshake, text: { en: "“Soft: going over needs someone to approve”", hi: "“Soft: going over needs someone to approve”" }, tone: do, line: 0 }
-              - { icon: wallet, text: { en: "Money is set aside before anything runs", hi: "कुछ भी चलने से पहले पैसा अलग रखा जाता है" }, accent: { en: "before anything runs", hi: "चलने से पहले" }, tone: do, line: 1 }
-              - { icon: key, text: { en: "Checked by code, every time. Never by the AI", hi: "हर बार कोड जाँचता है। AI कभी नहीं" }, accent: { en: "Never by the AI", hi: "AI कभी नहीं" }, tone: do, line: 2 }
-            source: "AutoGrow X, Budgets page"
+            set: pub
+            tag: { en: "AutoGrow X, the Budgets page", hi: "AutoGrow X, Budgets पेज" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: brake-lever, x: 24, y: 96, h: 26, line: 0, word: { en: nothing passes, hi: पार नहीं }, after: -0.3, enter: drop, idle: none, acts: [{ do: swing, line: 0, word: { en: nothing passes, hi: पार नहीं }, rot: -20, back: 0 }],
+                  tall: { x: 26, y: 86, h: 18 }, square: { x: 24, y: 98, h: 20 } }
+              - { art: director-chair, x: 78, y: 97, h: 30, line: 0, word: { en: approve, hi: मंज़ूरी }, after: -0.4, enter: right, idle: none, acts: [{ do: glow, line: 0, word: { en: approve, hi: मंज़ूरी }, to: 0.7 }],
+                  tall: { x: 74, y: 86, h: 20 }, square: { x: 78, y: 98, h: 22 } }
+            words:
+              - { kind: line, line: 0, after: 0.1, text: { en: "What happens at the limit?", hi: "सीमा पर क्या होगा?" }, accent: { en: at the limit, hi: सीमा पर }, x: 50, y: 30, w: 80, size: 8.4, until: { line: 0, word: { en: Hard, hi: Hard }, after: -0.15 },
+                  tall: { x: 50, y: 30, w: 84, size: 9 }, square: { x: 50, y: 28, w: 80, size: 7 } }
+              - { kind: card, line: 0, word: { en: Hard, hi: Hard }, icon: shield-check, text: { en: "Hard: nothing passes it", hi: "Hard: इसे कुछ पार नहीं करता" }, accent: { en: "Hard:", hi: "Hard:" }, x: 26, y: 34, w: 56, size: 4.8,
+                  tall: { x: 50, y: 26, w: 84, size: 4.6 }, square: { x: 26, y: 30, w: 46, size: 3.8 } }
+              - { kind: card, line: 0, word: { en: soft, hi: Soft }, icon: handshake, text: { en: "Soft: going over needs someone to approve", hi: "Soft: ऊपर जाने के लिए मंज़ूरी चाहिए" }, accent: { en: "Soft:", hi: "Soft:" }, x: 74, y: 34, w: 56, size: 4.8,
+                  tall: { x: 50, y: 38, w: 84, size: 4.6 }, square: { x: 74, y: 30, w: 46, size: 3.8 } }
+              - { kind: stamp, style: board, line: 0, word: { en: nothing passes, hi: पार नहीं }, after: 0.3, text: { en: "Stop", hi: "रुको" }, x: 26, y: 54, size: 5.0,
+                  tall: { x: 30, y: 52, size: 4.6 }, square: { x: 26, y: 56, size: 3.8 } }
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: approve, hi: मंज़ूरी }, after: 0.3, text: { en: "Ask first", hi: "पहले पूछो" }, x: 74, y: 54, size: 5.0,
+                  tall: { x: 70, y: 52, size: 4.6 }, square: { x: 74, y: 56, size: 3.8 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: nothing passes, hi: पार नहीं }, after: 0.4, amt: 0.6 }
+            shade:
+              - { side: all, line: 0, amt: 0.4 }
         say:
           - en: AutoGrow X asks you that third question in plain words. Hard, nothing passes it. Or soft, going over needs someone to approve.
             hi: AutoGrow X यह तीसरा सवाल सीधे शब्दों में पूछता है। Hard, यानी इसे कुछ भी पार नहीं करता। या Soft, यानी ऊपर जाने के लिए किसी की मंज़ूरी चाहिए।
             speak: { hi: "ऑटोग्रो एक्स यह तीसरा सवाल सीधे शब्दों में पूछता है। हार्ड, यानी इसे कुछ भी पार नहीं करता। या सॉफ़्ट, यानी ऊपर जाने के लिए किसी की मंज़ूरी चाहिए।" }
+      # The bank's promise: coins go into the chest before anything runs; code, not the AI, checks.
+      - id: promise
+        type: motion
+        motion:
+          template: story
+          data:
+            set: bank
+            tag: { en: "AutoGrow X, the Budgets page (shown in English in the app)", hi: "AutoGrow X, Budgets पेज (ऐप में अंग्रेज़ी में)" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chest, x: 78, y: 96, h: 34, line: 0, word: { en: set aside, hi: अलग रख }, after: -0.5, enter: drop, idle: none, acts: [{ do: hop, line: 0, word: { en: nothing new, hi: नया शुरू }, amt: 3 }],
+                  tall: { x: 72, y: 86, h: 24 }, square: { x: 78, y: 98, h: 26 } }
+              - { art: hero-assistant, x: 22, y: 97, h: 62, acts: [{ do: dim, line: 1, word: { en: Never, hi: कभी नहीं }, to: 0.4 }],
+                  tall: { x: 28, y: 86, h: 44 }, square: { x: 20, y: 98, h: 44 } }
+            words:
+              - { kind: card, line: 0, word: { en: a promise, hi: वादा }, icon: message-quote, text: { en: "“Money is set aside before anything runs, and nothing new starts once a hard limit is reached.”", hi: "“पैसा कुछ भी चलने से पहले अलग रखा जाता है, और पक्की सीमा पर पहुँचते ही कुछ नया शुरू नहीं होता।”" }, accent: { en: set aside before anything runs, hi: पहले अलग रखा जाता है }, x: 58, y: 34, w: 100, size: 5,
+                  tall: { x: 50, y: 30, w: 88, size: 4.6 }, square: { x: 56, y: 30, w: 76, size: 4 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: code, hi: कोड }, text: { en: "Checked by code", hi: "कोड जाँचता है" }, tone: good, x: 58, y: 62, size: 5.4, rot: -3,
+                  tall: { x: 50, y: 50, size: 5.0 }, square: { x: 56, y: 58, size: 4.1 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: Never, hi: कभी नहीं }, text: { en: "Never the AI", hi: "AI कभी नहीं" }, x: 40, y: 76, size: 5.0, rot: 3,
+                  tall: { x: 50, y: 60, size: 4.7 }, square: { x: 44, y: 72, size: 3.8 } }
+            fx:
+              - { fx: coins, line: 0, word: { en: set aside, hi: अलग रख }, from: [40, 50], to: [78, 84], n: 22, dur: 1.4, tall: { from: [50, 44], to: [72, 80] }, square: { from: [40, 48], to: [78, 86] } }
+              - { fx: burst, line: 1, word: { en: code, hi: कोड }, after: 0.3, at: [58, 62], size: 32, over: true, tall: { at: [50, 50] }, square: { at: [56, 58] } }
+            shade:
+              - { side: top, line: 0, amt: 0.45, reach: 55 }
+        say:
           - en: For a hard limit, its Budgets page makes a promise. Money is set aside before anything runs, so nothing new starts past a hard limit.
             hi: पक्की सीमा के लिए उसका Budgets पेज एक वादा करता है। कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, इसलिए पक्की सीमा पर पहुँचते ही कुछ नया शुरू नहीं होता।
             speak: { hi: "पक्की सीमा के लिए उसका बजट्स पेज एक वादा करता है। कुछ भी चलने से पहले पैसा अलग रख दिया जाता है, इसलिए पक्की सीमा पर पहुँचते ही कुछ नया शुरू नहीं होता।" }
           - en: And that check is done by code, every time. Never by the AI.
             hi: और यह जाँच हर बार कोड करता है। AI कभी नहीं।
             speak: { hi: "और यह जाँच हर बार कोड करता है। ए आई कभी नहीं।" }
+      # The split, on the shelves: coins run from the big jar into three smaller ones.
       - id: split
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Example split", hi: "उदाहरण का बँटवारा" }
-            title: { en: "How the ₹60,000 is split", hi: "₹60,000 का बँटवारा" }
-            value: 3
-            label: { en: "hard limits, one inside another", hi: "पक्की सीमाएँ, एक के अंदर एक" }
-            accent: { en: "hard limits", hi: "पक्की सीमाएँ" }
-            source: "Example split"
-            line: 0
-            bars:
-              - { label: { en: "Whole campaign", hi: "पूरा कैंपेन" }, value: 60000, text: { en: "₹60,000", hi: "₹60,000" }, best: true, line: 0 }
-              - { label: { en: "Meta ads", hi: "मेटा विज्ञापन" }, value: 35000, text: { en: "₹35,000", hi: "₹35,000" }, line: 1 }
-              - { label: { en: "Google ads", hi: "गूगल विज्ञापन" }, value: 15000, text: { en: "₹15,000", hi: "₹15,000" }, line: 1 }
+            set: shelves
+            tag: { en: "An example split", hi: "बँटवारे का एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            words:
+              - { kind: count, line: 0, after: 0.1, to: 60000, prefix: "₹", dur: 0.8, label: { en: "the whole campaign", hi: "पूरा कैंपेन" }, x: 50, y: 24,
+                  tall: { x: 50, y: 24 }, square: { x: 50, y: 25 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: Thirty five, hi: पैंतीस }, tone: good, text: { en: "₹35,000 · Meta", hi: "₹35,000 · मेटा" }, size: 5.0, rot: -3, x: 20, y: 62,
+                  tall: { x: 50, y: 40, w: 70, size: 4.6 }, square: { x: 27, y: 52, w: 44, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: fifteen, hi: पंद्रह }, tone: good, text: { en: "₹15,000 · Google", hi: "₹15,000 · गूगल" }, size: 5.0, rot: 3, x: 50, y: 74,
+                  tall: { x: 50, y: 50, w: 70, size: 4.6 }, square: { x: 73, y: 52, w: 44, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: ten kept, hi: दस क्रिएटर }, tone: good, text: { en: "₹10,000 · Creators", hi: "₹10,000 · क्रिएटर" }, size: 5.0, rot: -3, x: 80, y: 62,
+                  tall: { x: 50, y: 60, w: 70, size: 4.6 }, square: { x: 50, y: 68, w: 44, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: our example, hi: हमारा उदाहरण }, text: { en: "Our example", hi: "हमारा उदाहरण" }, x: 50, y: 52, size: 4.6, rot: -3,
+                  tall: { x: 50, y: 72, size: 4.6 }, square: { x: 50, y: 80, size: 3.8 } }
+            fx:
+              - { fx: coins, line: 1, word: { en: Thirty five, hi: पैंतीस }, from: [50, 30], to: [18, 56], n: 14, dur: 0.9, tall: { from: [50, 30], to: [30, 38] }, square: { from: [50, 28], to: [27, 48] } }
+              - { fx: coins, line: 1, word: { en: fifteen, hi: पंद्रह }, from: [50, 30], to: [50, 56], n: 8, dur: 0.8, tall: { from: [50, 30], to: [30, 48] }, square: { from: [50, 28], to: [73, 48] } }
+              - { fx: coins, line: 1, word: { en: ten kept, hi: दस क्रिएटर }, from: [50, 30], to: [82, 56], n: 6, dur: 0.8, tall: { from: [50, 30], to: [30, 58] }, square: { from: [50, 28], to: [50, 64] } }
+              - { fx: lamp, line: 0, after: -0.5, at: [50, 30], size: 26, amt: 0.5 }
+            shade:
+              - { side: all, line: 0, amt: 0.45 }
         say:
           - en: Now split the sixty thousand.
             hi: अब साठ हज़ार को बाँटिए।
           - en: Thirty five for Meta, fifteen for Google, ten kept for creators. That split is our example.
             hi: पैंतीस मेटा के लिए, पंद्रह गूगल के लिए, दस क्रिएटर के लिए बचाकर। यह बँटवारा हमारा उदाहरण है।
-      # The rule at work on one spend, a step to each line.
+      # Twenty thousand on Google: the bus fits the city's big limit, but the brake comes down at the small one.
       - id: every-budget
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "₹20,000 on Google: does it fit? (example)", hi: "गूगल पर ₹20,000: क्या यह आ पाएगा? (उदाहरण)" }
-            steps:
-              - { icon: megaphone, title: { en: "₹20,000", hi: "₹20,000" }, note: { en: "A new Google campaign", hi: "एक नया गूगल कैंपेन" }, line: 0 }
-              - { icon: badge-check, title: { en: "Whole campaign", hi: "पूरा कैंपेन" }, note: { en: "₹60,000: it fits", hi: "₹60,000: आ जाता है" }, line: 1 }
-              - { icon: circle-pause, title: { en: "Google ads", hi: "गूगल विज्ञापन" }, note: { en: "₹15,000: it does not", hi: "₹15,000: नहीं आता" }, line: 2 }
-              - { icon: shield-check, title: { en: "It never starts", hi: "शुरू ही नहीं होता" }, note: { en: "Every limit must hold", hi: "हर सीमा माननी होगी" }, best: true, line: 2 }
-            source: "Example. The rule: AutoGrow X, hard budgets"
+            set: dubai
+            tag: { en: "An example", hi: "एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: minibus, x: 12, y: 96, h: 32, enter: left, idle: none, acts: [{ do: move, line: 1, after: 0.1, x: 40, dur: 1.2, steps: 2 }, { do: move, line: 2, word: { en: never starts, hi: शुरू ही नहीं }, x: 46, dur: 0.4 }, { do: shake, line: 2, word: { en: never starts, hi: शुरू ही नहीं }, after: 0.4, amt: 0.6 }],
+                  tall: { x: 18, y: 86, h: 22, acts: [{ do: move, line: 1, after: 0.1, x: 44, dur: 1.2, steps: 2 }, { do: move, line: 2, word: { en: never starts, hi: शुरू ही नहीं }, x: 50, dur: 0.4 }] },
+                  square: { x: 12, y: 98, h: 24, acts: [{ do: move, line: 1, after: 0.1, x: 40, dur: 1.2, steps: 2 }, { do: move, line: 2, word: { en: never starts, hi: शुरू ही नहीं }, x: 46, dur: 0.4 }] } }
+              - { art: brake-lever, x: 74, y: 96, h: 34, line: 2, after: -0.3, enter: drop, idle: none, acts: [{ do: swing, line: 2, word: { en: never starts, hi: शुरू ही नहीं }, after: -0.2, rot: -20, back: 0 }],
+                  tall: { x: 78, y: 86, h: 24 }, square: { x: 76, y: 98, h: 26 } }
+            words:
+              - { kind: card, line: 0, word: { en: its own hard limit, hi: अपनी पक्की }, icon: shield-check, text: { en: "A hard limit for each channel, inside the big one", hi: "हर चैनल की अपनी पक्की सीमा, बड़ी सीमा के अंदर" }, x: 50, y: 24, w: 88, size: 4.8, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 24, w: 86, size: 4.6 }, square: { x: 50, y: 22, w: 80, size: 4 } }
+              - { kind: count, line: 0, word: { en: twenty thousand, hi: बीस हज़ार }, to: 20000, prefix: "₹", dur: 0.8, label: { en: "on Google?", hi: "गूगल पर?" }, x: 50, y: 50, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 46 }, square: { x: 50, y: 46 } }
+              - { kind: card, line: 1, after: 0.1, icon: badge-check, tone: good, text: { en: "Inside ₹60,000? Yes", hi: "₹60,000 के अंदर? हाँ" }, x: 24, y: 24, w: 50, size: 4.8,
+                  tall: { x: 50, y: 24, w: 70, size: 4.6 }, square: { x: 26, y: 22, w: 46, size: 3.8 } }
+              - { kind: card, line: 2, after: 0.1, icon: circle-pause, text: { en: "Inside ₹15,000? No", hi: "₹15,000 के अंदर? नहीं" }, x: 76, y: 24, w: 50, size: 4.8,
+                  tall: { x: 50, y: 32.5, w: 70, size: 4.6 }, square: { x: 74, y: 22, w: 46, size: 3.8 } }
+              - { kind: line, line: 2, word: { en: never starts, hi: शुरू ही नहीं }, after: 0.1, text: { en: "Never starts", hi: "शुरू ही नहीं" }, x: 74, y: 64, w: 70, size: 6.6, until: { line: 3, after: -0.2 },
+                  tall: { x: 50, y: 56, w: 84, size: 6.2 }, square: { x: 74, y: 62, w: 84, size: 5.1 } }
+              - { kind: line, line: 3, after: 0.05, text: { en: "It must fit every budget that covers it.", hi: "हर लागू बजट के अंदर आना ज़रूरी।" }, accent: { en: every budget, hi: हर लागू बजट }, x: 50, y: 48, w: 86, size: 6.4,
+                  tall: { x: 50, y: 54, w: 86, size: 7 }, square: { x: 50, y: 60, w: 84, size: 5.4 } }
+            fx:
+              - { fx: quake, line: 2, word: { en: never starts, hi: शुरू ही नहीं }, after: 0.2, amt: 0.8 }
+            shade:
+              - { side: top, line: 0, amt: 0.45, reach: 55 }
         say:
           - en: Each channel gets its own hard limit, inside the big one. Say someone tries to put twenty thousand on Google.
             hi: हर चैनल को बड़ी सीमा के अंदर अपनी पक्की सीमा मिलती है। मान लीजिए, कोई गूगल पर बीस हज़ार लगाना चाहे।
@@ -190,26 +343,38 @@ chapters:
         steps:
           - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "Which budgets cover our ads, and are they hard limits? Please raise the Meta budget to Rs 40,000." }
+      # The helpdesk answer: it reads the limits back, and cannot move one.
       - id: answer
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: "Example", hi: "उदाहरण" }
-            title: { en: "It reads your limits. It cannot move them", hi: "वह आपकी सीमाएँ पढ़ता है। उन्हें बदल नहीं सकता" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "Which budgets cover our ads? Raise the Meta one to ₹40,000.", hi: "हमारे विज्ञापनों पर कौन-से बजट लागू हैं? मेटा वाला ₹40,000 कर दो।" }, time: "10:05", line: 0 }
-              - { from: them, text: { en: "Three budgets, all hard. May family trips campaign: ₹60,000.00. Meta ads for May: ₹35,000.00. Google ads for May: ₹15,000.00.", hi: "तीन बजट, तीनों hard। May family trips campaign: ₹60,000.00। Meta ads for May: ₹35,000.00। Google ads for May: ₹15,000.00।" }, time: "10:05", line: 0 }
-              - { from: them, text: { en: "This change needs a second sign-in step, so you make it on its own page.", hi: "This change needs a second sign-in step, so you make it on its own page." }, button: { en: "Open Budgets", hi: "Open Budgets" }, time: "10:05", line: 1 }
-            callouts:
-              - { icon: search, text: { en: "It reads your limits", hi: "वह आपकी सीमाएँ पढ़ता है" }, line: 0 }
-              - { icon: key, text: { en: "A second sign-in, on the page itself", hi: "दूसरा साइन-इन, उसी पेज पर" }, accent: { en: "second sign-in", hi: "दूसरा साइन-इन" }, line: 1 }
-              - { icon: shield-check, text: { en: "Only an owner raises a budget", hi: "बजट सिर्फ़ मालिक बढ़ाता है" }, line: 2 }
-            source: "Example chat. The last message and its button are the app's own words"
+            set: helpdesk
+            tag: { en: "An example answer · the last line is the app's own words", hi: "जवाब का एक उदाहरण · आख़िरी लाइन ऐप के अपने शब्द" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-assistant, x: 80, y: 97, h: 64, acts: [{ do: hop, line: 0, word: { en: three budgets, hi: तीनों बजट }, amt: 4 }, { do: shake, line: 1, word: { en: cannot move, hi: बदल नहीं }, amt: 0.6 }, { do: leave, line: 2, after: -0.2, to: right }],
+                  tall: { x: 72, y: 86, h: 46 }, square: { x: 80, y: 98, h: 46 } }
+              - { art: director-chair, x: 76, y: 97, h: 44, line: 2, after: 0.1, enter: right, idle: none, acts: [{ do: glow, line: 2, word: { en: owner, hi: मालिक }, to: 0.8 }],
+                  tall: { x: 72, y: 86, h: 30 }, square: { x: 78, y: 98, h: 32 } }
+            words:
+              - { kind: card, line: 0, word: { en: three budgets, hi: तीनों बजट }, icon: shield-check, text: { en: "May family trips: ₹60,000 · hard", hi: "May family trips: ₹60,000 · पक्की" }, x: 36, y: 24, w: 68, size: 4.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 22, w: 86, size: 4.4 }, square: { x: 40, y: 20, w: 62, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: three budgets, hi: तीनों बजट }, after: 0.3, icon: "brand:meta", text: { en: "Meta ads for May: ₹35,000 · hard", hi: "Meta ads for May: ₹35,000 · पक्की" }, x: 36, y: 40, w: 68, size: 4.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 31, w: 86, size: 4.4 }, square: { x: 40, y: 34, w: 62, size: 3.6 } }
+              - { kind: card, line: 0, word: { en: three budgets, hi: तीनों बजट }, after: 0.6, icon: "brand:google_ads", text: { en: "Google ads for May: ₹15,000 · hard", hi: "Google ads for May: ₹15,000 · पक्की" }, x: 36, y: 56, w: 68, size: 4.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 40, w: 86, size: 4.4 }, square: { x: 40, y: 48, w: 62, size: 3.6 } }
+              - { kind: card, line: 1, after: 0.2, icon: message-quote, text: { en: "“This change needs a second sign-in step, so you make it on its own page.”", hi: "“This change needs a second sign-in step, so you make it on its own page.”" }, note: { en: "The assistant, in the app", hi: "ऐप में असिस्टेंट: यह बदलाव दूसरी साइन-इन जाँच माँगता है, इसलिए यह अपने पेज पर होता है" }, accent: { en: second sign-in step, hi: second sign-in step }, x: 38, y: 34, w: 70, size: 5, dur: 1.4, dots: 0.2, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 28, w: 84, size: 4.8 }, square: { x: 40, y: 30, w: 64, size: 4 } }
+              - { kind: line, line: 1, word: { en: cannot move, hi: बदल नहीं }, text: { en: "Can't move one", hi: "बदल नहीं सकता" }, x: 36, y: 70, w: 70, size: 5.9, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 52, w: 84, size: 5.7 }, square: { x: 40, y: 64, w: 84, size: 4.6 } }
+              - { kind: card, line: 2, word: { en: owner, hi: मालिक }, icon: key, tone: good, text: { en: "Only an owner raises a budget", hi: "बजट सिर्फ़ मालिक बढ़ाता है" }, note: { en: "After proving it is really them", hi: "यह साबित करके कि वह सच में वही है" }, x: 38, y: 36, w: 66, size: 5.2,
+                  tall: { x: 50, y: 30, w: 84, size: 4.8 }, square: { x: 40, y: 32, w: 60, size: 4.2 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: proving, hi: साबित }, after: 0.2, at: [38, 36], size: 32, over: true, tall: { at: [50, 30] }, square: { at: [40, 32] } }
+            shade:
+              - { side: left, line: 0, amt: 0.5, reach: 80, tall: { side: top, reach: 60 } }
         say:
           - en: Here is an example answer. It reads your three budgets back to you. Names, limits, and the word hard.
             hi: यह रहा जवाब का एक उदाहरण। वह आपके तीनों बजट पढ़कर सुना देता है। नाम, सीमा, और यह कि हर एक पक्की है।
@@ -313,15 +478,39 @@ chapters:
           - { do: ring, target: { text: "over the limit", exact: false }, line: 1 }
           - { do: ring, target: { text: "reported of ₹35,000.00", exact: false }, line: 1 }
           - { do: ring, target: { text: "1 campaign paused.", exact: true }, line: 2 }
+      # The end, on the beach: three locks keep watch; then two meters for next time.
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Goal to the AI, lock to you", hi: "लक्ष्य AI को, ताला आपके पास" }
-            lines:
-              - { text: { en: "A sentence asks. A limit holds.", hi: "वाक्य माँगता है। सीमा रोकती है।" }, accent: { en: "A limit holds.", hi: "सीमा रोकती है।" }, line: 0 }
-              - { text: { en: "Next: two meters. Ad money, and AI credits.", hi: "आगे: दो मीटर। विज्ञापन का पैसा, और AI के क्रेडिट।" }, small: true, line: 1 }
+            set: beach
+            tag: { en: "Lock it", hi: "ताला लगाइए" }
+            camera:
+              - { x: 50, y: 56, zoom: 1.15 }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: chest, x: 50, y: 96, h: 30, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: Three hard limits, hi: तीन पक्की }, amt: 3 }],
+                  tall: { x: 50, y: 86, h: 22 }, square: { x: 50, y: 98, h: 24 } }
+              - { art: hero-strategist, x: 84, y: 97, h: 56, line: 0, word: { en: get on with, hi: काम में }, after: -0.3, enter: right, acts: [{ do: tilt, line: 1, word: { en: Two different meters, hi: दो अलग मीटर }, rot: 6 }],
+                  tall: { x: 80, y: 86, h: 38 }, square: { x: 84, y: 98, h: 40 } }
+            words:
+              - { kind: line, line: 0, after: 0.1, text: { en: "Tell the goal. Lock the money.", hi: "लक्ष्य बताइए। पैसे पर ताला लगाइए।" }, accent: { en: Lock the money, hi: पैसे पर ताला }, x: 50, y: 28, w: 86, size: 8,
+                  tall: { x: 50, y: 28, w: 86, size: 8.6 }, square: { x: 50, y: 24, w: 84, size: 6.4 }, until: { line: 1, after: -0.2 } }
+              - { kind: card, line: 0, word: { en: Three hard limits, hi: तीन पक्की }, icon: shield-check, tone: good, text: { en: "3 hard limits guard ₹60,000", hi: "3 पक्की सीमाएँ ₹60,000 की रखवाली करती हैं" }, x: 40, y: 54, w: 70, size: 5, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 46, w: 84, size: 4.6 }, square: { x: 44, y: 50, w: 62, size: 4 } }
+              - { kind: card, line: 1, word: { en: your ads cost, hi: विज्ञापनों पर }, icon: megaphone, text: { en: "Ad spend", hi: "विज्ञापन का ख़र्च" }, x: 30, y: 30, w: 46, size: 5.4,
+                  tall: { x: 50, y: 26, w: 70, size: 5 }, square: { x: 28, y: 26, w: 40, size: 4.2 }, until: { line: 1, word: { en: lie, hi: झूठ }, after: -0.15 } }
+              - { kind: card, line: 1, word: { en: costs something, hi: भी कुछ }, icon: sparkles, text: { en: "AI credits", hi: "AI क्रेडिट" }, x: 70, y: 30, w: 46, size: 5.4,
+                  tall: { x: 50, y: 36, w: 70, size: 5 }, square: { x: 72, y: 26, w: 40, size: 4.2 }, until: { line: 1, word: { en: lie, hi: झूठ }, after: -0.15 } }
+              - { kind: line, line: 1, word: { en: lie, hi: झूठ }, text: { en: "Mix them? Numbers lie", hi: "मिलाया? आँकड़े झूठे" }, x: 50, y: 32, w: 70, size: 6.2,
+                  tall: { x: 50, y: 30, w: 84, size: 5.7 }, square: { x: 50, y: 28, w: 84, size: 4.8 } }
+            fx:
+              - { fx: dial, line: 1, word: { en: your ads cost, hi: विज्ञापनों पर }, at: [30, 52], size: 14, from: 0, steps: [{ line: 1, word: { en: your ads cost, hi: विज्ञापनों पर }, to: 0.7, dur: 0.8 }], tall: { at: [30, 66], size: 12 }, square: { at: [28, 70], size: 10 }, until: { line: 1, word: { en: lie, hi: झूठ }, after: -0.15 } }
+              - { fx: dial, line: 1, word: { en: costs something, hi: भी कुछ }, at: [70, 52], size: 14, from: 0, color: "#3fe39a", steps: [{ line: 1, word: { en: costs something, hi: भी कुछ }, to: 0.4, dur: 0.8 }], tall: { at: [70, 66], size: 12 }, square: { at: [72, 70], size: 10 }, until: { line: 1, word: { en: lie, hi: झूठ }, after: -0.15 } }
+              - { fx: quake, line: 1, word: { en: lie, hi: झूठ }, after: 0.1, amt: 0.6 }
+            shade:
+              - { side: top, line: 0, amt: 0.45, reach: 55 }
         say:
           - en: So tell the AI your goal, and lock your money. Three hard limits now guard your sixty thousand rupees, while you get on with your week.
             hi: तो AI को अपना लक्ष्य बताइए, और अपने पैसे पर ताला लगाइए। अब तीन पक्की सीमाएँ आपके साठ हज़ार रुपयों की रखवाली करती हैं, और आप अपने हफ़्ते के काम में लगे रहते हैं।

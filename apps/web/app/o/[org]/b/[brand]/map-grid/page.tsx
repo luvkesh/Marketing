@@ -31,6 +31,14 @@ function Credit() {
   );
 }
 
+/** A made-up 5 by 5 grid for the set-up picture, labelled Sample: first at the shop, lower further out. */
+const SAMPLE_GRID: (number | null)[] = [9, 7, 6, 8, 14, 5, 3, 2, 4, 9, 4, 2, 1, 2, 6, 6, 3, 2, 3, 8, 12, 8, 5, 7, null];
+
+function sampleBand(n: number | null): string {
+  if (n === null) return "out";
+  return n <= 3 ? "top" : n <= 10 ? "mid" : "low";
+}
+
 function Number_({ label, value, unit }: { label: string; value: Value; unit?: string }) {
   return (
     <div className="flex flex-col gap-1" data-testid="map-grid-number">
@@ -130,11 +138,26 @@ export default async function MapGrid({
 
       <section aria-label="Latest check" className="mb-6 flex flex-col gap-4">
         {!ready ? (
-          <Card>
-            <EmptyState title="Set up Map Grid first">
-              Pick your business on Google and add the words customers search, such as &quot;travel agent&quot;. Then check
-              where you come round your shop.
-            </EmptyState>
+          <Card className="flex flex-col items-center gap-5 sm:flex-row">
+            <div className="flex w-full max-w-[13rem] shrink-0 flex-col gap-2" aria-hidden="true">
+              <span className="mos-tag self-start" data-tone="demo">
+                Sample
+              </span>
+              <div className="mos-mapgrid" style={{ "--size": 5 } as CSSProperties}>
+                {SAMPLE_GRID.map((n, i) => (
+                  <i key={i} className="mos-mapgrid-cell not-italic" data-band={sampleBand(n)} data-centre={i === 12 ? "true" : undefined}>
+                    {n ?? "–"}
+                  </i>
+                ))}
+              </div>
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <h2 className="text-[1.125rem] font-semibold">Set up Map Grid first</h2>
+              <p className="text-sm text-fg-muted">
+                Pick your business on Google and add the words customers search, such as &quot;travel agent&quot;. Then check
+                where you come round your shop.
+              </p>
+            </div>
           </Card>
         ) : (
           <Card className="flex flex-col gap-4">

@@ -5,6 +5,7 @@ not answer is failed with the reason, never "not found"."""
 
 import asyncio
 import json
+import os
 from collections.abc import AsyncIterator, Callable
 from typing import Any
 from uuid import UUID
@@ -25,6 +26,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.map_grid import grid, service
 from mos.map_grid.models import MapGridCheck
+from mos.orchestration import client as temporal
 from mos.orchestration.map_grid import MapGridCheckWorkflow
 from mos.orchestration.queues import task_queue
 from mos.orchestration.relay import Relay
@@ -410,6 +412,12 @@ async def test_without_a_key_the_worker_fails_points_not_ranks_them(
     await service.finish(test_db.app_maker, UUID(t.org), UUID(check["id"]))
     done = (await t.call("viewer", "GET", f"/map-grid-checks/{check['id']}")).json()
     assert all(c["reason"].startswith("needs_key") for c in done["cells"])
+
+
+@pytest.fixture
+async def temporal_client() -> Client:
+    address = os.environ.get("MOS_TEST_TEMPORAL_ADDRESS", "localhost:7233")
+    return await temporal.connect(Settings(environment="ci", temporal_address=address))
 
 
 @pytest.mark.temporal

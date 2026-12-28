@@ -17,7 +17,7 @@ from mos.core.db import OrgContext, tenant_session
 from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
 from mos.leads import api as leads_api
-from mos.leads import signals, stages
+from mos.leads import hunter, signals, stages
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
 from tests.test_calendar import Team, problem, team
@@ -165,6 +165,7 @@ async def test_leads_are_found_checked_and_staged(t: Team, test_db: DbHandles) -
     assert leads["Meera"]["stage"] == "checking"
     assert leads["Kabir"]["stage"] == "watching"
     assert listed["counts"][realm]["checking"] == 2
+    assert leads["Meera"]["last_excerpt"] == "How much for 2 people?"
     assert listed["last_hunt"]["id"] == run["id"]
 
     # A second hunt starts where the first stopped: nothing new, nothing doubled.
@@ -308,3 +309,52 @@ async def test_leads_stay_in_their_organization(
     stranger = (await client.get("/api/v1/me", headers=auth(other.subs["owner"]))).json()["id"]
     r = await t.call("marketer", "PATCH", path, {"owner_id": stranger})
     assert problem(r) == (422, "not_a_member")
+
+
+@pytest.mark.integration
+async def test_follow_ups_come_due_and_alert_once(t: Team, test_db: DbHandles) -> None:
+    walk_in = await t.made("marketer", "POST", "/contacts", {"email": "f@example.com"})
+    lead = await t.made("marketer", "POST", "/lead-hunter/leads", {"contact_id": walk_in["id"]})
+    path = f"/lead-hunter/leads/{lead['id']}"
+    # A note needs a time, and a time needs its zone.
+    r = await t.call("marketer", "PATCH", path, {"follow_up_note": "Send the Goa prices"})
+    assert problem(r) == (422, "follow_up_time_required")
+    r = await t.call("marketer", "PATCH", path, {"follow_up_at": "2027-01-05T10:00:00"})
+    assert problem(r) == (422, "time_zone_required")
+
+    soon = datetime.now(UTC) + timedelta(hours=2)
+    later = await t.made(
+        "marketer",
+        "PATCH",
+        path,
+        {"follow_up_at": soon.isoformat(), "follow_up_note": "Send the Goa prices"},
+    )
+    assert later["follow_up_note"] == "Send the Goa prices"
+    listed = await t.made("marketer", "GET", "/lead-hunter/leads?due=true", None)
+    assert (listed["leads"], listed["due"]) == ([], {})
+
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        # Nothing new in the last day and nothing due yet: the scheduled job skips it.
+        assert UUID(t.org) not in await hunter.due_orgs(session)
+        nothing = await hunter.round_(session, system(t), datetime.now(UTC))
+        assert nothing.alerted == 0
+        # Two hours later the follow-up is due: the marketer and owner (who manage contacts)
+        # get one alert each, and the next pass sends none again.
+        first = await hunter.round_(session, system(t), soon + timedelta(minutes=1))
+        again = await hunter.round_(session, system(t), soon + timedelta(minutes=16))
+        await session.commit()
+    assert first.alerted >= 2
+    assert again.alerted == 0
+
+    # A follow-up already due brings the organization into the scheduled job.
+    past = (datetime.now(UTC) - timedelta(minutes=1)).isoformat()
+    await t.made("marketer", "PATCH", path, {"follow_up_at": past})
+    due_now = await t.made("marketer", "GET", "/lead-hunter/leads?due=true", None)
+    assert [x["id"] for x in due_now["leads"]] == [lead["id"]]
+    assert sum(due_now["due"].values()) == 1
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        assert UUID(t.org) in await hunter.due_orgs(session)
+
+    # Done: clearing the time clears the note too.
+    cleared = await t.made("marketer", "PATCH", path, {"follow_up_at": None})
+    assert (cleared["follow_up_at"], cleared["follow_up_note"]) == (None, None)

@@ -64,6 +64,8 @@ jobs:
       TF_VAR_media_gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
       # Optional: Kling 3.0 video through Higgsfield ("<key id>:<key secret>").
       TF_VAR_media_higgsfield_api_key: ${{ secrets.HIGGSFIELD_API_KEY }}
+      # Optional: Starring You's own voices (an ElevenLabs key on a paid plan, ADR-045).
+      TF_VAR_media_elevenlabs_api_key: ${{ secrets.ELEVENLABS_API_KEY }}
       # Optional, for the AI search check: an assistant without a key is "not connected yet".
       TF_VAR_openai_api_key: ${{ secrets.OPENAI_API_KEY }}
       TF_VAR_gemini_api_key: ${{ secrets.GEMINI_API_KEY }}

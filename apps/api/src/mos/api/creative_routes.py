@@ -387,6 +387,34 @@ async def start_asset_upload(
         )
 
 
+class RecordingUploadIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    filename: str = Field(min_length=1, max_length=200)
+    size_bytes: int = Field(gt=0, le=20 * 1024 * 1024)
+
+
+@router.post("/starring-you/recording", response_model=AssetUploadStarted, status_code=201)
+async def start_recording_upload(
+    body: RecordingUploadIn, s: Write, maker: Maker, store: Store, limits: Limits
+) -> AssetUploadStarted:
+    """An upload ticket for the member's own voice recording (Starring You, ADR-045): one
+    WAV file, checked like any upload, then used by ``POST .../starring-you``."""
+    async with tenant_session(s.ctx, maker) as session:
+        if await session.get(Brand, s.brand_id) is None:
+            raise not_found("brand")
+        asset, version, upload = await assets.start_upload(
+            session, s.ctx, store, limits, s.brand_id, title="My voice recording",
+            kind="audio", tags=["starring-you"], filename=body.filename,
+            content_type="audio/wav", size_bytes=body.size_bytes, recording=True,
+        )  # fmt: skip
+        await session.refresh(asset)
+        return AssetUploadStarted(
+            asset=await _one(session, asset),
+            version=AssetVersionOut.model_validate(version),
+            upload=UploadTicket(url=upload.url, fields=upload.fields, expires_at=upload.expires_at),
+        )
+
+
 @router.get("/assets/{asset_id}", response_model=AssetDetailOut)
 async def get_asset(asset_id: UUID, s: Read, maker: Maker) -> AssetDetailOut:
     async with tenant_session(s.ctx, maker) as session:

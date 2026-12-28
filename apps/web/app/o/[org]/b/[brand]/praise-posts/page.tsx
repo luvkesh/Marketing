@@ -1,4 +1,4 @@
-import { Badge, Card, EmptyState, Field, Input, PageHeader, Select, Textarea, buttonVariants } from "@mos/ui";
+import { Badge, EmptyState, Field, Input, PageHeader, Select, Textarea, buttonVariants } from "@mos/ui";
 import Link from "next/link";
 
 import { ActionForm } from "@/components/action-form";
@@ -80,8 +80,11 @@ export default async function PraisePosts({ params }: { params: Promise<{ org: s
         </div>
       </section>
 
-      <Card className="mb-4 flex flex-col gap-3" data-testid="praise-ready">
-        <h2 className="font-medium">Ready to post</h2>
+      <section className="mos-panel mb-4" data-testid="praise-ready">
+        <div className="mos-panel-head">
+          <h2 className="mos-panel-title">Ready to post</h2>
+          {allSample(allowed) ? <span className="mos-live" data-tone="warning">Sample reviews</span> : null}
+        </div>
         {allowed.length === 0 ? (
           <EmptyState title="No praise yet">
             Ask a happy customer below. Once they say yes, their words become a picture here.
@@ -98,7 +101,7 @@ export default async function PraisePosts({ params }: { params: Promise<{ org: s
                   <PraiseCard words={q.excerpt} name={q.shown_name} rating={q.rating} where={q.channel_name} when={monthOf(q.reviewed_at, zone)} look={q.style} />
                 )}
                 <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
-                  {q.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}
+                  {q.data_realm === "demo" && !allSample(allowed) ? <Badge tone="warning">Demo data</Badge> : null}
                   <Badge tone={q.on_wall ? "success" : "neutral"}>{q.on_wall ? "On the wall" : "Not on the wall"}</Badge>
                   {q.picture_status === "checking" ? <Badge tone="info">Picture being checked</Badge> : null}
                   {q.picture_status === "ready" && q.picture_asset_id ? (
@@ -154,10 +157,12 @@ export default async function PraisePosts({ params }: { params: Promise<{ org: s
             ))}
           </div>
         )}
-      </Card>
+      </section>
 
-      <Card className="mb-4 flex flex-col gap-3" data-testid="praise-wall-link">
-        <h2 className="font-medium">Your wall of love</h2>
+      <section className="mos-panel mb-4" data-testid="praise-wall-link">
+        <div className="mos-panel-head">
+          <h2 className="mos-panel-title">Your wall of love</h2>
+        </div>
         <p className="text-[0.8125rem] text-fg-muted">
           A page of the quotes you put on the wall. Share the link, or paste the code into your website where the wall should show.
         </p>
@@ -166,12 +171,17 @@ export default async function PraisePosts({ params }: { params: Promise<{ org: s
             Open the wall
           </a>
         </div>
-        <CopyField label="Link to the wall" value={praise.wall_url} />
-        <CopyField label="Code for your website" value={praise.embed_html} multiline />
-      </Card>
+        <MoreFields label="Link and code for your website">
+          <CopyField label="Link to the wall" value={praise.wall_url} />
+          <CopyField label="Code for your website" value={praise.embed_html} multiline />
+        </MoreFields>
+      </section>
 
-      <Card className="mb-4 flex flex-col gap-3" data-testid="praise-to-ask">
-        <h2 className="font-medium">Good reviews to ask about</h2>
+      <section className="mos-panel mb-4" data-testid="praise-to-ask">
+        <div className="mos-panel-head">
+          <h2 className="mos-panel-title">Good reviews to ask about</h2>
+          {allSample(praise.candidates) ? <span className="mos-live" data-tone="warning">Sample reviews</span> : null}
+        </div>
         {praise.candidates.length === 0 ? (
           <EmptyState title="No good reviews waiting">
             4 and 5 star reviews show here as they come in. <Link className="text-accent" href={`${base}/review-magnet`}>Review Magnet</Link> asks every customer for one.
@@ -185,7 +195,7 @@ export default async function PraisePosts({ params }: { params: Promise<{ org: s
               {praise.candidates.map((c) => (
                 <div key={c.review_id} className="flex flex-col gap-2" data-testid="praise-candidate">
                   <PraiseCard look="paper" words={c.text} name={c.author_name} rating={c.rating} where={c.channel_name} when={monthOf(c.reviewed_at, zone)}>
-                    {c.data_realm === "demo" ? (
+                    {c.data_realm === "demo" && !allSample(praise.candidates) ? (
                       <span>
                         <Badge tone="warning">Demo data</Badge>
                       </span>
@@ -244,21 +254,25 @@ export default async function PraisePosts({ params }: { params: Promise<{ org: s
             </div>
           </>
         )}
-      </Card>
+      </section>
 
-      <Card className="mb-4 flex flex-col gap-2 text-[0.8125rem]">
-        <h2 className="font-medium">Sharing reviews the way Google asks</h2>
+      <section className="mos-panel mb-4 text-[0.8125rem]">
+        <div className="mos-panel-head">
+          <h2 className="mos-panel-title">Sharing reviews the way Google asks</h2>
+        </div>
         <ul className="flex list-disc flex-col gap-1 pl-5 text-fg-muted">
           <li>A review belongs to the person who wrote it. Use it only once they say yes, and name them only as they agreed.</li>
           <li>Their words stay their own: you may shorten them, never reword them.</li>
           <li>Pictures say “on Google”, with no stars beside Google’s name.</li>
           <li>If someone changes their mind, their quote leaves your wall at once.</li>
         </ul>
-      </Card>
+      </section>
 
       {withdrawn.length > 0 ? (
-        <Card className="mb-4 flex flex-col gap-2 text-[0.8125rem]" data-testid="praise-withdrawn">
-          <h2 className="font-medium">Permission taken back</h2>
+        <section className="mos-panel mb-4 text-[0.8125rem]" data-testid="praise-withdrawn">
+          <div className="mos-panel-head">
+            <h2 className="mos-panel-title">Permission taken back</h2>
+          </div>
           <ul className="flex flex-col gap-1 text-fg-muted">
             {withdrawn.map((q) => (
               <li key={q.id}>
@@ -266,8 +280,13 @@ export default async function PraisePosts({ params }: { params: Promise<{ org: s
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       ) : null}
     </>
   );
+}
+
+/** Every item is sample data: one label on the panel instead of a chip on each card. */
+function allSample(items: readonly { data_realm: string }[]): boolean {
+  return items.length > 0 && items.every((i) => i.data_realm === "demo");
 }

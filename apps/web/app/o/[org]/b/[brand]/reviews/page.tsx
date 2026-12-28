@@ -18,6 +18,8 @@ import Link from "next/link";
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
+import { FirstHelloToday } from "@/components/first-hello-today";
+import { Gauge, ShieldCheck, Star } from "lucide-react";
 import { MetricValue } from "@/components/metric-value";
 import { api, data } from "@/lib/api";
 import {
@@ -142,24 +144,34 @@ export default async function Reviews({
         </p>
       </Disclosure>
       {hello.ready ? (
-        <Card
-          className="mb-4 flex flex-col gap-2"
+        <section
+          className="mos-panel mb-4"
           data-testid="first-hello-reviews"
+          aria-labelledby="first-hello-reviews-title"
         >
-          <div className="flex items-start gap-4">
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
             <Art
               name="message-circle"
               size={72}
-              className="size-14 shrink-0 drop-shadow-md sm:size-18"
+              className="size-12 shrink-0 drop-shadow-md sm:size-14"
             />
-            <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[0.9375rem] font-semibold">
+                <h2 id="first-hello-reviews-title" className="mos-panel-title">
                   First Hello
-                </span>
-                <Badge tone={hello.enabled ? "success" : "neutral"}>
+                </h2>
+                <span
+                  className="mos-live"
+                  data-tone={
+                    hello.enabled
+                      ? helloNow.tone === "success"
+                        ? undefined
+                        : "warning"
+                      : "quiet"
+                  }
+                >
                   {hello.enabled ? "On" : "Off"}
-                </Badge>
+                </span>
                 <Badge tone="accent">AI</Badge>
               </div>
               <p className="text-[0.8125rem] text-fg-muted">
@@ -168,6 +180,22 @@ export default async function Reviews({
                 complaints and anything risky stay with you.
               </p>
             </div>
+            {canAct ? (
+              <div className="shrink-0">
+                {hello.enabled ? (
+                  <ActionForm
+                    action={setFirstHello.bind(null, org, brand, false)}
+                    submitLabel="Turn First Hello off"
+                    variant="secondary"
+                  />
+                ) : (
+                  <ActionForm
+                    action={setFirstHello.bind(null, org, brand, true)}
+                    submitLabel="Turn First Hello on"
+                  />
+                )}
+              </div>
+            ) : null}
           </div>
           <InlineAlert tone={helloNow.tone} title={helloNow.text}>
             {hello.enabled && hello.channels.some((c) => !c.sends_alone) ? (
@@ -184,43 +212,29 @@ export default async function Reviews({
             ) : null}
           </InlineAlert>
           {hello.enabled ? (
-            <p
-              className="text-[0.8125rem] text-fg-muted"
-              data-testid="first-hello-reviews-today"
-            >
-              Last 24 hours: {hello.today.replied} replied,{" "}
-              {hello.today.suggested} suggested, {hello.today.handed_off} left
-              to you, {hello.today.skipped} needed nothing.
-            </p>
+            <FirstHelloToday
+              today={hello.today}
+              testId="first-hello-reviews-today"
+            />
           ) : null}
-          <Disclosure
-            label="What First Hello may say and do"
-            openLabel="Hide what First Hello may say and do"
-          >
-            <p className="text-[0.8125rem] text-fg-muted">
-              It reads only 4 and 5 star reviews of the last 30 days that have
-              no reply yet and no complaint. A thank-you goes out on its own
-              only when the AI was fully sure and your AI permissions allow it.
-              A reply with a number, a link or a promise comes to you. It sends
-              at most 50 replies a day on each channel by itself. If you reply
-              to a review first, its reply is stopped.
-            </p>
-          </Disclosure>
-          {canAct ? (
-            hello.enabled ? (
-              <ActionForm
-                action={setFirstHello.bind(null, org, brand, false)}
-                submitLabel="Turn First Hello off"
-                variant="secondary"
-              />
-            ) : (
-              <ActionForm
-                action={setFirstHello.bind(null, org, brand, true)}
-                submitLabel="Turn First Hello on"
-              />
-            )
-          ) : null}
-        </Card>
+          <ul className="mos-quiet-rows" aria-label="What First Hello may say and do">
+            {(
+              [
+                [Star, "4 and 5 stars only", "Of the last 30 days, with no reply yet and no complaint."],
+                [ShieldCheck, "Sure, or it asks you", "It sends alone only when fully sure and your AI permissions allow it. A number, a link or a promise comes to you."],
+                [Gauge, "50 a day at most", "On each channel. If you reply to a review first, its reply is stopped."],
+              ] as const
+            ).map(([Icon, head, body]) => (
+              <li key={head} className="mos-quiet-row">
+                <Icon className="size-6 text-accent" aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="mos-quiet-row-head block">{head}</span>
+                  <span className="text-[0.8125rem] text-fg-muted">{body}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       <Card className="mb-4" data-testid="review-numbers">
         <h2 className="mb-2 font-medium">Last 28 days</h2>

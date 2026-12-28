@@ -2,12 +2,16 @@ import { randomUUID } from "node:crypto";
 
 import { Badge, Card, Disclosure, EmptyState, Field, Input, InlineAlert, PageHeader, Select, Textarea, Term } from "@mos/ui";
 import { HashHighlight } from "@/components/hash-highlight";
+import { Timer } from "lucide-react";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
 
 import { ActionForm } from "@/components/action-form";
 import { Art } from "@/components/art";
+import { ChannelLogo } from "@/components/channel-logo";
+import { FirstHelloToday, replyTime } from "@/components/first-hello-today";
+import { channelBrand } from "@/lib/channel-brands";
 import { PageLinks } from "@/components/page-links";
 import { api, data } from "@/lib/api";
 import { GLOSSARY } from "@/lib/glossary";
@@ -54,6 +58,10 @@ const COMMENTS_PER_PAGE = 50;
 /** The community inbox (backlog 5.6.1): comments on the brand's posts and messages to its
  * WhatsApp number (6.6.3), read by each account's sync. Replies go out only through the
  * Action Gateway, from the reply workflow. */
+/** First Hello's outcome for a comment, as a short tag in the panel's latest rows. */
+const HELLO_TAG = { replied: "Replied", suggested: "Suggested", handed_off: "Left to you", skipped: "Needed nothing" } as const;
+const HELLO_TONE = { replied: "good", suggested: undefined, handed_off: "warning", skipped: undefined } as const;
+
 export default async function Community({
   params,
   searchParams,
@@ -100,6 +108,16 @@ export default async function Community({
   const assistantNow = assistantSummary(assistant);
   const helloAnswers = firstHelloByComment(greeted);
   const helloNow = firstHelloSummary(hello);
+  // The newest things First Hello did with comments on this page, for the panel (no extra fetch).
+  const byId = new Map(comments.map((c) => [c.id, c]));
+  const helloLatest = [...greeted]
+    .sort((x, y) => y.created_at.localeCompare(x.created_at))
+    .flatMap((answer) => {
+      const comment = answer.comment_id ? byId.get(answer.comment_id) : undefined;
+      const line = firstHelloLine(answer, replies);
+      return comment && line ? [{ answer, comment, line }] : [];
+    })
+    .slice(0, 5);
   const zone = brandRow.timezone;
   const latest = triages[0];
   const latestText = latest ? triageText(latest) : null;
@@ -166,13 +184,17 @@ export default async function Community({
         ) : null}
       </Card>
       {hello.ready ? (
-        <Card className="mb-4 flex flex-col gap-2" data-testid="first-hello">
-          <div className="flex items-start gap-4">
-            <Art name="message-circle" size={72} className="size-14 shrink-0 drop-shadow-md sm:size-18" />
-            <div className="flex min-w-0 flex-col gap-1">
+        <section className="mos-panel mb-4" data-testid="first-hello" aria-labelledby="first-hello-title">
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+            <Art name="message-circle" size={72} className="size-12 shrink-0 drop-shadow-md sm:size-14" />
+            <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[0.9375rem] font-semibold">First Hello</span>
-                <Badge tone={hello.enabled ? "success" : "neutral"}>{hello.enabled ? "On" : "Off"}</Badge>
+                <h2 id="first-hello-title" className="mos-panel-title">
+                  First Hello
+                </h2>
+                <span className="mos-live" data-tone={hello.enabled ? (helloNow.tone === "success" ? undefined : "warning") : "quiet"}>
+                  {hello.enabled ? "On" : "Off"}
+                </span>
                 <Badge tone="accent">AI</Badge>
               </div>
               <p className="text-[0.8125rem] text-fg-muted">
@@ -180,6 +202,15 @@ export default async function Community({
                 questions in your brand&apos;s voice, and leaves complaints and anything risky to you.
               </p>
             </div>
+            {canDecide ? (
+              <div className="shrink-0">
+                {hello.enabled ? (
+                  <ActionForm action={setFirstHello.bind(null, org, brand, false)} submitLabel="Turn First Hello off" variant="secondary" />
+                ) : (
+                  <ActionForm action={setFirstHello.bind(null, org, brand, true)} submitLabel="Turn First Hello on" />
+                )}
+              </div>
+            ) : null}
           </div>
           <InlineAlert tone={helloNow.tone} title={helloNow.text}>
             {hello.enabled && hello.channels.some((c) => !c.sends_alone) ? (
@@ -192,11 +223,42 @@ export default async function Community({
               </>
             ) : null}
           </InlineAlert>
-          {hello.enabled ? (
-            <p className="text-[0.8125rem] text-fg-muted" data-testid="first-hello-today">
-              Last 24 hours: {hello.today.replied} replied, {hello.today.suggested} suggested, {hello.today.handed_off}{" "}
-              left to you, {hello.today.skipped} needed nothing.
-            </p>
+          {hello.enabled ? <FirstHelloToday today={hello.today} testId="first-hello-today" /> : null}
+          {helloLatest.length ? (
+            <div className="flex flex-col gap-2">
+              <span className="mos-figure-label">Latest from First Hello</span>
+              <ul className="mos-quiet-rows" data-testid="first-hello-latest">
+                {helloLatest.map(({ answer, comment, line }) => (
+                  <li key={answer.id} className="mos-quiet-row">
+                    <span className="mos-avatar" data-hue={(comment.author_name ?? "?").length % 6} aria-hidden="true">
+                      {(comment.author_name?.trim()[0] ?? "?").toUpperCase()}
+                      <ChannelLogo channel={answer.channel} tile size={18} className="mos-avatar-badge" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="mos-quiet-row-head line-clamp-1">
+                        {comment.author_name ? `${comment.author_name}: ` : ""}“{answer.text || comment.text}”
+                      </span>
+                      <span className="mos-quiet-row-body line-clamp-2">
+                        <b className="font-semibold text-fg">{channelBrand(answer.channel)?.name ?? answer.channel}</b>
+                        {" · "}
+                        {answer.answer ? `“${answer.answer}”` : line.text}
+                      </span>
+                    </span>
+                    <span className="flex flex-col items-end gap-1">
+                      <span className="mos-tag" data-tone={HELLO_TONE[answer.status]}>
+                        {HELLO_TAG[answer.status]}
+                      </span>
+                      {answer.replied_in_seconds !== null ? (
+                        <span className="inline-flex items-center text-[0.75rem] text-fg-muted tabular-nums">
+                          <Timer className="mos-figure-icon" aria-hidden="true" />
+                          in {replyTime(answer.replied_in_seconds)}
+                        </span>
+                      ) : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : null}
           <Disclosure label="What First Hello may say and do" openLabel="Hide what First Hello may say and do">
             <p className="text-[0.8125rem] text-fg-muted">
@@ -206,14 +268,7 @@ export default async function Community({
               channel by itself. If you answer a comment first, its reply is stopped.
             </p>
           </Disclosure>
-          {canDecide ? (
-            hello.enabled ? (
-              <ActionForm action={setFirstHello.bind(null, org, brand, false)} submitLabel="Turn First Hello off" variant="secondary" />
-            ) : (
-              <ActionForm action={setFirstHello.bind(null, org, brand, true)} submitLabel="Turn First Hello on" />
-            )
-          ) : null}
-        </Card>
+        </section>
       ) : null}
       {assistant.ready ? (
         <Card className="mb-4 flex flex-col gap-2" data-testid="sales-assistant">

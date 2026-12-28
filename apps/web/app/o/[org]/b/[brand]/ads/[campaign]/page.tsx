@@ -148,77 +148,90 @@ function People({ leads, c, base, when }: { leads: AdLeads; c: AdCampaign; base:
   const most = Math.max(1, ...days.map((d) => d.forms + d.chats));
   const demo = leads.leads.some((l) => l.data_realm === "demo");
   return (
-    <Card role="region" aria-labelledby="ad-people" className="mb-4 flex flex-col gap-4" data-testid="ad-people">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 id="ad-people" className="font-medium">
-          {forms ? "People who sent the form" : "People who started a chat"}
-        </h2>
-        {demo ? <Badge tone="warning">Demo data: practice people, made up</Badge> : null}
+    <section role="region" aria-labelledby="ad-people" className="mos-panel mb-4" data-testid="ad-people">
+      <div className="mos-panel-head">
+        <span className="flex flex-wrap items-center gap-3">
+          <h2 id="ad-people" className="mos-panel-title">
+            {forms ? "People who sent the form" : "People who started a chat"}
+          </h2>
+          {demo ? <Badge tone="warning">Demo data: practice people, made up</Badge> : null}
+        </span>
       </div>
       {total > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="mos-figure">
-          <span className="mos-figure-label">{forms ? "Forms sent" : "Chats started"}</span>
-          <span className="mos-figure-value" data-testid="ad-people-total">
-            {total}
-          </span>
-        </div>
-        {forms ? (
-          <div className="mos-figure">
-            <span className="mos-figure-label">Yes to offers</span>
-            <span className="mos-figure-value">{yes}</span>
-            {leads.leads.length ? <span className="mos-figure-foot">of the newest {leads.leads.length}</span> : null}
+        <div className="grid items-end gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="mos-figures">
+            <div className="mos-figure">
+              <span className="mos-figure-label">{forms ? "Forms sent" : "Chats started"}</span>
+              <span className="mos-figure-value" data-testid="ad-people-total">
+                {total}
+              </span>
+            </div>
+            {forms ? (
+              <div className="mos-figure">
+                <span className="mos-figure-label">Yes to offers</span>
+                <span className="mos-figure-value">{yes}</span>
+                {leads.leads.length ? <span className="mos-figure-foot">of the newest {leads.leads.length}</span> : null}
+              </div>
+            ) : null}
+            <div className="mos-figure">
+              <span className="mos-figure-label">Last 7 days</span>
+              <span className="mos-figure-value">{week}</span>
+            </div>
           </div>
-        ) : null}
-        <div className={forms ? "mos-figure col-span-2 sm:col-span-1" : "mos-figure"}>
-          <span className="mos-figure-label">Last 7 days</span>
-          <span className="mos-figure-value">{week}</span>
+          <figure className="flex flex-col gap-1.5" aria-labelledby="ad-people-days">
+            <figcaption id="ad-people-days" className="text-[0.8125rem] text-fg-muted">
+              Day by day ({c.time_zone})
+            </figcaption>
+            <ul className="mos-bars" data-testid="ad-people-days">
+              {days.map((d) => {
+                const n = d.forms + d.chats;
+                return (
+                  <li
+                    key={d.day}
+                    className="mos-col"
+                    data-standout={n === most && n > 0 ? "" : undefined}
+                    style={{ "--h": `${Math.round((100 * n) / most)}%` } as React.CSSProperties}
+                    title={`${formatDay(d.day)}: ${n}`}
+                  >
+                    <span className="sr-only">
+                      {formatDay(d.day)}: {n}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <span className="mos-bars-axis" aria-hidden="true">
+              <span>{days[0] ? formatDay(days[0].day) : ""}</span>
+              <span>{days.at(-1) ? formatDay(days.at(-1)!.day) : ""}</span>
+            </span>
+          </figure>
         </div>
-      </div>
-      ) : null}
-      {total > 0 ? (
-        <figure className="flex flex-col gap-1.5" aria-labelledby="ad-people-days">
-          <figcaption id="ad-people-days" className="text-[0.8125rem] text-fg-muted">
-            Day by day ({c.time_zone})
-          </figcaption>
-          <ul className="flex flex-col gap-1" data-testid="ad-people-days">
-            {days.map((d) => {
-              const n = d.forms + d.chats;
-              return (
-                <li key={d.day} className="grid grid-cols-[5.5rem_minmax(0,1fr)_2rem] items-center gap-2 text-[0.8125rem]">
-                  <span className="text-fg-muted">{formatDay(d.day)}</span>
-                  <span className="mos-pair-now" style={{ "--share": `${Math.round((100 * n) / most)}%` } as React.CSSProperties} aria-hidden="true" />
-                  <span className="text-right tabular-nums">{n}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </figure>
       ) : (
-        <EmptyState title="Nobody yet">
+        <p className="mos-board-empty text-left">
+          <strong className="block font-semibold text-fg">Nobody yet</strong>
           {forms
             ? "Each person who sends the form shows here within a few hours, and joins your contacts."
             : "Each person who taps the ad and writes to your WhatsApp number shows here, and joins your contacts."}
-        </EmptyState>
+        </p>
       )}
       {leads.leads.length ? (
-        <ul className="mos-ledger" data-testid="ad-people-list">
+        <ul className="mos-quiet-rows" data-testid="ad-people-list">
           {leads.leads.slice(0, 10).map((l, n) => (
-            <li key={l.id} className="mos-ledger-row">
-              <span className="mos-ledger-mark" data-hue={String((n % 5) + 1)} aria-hidden="true">
+            <li key={l.id} className="mos-quiet-row">
+              <span className="mos-avatar" data-hue={String(n % 6)} aria-hidden="true">
                 {initials(l.name)}
               </span>
-              <span className="flex min-w-0 flex-col">
+              <span className="min-w-0">
                 {l.contact_id ? (
-                  <Link className="mos-ledger-name hover:underline" href={`${base}/contacts/${l.contact_id}`}>
+                  <Link className="mos-quiet-row-head hover:underline" href={`${base}/contacts/${l.contact_id}`}>
                     {l.name ?? "Someone"}
                   </Link>
                 ) : (
-                  <span className="mos-ledger-name">{l.name ?? "Someone on WhatsApp"}</span>
+                  <span className="mos-quiet-row-head">{l.name ?? "Someone on WhatsApp"}</span>
                 )}
-                <span className="mos-ledger-note">{leadNote(l)}</span>
+                <span className="mos-quiet-row-body">{leadNote(l)}</span>
                 {Object.keys(l.answers).length ? (
-                  <span className="mos-ledger-note">
+                  <span className="mos-quiet-row-body">
                     {Object.entries(l.answers)
                       .map(([k, v]) => `${asked[k] ?? (k === "city" ? "City" : k.replace(/_/g, " "))} ${v}`)
                       .join(" · ")}
@@ -234,7 +247,7 @@ function People({ leads, c, base, when }: { leads: AdLeads; c: AdCampaign; base:
         Read from Meta every few hours, so the newest may not be here yet. Each joins your contacts and Lead Hunter
         {forms ? "; only a ticked box counts as a yes to offers." : "; writing to you is not a yes to offers."}
       </p>
-    </Card>
+    </section>
   );
 }
 

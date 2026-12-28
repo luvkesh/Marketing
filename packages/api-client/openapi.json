@@ -7371,7 +7371,7 @@
             "type": "integer"
           },
           "joined": {
-            "description": "False once the person left Team sharing.",
+            "description": "False once the person left Team Megaphone.",
             "title": "Joined",
             "type": "boolean"
           },

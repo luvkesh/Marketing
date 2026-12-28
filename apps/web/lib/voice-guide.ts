@@ -55,7 +55,7 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
   creators:
     "This is Creators. Find creators who fit your brand, see how engaged their followers are, and write to them yourself.",
   "team-sharing":
-    "This is Team sharing. Your team can share your approved posts from their own accounts, if they choose to. Each person gets their own link, so you can see who brought in clicks.",
+    "This is Team Megaphone. Your team can share your approved posts from their own accounts, if they choose to. Each person gets their own link, so you can see who brought in clicks.",
   leads:
     "This is Leads. The people most likely to buy, ranked by what they did lately. You can send them to your sales system once you confirm.",
   voice:

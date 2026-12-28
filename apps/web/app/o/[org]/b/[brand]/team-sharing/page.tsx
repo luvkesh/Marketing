@@ -25,7 +25,7 @@ function postLabel(copy: Record<string, string | string[]>, channel: string): st
 }
 
 /**
- * Team sharing (Team Megaphone): people on the team share the business's approved posts from
+ * Team Megaphone: people on the team share the business's approved posts from
  * their own accounts, if they choose to, each with their own link; the business sees who brought
  * in clicks. Nothing is ever posted for anyone.
  */
@@ -65,11 +65,11 @@ export default async function TeamSharing({ params }: { params: Promise<{ org: s
   return (
     <>
       <PageHeader
-        title="Team sharing"
-        description="Your team can share your approved posts from their own accounts, if they want to. Each person gets their own link, so you can see who brought in clicks."
+        title="Team Megaphone"
+        description="Your team shares your approved posts from their own accounts, if they want to. Each person gets their own link, so you can see who brought in clicks."
       />
 
-      <section aria-label="Team sharing at a glance" className="mb-4 grid gap-3 sm:grid-cols-3" data-testid="share-glance">
+      <section aria-label="Team Megaphone at a glance" className="mb-4 grid gap-3 sm:grid-cols-3" data-testid="share-glance">
         {[
           {
             art: "megaphone" as const,

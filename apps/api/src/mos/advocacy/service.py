@@ -159,7 +159,7 @@ async def _must_have_joined(session: AsyncSession, ctx: OrgContext) -> None:
     row = await membership(session, ctx)
     if row is None or row.status != "joined":
         raise ProblemError(
-            409, "not_joined", "join Team sharing first: sharing is each person's own choice"
+            409, "not_joined", "join Team Megaphone first: sharing is each person's own choice"
         )
 
 

@@ -9,7 +9,7 @@ import { cleanAddress } from "@/lib/tracked-links";
 
 const root = (org: string, brand: string) => `/o/${org}/b/${brand}/team-sharing`;
 
-/** The person joins or leaves Team sharing, for themselves only. */
+/** The person joins or leaves Team Megaphone, for themselves only. */
 export async function setJoined(org: string, brand: string, joined: boolean, _prev: FormState, _form: FormData): Promise<FormState> {
   const client = await api(root(org, brand));
   const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/team-sharing/me", {
@@ -18,7 +18,7 @@ export async function setJoined(org: string, brand: string, joined: boolean, _pr
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));
-  return { ok: joined ? "You are in. Pick a post below when you feel like sharing one." : "You left Team sharing. Links you already shared keep working." };
+  return { ok: joined ? "You are in. Pick a post below when you feel like sharing one." : "You left Team Megaphone. Links you already shared keep working." };
 }
 
 /** Offers one approved post to the team. */

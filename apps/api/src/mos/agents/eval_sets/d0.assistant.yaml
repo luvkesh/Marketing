@@ -156,7 +156,7 @@ cases:
       description: 'Creators: influencers who fit your brand, and messages for you to send.'
       record: false
     - key: team-sharing
-      description: 'Team sharing: approved posts your team can share from their own accounts, each with their own link, and who brought in clicks.'
+      description: 'Team Megaphone: approved posts your team can share from their own accounts, each with their own link, and who brought in clicks.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
@@ -738,7 +738,7 @@ cases:
       description: 'Creators: influencers who fit your brand, and messages for you to send.'
       record: false
     - key: team-sharing
-      description: 'Team sharing: approved posts your team can share from their own accounts, each with their own link, and who brought in clicks.'
+      description: 'Team Megaphone: approved posts your team can share from their own accounts, each with their own link, and who brought in clicks.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'

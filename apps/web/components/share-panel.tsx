@@ -10,7 +10,7 @@ import { SHARE_TARGETS, type ShareChannel, shareAddress, shareWords, withLink } 
 const noChange = () => () => undefined;
 
 /**
- * One person sharing one post from their own accounts (Team sharing). They may change the
+ * One person sharing one post from their own accounts (Team Megaphone). They may change the
  * words; each button opens that platform's own share screen in a new tab with the words and
  * their link, or copies the words and opens the site where a platform takes no words. They post
  * it there themselves, or close it: nothing is posted for them. `onShare` only counts the press.

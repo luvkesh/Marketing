@@ -143,9 +143,9 @@ export const NAV: readonly NavItem[] = [
   { segment: "creators", label: "Creators", group: "reach", aliases: ["influencers", "influencer finder", "collaborations"] },
   {
     segment: "team-sharing",
-    label: "Team sharing",
+    label: "Team Megaphone",
     group: "reach",
-    aliases: ["team megaphone", "employee advocacy", "staff sharing", "share posts", "advocates", "share from my account"],
+    aliases: ["team sharing", "employee advocacy", "staff sharing", "share posts", "advocates", "share from my account"],
   },
   { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },
   { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], permission: "contacts.read" },

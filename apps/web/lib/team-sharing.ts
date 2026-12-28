@@ -1,5 +1,5 @@
 /**
- * Team sharing (Team Megaphone): the platforms' own share screens a person opens from their
+ * Team Megaphone: the platforms' own share screens a person opens from their
  * own browser, with their words and their own link filled in. Nothing is posted for them.
  *
  * Addresses from each platform's docs, read 2026-12-28 (see apps/api/src/mos/advocacy/README.md):

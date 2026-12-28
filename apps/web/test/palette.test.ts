@@ -45,8 +45,8 @@ describe("command palette", () => {
   });
 
   it("puts the page named exactly what was typed first, then names that start with it", () => {
-    // Enter opens the first option: "team" must open Team, not Team sharing or AI team.
-    expect(matchPages(NAV, "team").map((i) => i.label)).toEqual(["Team", "Team sharing", "AI team"]);
+    // Enter opens the first option: "team" must open Team, not Team Megaphone or AI team.
+    expect(matchPages(NAV, "team").map((i) => i.label)).toEqual(["Team", "Team Megaphone", "AI team"]);
     expect(matchPages(NAV, "Team ").map((i) => i.label)[0]).toBe("Team");
     expect(matchPages(NAV, "ai").map((i) => i.label).slice(0, 2)).toEqual(["AI search", "AI permissions"]);
     const hindi = localizeNav(NAV, NAV_GROUPS, "hi-IN").items;

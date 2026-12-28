@@ -74,7 +74,7 @@ class PackCountOut(BaseModel):
 class BoardRowOut(BaseModel):
     user_id: UUID
     name: str
-    joined: bool = Field(description="False once the person left Team sharing.")
+    joined: bool = Field(description="False once the person left Team Megaphone.")
     links: int = Field(description="Posts this person took their own link for (all time).")
     taps: int = Field(description=TAPS)
     clicks: int = Field(description=CLICKS)

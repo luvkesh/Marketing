@@ -15960,7 +15960,7 @@ export interface components {
             clicks: number;
             /**
              * Joined
-             * @description False once the person left Team sharing.
+             * @description False once the person left Team Megaphone.
              */
             joined: boolean;
             /**

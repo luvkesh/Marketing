@@ -1038,7 +1038,7 @@ Owner 2026-12-20: "Add an option to create multi lingual and multi currency cont
 
 ## Team Megaphone — staff share approved posts (task level, 2026-12-28)
 
-Owner 2026-12-28 "All 10 are good" (idea 6 of the second list). Module `mos.advocacy`, page Team sharing under Reach customers, migration 0470, ADR-041.
+Owner 2026-12-28 "All 10 are good" (idea 6 of the second list). Module `mos.advocacy`, page Team Megaphone under Reach customers, migration 0470, ADR-041.
 
 ### EM.1 Team Megaphone
 - M.1.1 Built: offer an approved post to the team (suggested words, the page links lead to), close an offer.

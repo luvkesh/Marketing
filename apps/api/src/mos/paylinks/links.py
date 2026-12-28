@@ -245,7 +245,7 @@ async def _made(
 
 def _theirs() -> ColumnElement[bool]:
     """The brand's own links: not the ones its people made for themselves (``staff``), which
-    Team sharing shows and only their makers hand out."""
+    Team Megaphone shows and only their makers hand out."""
     return TrackedLink.placement != STAFF
 
 

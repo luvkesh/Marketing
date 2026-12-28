@@ -203,7 +203,9 @@ def test_the_music_eases_down_while_a_voice_speaks() -> None:
 
 
 def test_a_spoken_line_is_captioned_in_short_phrases_timed_to_its_voice() -> None:
-    assert video_cut.caption_phrases("Every jar is made by hand. In small batches, every week.") == [
+    assert video_cut.caption_phrases(
+        "Every jar is made by hand. In small batches, every week."
+    ) == [
         "Every jar is made by hand.",
         "In small batches,",
         "every week.",
@@ -215,7 +217,8 @@ def test_a_spoken_line_is_captioned_in_short_phrases_timed_to_its_voice() -> Non
     cues = video_cut.caption_cues([(1, 2.2, 3.0, "Made by hand. Every week.")])
     assert [c["text"] for c in cues] == ["Made by hand.", "Every week."]
     # Each phrase lasts its share of the letters, end to end over the voice.
-    assert cues[0]["start"] == 2.2 and cues[-1]["end"] == pytest.approx(5.2)
+    assert cues[0]["start"] == 2.2
+    assert cues[-1]["end"] == pytest.approx(5.2)
     assert cues[0]["end"] == cues[1]["start"]
     assert video_cut.captions_file(cues, "srt").startswith(
         "1\n00:00:02,200 --> 00:00:03,825\nMade by hand.\n\n2\n00:00:03,825 --> 00:00:05,200"

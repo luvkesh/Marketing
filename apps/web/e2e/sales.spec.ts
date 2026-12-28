@@ -55,3 +55,42 @@ test("sales: sample orders stay apart from real sales, and a key is shown once",
   await page.reload();
   await expect(page.getByText("Copy it now", { exact: false })).toHaveCount(0);
 });
+
+// The way back took more than 20 s on a busy CI runner (PR 615, 2026-12-28) and the save was
+// dropped without a word: no key, no message. Here the page's scripts take 22 s. The developer
+// sign-in comes back inside the same document; the live sign-in loads the page afresh.
+for (const way of ["inside the same document", "as a new document"] as const) {
+  test(`sales: a key is made after the second factor on a slow page that comes ${way}`, async ({ browser }) => {
+    test.setTimeout(150_000);
+    const page = await onboard(browser, `sales-slow-${way.length}-${Date.now()}@example.test`, "Slow Fares", "Main");
+    await openPage(page, "Sales");
+    const sales = page.url();
+    const region = page.getByRole("region", { name: "Send orders from your systems" });
+    await region.getByRole("button", { name: "Make a key" }).click();
+    await expect(page.getByLabel("Authentication code")).toBeVisible();
+    const slow = () =>
+      page.route("**/_next/static/**/*.js*", async (route) => {
+        await new Promise((done) => setTimeout(done, 22_000));
+        await route.continue();
+      });
+    if (way === "inside the same document") {
+      await page.getByLabel("Authentication code").fill("246810");
+      await slow();
+      await page.getByRole("button", { name: "Confirm" }).click();
+      await page.waitForURL(/\/sales/, { timeout: 60_000 });
+    } else {
+      // The code is confirmed in a second tab that goes elsewhere, then this one loads the page.
+      const confirm = new URL(page.url());
+      confirm.searchParams.set("returnTo", "/o");
+      const tab = await page.context().newPage();
+      await tab.goto(confirm.toString());
+      await tab.getByLabel("Authentication code").fill("246810");
+      await tab.getByRole("button", { name: "Confirm" }).click();
+      await tab.waitForURL(/\/o(\/|$|\?)/);
+      await tab.close();
+      await slow();
+      await page.goto(sales);
+    }
+    await expect(region.getByText("Key made.")).toBeVisible({ timeout: 80_000 });
+  });
+}

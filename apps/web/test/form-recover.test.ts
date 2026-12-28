@@ -4,8 +4,9 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { putBackAll, type Restorable } from "@/lib/form-put-back";
-import { ARRIVAL_MS, SIGN_IN_AGAIN, UPDATED_RELOADING_KEPT, onArrival, recoverFrom } from "@/lib/form-recover";
+import { ARRIVAL_MS, SIGN_IN_AGAIN, UPDATED_RELOADING_KEPT, onArrival, recoverFrom, sinceArrival } from "@/lib/form-recover";
 import { NOT_KEPT, type ResumeEntry } from "@/lib/form-resume";
+import { arrive, arrivedAt } from "@/lib/page-arrival";
 
 const entry = (reason: ResumeEntry["reason"]): ResumeEntry => ({
   reason,
@@ -71,6 +72,36 @@ describe("a kept form comes back only where the person was typing (r6-01)", () =
     expect(onArrival(ARRIVAL_MS)).toBe(true);
     expect(onArrival(ARRIVAL_MS + 1)).toBe(false);
     expect(onArrival(5 * 60_000)).toBe(false);
+  });
+
+  it("counts from when the page was there, so a slow page still saves after the confirmation", () => {
+    const clock = (now: number, loadEventEnd: number) => ({
+      now: () => now,
+      getEntriesByType: () => [{ loadEventEnd }] as unknown as PerformanceEntryList,
+    });
+    // The page's text still arriving after 40 s, its scripts still on their way after 22 s, and
+    // ready 1 s ago after a slow start of either kind: the page has just arrived.
+    expect(onArrival(sinceArrival(clock(40_000, 0), 900))).toBe(true);
+    expect(onArrival(sinceArrival(clock(22_500, 106), null))).toBe(true);
+    expect(onArrival(sinceArrival(clock(46_000, 45_000), 900))).toBe(true);
+    expect(onArrival(sinceArrival(clock(46_000, 106), 45_000))).toBe(true);
+    // A form opened from a button long after the page was there is not the form that was left.
+    expect(onArrival(sinceArrival(clock(45_000 + ARRIVAL_MS + 1, 45_000), 900))).toBe(false);
+    expect(onArrival(sinceArrival(clock(45_000 + ARRIVAL_MS + 1, 106), 45_000))).toBe(false);
+  });
+
+  it("counts again on the page a sign-in screen led to, and on no other move inside the app", () => {
+    arrive("/auth/dev", null, 900);
+    expect(arrivedAt()).toBe(900);
+    // The confirmation leads back to the page without loading a new document.
+    arrive("/o/acme/b/main/sales", "/auth/dev", 23_000);
+    expect(arrivedAt()).toBe(23_000);
+    // Going on to another page of the app, or the same page shown again, is not coming back.
+    arrive("/o/acme/b/main/contacts", "/o/acme/b/main/sales", 60_000);
+    arrive("/o/acme/b/main/contacts", "/o/acme/b/main/contacts", 61_000);
+    expect(arrivedAt()).toBe(23_000);
+    arrive("/o/acme/b/main/sales", "/sign-in", 70_000);
+    expect(arrivedAt()).toBe(70_000);
   });
 
   it("stops putting back as soon as the person types between two rounds", async () => {

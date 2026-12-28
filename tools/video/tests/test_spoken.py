@@ -139,7 +139,8 @@ def _refusal(code: int, text: str) -> urllib.error.HTTPError:
 
 def test_a_busy_minute_is_waited_out_and_a_spent_day_is_not() -> None:
     naps: list[float] = []
-    answers: list[Any] = [_refusal(429, '{"retryDelay": "7s"}'), _refusal(503, "busy"), {"ok": 1}]
+    answers: list[Any] = [_refusal(429, '{"retryDelay": "7s"}'), _refusal(503, "busy")]
+    answers += [ConnectionResetError("cut off"), {"ok": 1}]
 
     def ask() -> dict[str, Any]:
         a = answers.pop(0)
@@ -148,7 +149,7 @@ def test_a_busy_minute_is_waited_out_and_a_spent_day_is_not() -> None:
         return dict(a)
 
     assert spoken.patient(ask, naps.append) == {"ok": 1}
-    assert naps[0] == 8 and len(naps) == 2
+    assert naps[0] == 8 and len(naps) == 3
     answers[:] = [_refusal(429, '{"quotaId": "RequestsPerDayPerProject", "quotaValue": "100"}')]
     with pytest.raises(spoken.Spent, match="100"):
         spoken.patient(ask, naps.append)
@@ -201,6 +202,32 @@ def test_a_film_is_spoken_kept_and_read_back(monkeypatch: pytest.MonkeyPatch, tm
     before = len(asked)
     assert spoken.speak([LESSON], ["en"]) == 0 and len(asked) == before
     assert json.loads(file.read_text()) == note
+
+
+def test_a_take_nobody_could_listen_to_is_kept_and_heard_the_next_time(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(spoken, "KEPT", tmp_path)
+    p = spoken.passages(LESSON, "hi")[0]
+    asked: list[str] = []
+
+    def request(ask: Any) -> dict[str, Any]:
+        asked.append("a take")
+        return {}
+
+    monkeypatch.setattr(spoken, "patient", request)
+    monkeypatch.setattr(gemini, "heard", lambda answer: (_tone(3.0), RATE))
+
+    def silent(p: spoken.Passage, x: np.ndarray[Any, Any]) -> dict[str, Any]:
+        raise RuntimeError("no answer after ten tries")
+
+    monkeypatch.setattr(spoken, "listened", silent)
+    with pytest.raises(RuntimeError):
+        spoken.ask(p)
+    assert p in list(spoken.missing([LESSON], ["hi"])) and p.file.exists()
+    monkeypatch.setattr(spoken, "listened", lambda p, x: {"wrong": [], "cut": spoken.VERSION})
+    assert spoken.ask(p)["wrong"] == [] and asked == ["a take"]
+    assert p not in list(spoken.missing([LESSON], ["hi"]))
 
 
 def test_only_a_film_with_directions_is_spoken() -> None:

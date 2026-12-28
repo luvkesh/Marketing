@@ -18,6 +18,7 @@ from __future__ import annotations
 import base64
 import difflib
 import hashlib
+import http.client
 import io
 import json
 import re
@@ -349,7 +350,7 @@ def patient(ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = t
             limit = re.search(r'"quotaId":\s*"([^"]+)"', why)
             print(f"refused ({e.code}{', ' + limit.group(1) if limit else ''}), waiting {nap} s", flush=True)
             naps(nap)
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (OSError, http.client.HTTPException) as e:  # no line, a line cut off, too slow
             print(f"no answer ({e}), waiting", flush=True)
             naps(5 * 2 ** min(turn, 4))
     raise RuntimeError("no answer after ten tries")
@@ -427,15 +428,23 @@ def listened(p: Passage, x: Audio) -> dict[str, Any] | None:
 
 
 def ask(p: Passage) -> dict[str, Any]:
-    """Has a passage spoken, cut and listened to, up to TRIES times, and keeps the best take."""
+    """Has a passage spoken, cut and listened to, up to TRIES times, and keeps the best take.
+
+    A take is kept before it is listened to: a listener that does not answer (28 Dec 2026) must
+    not lose what was spoken. The next run finds it without its note and listens to it first."""
     best: tuple[Audio, dict[str, Any]] | None = None
     tokens = 0
+    p.file.parent.mkdir(parents=True, exist_ok=True)
     for turn in range(TRIES):
-        answer = patient(lambda: gemini.post(MODEL, gemini.request(MODEL, p.voice, p.parts())))
-        tokens += int(answer.get("usageMetadata", {}).get("candidatesTokenCount", 0))
-        x, rate = gemini.heard(answer)
-        if rate != RATE:
-            raise RuntimeError(f"a take at {rate} Hz, not {RATE}")
+        if turn == 0 and p.file.exists():
+            x = np.asarray(sf.read(p.file, dtype="float32")[0], np.float32)
+        else:
+            answer = patient(lambda: gemini.post(MODEL, gemini.request(MODEL, p.voice, p.parts())))
+            tokens += int(answer.get("usageMetadata", {}).get("candidatesTokenCount", 0))
+            x, rate = gemini.heard(answer)
+            if rate != RATE:
+                raise RuntimeError(f"a take at {rate} Hz, not {RATE}")
+            sf.write(p.file, x, RATE)
         note = listened(p, x)
         if note is None:
             continue
@@ -446,7 +455,6 @@ def ask(p: Passage) -> dict[str, Any]:
             break
     if best is None:
         raise RuntimeError("the voice did not rest between the lines")
-    p.file.parent.mkdir(parents=True, exist_ok=True)
     sf.write(p.file, best[0], RATE)
     note = {**best[1], "tokens": tokens}
     p.note.write_text(json.dumps(note, ensure_ascii=False), encoding="utf-8")
@@ -509,7 +517,7 @@ def speak(scripts: list[Script], langs: list[str], limit: int = 0, show: bool = 
             return p, None, ""
         try:
             return p, ask(p), ""
-        except (RuntimeError, ValueError, KeyError) as e:
+        except (RuntimeError, ValueError, KeyError, OSError) as e:
             return p, None, f"{type(e).__name__}: {e}"
 
     with ThreadPoolExecutor(WORKERS) as pool:

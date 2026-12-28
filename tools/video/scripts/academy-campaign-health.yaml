@@ -122,7 +122,7 @@ chapters:
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
-              - { art: scales, x: 50, y: 97, h: 50, enter: fade, idle: none, acts: [{ do: tilt, line: 1, word: { en: bookings, hi: बुकिंग }, rot: -5 }],
+              - { art: scales, x: 50, y: 97, h: 40, enter: fade, idle: none, acts: [{ do: tilt, line: 1, word: { en: bookings, hi: बुकिंग }, rot: -5 }],
                   tall: { x: 50, y: 85, h: 36 }, square: { x: 50, y: 98, h: 38 } }
             words:
               - { kind: card, line: 0, word: { en: an estimate, hi: अनुमान }, icon: settings, text: { en: "Set up to perform?", hi: "चलने को कितना तैयार?" }, note: { en: "Google's word: an estimate", hi: "गूगल का शब्द: अनुमान" }, x: 26, y: 34, w: 46, size: 4.8,
@@ -204,7 +204,7 @@ chapters:
                   tall: { x: 50, y: 26 }, square: { x: 50, y: 26 } }
               - { kind: count, line: 1, from: 38, to: 24, prefix: "₹", dur: 2.2, label: { en: "by day 5: under your ₹25", hi: "पाँचवें दिन: ₹25 से नीचे" }, accent: { en: under your ₹25, hi: ₹25 से नीचे }, x: 50, y: 32, until: { line: 2, after: -0.1 },
                   tall: { x: 50, y: 26 }, square: { x: 50, y: 26 } }
-              - { kind: card, line: 2, word: { en: day two, hi: दूसरे दिन }, after: 0.1, icon: hourglass, text: { en: "Day 2? Too early", hi: "दूसरा दिन? बहुत जल्दी" }, x: 50, y: 34, w: 40, size: 5,
+              - { kind: card, line: 2, word: { en: day two, hi: दूसरे दिन }, after: 0.1, icon: hourglass, text: { en: "Day 2? Too early", hi: "दूसरा दिन? बहुत जल्दी" }, x: 50, y: 34, w: 66, size: 5,
                   tall: { x: 50, y: 30, w: 80, size: 4.6 }, square: { x: 50, y: 30, w: 46, size: 4.1 } }
             fx:
               - { fx: dust, line: 1, after: 2.0, at: [60, 96], size: 20, tall: { at: [52, 85] }, square: { at: [60, 98] } }
@@ -236,11 +236,11 @@ chapters:
               - { art: hero-assistant, x: 76, y: 97, h: 70, acts: [{ do: tilt, line: 0, word: { en: Good, hi: अच्छा }, rot: 6 }, { do: tilt, line: 0, word: { en: not so good, hi: कुछ ख़ास }, rot: -6 }],
                   tall: { x: 68, y: 85, h: 52 }, square: { x: 78, y: 98, h: 50 } }
             words:
-              - { kind: bubble, line: 0, word: { en: How is, hi: मेरा कैंपेन }, after: -0.2, side: left, text: { en: "How is my campaign doing?", hi: "मेरा कैंपेन कैसा चल रहा है?" }, x: 34, y: 28, w: 64, size: 6.4, dur: 1.0, dots: 0.15,
+              - { kind: bubble, line: 0, word: { en: How is, hi: मेरा कैंपेन }, after: -0.2, side: left, text: { en: "How is my campaign doing?", hi: "मेरा कैंपेन कैसा चल रहा है?" }, x: 34, y: 22, w: 64, size: 6.4, dur: 1.0, dots: 0.15,
                   tall: { x: 44, y: 24, w: 74, size: 6.2 }, square: { x: 40, y: 22, w: 66, size: 5.2 } }
-              - { kind: bubble, line: 0, word: { en: Good, hi: अच्छा }, after: -0.2, side: right, text: { en: "Good… or not so good?", hi: "अच्छा… या कुछ ख़ास नहीं?" }, x: 40, y: 54, w: 56, size: 6, dur: 0.8, dots: 0.15,
+              - { kind: bubble, line: 0, word: { en: Good, hi: अच्छा }, after: -0.2, side: right, text: { en: "Good… or not so good?", hi: "अच्छा… या कुछ ख़ास नहीं?" }, x: 40, y: 58, w: 56, size: 6, dur: 0.8, dots: 0.15,
                   tall: { x: 50, y: 40, w: 70, size: 5.8 }, square: { x: 44, y: 46, w: 60, size: 4.8 } }
-              - { kind: card, line: 0, word: { en: not so good, hi: कुछ ख़ास }, after: 0.6, icon: lightbulb, text: { en: "Just a feeling", hi: "बस एक एहसास" }, x: 36, y: 76, w: 40, size: 4.8,
+              - { kind: card, line: 0, word: { en: not so good, hi: कुछ ख़ास }, after: 0.6, icon: lightbulb, text: { en: "Just a feeling", hi: "बस एक एहसास" }, x: 36, y: 84, w: 40, size: 4.8,
                   tall: { x: 44, y: 56, w: 80, size: 4.6 }, square: { x: 40, y: 68, w: 46, size: 3.7 } }
             fx:
               - { fx: quake, line: 0, word: { en: not so good, hi: कुछ ख़ास }, after: 0.78, amt: 0.6 }
@@ -300,8 +300,8 @@ chapters:
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
-              - { art: phone-big, x: 26, y: 94, h: 70, enter: rise, idle: float,
-                  tall: { x: 50, y: 84, h: 44 }, square: { x: 24, y: 96, h: 56 } }
+              - { art: phone-big, x: 24, y: 97, h: 86, enter: rise, idle: float,
+                  tall: { x: 50, y: 95, h: 62 }, square: { x: 24, y: 96, h: 56 } }
               - { art: hero-assistant, x: 84, y: 97, h: 56, acts: [{ do: hop, line: 0, word: { en: Cost per click, hi: हर क्लिक }, amt: 4 }, { do: hop, line: 2, word: { en: trust, hi: भरोसा }, amt: 6 }],
                   tall: { x: 84, y: 86, h: 34 }, square: { x: 86, y: 98, h: 36 } }
             words:
@@ -309,14 +309,14 @@ chapters:
                   tall: { x: 50, y: 27 }, square: { x: 60, y: 22 } }
               - { kind: card, line: 0, word: { en: Cost per click, hi: हर क्लिक }, after: 0.4, icon: lightbulb, text: { en: "Cost per click (what you pay, on average, for each click)", hi: "Cost per click (हर क्लिक पर औसतन आप जो देते हैं)" }, x: 58, y: 52, w: 64, size: 4.6, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 41, w: 86, size: 4.4 }, square: { x: 60, y: 48, w: 54, size: 3.8 } }
-              - { kind: card, line: 1, word: { en: two days, hi: दो दिन }, icon: hourglass, text: { en: "2 days still estimates", hi: "2 दिन अभी अनुमान" }, note: { en: "So it may change", hi: "इसलिए बदल सकता है" }, x: 26, y: 56, w: 30, size: 3.8, until: { line: 2, after: -0.2 },
-                  tall: { x: 50, y: 62, w: 34, size: 3.6 }, square: { x: 24, y: 66, w: 30, size: 3.4 } }
+              - { kind: card, line: 1, word: { en: two days, hi: दो दिन }, icon: hourglass, text: { en: "2 days still estimates", hi: "2 दिन अभी अनुमान" }, note: { en: "So it may change", hi: "इसलिए बदल सकता है" }, x: 24, y: 56, w: 30, size: 3.6, until: { line: 2, after: -0.2 },
+                  tall: { x: 50, y: 70, w: 30, size: 3.2 }, square: { x: 24, y: 66, w: 26, size: 3.2 } }
               - { kind: card, line: 2, word: { en: no number, hi: कोई आँकड़ा }, icon: calendar, text: { en: "Last week: no number", hi: "पिछला हफ़्ता: कोई आँकड़ा नहीं" }, note: { en: "So no comparison yet", hi: "इसलिए अभी तुलना नहीं" }, x: 58, y: 26, w: 64, size: 4.8,
                   tall: { x: 50, y: 27, w: 86, size: 4.6 }, square: { x: 60, y: 22, w: 54, size: 4 } }
-              - { kind: card, tone: good, line: 2, word: { en: No number is, hi: शून्य होना }, after: 0.3, icon: shield-check, text: { en: "No number ≠ zero", hi: "आँकड़ा नहीं ≠ शून्य" }, x: 26, y: 56, w: 30, size: 3.8,
-                  tall: { x: 50, y: 62, w: 34, size: 3.6 }, square: { x: 24, y: 66, w: 30, size: 3.4 } }
+              - { kind: card, tone: good, line: 2, word: { en: No number is, hi: शून्य होना }, after: 0.3, icon: shield-check, text: { en: "No number is not zero", hi: "आँकड़ा न होना शून्य नहीं" }, x: 24, y: 56, w: 30, size: 3.6,
+                  tall: { x: 50, y: 70, w: 30, size: 3.2 }, square: { x: 24, y: 66, w: 26, size: 3.2 } }
             fx:
-              - { fx: lamp, line: 0, at: [26, 60], size: 26, amt: 0.5, tall: { at: [50, 64] }, square: { at: [24, 66] } }
+              - { fx: lamp, line: 0, at: [24, 56], size: 26, amt: 0.5, tall: { at: [50, 72] }, square: { at: [24, 66] } }
               - { fx: confetti, line: 2, word: { en: trust, hi: भरोसा }, at: [58, 50], n: 80, over: true, tall: { at: [50, 50] } }
             shade:
               - { side: right, line: 0, amt: 0.5, reach: 75, tall: { side: top, reach: 55 } }

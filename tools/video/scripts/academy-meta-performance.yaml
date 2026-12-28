@@ -304,9 +304,9 @@ chapters:
             words:
               - { kind: bubble, line: 0, after: 0.1, side: left, text: { en: "How are our Meta ads doing?", hi: "हमारे मेटा विज्ञापन कैसे चल रहे हैं?" }, x: 34, y: 28, w: 66, size: 6, dur: 1.0, dots: 0.2,
                   tall: { x: 50, y: 24, w: 80, size: 6 }, square: { x: 40, y: 24, w: 66, size: 5 } }
-              - { kind: count, line: 0, word: { en: Reach, hi: पहुँच }, to: 40000, dur: 0.9, label: { en: "reached!", hi: "तक पहुँच!" }, x: 34, y: 56,
+              - { kind: count, line: 0, word: { en: Reach, hi: पहुँच }, to: 40000, dur: 0.9, label: { en: "reached!", hi: "तक पहुँच!" }, x: 34, y: 52,
                   tall: { x: 50, y: 42 }, square: { x: 38, y: 52 } }
-              - { kind: card, line: 0, word: { en: Reach, hi: पहुँच }, after: 1.0, icon: party-popper, text: { en: "Applause, not a diagnosis", hi: "तारीफ़, जाँच नहीं" }, x: 38, y: 78, w: 40, size: 3.7,
+              - { kind: card, line: 0, word: { en: Reach, hi: पहुँच }, after: 1.0, icon: party-popper, text: { en: "Applause, not a diagnosis", hi: "तारीफ़, जाँच नहीं" }, x: 38, y: 82, w: 64, size: 3.7,
                   tall: { x: 50, y: 54, w: 80, size: 4.2 }, square: { x: 38, y: 74, w: 46, size: 3.4 } }
             fx:
               - { fx: confetti, line: 0, word: { en: Reach, hi: पहुँच }, after: 0.3, at: [50, 30], n: 80, over: true }
@@ -418,23 +418,23 @@ chapters:
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
-              - { art: inspector, x: 50, y: 97, h: 64, acts: [{ do: hop, line: 0, word: { en: set at launch, hi: लॉन्च पर }, amt: 4 }, { do: hop, line: 1, word: { en: missing, hi: ग़ायब }, amt: 4 }, { do: hop, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, amt: 4 }, { do: shake, line: 3, word: { en: push back, hi: सवाल उठाइए }, amt: 1 }, { do: shake, line: 4, word: { en: stop reading, hi: पढ़ना }, amt: 1.2 }],
+              - { art: inspector, x: 50, y: 97, h: 48, acts: [{ do: hop, line: 0, word: { en: set at launch, hi: लॉन्च पर }, amt: 4 }, { do: hop, line: 1, word: { en: missing, hi: ग़ायब }, amt: 4 }, { do: hop, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, amt: 4 }, { do: shake, line: 3, word: { en: push back, hi: सवाल उठाइए }, amt: 1 }, { do: shake, line: 4, word: { en: stop reading, hi: पढ़ना }, amt: 1.2 }],
                   tall: { x: 50, y: 86, h: 44 }, square: { x: 50, y: 98, h: 30 } }
             words:
-              - { kind: stamp, style: ribbon, line: 0, word: { en: set at launch, hi: लॉन्च पर }, tone: good, text: { en: "Yardstick set at launch", hi: "लॉन्च पर तय पैमाना" }, x: 26, y: 24, size: 5.0,
+              - { kind: stamp, style: ribbon, line: 0, word: { en: set at launch, hi: लॉन्च पर }, tone: good, text: { en: "Yardstick set at launch", hi: "लॉन्च पर तय पैमाना" }, x: 26, y: 22, size: 4.6,
                   tall: { x: 50, y: 21, size: 4.6 }, square: { x: 50, y: 15, size: 3.6 } }
-              - { kind: stamp, style: ribbon, line: 1, word: { en: missing, hi: ग़ायब }, tone: good, text: { en: "Gaps named", hi: "अनुमान और कमियाँ बताईं" }, x: 74, y: 24, size: 5.0,
+              - { kind: stamp, style: ribbon, line: 1, word: { en: missing, hi: ग़ायब }, tone: good, text: { en: "Gaps named", hi: "अनुमान और कमियाँ बताईं" }, x: 74, y: 22, size: 4.6,
                   tall: { x: 50, y: 29, size: 4.6 }, square: { x: 50, y: 25.5, size: 3.6 } }
-              - { kind: stamp, style: ribbon, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, tone: good, text: { en: "Sales from own orders", hi: "अपने ऑर्डर से बिक्री" }, x: 26, y: 44, size: 5.0,
+              - { kind: stamp, style: ribbon, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, tone: good, text: { en: "Sales from own orders", hi: "अपने ऑर्डर से बिक्री" }, x: 26, y: 40, size: 4.6,
                   tall: { x: 50, y: 37, size: 4.6 }, square: { x: 50, y: 36, size: 3.6 } }
-              - { kind: stamp, style: ribbon, line: 3, word: { en: push back, hi: सवाल उठाइए }, text: { en: "Reach as proof? Push back", hi: "पहुँच सबूत? सवाल उठाइए" }, x: 73, y: 46, size: 5.0, rot: -3,
+              - { kind: stamp, style: ribbon, line: 3, word: { en: push back, hi: सवाल उठाइए }, text: { en: "Reach as proof? Push back", hi: "पहुँच सबूत? सवाल उठाइए" }, x: 74, y: 40, size: 4.6, rot: -3,
                   tall: { x: 50, y: 47, size: 4.6 }, square: { x: 50, y: 47, size: 3.6 } }
               - { kind: stamp, style: ribbon, line: 4, word: { en: stop reading, hi: पढ़ना }, text: { en: "Counts added? Stop", hi: "गिनती जोड़ी? रुकिए" }, x: 24, y: 72, size: 5.4, rot: -3,
                   tall: { x: 50, y: 56, size: 5.0 }, square: { x: 50, y: 58, size: 3.8 } }
             fx:
               - { fx: burst, line: 0, word: { en: set at launch, hi: लॉन्च पर }, after: 0.3, at: [20, 24], size: 16, tall: { at: [12, 21] }, square: { at: [50, 15] } }
               - { fx: burst, line: 1, word: { en: missing, hi: ग़ायब }, after: 0.3, at: [80, 24], size: 16, tall: { at: [12, 29] }, square: { at: [50, 25.5] } }
-              - { fx: burst, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, after: 0.3, at: [20, 44], size: 16, tall: { at: [12, 37] }, square: { at: [50, 36] } }
+              - { fx: burst, line: 2, word: { en: own orders, hi: अपने ऑर्डर }, after: 0.3, at: [20, 40], size: 16, tall: { at: [12, 37] }, square: { at: [50, 36] } }
               - { fx: quake, line: 4, word: { en: stop reading, hi: पढ़ना }, after: 0.1, amt: 1 }
             shade:
               - { side: top, line: 0, amt: 0.5, reach: 60 }

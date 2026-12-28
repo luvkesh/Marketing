@@ -7,7 +7,6 @@ the rest are people and things with a clear background (`art: <name>`).
 |---|---|---|
 | `hero-*` | the product's own AI team, the same drawings as in the app (`apps/web/public/art/heroes`) | own |
 | all others | made for these films on 2026-12-27 with Figma's image model, in the owner's Figma account, and cut out here | own, made for this product |
-| the people, props and sets first used by lessons 18.02–20.01 (scientist, inspector, banker, `set-bank`, `set-library` and the rest) | made for these films on 2026-12-28 with Figma's image model, in the owner's Figma account, and cut out here | own, made for this product |
 
 The people are invented. Nobody real is drawn, also where a scene tells of a real case: the
 traveller, the airline's manager and the tribunal member look like no one in it.

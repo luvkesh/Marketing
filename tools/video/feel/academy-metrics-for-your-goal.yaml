@@ -1,0 +1,67 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "curious, a sharp question"
+hook:
+  - "proud, a big win"
+  - "celebrating, cheerful"
+  - ["slowing down, counting", "deflated, a tiny number"]
+  - ["serious, plain", "a punchline, caught out"]
+sixty-seven:
+  - ["wry, so many", "impressed, a big number"]
+  - "simple, just a few"
+which-four:
+  - "clear, the target"
+  - "leaning in, the trick"
+four-numbers:
+  - ["firm, the big one", "lively, a sports picture"]
+  - ["quicker, early news", "explaining, warm"]
+  - ["careful, a guard", "plain, the cost"]
+lead-lag:
+  - ["wry, too late", "dry, no use"]
+  - ["brighter, still time", "confident, day ten"]
+  - ["careful, a caution", "stern, still a miss", "firm, the final say"]
+goal-in-numbers:
+  - ["brisk, the sums", "clear, the money"]
+  - "explaining, step by step"
+  - "pleased, it adds up"
+  - "impressed, a big total"
+weak-strong:
+  - ["brisk, let it help", "vague, a long list"]
+  - ["firm, take charge", "rhythmic, the shape", "curious, asking for honesty"]
+  - ["rhythmic, four words", "satisfied, it must choose"]
+answer:
+  - "bright, look at this"
+  - "clear and helpful"
+  - "careful, a mismatch"
+  - "approving, it is honest"
+  - ["counting, two more", "clear, naming it", "clear, naming it", "firm, the guard"]
+  - ["sharp, the director", "asking, pointed"]
+  - "knowing, empty success"
+review:
+  - ["careful, before you accept", "asking, the first check"]
+  - ["asking, the second check", "helpful, a next step"]
+  - "asking, the third check"
+  - ["firm, cut it", "dry, just decoration"]
+goal-page:
+  - "clear and helpful"
+  - "clear, a small lift"
+  - "clear and helpful"
+  - "pleased, there it is"
+  - "reassuring, honest gaps"
+set-the-guard:
+  - ["brisk, one more", "clear and helpful"]
+  - "exact, the target"
+  - "clear and helpful"
+  - "clear and helpful"
+  - "steady, say why"
+  - "reassuring, a promise"
+results-page:
+  - "clear and helpful"
+  - "pleased, a small lift"
+  - ["honest, waiting", "firm, never zero"]
+weekly-glance:
+  - ["relaxed, a quick look", "asking, a quick check", "patient, calm", "knowing, it takes time"]
+  - ["concerned, flat", "practical, ask for help"]
+  - ["firm, a hard stop", "triumphant, every number counts"]
+next:
+  - ["casual, one more thing", "intrigued, far away"]
+  - "lively, a new market next"

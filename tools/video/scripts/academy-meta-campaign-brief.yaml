@@ -219,17 +219,17 @@ chapters:
               - { art: hero-assistant, x: 14, y: 97, h: 56, acts: [{ do: hop, line: 0, word: { en: six aims, hi: छह मक़सद }, amt: 4 }, { do: hop, line: 1, amt: 4 }, { do: hop, line: 2, amt: 4 }, { do: shake, line: 2, word: { en: skip, hi: छोड़ }, amt: 0.7 }],
                   tall: { x: 28, y: 88, h: 38 }, square: { x: 14, y: 98, h: 40 } }
             words:
-              - { kind: card, line: 0, word: { en: Be seen, hi: ज़्यादा लोगों }, icon: users, text: { en: "Be seen by more people", hi: "ज़्यादा लोगों को दिखना" }, x: 40, y: 24, w: 48, size: 4.2,
+              - { kind: card, line: 0, word: { en: Be seen, hi: ज़्यादा लोगों }, icon: users, text: { en: "Be seen by more people", hi: "ज़्यादा लोगों को दिखना" }, x: 40, y: 24, w: 44, size: 4.2,
                   tall: { x: 50, y: 20, w: 86, size: 4.2 }, square: { x: 30, y: 16, w: 42, size: 3.2 } }
-              - { kind: card, line: 0, word: { en: Visits, hi: विज़िट }, icon: trending-up, text: { en: "Visits to your website", hi: "वेबसाइट पर विज़िट" }, x: 78, y: 26, w: 38, size: 4.2,
+              - { kind: card, line: 0, word: { en: Visits, hi: विज़िट }, icon: trending-up, text: { en: "Visits to your website", hi: "वेबसाइट पर विज़िट" }, x: 78, y: 24, w: 38, size: 4.2,
                   tall: { x: 50, y: 28, w: 86, size: 4.2 }, square: { x: 71, y: 18, w: 36, size: 3.2 } }
-              - { kind: card, line: 1, after: 0.1, icon: message-circle, text: { en: "Likes, comments, messages", hi: "लाइक, कमेंट, मैसेज" }, x: 42, y: 44, w: 42, size: 4.2,
+              - { kind: card, line: 1, after: 0.1, icon: message-circle, text: { en: "Likes, comments, messages", hi: "लाइक, कमेंट, मैसेज" }, x: 40, y: 42, w: 44, size: 4.2,
                   tall: { x: 50, y: 36, w: 86, size: 4.2 }, square: { x: 29, y: 34, w: 36, size: 3.2 } }
-              - { kind: card, line: 1, word: { en: Enquiries, hi: पूछताछ }, icon: contact, text: { en: "Enquiries", hi: "पूछताछ" }, accent: { en: Enquiries, hi: पूछताछ }, x: 78, y: 44, w: 38, size: 4.2,
+              - { kind: card, line: 1, word: { en: Enquiries, hi: पूछताछ }, icon: contact, text: { en: "Enquiries", hi: "पूछताछ" }, accent: { en: Enquiries, hi: पूछताछ }, x: 78, y: 42, w: 38, size: 4.2,
                   tall: { x: 50, y: 44, w: 86, size: 4.2 }, square: { x: 71, y: 34, w: 36, size: 3.2 } }
-              - { kind: card, line: 2, after: 0.1, icon: badge-check, text: { en: "Sales and bookings", hi: "बिक्री और बुकिंग" }, accent: { en: bookings, hi: बुकिंग }, x: 42, y: 62, w: 42, size: 4.2,
+              - { kind: card, line: 2, after: 0.1, icon: badge-check, text: { en: "Sales and bookings", hi: "बिक्री और बुकिंग" }, accent: { en: bookings, hi: बुकिंग }, x: 40, y: 60, w: 44, size: 4.2,
                   tall: { x: 50, y: 52, w: 86, size: 4.2 }, square: { x: 29, y: 50, w: 36, size: 3.2 } }
-              - { kind: card, line: 2, word: { en: installs, hi: इंस्टॉल }, icon: smartphone, text: { en: "App installs", hi: "ऐप इंस्टॉल" }, x: 78, y: 58, w: 38, size: 4.2,
+              - { kind: card, line: 2, word: { en: installs, hi: इंस्टॉल }, icon: smartphone, text: { en: "App installs", hi: "ऐप इंस्टॉल" }, x: 78, y: 60, w: 38, size: 4.2,
                   tall: { x: 50, y: 60, w: 86, size: 4.2 }, square: { x: 71, y: 50, w: 36, size: 3.2 } }
               - { kind: stamp, style: board, line: 2, word: { en: skip, hi: छोड़ }, text: { en: "No app? Skip", hi: "ऐप नहीं? छोड़िए" }, x: 78, y: 80, size: 5.0,
                   tall: { x: 70, y: 72, size: 4.6 }, square: { x: 70, y: 66, size: 3.8 } }
@@ -376,18 +376,18 @@ chapters:
               - { line: 0, word: { en: Does the aim, hi: मक़सद }, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
               - { art: inspector, x: 22, y: 97, h: 76, acts: [{ do: hop, line: 0, word: { en: Does the aim, hi: मक़सद }, amt: 4 }, { do: hop, line: 1, amt: 4 }, { do: hop, line: 2, word: { en: Pune and Mumbai, hi: पुणे और मुंबई }, amt: 4 }],
-                  tall: { x: 50, y: 85, h: 52 }, square: { x: 21, y: 98, h: 50 } }
+                  tall: { x: 50, y: 86, h: 34 }, square: { x: 21, y: 98, h: 50 } }
             words:
-              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Does the aim, hi: मक़सद }, text: { en: "Aim matches the result", hi: "मक़सद, नतीजे से मेल खाता" }, x: 64, y: 24, size: 5.0, rot: -3,
-                  tall: { x: 50, y: 21, size: 4.6 }, square: { x: 62, y: 22, size: 3.8 } }
-              - { kind: stamp, style: luggage, tone: good, line: 1, after: 0.1, text: { en: "Yardstick matches the aim", hi: "पैमाना, मक़सद से मेल खाता" }, x: 68, y: 40, size: 5.0, rot: 3,
-                  tall: { x: 50, y: 30, size: 4.6 }, square: { x: 62, y: 36, size: 3.8 } }
-              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: where you sell, hi: जहाँ आप बेचते }, text: { en: "People where you sell", hi: "लोग, जहाँ आप बेचते हैं" }, x: 64, y: 56, size: 5.0, rot: -3,
-                  tall: { x: 50, y: 40, size: 4.6 }, square: { x: 62, y: 50, size: 3.8 } }
+              - { kind: stamp, style: luggage, tone: good, line: 0, word: { en: Does the aim, hi: मक़सद }, text: { en: "Aim matches the result", hi: "मक़सद, नतीजे से मेल खाता" }, x: 64, y: 20, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 16, size: 4.2 }, square: { x: 62, y: 18, size: 3.8 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, after: 0.1, text: { en: "Yardstick matches the aim", hi: "पैमाना, मक़सद से मेल खाता" }, x: 68, y: 44, size: 5.0, rot: 3,
+                  tall: { x: 50, y: 30, size: 4.2 }, square: { x: 62, y: 40, size: 3.8 } }
+              - { kind: stamp, style: luggage, tone: good, line: 2, word: { en: where you sell, hi: जहाँ आप बेचते }, text: { en: "People where you sell", hi: "लोग, जहाँ आप बेचते हैं" }, x: 64, y: 68, size: 5.0, rot: -3,
+                  tall: { x: 50, y: 44, size: 4.2 }, square: { x: 62, y: 62, size: 3.8 } }
             fx:
-              - { fx: burst, line: 0, word: { en: Does the aim, hi: मक़सद }, after: 0.4, at: [32, 24], size: 14, tall: { at: [12, 21] }, square: { at: [42, 22] } }
-              - { fx: burst, line: 1, after: 0.5, at: [32, 40], size: 14, tall: { at: [12, 30] }, square: { at: [42, 36] } }
-              - { fx: burst, line: 2, word: { en: where you sell, hi: जहाँ आप बेचते }, after: 0.4, at: [32, 58], size: 14, tall: { at: [12, 40] }, square: { at: [42, 52] } }
+              - { fx: burst, line: 0, word: { en: Does the aim, hi: मक़सद }, after: 0.4, at: [32, 20], size: 14, tall: { at: [12, 16] }, square: { at: [42, 18] } }
+              - { fx: burst, line: 1, after: 0.5, at: [32, 44], size: 14, tall: { at: [12, 30] }, square: { at: [42, 40] } }
+              - { fx: burst, line: 2, word: { en: where you sell, hi: जहाँ आप बेचते }, after: 0.4, at: [32, 68], size: 14, tall: { at: [12, 44] }, square: { at: [42, 62] } }
             shade:
               - { side: right, line: 0, amt: 0.55, reach: 72, tall: { side: top, reach: 60 } }
         say:

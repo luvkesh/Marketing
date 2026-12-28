@@ -196,10 +196,10 @@ chapters:
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
-              - { art: brake-lever, x: 24, y: 96, h: 34, line: 0, word: { en: nothing passes, hi: पार नहीं }, after: -0.3, enter: drop, idle: none, acts: [{ do: swing, line: 0, word: { en: nothing passes, hi: पार नहीं }, rot: -20, back: 0 }],
-                  tall: { x: 26, y: 86, h: 24 }, square: { x: 24, y: 98, h: 26 } }
-              - { art: director-chair, x: 78, y: 97, h: 40, line: 0, word: { en: approve, hi: मंज़ूरी }, after: -0.4, enter: right, idle: none, acts: [{ do: glow, line: 0, word: { en: approve, hi: मंज़ूरी }, to: 0.7 }],
-                  tall: { x: 74, y: 86, h: 28 }, square: { x: 78, y: 98, h: 30 } }
+              - { art: brake-lever, x: 24, y: 96, h: 26, line: 0, word: { en: nothing passes, hi: पार नहीं }, after: -0.3, enter: drop, idle: none, acts: [{ do: swing, line: 0, word: { en: nothing passes, hi: पार नहीं }, rot: -20, back: 0 }],
+                  tall: { x: 26, y: 86, h: 18 }, square: { x: 24, y: 98, h: 20 } }
+              - { art: director-chair, x: 78, y: 97, h: 30, line: 0, word: { en: approve, hi: मंज़ूरी }, after: -0.4, enter: right, idle: none, acts: [{ do: glow, line: 0, word: { en: approve, hi: मंज़ूरी }, to: 0.7 }],
+                  tall: { x: 74, y: 86, h: 20 }, square: { x: 78, y: 98, h: 22 } }
             words:
               - { kind: line, line: 0, after: 0.1, text: { en: "What happens at the limit?", hi: "सीमा पर क्या होगा?" }, accent: { en: at the limit, hi: सीमा पर }, x: 50, y: 30, w: 80, size: 8.4, until: { line: 0, word: { en: Hard, hi: Hard }, after: -0.15 },
                   tall: { x: 50, y: 30, w: 84, size: 9 }, square: { x: 50, y: 28, w: 80, size: 7 } }
@@ -207,9 +207,9 @@ chapters:
                   tall: { x: 50, y: 26, w: 84, size: 4.6 }, square: { x: 26, y: 30, w: 46, size: 3.8 } }
               - { kind: card, line: 0, word: { en: soft, hi: Soft }, icon: handshake, text: { en: "Soft: going over needs someone to approve", hi: "Soft: ऊपर जाने के लिए मंज़ूरी चाहिए" }, accent: { en: "Soft:", hi: "Soft:" }, x: 74, y: 34, w: 56, size: 4.8,
                   tall: { x: 50, y: 38, w: 84, size: 4.6 }, square: { x: 74, y: 30, w: 46, size: 3.8 } }
-              - { kind: stamp, style: board, line: 0, word: { en: nothing passes, hi: पार नहीं }, after: 0.3, text: { en: "Stop", hi: "रुको" }, x: 26, y: 58, size: 5.0,
+              - { kind: stamp, style: board, line: 0, word: { en: nothing passes, hi: पार नहीं }, after: 0.3, text: { en: "Stop", hi: "रुको" }, x: 26, y: 54, size: 5.0,
                   tall: { x: 30, y: 52, size: 4.6 }, square: { x: 26, y: 56, size: 3.8 } }
-              - { kind: stamp, style: board, tone: good, line: 0, word: { en: approve, hi: मंज़ूरी }, after: 0.3, text: { en: "Ask first", hi: "पहले पूछो" }, x: 74, y: 58, size: 5.0,
+              - { kind: stamp, style: board, tone: good, line: 0, word: { en: approve, hi: मंज़ूरी }, after: 0.3, text: { en: "Ask first", hi: "पहले पूछो" }, x: 74, y: 54, size: 5.0,
                   tall: { x: 70, y: 52, size: 4.6 }, square: { x: 74, y: 56, size: 3.8 } }
             fx:
               - { fx: quake, line: 0, word: { en: nothing passes, hi: पार नहीं }, after: 0.4, amt: 0.6 }
@@ -272,7 +272,7 @@ chapters:
                   tall: { x: 50, y: 50, w: 70, size: 4.6 }, square: { x: 73, y: 52, w: 44, size: 3.8 } }
               - { kind: stamp, style: luggage, line: 1, word: { en: ten kept, hi: दस क्रिएटर }, tone: good, text: { en: "₹10,000 · Creators", hi: "₹10,000 · क्रिएटर" }, size: 5.0, rot: -3, x: 80, y: 62,
                   tall: { x: 50, y: 60, w: 70, size: 4.6 }, square: { x: 50, y: 68, w: 44, size: 3.8 } }
-              - { kind: stamp, style: luggage, line: 1, word: { en: our example, hi: हमारा उदाहरण }, text: { en: "Our example", hi: "हमारा उदाहरण" }, x: 50, y: 46, size: 5.0, rot: -3,
+              - { kind: stamp, style: luggage, line: 1, word: { en: our example, hi: हमारा उदाहरण }, text: { en: "Our example", hi: "हमारा उदाहरण" }, x: 50, y: 52, size: 4.6, rot: -3,
                   tall: { x: 50, y: 72, size: 4.6 }, square: { x: 50, y: 80, size: 3.8 } }
             fx:
               - { fx: coins, line: 1, word: { en: Thirty five, hi: पैंतीस }, from: [50, 30], to: [18, 56], n: 14, dur: 0.9, tall: { from: [50, 30], to: [30, 38] }, square: { from: [50, 28], to: [27, 48] } }

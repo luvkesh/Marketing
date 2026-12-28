@@ -1,0 +1,64 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "calm, a steady hand"
+hook:
+  - ["sleepy, a normal Monday", "a jolt, alarming"]
+  - ["tense, money at stake", "panicky, a big question"]
+  - ["urgent, hold on", "leaning in", "a reveal, it is not done"]
+the-cliff:
+  - ["explaining, day by day", "dramatic, a cliff"]
+  - ["reassuring, nothing to fear", "light, simply unfinished"]
+data-freshness:
+  - ["firm, the proof", "quoting, clear and even"]
+looks-like-a-drop:
+  - "quoting, clear and even"
+  - "a realisation, of course"
+fair-compare:
+  - ["clear, the first question", "knowing, unfair"]
+  - ["clear, the fair way", "even, matched"]
+  - ["asking, the second test", "wry, a shrug"]
+results-page:
+  - ["reassuring, done for you", "clear and helpful"]
+  - "clear, a small lift"
+  - ["light, just practice", "clear and helpful"]
+  - "pointing, look closely"
+  - "calm, explaining"
+weak-strong:
+  - ["brisk, take charge", "vague, a lazy boss", "puzzled, which one", "more puzzled"]
+  - ["firm, each part clear", "curious, asking for honesty"]
+  - ["rhythmic, four words", "satisfied, short and done"]
+ask-page:
+  - ["clear and helpful", "clear, a small lift"]
+  - "encouraging, even better"
+  - "reassuring, nothing to fear"
+  - "steady, safe by design"
+answer:
+  - ["bright, look at this", "approving, a good warning"]
+  - ["concerned, a real drop", "curious, worth asking"]
+  - ["careful, honest", "approving, well done", "firm, a rule to keep"]
+fix-a-drop:
+  - "clear and helpful"
+  - "clear and helpful"
+  - "clear, a small lift"
+  - ["pointing, look closely", "reading, careful"]
+  - "warm, honest wins"
+before-you-act:
+  - ["steady, before you move", "asking, the first check"]
+  - "asking, the second check"
+  - "asking, the third check"
+  - "firm, the last check"
+monday-summary:
+  - ["encouraging, a habit", "clear and helpful"]
+  - ["clear and helpful", "reading, a small lift"]
+  - "clear and helpful"
+  - "pleased, already done"
+  - "satisfied, ready for you"
+  - "firm, honest gaps"
+monday-loop:
+  - ["relaxed, a short ritual", "steady, step one"]
+  - "steady, step two"
+  - "curious, step three"
+  - "decisive, the last step"
+  - "triumphant, in control"
+next:
+  - "impressed, so many"
+  - "intriguing, only four"

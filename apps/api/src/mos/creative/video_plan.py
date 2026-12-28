@@ -56,7 +56,7 @@ TextPlace = Literal["upper", "middle", "lower"]
 LogoPlace = Literal["with_words", "upper", "middle", "lower"]
 LogoSize = Literal["small", "medium", "large"]
 LOGO_WIDTH: Final[dict[str, float]] = {"small": 0.22, "medium": 1 / 3, "large": 0.5}
-FormatId = Literal["shorts", "reel", "post", "square"]
+FormatId = Literal["shorts", "reel", "tiktok", "post", "linkedin", "square"]
 Hex = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 
 MIN_SECONDS: Final = 6
@@ -171,7 +171,13 @@ FORMATS: Final[dict[str, VideoFormat]] = {
         "YouTube Shorts", 1080, 1920, "9:16", 180, SafeArea(0.12, 0.25, 0.06, 0.16)
     ),
     "reel": VideoFormat("Instagram Reel", 1080, 1920, "9:16", 90, SafeArea(0.14, 0.35, 0.06, 0.14)),
+    # TikTok publishes no margins in words (its safe-zone files are pictures): its caption,
+    # sound line and buttons cover the bottom and the right edge, so both stay wide.
+    "tiktok": VideoFormat("TikTok", 1080, 1920, "9:16", 180, SafeArea(0.12, 0.33, 0.06, 0.18)),
     "post": VideoFormat("Instagram post", 1080, 1350, "4:5", 60, SafeArea(0.07, 0.1, 0.07, 0.07)),
+    # LinkedIn's video specs (business.linkedin.com video ads specs, read 2026-12-28): 4:5
+    # up to 1080 x 1350, 3 s to 30 min, 30 fps; the feed shows 4:5 tallest on phones.
+    "linkedin": VideoFormat("LinkedIn", 1080, 1350, "4:5", 180, SafeArea(0.07, 0.1, 0.07, 0.07)),
     "square": VideoFormat("Square post", 1080, 1080, "1:1", 60, SafeArea(0.07, 0.1, 0.07, 0.07)),
 }
 # Clips are made tall once; the 4:5 and square cuts take the middle of the frame, so every
@@ -215,6 +221,9 @@ class Cues(_Strict):
     )
     music_mood: str | None = Field(default=None, max_length=120)
     tonality: str = Field(default="", max_length=200, description="How the words sound.")
+    # The spoken lines as words on screen, in time with the voice (most people watch
+    # without sound); the cut also keeps them as a caption file.
+    captions: bool = True
 
 
 class Hook(_Strict):

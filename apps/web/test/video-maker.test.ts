@@ -5,7 +5,9 @@ import {
   choicesOf,
   findingPlace,
   formatsFrom,
+  heldReason,
   personPhotos,
+  plannedDay,
   placeOf,
   platformSoundFrom,
   SCENE_CAMERAS,
@@ -225,5 +227,14 @@ describe("photos a person in a video is made from", () => {
       photo("unread", { width: null }),
     ];
     expect(personPhotos(photos).map((a) => a.id)).toEqual(["ok", "png"]);
+  });
+});
+
+describe("a week of videos", () => {
+  it("names a planned day and why a video did not start", () => {
+    expect(plannedDay("2027-01-04")).toBe("Monday, 4 Jan");
+    expect(heldReason("plan_not_ready")).toBe("a check stops the plan");
+    expect(heldReason("no_talking_provider")).toBe("video making is not turned on here yet");
+    expect(heldReason("something_new")).toBe("it could not be started");
   });
 });

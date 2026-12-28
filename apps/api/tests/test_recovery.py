@@ -461,7 +461,9 @@ async def test_a_checkout_that_expired_while_paused_gets_nothing(
     async with test_db.owner_engine.begin() as conn:
         await conn.execute(
             text("UPDATE checkout SET started_at = :at WHERE organization_id = :org"),
-            {"at": NOW - timedelta(minutes=90), "org": t.org},
+            # From the clock now, not NOW: on a slow run NOW is long past and the
+            # checkout would already be over its 2 h before the first round.
+            {"at": datetime.now(UTC) - timedelta(minutes=90), "org": t.org},
         )
     r = await t.call("marketer", "POST", "/recovery-rule/run")
     assert r.json()["planned"] == 1, r.text

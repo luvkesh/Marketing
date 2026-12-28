@@ -20791,6 +20791,11 @@
         "additionalProperties": false,
         "description": "How the idea is carried besides the words: the look, the type, the colours, the\nmusic's mood and the words' tone.",
         "properties": {
+          "captions": {
+            "default": true,
+            "title": "Captions",
+            "type": "boolean"
+          },
           "font": {
             "default": "clean_sans",
             "enum": [
@@ -64727,6 +64732,68 @@
         "title": "VersionRef",
         "type": "object"
       },
+      "VideoCaptionCue": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "number"
+          },
+          "start": {
+            "title": "Start",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "VideoCaptionCue",
+        "type": "object"
+      },
+      "VideoCaptionsOut": {
+        "properties": {
+          "cues": {
+            "items": {
+              "$ref": "#/components/schemas/VideoCaptionCue"
+            },
+            "title": "Cues",
+            "type": "array"
+          },
+          "format": {
+            "enum": [
+              "shorts",
+              "reel",
+              "tiktok",
+              "post",
+              "linkedin",
+              "square"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "srt": {
+            "title": "Srt",
+            "type": "string"
+          },
+          "vtt": {
+            "title": "Vtt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "cues",
+          "srt",
+          "vtt"
+        ],
+        "title": "VideoCaptionsOut",
+        "type": "object"
+      },
       "VideoCutOut": {
         "properties": {
           "asset_id": {
@@ -64745,6 +64812,18 @@
               }
             ],
             "title": "Asset Version Id"
+          },
+          "cover_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Version Id"
           },
           "error_kind": {
             "anyOf": [
@@ -64773,11 +64852,18 @@
             "enum": [
               "shorts",
               "reel",
+              "tiktok",
               "post",
+              "linkedin",
               "square"
             ],
             "title": "Format",
             "type": "string"
+          },
+          "has_captions": {
+            "default": false,
+            "title": "Has Captions",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -65080,6 +65166,25 @@
           "reused"
         ],
         "title": "VideoGenerationOut",
+        "type": "object"
+      },
+      "VideoHeldOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "code"
+        ],
+        "title": "VideoHeldOut",
         "type": "object"
       },
       "VideoJobOut": {
@@ -65684,12 +65789,14 @@
               "enum": [
                 "shorts",
                 "reel",
+                "tiktok",
                 "post",
+                "linkedin",
                 "square"
               ],
               "type": "string"
             },
-            "maxItems": 4,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Formats",
             "type": "array"
@@ -65902,12 +66009,14 @@
               "enum": [
                 "shorts",
                 "reel",
+                "tiktok",
                 "post",
+                "linkedin",
                 "square"
               ],
               "type": "string"
             },
-            "maxItems": 4,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Formats",
             "type": "array"
@@ -66049,7 +66158,9 @@
               "enum": [
                 "shorts",
                 "reel",
+                "tiktok",
                 "post",
+                "linkedin",
                 "square"
               ],
               "type": "string"
@@ -66197,12 +66308,14 @@
                   "enum": [
                     "shorts",
                     "reel",
+                    "tiktok",
                     "post",
+                    "linkedin",
                     "square"
                   ],
                   "type": "string"
                 },
-                "maxItems": 4,
+                "maxItems": 6,
                 "minItems": 1,
                 "type": "array"
               },
@@ -66290,6 +66403,18 @@
       },
       "VideoProjectSummaryOut": {
         "properties": {
+          "cover_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Version Id"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -66300,7 +66425,9 @@
               "enum": [
                 "shorts",
                 "reel",
+                "tiktok",
                 "post",
+                "linkedin",
                 "square"
               ],
               "type": "string"
@@ -66324,6 +66451,30 @@
               }
             ],
             "title": "Made At"
+          },
+          "planned_for": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned For"
+          },
+          "presenter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presenter Id"
           },
           "seconds": {
             "description": "What the shots add up to.",
@@ -66372,12 +66523,14 @@
               "enum": [
                 "shorts",
                 "reel",
+                "tiktok",
                 "post",
+                "linkedin",
                 "square"
               ],
               "type": "string"
             },
-            "maxItems": 4,
+            "maxItems": 6,
             "minItems": 1,
             "title": "Formats",
             "type": "array"
@@ -66496,6 +66649,108 @@
           "languages"
         ],
         "title": "VideoVoiceOut",
+        "type": "object"
+      },
+      "VideoWeekIn": {
+        "additionalProperties": false,
+        "properties": {
+          "formats": {
+            "items": {
+              "enum": [
+                "shorts",
+                "reel",
+                "tiktok",
+                "post",
+                "linkedin",
+                "square"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Formats",
+            "type": "array"
+          },
+          "language": {
+            "default": "en-IN",
+            "maxLength": 10,
+            "title": "Language",
+            "type": "string"
+          },
+          "presenter_id": {
+            "format": "uuid",
+            "title": "Presenter Id",
+            "type": "string"
+          },
+          "scripts": {
+            "description": "What is said, one a day.",
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Scripts",
+            "type": "array"
+          },
+          "start_on": {
+            "format": "date",
+            "title": "Start On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scripts",
+          "presenter_id",
+          "formats",
+          "start_on"
+        ],
+        "title": "VideoWeekIn",
+        "type": "object"
+      },
+      "VideoWeekMadeOut": {
+        "properties": {
+          "held": {
+            "items": {
+              "$ref": "#/components/schemas/VideoHeldOut"
+            },
+            "title": "Held",
+            "type": "array"
+          },
+          "started": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Started",
+            "type": "array"
+          }
+        },
+        "required": [
+          "started",
+          "held"
+        ],
+        "title": "VideoWeekMadeOut",
+        "type": "object"
+      },
+      "VideoWeekMakeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "project_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Project Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project_ids"
+        ],
+        "title": "VideoWeekMakeIn",
         "type": "object"
       },
       "VitalsAccountOut": {
@@ -128897,7 +129152,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects": {
       "get": {
-        "description": "Newest first.",
+        "description": "Newest first; ``presenter_id`` keeps the videos that person is in.",
         "operationId": "list_projects_api_v1_orgs__org_id__brands__brand_id__video_projects_get",
         "parameters": [
           {
@@ -128930,6 +129185,23 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "presenter_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Presenter Id"
             }
           }
         ],
@@ -129106,6 +129378,148 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week": {
+      "post": {
+        "description": "A talking video a day from each script, starring the person, as drafts planned for\ntheir days (201). 422 ``script_too_long`` names the script.",
+        "operationId": "plan_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoWeekIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VideoProjectSummaryOut"
+                  },
+                  "title": "Response Plan Week Api V1 Orgs  Org Id  Brands  Brand Id  Video Projects Week Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Week",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/week/make": {
+      "post": {
+        "description": "Starts every video whose plan nothing blocks (202); the others are held with the\nreason's code (``plan_not_ready``, ``over_budget``...).",
+        "operationId": "make_week_api_v1_orgs__org_id__brands__brand_id__video_projects_week_make_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoWeekMakeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoWeekMadeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make Week",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}": {
       "get": {
         "operationId": "get_project_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__get",
@@ -129246,6 +129660,92 @@
           }
         ],
         "summary": "Change Project",
+        "tags": [
+          "video maker"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects/{project_id}/cuts/{format_id}/captions": {
+      "get": {
+        "description": "The spoken lines' captions of one size, timed to its voice (SRT for YouTube and\nLinkedIn, WebVTT); 404 while the size has none.",
+        "operationId": "get_captions_api_v1_orgs__org_id__brands__brand_id__video_projects__project_id__cuts__format_id__captions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "format_id",
+            "required": true,
+            "schema": {
+              "enum": [
+                "shorts",
+                "reel",
+                "tiktok",
+                "post",
+                "linkedin",
+                "square"
+              ],
+              "title": "Format Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoCaptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Captions",
         "tags": [
           "video maker"
         ]

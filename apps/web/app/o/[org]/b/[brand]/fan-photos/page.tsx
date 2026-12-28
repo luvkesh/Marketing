@@ -9,6 +9,7 @@ import {
   Select,
   Textarea,
 } from "@mos/ui";
+import { Heart, Hourglass, type LucideIcon, MessageCircleQuestion, Undo2 } from "lucide-react";
 import Link from "next/link";
 
 import type { components } from "@mos/api-client";
@@ -49,19 +50,12 @@ const FIGURES: readonly {
   status: FanPhotoStatus;
   label: string;
   note: string;
+  icon: LucideIcon;
 }[] = [
-  { status: "found", label: "To ask", note: "Posts you have not asked about" },
-  {
-    status: "asked",
-    label: "Waiting for an answer",
-    note: "Asked, no answer yet",
-  },
-  { status: "agreed", label: "Said yes", note: "Yours to share, with credit" },
-  {
-    status: "withdrawn",
-    label: "Changed their mind",
-    note: "Stopped, never shown again",
-  },
+  { status: "found", label: "To ask", note: "Posts you have not asked about", icon: MessageCircleQuestion },
+  { status: "asked", label: "Waiting for an answer", note: "Asked, no answer yet", icon: Hourglass },
+  { status: "agreed", label: "Said yes", note: "Yours to share, with credit", icon: Heart },
+  { status: "withdrawn", label: "Changed their mind", note: "Stopped, never shown again", icon: Undo2 },
 ];
 
 /** Fan Photos: customers' own posts about the brand, reused only after the person who posted
@@ -198,7 +192,10 @@ export default async function FanPhotos({
               className="mos-figure h-full"
               href={`${base}/fan-photos?status=${g.status}`}
             >
-              <span className="mos-figure-label">{g.label}</span>
+              <span className="mos-figure-label">
+                <g.icon className="mos-figure-icon" aria-hidden="true" />
+                {g.label}
+              </span>
               <span className="mos-figure-value">
                 {(counts[g.status] ?? 0).toLocaleString("en-IN")}
               </span>

@@ -733,15 +733,37 @@ async def get_project(session: AsyncSession, brand_id: UUID, project_id: UUID) -
 
 
 async def list_projects(
-    session: AsyncSession, brand_id: UUID, *, limit: int = 50
+    session: AsyncSession, brand_id: UUID, *, limit: int = 50, presenter_id: UUID | None = None
 ) -> list[VideoProject]:
+    query = select(VideoProject).where(VideoProject.brand_id == brand_id)
+    if presenter_id is not None:
+        query = query.where(VideoProject.presenter_id == presenter_id)
     rows = await session.scalars(
-        select(VideoProject)
-        .where(VideoProject.brand_id == brand_id)
-        .order_by(VideoProject.created_at.desc(), VideoProject.id.desc())
-        .limit(min(limit, MAX_LIST))
+        query.order_by(VideoProject.created_at.desc(), VideoProject.id.desc()).limit(
+            min(limit, MAX_LIST)
+        )
     )
     return list(rows)
+
+
+async def covers(session: AsyncSession, project_ids: list[UUID]) -> dict[UUID, UUID]:
+    """Each project's cover: the checked cover of its first ready size, in size order."""
+    if not project_ids:
+        return {}
+    rows = await session.execute(
+        select(VideoCut.project_id, VideoCut.format, VideoCut.cover_version_id).where(
+            VideoCut.project_id.in_(project_ids),
+            VideoCut.status == "ready",
+            VideoCut.cover_version_id.is_not(None),
+        )
+    )
+    order = list(video_plan.FORMATS)
+    found: dict[UUID, tuple[int, UUID]] = {}
+    for project_id, fmt, cover in rows:
+        rank = order.index(fmt) if fmt in order else len(order)
+        if cover is not None and (project_id not in found or rank < found[project_id][0]):
+            found[project_id] = (rank, cover)
+    return {k: v for k, (_, v) in found.items()}
 
 
 async def cuts(session: AsyncSession, project_id: UUID) -> list[VideoCut]:

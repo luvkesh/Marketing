@@ -472,9 +472,12 @@ class VideoProjectSummaryOut(BaseModel):
     created_at: datetime
     made_at: datetime | None
     planned_for: date | None = None
+    presenter_id: UUID | None = None
+    # The cover picture of its first ready size, when one was made.
+    cover_version_id: UUID | None = None
 
 
-def _summary(row: VideoProject) -> VideoProjectSummaryOut:
+def _summary(row: VideoProject, cover: UUID | None = None) -> VideoProjectSummaryOut:
     return VideoProjectSummaryOut(
         id=row.id,
         title=row.title,
@@ -484,6 +487,8 @@ def _summary(row: VideoProject) -> VideoProjectSummaryOut:
         formats=row.formats,
         created_at=row.created_at,
         planned_for=row.planned_for,
+        presenter_id=row.presenter_id,
+        cover_version_id=cover,
         made_at=row.made_at,
     )
 
@@ -631,12 +636,18 @@ async def make_week(
 
 @router.get("/video-projects", response_model=list[VideoProjectSummaryOut])
 async def list_projects(
-    s: Read, maker: Maker, limit: Annotated[int, Query(ge=1, le=video_maker.MAX_LIST)] = 50
+    s: Read,
+    maker: Maker,
+    limit: Annotated[int, Query(ge=1, le=video_maker.MAX_LIST)] = 50,
+    presenter_id: UUID | None = None,
 ) -> list[VideoProjectSummaryOut]:
-    """Newest first."""
+    """Newest first; ``presenter_id`` keeps the videos that person is in."""
     async with tenant_session(s.ctx, maker) as session:
-        rows = await video_maker.list_projects(session, s.brand_id, limit=limit)
-        return [_summary(row) for row in rows]
+        rows = await video_maker.list_projects(
+            session, s.brand_id, limit=limit, presenter_id=presenter_id
+        )
+        covers = await video_maker.covers(session, [r.id for r in rows])
+        return [_summary(row, covers.get(row.id)) for row in rows]
 
 
 @router.post("/video-projects", response_model=VideoProjectOut, status_code=201)

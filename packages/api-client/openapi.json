@@ -59975,6 +59975,18 @@
       },
       "VideoProjectSummaryOut": {
         "properties": {
+          "cover_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Version Id"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -60023,6 +60035,18 @@
               }
             ],
             "title": "Planned For"
+          },
+          "presenter_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presenter Id"
           },
           "seconds": {
             "description": "What the shots add up to.",
@@ -117607,7 +117631,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/video-projects": {
       "get": {
-        "description": "Newest first.",
+        "description": "Newest first; ``presenter_id`` keeps the videos that person is in.",
         "operationId": "list_projects_api_v1_orgs__org_id__brands__brand_id__video_projects_get",
         "parameters": [
           {
@@ -117640,6 +117664,23 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "presenter_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Presenter Id"
             }
           }
         ],

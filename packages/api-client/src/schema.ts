@@ -11230,7 +11230,7 @@ export interface paths {
         };
         /**
          * List Projects
-         * @description Newest first.
+         * @description Newest first; ``presenter_id`` keeps the videos that person is in.
          */
         get: operations["list_projects_api_v1_orgs__org_id__brands__brand_id__video_projects_get"];
         put?: never;
@@ -37124,6 +37124,8 @@ export interface components {
         };
         /** VideoProjectSummaryOut */
         VideoProjectSummaryOut: {
+            /** Cover Version Id */
+            cover_version_id?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -37140,6 +37142,8 @@ export interface components {
             made_at: string | null;
             /** Planned For */
             planned_for?: string | null;
+            /** Presenter Id */
+            presenter_id?: string | null;
             /**
              * Seconds
              * @description What the shots add up to.
@@ -63194,6 +63198,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                presenter_id?: string | null;
             };
             header?: never;
             path: {

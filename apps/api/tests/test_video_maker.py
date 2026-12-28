@@ -1072,6 +1072,13 @@ async def test_a_video_starring_you_speaks_in_your_voice_with_your_lips_in_time(
                           board["ending"].get("voice")) if line
     )  # fmt: skip
     assert captions["srt"].startswith("1\n00:00:00,200 --> ")
+    # The videos a person is in, each with its cover, for their page.
+    starring = (await t.call("viewer", "GET", f"/video-projects?presenter_id={me['id']}")).json()
+    assert [(v["id"], v["cover_version_id"]) for v in starring] == [
+        (project, reel["cover_version_id"])
+    ]
+    other = (await t.call("viewer", "GET", f"/video-projects?presenter_id={uuid7()}")).json()
+    assert other == []
     assert (
         await t.call("viewer", "GET", f"/video-projects/{project}/cuts/post/captions")
     ).status_code == 404

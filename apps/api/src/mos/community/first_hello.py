@@ -35,6 +35,7 @@ brand's guidelines.
 """
 
 import re
+import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -64,6 +65,7 @@ from mos.core.ids import uuid7
 from mos.governance import service as governance
 from mos.integrations.models import IntegrationAccount
 from mos.outbox import service as outbox
+from mos.publishing.models import Publication
 
 AGENT: Final = triage.AGENT
 ACTION: Final = replies.ACTION
@@ -571,6 +573,77 @@ async def listed(
 
 
 @dataclass(frozen=True)
+class Detail:
+    """What a person reads beside one answer: the comment's words, the copy of our post it
+    is on (None when we did not publish it), and how long the reply took to go: from the
+    comment's own time to the platform confirming the reply, in whole seconds (None until
+    then). The time includes the wait for the account's next read of its comments."""
+
+    text: str
+    post_text: str | None
+    replied_in_seconds: int | None
+
+
+def _seconds(start: datetime, end: datetime) -> int:
+    return max(int((end - start).total_seconds()), 0)
+
+
+async def details(session: AsyncSession, answers: Sequence[FirstHelloAnswer]) -> dict[UUID, Detail]:
+    """The ``Detail`` of each answer, by its id, read in three queries."""
+    comments = {
+        c.id: c
+        for c in await session.scalars(
+            select(CommunityComment).where(CommunityComment.id.in_({a.comment_id for a in answers}))
+        )
+    }
+    reply_ids = {a.reply_id for a in answers if a.reply_id is not None}
+    sent = {
+        r.id: r.verified_at
+        for r in await session.scalars(
+            select(CommunityReply).where(
+                CommunityReply.id.in_(reply_ids), CommunityReply.status == "sent"
+            )
+        )
+    }
+    publication_ids = {c.publication_id for c in comments.values() if c.publication_id}
+    publications = (
+        {
+            p.id: p
+            for p in await session.scalars(
+                select(Publication).where(Publication.id.in_(publication_ids))
+            )
+        }
+        if publication_ids
+        else {}
+    )
+    out: dict[UUID, Detail] = {}
+    for answer in answers:
+        comment = comments.get(answer.comment_id)
+        if comment is None:
+            continue
+        verified = sent.get(answer.reply_id) if answer.reply_id is not None else None
+        out[answer.id] = Detail(
+            text=comment.text,
+            post_text=triage.post_text(publications.get(comment.publication_id))
+            if comment.publication_id is not None
+            else None,
+            replied_in_seconds=_seconds(comment.commented_at, verified) if verified else None,
+        )
+    return out
+
+
+@dataclass(frozen=True)
+class Speed:
+    """The median time First Hello's replies confirmed in the last 24 hours took to go
+    (``Detail.replied_in_seconds``), from the replies of one realm only: live ones when
+    there are any, else demo ones (``data_realm``). None when none was sent."""
+
+    median_seconds: int | None
+    replies: int
+    data_realm: str | None
+
+
+@dataclass(frozen=True)
 class Today:
     """What First Hello did in the last 24 hours, by what became of each comment."""
 
@@ -578,6 +651,33 @@ class Today:
     suggested: int
     handed_off: int
     skipped: int
+    speed: Speed
+
+
+async def _speed(session: AsyncSession, brand_id: UUID, since: datetime) -> Speed:
+    rows = (
+        await session.execute(
+            select(
+                CommunityComment.commented_at, CommunityReply.verified_at, CommunityReply.data_realm
+            )
+            .join(FirstHelloAnswer, FirstHelloAnswer.reply_id == CommunityReply.id)
+            .join(CommunityComment, CommunityComment.id == FirstHelloAnswer.comment_id)
+            .where(
+                FirstHelloAnswer.brand_id == brand_id,
+                CommunityReply.status == "sent",
+                CommunityReply.verified_at >= since,
+            )
+        )
+    ).all()
+    by_realm: dict[str, list[int]] = {}
+    for commented_at, verified_at, kept_in in rows:
+        if verified_at is not None:
+            by_realm.setdefault(kept_in, []).append(_seconds(commented_at, verified_at))
+    if not by_realm:
+        return Speed(None, 0, None)
+    realm = "live" if "live" in by_realm else min(by_realm)
+    taken = by_realm[realm]
+    return Speed(int(statistics.median(taken)), len(taken), realm)
 
 
 async def today(session: AsyncSession, brand_id: UUID) -> Today:
@@ -596,4 +696,5 @@ async def today(session: AsyncSession, brand_id: UUID) -> Today:
         suggested=counts.get("suggested", 0),
         handed_off=counts.get("handed_off", 0),
         skipped=counts.get("skipped", 0),
+        speed=await _speed(session, brand_id, since),
     )

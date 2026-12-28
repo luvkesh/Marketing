@@ -51,6 +51,11 @@ class LinkIn(BaseModel):
     placement: Placement
     url: str = Field(min_length=12, max_length=MAX_URL, description="An HTTPS address.")
     campaign_id: UUID | None = None
+    calendar_entry_id: UUID | None = Field(
+        default=None,
+        description="The planned post it is for: orders that come through it are that post's "
+        '(the morning page\'s "what each post brought in").',
+    )
     on_bio: bool = Field(default=False, description="Show it on the brand's link page.")
 
 
@@ -167,6 +172,7 @@ async def create(
         placement=body.placement,
         url=url,
         campaign_id=body.campaign_id,
+        calendar_entry_id=body.calendar_entry_id,
         on_bio=body.on_bio,
     )
 
@@ -185,6 +191,7 @@ async def create_for_person(
         placement=STAFF,
         url=destination(url),
         campaign_id=None,
+        calendar_entry_id=None,
         on_bio=False,
     )
 
@@ -198,6 +205,7 @@ async def _made(
     placement: str,
     url: str,
     campaign_id: UUID | None,
+    calendar_entry_id: UUID | None,
     on_bio: bool,
 ) -> TrackedLink:
     for _ in range(5):
@@ -209,6 +217,7 @@ async def _made(
             placement=placement,
             url=url,
             campaign_id=campaign_id,
+            calendar_entry_id=calendar_entry_id,
             on_bio=on_bio,
             status="active",
             created_by=ctx.user_id,
@@ -218,6 +227,10 @@ async def _made(
                 session.add(row)
                 await session.flush()
         except IntegrityError as exc:
+            if "calendar_entry" in str(exc.orig):
+                raise ProblemError(
+                    422, "unknown_calendar_entry", "the brand has no planned post with this id"
+                ) from None
             if "campaign" in str(exc.orig):
                 raise ProblemError(
                     422, "unknown_campaign", "the brand has no campaign with this id"
@@ -236,6 +249,9 @@ async def _made(
                 "url": row.url,
                 "on_bio": row.on_bio,
                 "campaign_id": None if row.campaign_id is None else str(row.campaign_id),
+                "calendar_entry_id": None
+                if row.calendar_entry_id is None
+                else str(row.calendar_entry_id),
             },
         )
         await session.refresh(row)

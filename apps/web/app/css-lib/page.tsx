@@ -65,6 +65,7 @@ import { EXPLAIN } from "@/lib/site-explainers";
 import { JOURNEY } from "@/lib/site-story";
 import { flowRows } from "@/lib/how-it-works";
 import { SITE_NAME } from "@/lib/site";
+import { PraiseCard } from "@/components/praise-card";
 import { previewDocument } from "@/lib/sites";
 
 export const metadata: Metadata = { title: "Design library" };
@@ -147,10 +148,14 @@ const SECTIONS = [
   ["videos", "Videos"],
   ["course", "Course"],
   ["numbers", "Numbers"],
+  ["photo-wall", "Photo wall"],
   ["tables", "Tables"],
   ["drops", "Drops and fixes"],
+  ["map-grid", "Map Grid"],
+  ["paper", "Newspaper"],
   ["flow", "How it works"],
   ["campaigns", "Campaign tiles"],
+  ["praise", "Praise"],
   ["studio", "Studio"],
   ["landing", "Landing page"],
 ] as const;
@@ -1288,6 +1293,26 @@ export default function CssLibrary() {
           </div>
         </Section>
         <Section
+          id="photo-wall"
+          title="Photo wall"
+          intro="Customers' own photos, each with its credit (Fan photos). mos-photo-wall is a grid of square mos-photo-wall-item tiles; mos-photo-wall-credit names who took it over the picture's foot. mos-photo-wall-empty stands in until the photo is in the library, and data-state=&quot;stopped&quot; greys one whose owner changed their mind."
+        >
+          <ul className="mos-photo-wall" data-testid="lib-photo-wall">
+            <li className="mos-photo-wall-item">
+              <span className="mos-photo-wall-empty">@goa_trips</span>
+              <span className="mos-photo-wall-credit">
+                @goa_trips<small>mos-photo-wall-empty</small>
+              </span>
+            </li>
+            <li className="mos-photo-wall-item" data-state="stopped">
+              <span className="mos-photo-wall-empty">@hill_days</span>
+              <span className="mos-photo-wall-credit">
+                @hill_days<small>data-state=&quot;stopped&quot;</small>
+              </span>
+            </li>
+          </ul>
+        </Section>
+        <Section
           id="tables"
           title="Tables"
           intro="Wide tables on phones. mos-table-scroll is a box the table scrolls sideways in; the edge with more to see fades out, so a cut-off column reads as more this way. mos-table-stack, on the table, turns each row into a short list in a main column under 40rem: the first cell is the title and every other cell names its column from data-label."
@@ -1411,6 +1436,83 @@ export default function CssLibrary() {
           </ul>
           <Code>{`<a className="mos-fix" data-first href="…">\n  <Art name="star" size={56} className="mos-fix-icon" />\n  <span><span className="mos-fix-title">…</span><span className="mos-fix-why">…</span><span className="mos-fix-go">Start here ›</span></span>\n</a>`}</Code>
         </Section>
+        <Section id="map-grid" title="Map Grid" intro="Where a business comes on Google at each point round its shop: plain squares, never a map underneath (Google's terms). Each square says its position in words; data-band repeats it in colour (top, mid, low, out, none). The shop's square has data-centre. Google's credit uses mos-mapgrid-credit, untranslated.">
+          <div className="flex flex-col gap-3">
+            <div className="mos-mapgrid" style={{ "--size": 3 } as CSSProperties} role="list" aria-label="Sample grid">
+              {(
+                [
+                  ["top", "2"],
+                  ["mid", "5"],
+                  ["low", "14"],
+                  ["top", "1"],
+                  ["top", "1"],
+                  ["mid", "7"],
+                  ["out", "60+"],
+                  ["none", "–"],
+                  ["low", "22"],
+                ] as const
+              ).map(([b, label], n) => (
+                <span key={n} role="listitem" className="mos-mapgrid-cell" data-band={b} data-centre={n === 4 ? "true" : undefined}>
+                  {label}
+                </span>
+              ))}
+            </div>
+            <div className="mos-mapgrid-legend">
+              <span>
+                <i className="mos-mapgrid-cell" data-band="top" /> Top 3
+              </span>
+              <span>
+                <i className="mos-mapgrid-cell" data-band="out" /> Not listed
+              </span>
+            </div>
+            <p className="text-[0.75rem]">
+              Results from <span className="mos-mapgrid-credit" translate="no">Google Maps</span>
+            </p>
+          </div>
+          <Code>{`<div className="mos-mapgrid" style={{ "--size": 7 }}>\n  <a className="mos-mapgrid-cell" data-band="top" data-centre="true">1</a>\n</div>\n<div className="mos-mapgrid-legend">…</div>\n<span className="mos-mapgrid-credit" translate="no">Google Maps</span>`}</Code>
+        </Section>
+        <Section
+          id="paper"
+          title="Newspaper"
+          intro="The morning page, The Daily Grow: a front page in the serif, a masthead between two rules, stories in columns with a thin rule between them when there is room. Stories are plain columns on one card, never boxes in a box."
+        >
+          <div className="mos-paper">
+            <span className="mos-figure-label">mos-paper · mos-masthead · mos-masthead-name · mos-masthead-line</span>
+            <header className="mos-masthead">
+              <span className="mos-masthead-name">The Daily Grow</span>
+              <span className="mos-masthead-line">
+                <span>Monday 28 December 2026</span>
+                <span>Your business on one page, every morning</span>
+              </span>
+            </header>
+            <span className="mos-figure-label">mos-story · mos-story-lead · mos-story-kicker · mos-story-head · mos-story-body</span>
+            <article className="mos-story mos-story-lead">
+              <span className="mos-story-kicker">Today</span>
+              <h3 className="mos-story-head">Decide the 2 waiting approvals</h3>
+              <p className="mos-story-body">Work waits for a person, and an approval expires if nobody decides.</p>
+            </article>
+            <span className="mos-figure-label">mos-paper-columns (mos-paper-columns-3) · mos-story-list · mos-story-row</span>
+            <div className="mos-paper-columns mos-paper-columns-3">
+              {(["Yesterday", "Money", "Trending"] as const).map((kicker) => (
+                <article key={kicker} className="mos-story">
+                  <span className="mos-story-kicker">{kicker}</span>
+                  <h3 className="mos-story-head">A headline</h3>
+                  <div className="mos-story-list">
+                    <div className="mos-story-row">
+                      <span>A line</span>
+                      <span className="tabular-nums">12</span>
+                    </div>
+                    <div className="mos-story-row">
+                      <span>Another line</span>
+                      <span className="tabular-nums">—</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+          <Code>{`<div className="mos-paper">\n  <header className="mos-masthead"><span className="mos-masthead-name">The Daily Grow</span><span className="mos-masthead-line"><span>…date…</span></span></header>\n  <div className="mos-paper-columns">\n    <article className="mos-story"><span className="mos-story-kicker">…</span><h2 className="mos-story-head">…</h2>…</article>\n  </div>\n</div>`}</Code>
+        </Section>
         <Section
           id="flow"
           title="How it works"
@@ -1513,6 +1615,22 @@ export default function CssLibrary() {
           </ol>
         </Section>
 
+        <Section
+          id="praise"
+          title="Praise"
+          intro="A customer's words as a card (PraiseCard, mos-praise) in the four looks of the post pictures: data-look night, paper, sky or leaf. mos-praise-big for a headline quote. The wall (mos-praise-wall) lays cards out in columns like notes on a board; mos-praise-picture shows a drawn post picture with the same corners."
+        >
+          <div className="mos-praise-wall" data-testid="lib-praise-wall">
+            <PraiseCard big words="The staff were so kind and the breakfast was the best we have had." name="Asha K." rating={5} where="Google" when="Dec 2026" />
+            <PraiseCard look="paper" words="Booked in two minutes." name={null} rating={5} where="Google" />
+            <PraiseCard look="sky" words="Our trip to Goa was planned to the last detail." name="Ravi M." rating={4} where="Google" />
+            <PraiseCard look="leaf" words="They called back within the hour." name="Neha S." rating={5} where={null} />
+          </div>
+          <p className="mt-3 text-[0.8125rem] text-fg-muted">
+            mos-praise-mark · mos-praise-stars · mos-praise-words · mos-praise-who · mos-praise-picture
+          </p>
+          <Code>{`<div className="mos-praise-wall">\n  <PraiseCard words="…" name="Asha K." rating={5} where="Google" look="night" />\n</div>\n<img className="mos-praise-picture" src={url} alt="…" />`}</Code>
+        </Section>
         <Section
           id="studio"
           title="Studio"

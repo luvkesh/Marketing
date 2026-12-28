@@ -9,9 +9,12 @@
  * Academy (video course, owner 2026-12-20: "a new section: Academy") stay at the top.
  */
 
+import { DAILY_NAME } from "./daily";
+
 /** Menu picture names; the sidebar maps them to 3D pictures (lib/art.ts NAV_ART). */
 export type NavIcon =
   | "home"
+  | "daily"
   | "approvals"
   | "ask"
   | "academy"
@@ -58,6 +61,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 
 export const NAV: readonly NavItem[] = [
   { segment: "home", label: "Home", icon: "home", aliases: ["dashboard", "overview"] },
+  {
+    segment: "daily",
+    // lib/daily.ts DAILY_NAME: the paper's name lives there alone.
+    label: DAILY_NAME,
+    icon: "daily",
+    aliases: ["morning page", "newspaper", "today", "daily summary", "yesterday", "brief"],
+  },
   { segment: "approvals", label: "Approvals", icon: "approvals", aliases: ["waiting", "review", "decide"] },
   { segment: "ask", label: "Ask", icon: "ask", aliases: ["assistant", "chat", "help", "conversations"] },
   {
@@ -100,7 +110,19 @@ export const NAV: readonly NavItem[] = [
     aliases: ["video", "reels", "shorts", "make a video", "presenter", "model", "human video"],
   },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
+  {
+    segment: "radar",
+    label: "Spark Radar",
+    group: "create",
+    aliases: ["viral radar", "viral videos", "trending videos", "hooks", "opening lines", "what is taking off"],
+  },
   { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
+  {
+    segment: "fan-photos",
+    label: "Fan photos",
+    group: "create",
+    aliases: ["ugc", "user generated content", "customer photos", "tagged posts", "reposts", "photo permission"],
+  },
   { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitor research"] },
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
 
@@ -110,6 +132,18 @@ export const NAV: readonly NavItem[] = [
     label: "Links & bio page",
     group: "reach",
     aliases: ["short link", "tracked link", "link in bio", "bio link", "instagram bio", "utm", "clicks"],
+  },
+  {
+    segment: "quizzes",
+    label: "Quizzes",
+    group: "reach",
+    aliases: ["quiz hook", "quiz", "lead quiz", "which suits you", "personality quiz", "lead magnet"],
+  },
+  {
+    segment: "giveaways",
+    label: "Lucky Draw",
+    group: "reach",
+    aliases: ["giveaway", "contest", "prize draw", "pick a winner", "comment to win"],
   },
   { segment: "ai-search", label: "AI search", group: "reach", aliases: ["chatgpt", "gemini", "perplexity", "ai answers", "geo"] },
   { segment: "page-tests", label: "Page tests", group: "reach", aliases: ["a/b test", "landing page test", "split test"] },
@@ -133,10 +167,28 @@ export const NAV: readonly NavItem[] = [
   },
   { segment: "reviews", label: "Reviews", group: "reach", aliases: ["reputation", "ratings", "google reviews", "app reviews", "play store"] },
   {
+    segment: "review-magnet",
+    label: "Review Magnet",
+    group: "reach",
+    aliases: ["ask for reviews", "get more reviews", "review requests", "google review link"],
+  },
+  {
+    segment: "praise-posts",
+    label: "Praise Posts",
+    group: "reach",
+    aliases: ["testimonials", "wall of love", "review pictures", "share reviews", "customer quotes"],
+  },
+  {
     segment: "listing",
     label: "Google listing",
     group: "reach",
     aliases: ["google business profile", "gbp", "google my business", "google maps", "opening hours", "offers", "business listing"],
+  },
+  {
+    segment: "map-grid",
+    label: "Map Grid",
+    group: "reach",
+    aliases: ["google maps rank", "maps ranking", "local rank", "geo grid", "near me", "local pack", "rank tracker"],
   },
   { segment: "email", label: "Email", group: "reach", aliases: ["newsletter", "campaign email"] },
   { segment: "whatsapp", label: "WhatsApp", group: "reach", aliases: ["broadcast", "templates"] },
@@ -149,7 +201,7 @@ export const NAV: readonly NavItem[] = [
   },
   { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },
   { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], permission: "contacts.read" },
-  { segment: "leads", label: "Leads", group: "reach", aliases: ["lead scoring", "hot leads", "likely buyers"], permission: "contacts.read" },
+  { segment: "leads", label: "Lead Hunter", group: "reach", aliases: ["leads", "lead scoring", "hot leads", "likely buyers", "ready to buy", "qualify leads"], permission: "contacts.read" },
 
   { segment: "analytics", label: "Results", group: "results", aliases: ["analytics", "kpi", "reports", "numbers"] },
   {

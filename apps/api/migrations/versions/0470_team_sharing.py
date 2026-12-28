@@ -8,7 +8,7 @@ person's own tracked link for a post (a ``tracked_link`` of the new placement ``
 and channel (a count only). Expand only; packs are closed and members leave, never deleted.
 
 Revision ID: 0470
-Revises: 0426
+Revises: 0475
 """
 
 import sqlalchemy as sa
@@ -17,7 +17,7 @@ from alembic import op
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0470"
-down_revision = "0426"
+down_revision = "0475"
 branch_labels = None
 depends_on = None
 

@@ -230,6 +230,7 @@ export default async function Ads({
                 country={country}
                 firstDay={first}
                 fromHero={Boolean(heroAdaptation)}
+                hasWhatsApp={accounts.some((a) => a.channel === "whatsapp" && a.status === "connected")}
               />
             </ActionForm>
           )}

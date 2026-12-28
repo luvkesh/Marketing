@@ -20,7 +20,7 @@ the amount launch will reserve.
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
-from typing import Any, Literal, Self, cast
+from typing import Any, Final, Literal, Self, cast
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -34,7 +34,14 @@ from mos.audit import service as audit
 from mos.budget import spend as spend_ledger
 from mos.budget.models import MAX_LIMIT_MINOR, SpendRecord
 from mos.connectors import ads as ad_rules
-from mos.connectors.sdk import AdAccountRead, AdBudget, Ads, AdsConnector, BudgetKind
+from mos.connectors.sdk import (
+    AdAccountRead,
+    AdBudget,
+    Ads,
+    AdsConnector,
+    BudgetKind,
+    PermanentError,
+)
 from mos.core import places
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
@@ -156,6 +163,43 @@ class DecisionIn(BaseModel):
         return out
 
 
+class ChatIn(BaseModel):
+    """A chat ad's opening: the brand's greeting, up to three questions the person taps,
+    and the words filled in for them when there are none."""
+
+    greeting: str = Field(min_length=1, max_length=ad_rules.MAX_GREETING)
+    ice_breakers: list[str] = Field(default_factory=list, max_length=ad_rules.MAX_ICE_BREAKERS)
+    prefill: str | None = Field(default=None, max_length=ad_rules.MAX_GREETING)
+
+
+class QuestionIn(BaseModel):
+    key: str = Field(pattern=r"^[a-z][a-z0-9_]{0,39}$")
+    label: str = Field(min_length=1, max_length=ad_rules.MAX_LABEL)
+
+
+class LeadFormIn(BaseModel):
+    """The form inside a form ad: the contact details it asks for (a phone number or an
+    email address at least), up to three questions of the brand's own, the brand's privacy
+    policy, the thank-you words, an optional box to agree to marketing (never ticked for
+    the person) and the button that opens it."""
+
+    fields: list[Literal["full_name", "email", "phone", "city"]] = Field(min_length=1)
+    questions: list[QuestionIn] = Field(default_factory=list, max_length=ad_rules.MAX_QUESTIONS)
+    privacy_url: str = Field(max_length=2000, pattern=r"^https://\S+$")
+    privacy_text: str = Field(
+        default="Privacy policy", min_length=1, max_length=ad_rules.MAX_PRIVACY_TEXT
+    )
+    thank_you: str = Field(min_length=1, max_length=500)
+    consent: str | None = Field(default=None, max_length=500)
+    consent_channel: Literal["whatsapp", "email"] = Field(
+        default="whatsapp", description="What a ticked consent box agrees to: offers on it."
+    )
+    button: Literal["SIGN_UP", "GET_QUOTE", "LEARN_MORE", "APPLY_NOW", "SUBSCRIBE"] = "SIGN_UP"
+
+
+Destination = Literal["website", "whatsapp", "lead_form"]
+
+
 class CampaignIn(BaseModel):
     integration_account_id: UUID
     adaptation_id: UUID
@@ -171,6 +215,13 @@ class CampaignIn(BaseModel):
     destination_url: str | None = Field(
         default=None, max_length=2000, pattern=r"^https://\S+$", description="Where its ads link."
     )
+    destination: Destination = Field(
+        default="website",
+        description="Where its ads send people: a website (destination_url), a chat with the "
+        "brand's WhatsApp number (chat) or a form inside the ad (lead_form).",
+    )
+    chat: ChatIn | None = None
+    lead_form: LeadFormIn | None = None
     budget_kind: Literal["daily", "lifetime"]
     budget_minor: int = Field(gt=0, le=MAX_BUDGET_MINOR)
     currency: str = Field(pattern=r"^[A-Z]{3}$", description="The ad account's currency.")
@@ -186,6 +237,10 @@ class CampaignChangeIn(BaseModel):
     hypothesis: str | None = Field(default=None, min_length=10, max_length=1000)
     audience: AudienceIn | None = None
     destination_url: str | None = Field(default=None, max_length=2000, pattern=r"^https://\S+$")
+    # With its chat or lead_form (the one it needs): both replace what the draft had.
+    destination: Destination | None = None
+    chat: ChatIn | None = None
+    lead_form: LeadFormIn | None = None
     budget_kind: Literal["daily", "lifetime"] | None = None
     budget_minor: int | None = Field(default=None, gt=0, le=MAX_BUDGET_MINOR)
     first_day: date | None = None
@@ -306,8 +361,15 @@ def _schedule(first: date, last: date) -> None:
         raise ProblemError(422, "invalid_schedule", f"a campaign runs at most {MAX_DAYS} days")
 
 
-def _objective(rules: Ads, objective: str | None) -> str:
-    chosen = objective or rules.objectives[0]
+def _objective(rules: Ads, objective: str | None, destination: str = ad_rules.WEBSITE) -> str:
+    offered = rules.objectives_for(destination)
+    default = rules.objectives[0]
+    if destination != ad_rules.WEBSITE:
+        # The aim chat or form ads are made for first ("Engagement" for a chat, "Leads"
+        # for a form, on Meta), else any of them.
+        preferred = PREFERRED.get(destination, "")
+        default = preferred if preferred in offered else min(offered, default="")
+    chosen = objective or default
     if chosen not in rules.objectives:
         raise ProblemError(
             422,
@@ -315,6 +377,61 @@ def _objective(rules: Ads, objective: str | None) -> str:
             f"{rules.name} takes one of {', '.join(rules.objectives)}",
         )
     return chosen
+
+
+PREFERRED: Final = {ad_rules.CHAT: "OUTCOME_ENGAGEMENT", ad_rules.FORM: "OUTCOME_LEADS"}
+
+
+def destination_detail(
+    rules: Ads,
+    objective: str,
+    destination: str,
+    chat: ChatIn | None,
+    lead_form: LeadFormIn | None,
+    name: str,
+) -> dict[str, Any] | None:
+    """What a chat or form ad needs, checked as the platform's connector will read it.
+    422 ``destination_not_offered``, ``objective_not_for_destination``,
+    ``invalid_destination``."""
+    if destination == ad_rules.WEBSITE:
+        return None
+    words = "chat" if destination == ad_rules.CHAT else "form"
+    offered = rules.objectives_for(destination)
+    if not offered:
+        raise ProblemError(
+            422, "destination_not_offered", f"{rules.name} ads here make no {words} ads"
+        )
+    if objective not in offered:
+        raise ProblemError(
+            422,
+            "objective_not_for_destination",
+            f"{rules.name} {words} ads are made for {', '.join(sorted(offered))}",
+            {"objectives": sorted(offered)},
+        )
+    if destination == ad_rules.CHAT:
+        if chat is None:
+            raise ProblemError(422, "invalid_destination", "a chat ad states its greeting")
+        detail: dict[str, Any] = chat.model_dump()
+    else:
+        if lead_form is None:
+            raise ProblemError(422, "invalid_destination", "a form ad states its form")
+        form = lead_form.model_dump(exclude={"button"})
+        detail = {"button": lead_form.button, "form": form | {"name": name}}
+    try:
+        ad_rules.read_destination(destination_payload(destination, detail, "check"))
+    except PermanentError as e:
+        raise ProblemError(422, "invalid_destination", str(e)) from None
+    return detail
+
+
+def destination_payload(kind: str, detail: dict[str, Any] | None, key: str) -> dict[str, Any]:
+    """``creative.destination`` for the launch (``mos.connectors.ads``): a form gets the
+    key that finds it again on the platform."""
+    if kind == ad_rules.WEBSITE or detail is None:
+        return {"kind": ad_rules.WEBSITE}
+    if kind == ad_rules.CHAT:
+        return {"kind": kind} | detail
+    return {"kind": kind, "button": detail["button"], "form": detail["form"] | {"key": key}}
 
 
 def _budget_kind(rules: Ads, kind: str) -> None:
@@ -406,7 +523,10 @@ async def draft(
     now = datetime.now(UTC)
     account = await integrations.get_account(session, brand_id, new.integration_account_id)
     rules = rules_of(account)
-    objective = _objective(rules, new.objective)
+    objective = _objective(rules, new.objective, new.destination)
+    detail = destination_detail(
+        rules, objective, new.destination, new.chat, new.lead_form, new.name.strip()
+    )
     _budget_kind(rules, new.budget_kind)
     _schedule(new.first_day, new.last_day)
     groups.check_audience(rules, new.audience.model_dump())
@@ -439,6 +559,8 @@ async def draft(
         kpi_key=new.kpi_key,
         audience=new.audience.model_dump(),
         destination_url=new.destination_url,
+        destination_kind=new.destination,
+        destination_detail=detail,
         budget_kind=new.budget_kind,
         budget_minor=new.budget_minor,
         currency=read.currency,
@@ -630,6 +752,18 @@ async def change(
         c.audience = body.audience.model_dump()
     if body.destination_url is not None:
         c.destination_url = body.destination_url
+    if body.destination is not None:
+        c.destination_kind = body.destination
+    if c.destination_kind == ad_rules.WEBSITE:
+        c.destination_detail = None
+    else:
+        # What was given, else what the draft had, checked again for its aim and name.
+        kept = body.destination is None
+        chat = body.chat or (_chat_in(c.destination_detail) if kept else None)
+        form = body.lead_form or (_form_in(c.destination_detail) if kept else None)
+        c.destination_detail = destination_detail(
+            rules, c.objective, c.destination_kind, chat, form, c.name
+        )
     if body.budget_minor is not None:
         c.budget_minor = body.budget_minor
     within_limit(c, rules)
@@ -653,6 +787,17 @@ async def change(
         },
     )
     return c
+
+
+def _chat_in(detail: dict[str, Any] | None) -> ChatIn | None:
+    return None if not detail or "greeting" not in detail else ChatIn(**detail)
+
+
+def _form_in(detail: dict[str, Any] | None) -> LeadFormIn | None:
+    if not detail or "form" not in detail:
+        return None
+    form = {k: v for k, v in detail["form"].items() if k != "name"}
+    return LeadFormIn(**form, button=detail["button"])
 
 
 async def recheck(

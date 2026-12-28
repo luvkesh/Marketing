@@ -21,6 +21,14 @@ LENGTH: Final = 64
 HOOK_PURPOSE: Final = b"mos-payment-hook-v1"
 GO_PURPOSE: Final = b"mos-tracked-link-v1"
 BIO_PURPOSE: Final = b"mos-bio-page-v1"
+# A quiz's public page, and one finished quiz on it (to leave details for), Quiz Hook.
+QUIZ_PURPOSE: Final = b"mos-quiz-v1"
+QUIZ_ANSWER_PURPOSE: Final = b"mos-quiz-answer-v1"
+# A giveaway's public record (Lucky Draw).
+DRAW_PURPOSE: Final = b"mos-giveaway-draw-v1"
+WALL_PURPOSE: Final = b"mos-praise-wall-v1"
+# A lead's booking page (Lead Hunter): names the organization and the lead.
+BOOK_PURPOSE: Final = b"mos-lead-booking-v1"
 
 
 def _sign(key: bytes, body: bytes, purpose: bytes = PURPOSE) -> bytes:

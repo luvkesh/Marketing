@@ -31,6 +31,7 @@ from mos.paylinks.models import (
     PaymentProviderEvent,
 )
 from mos.recovery import service as recovery
+from mos.review_asks import service as review_asks
 from mos.tenancy.models import Brand
 from mos.vault.secrets import Keyring
 
@@ -444,6 +445,7 @@ async def record_payment(
             session, s.ctx, keyring, s.brand_id, link_id, body, now=datetime.now(UTC)
         )
         await recovery.orders_arrived(session, s.ctx, s.brand_id)
+        await review_asks.orders_arrived(session, s.ctx, s.brand_id, keyring)
         return _payment_out(row)
 
 
@@ -615,6 +617,7 @@ async def razorpay_webhook(token: Token, request: Request, maker: Maker) -> Hook
         done = await provider.receive(session, ctx, keyring, brand_id, event_id, event, now=now)
         if done.outcome == "counted" and not done.repeated:
             await recovery.orders_arrived(session, ctx, brand_id)
+            await review_asks.orders_arrived(session, ctx, brand_id, keyring)
     return HookOut(outcome=done.outcome, repeated=done.repeated)
 
 

@@ -57,6 +57,7 @@ export const PRIVATE_PATHS = [
   "/integrations/",
   "/unsubscribe",
   "/pay/",
+  "/book/",
   "/l/",
 ];
 

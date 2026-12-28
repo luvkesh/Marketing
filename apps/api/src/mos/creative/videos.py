@@ -43,9 +43,12 @@ from mos.model_gateway.media import (
     KEYFRAME_MAX_SIDE,
     KEYFRAME_MIN_SIDE,
     KEYFRAME_TYPES,
+    MAX_SPEECH_TRACK_BYTES,
+    SPEECH_TRACK_TYPES,
     Keyframe,
     MediaGateway,
     MediaRoute,
+    SpeechTrack,
     VideoJobState,
     VideoRequest,
     VideoResolution,
@@ -60,19 +63,28 @@ MAX_VIDEO_BYTES: Final = 200 * 1024 * 1024
 MAX_LIST: Final = 100
 
 
-def inputs_hash(route: MediaRoute, request: dict[str, Any], start_sha256: str | None) -> str:
-    """The key of a video request: the same key asks for the same video."""
+def inputs_hash(
+    route: MediaRoute,
+    request: dict[str, Any],
+    start_sha256: str | None,
+    speech_sha256: str | None = None,
+) -> str:
+    """The key of a video request: the same key asks for the same video. A talking clip's
+    key also holds its voice (a clip without one keeps the key it always had)."""
+    fields: dict[str, Any] = {
+        "provider": route.provider,
+        "model": route.model,
+        "prompt": request["prompt"],
+        "aspect_ratio": request["aspect_ratio"],
+        "seconds": request["seconds"],
+        "resolution": request["resolution"],
+        "loop": request["loop"],
+        "start_frame_sha256": start_sha256,
+    }
+    if speech_sha256 is not None:
+        fields["speech_sha256"] = speech_sha256
     canonical = json.dumps(
-        {
-            "provider": route.provider,
-            "model": route.model,
-            "prompt": request["prompt"],
-            "aspect_ratio": request["aspect_ratio"],
-            "seconds": request["seconds"],
-            "resolution": request["resolution"],
-            "loop": request["loop"],
-            "start_frame_sha256": start_sha256,
-        },
+        fields,
         sort_keys=True,
         separators=(",", ":"),
     )
@@ -88,10 +100,36 @@ class Requested:
     reused: bool
 
 
-def _media(media: MediaGateway | None) -> MediaGateway:
+def _media(media: MediaGateway | None, talking: bool = False) -> MediaGateway:
+    if talking:
+        if media is None or not media.talking_routes:
+            raise ProblemError(
+                503, "no_talking_provider", "talking clips are not turned on here yet"
+            )
+        return media
     if media is None or not media.video_routes:
         raise ProblemError(503, "no_video_provider", "video generation is not turned on here")
     return media
+
+
+async def _speech(
+    session: AsyncSession, brand_id: UUID, version_id: UUID | None
+) -> AssetVersion | None:
+    """A talking clip's voice: a stored WAV of the brand."""
+    if version_id is None:
+        return None
+    version = await session.get(AssetVersion, version_id)
+    if version is None or version.brand_id != brand_id:
+        raise not_found("asset version")
+    if (
+        version.status != "stored"
+        or version.detected_type not in SPEECH_TRACK_TYPES
+        or version.size_bytes > MAX_SPEECH_TRACK_BYTES
+    ):
+        raise ProblemError(
+            422, "speech_unusable", "the voice is a stored WAV file of 20 MB or less"
+        )
+    return version
 
 
 async def _start_frame(
@@ -140,18 +178,30 @@ async def request_video(
     tags: list[str] | None = None,
     max_cost_nanos: int | None = None,
     choice: str | None = None,
+    speech_version_id: UUID | None = None,
 ) -> Requested:
     """``choice``: the model a person picked (``mos.model_gateway.media_choices``); it sets
-    the resolution and what the video costs."""
-    gateway = _media(media)
+    the resolution and what the video costs. ``speech_version_id``: a talking clip, the
+    person in the start frame saying this WAV (ADR-045); it needs a start frame and takes
+    no model choice."""
+    talking = speech_version_id is not None
+    gateway = _media(media, talking)
+    if talking and choice is not None:
+        raise ProblemError(422, "validation_failed", "a talking clip has no model choice")
     picked = generations.picked_choice(gateway, choice, "video")
     if picked is not None and picked.resolution is not None:
         resolution = picked.resolution
     try:
-        VideoRequest(prompt, aspect_ratio, seconds, resolution, loop)
+        VideoRequest(
+            prompt, aspect_ratio, seconds, resolution, loop,
+            speech=SpeechTrack(b"RIFF") if talking else None,
+        )  # fmt: skip
     except ValueError as exc:
         raise ProblemError(422, "validation_failed", str(exc)) from None
     start = await _start_frame(session, brand_id, start_version_id)
+    if talking and start is None:
+        raise ProblemError(422, "validation_failed", "a talking clip starts from a picture")
+    speech = await _speech(session, brand_id, speech_version_id)
     request = {
         "prompt": prompt,
         "aspect_ratio": aspect_ratio,
@@ -160,12 +210,18 @@ async def request_video(
         "loop": loop,
         "start_version_id": str(start.id) if start else None,
     }
+    if speech is not None:
+        request["speech_version_id"] = str(speech.id)
     if picked is not None:
         request["choice"] = picked.key
     sha = start.sha256 if start else None
-    keys = [
-        inputs_hash(r, request, sha) for r in gateway.chosen(list(gateway.video_routes), picked)
-    ]
+    speech_sha = speech.sha256 if speech is not None else None
+    routes = (
+        list(gateway.talking_routes)
+        if talking
+        else gateway.chosen(list(gateway.video_routes), picked)
+    )
+    keys = [inputs_hash(r, request, sha, speech_sha) for r in routes]
     kept = await generations.kept_version(session, brand_id, keys)
     if kept is not None:
         asset = await session.get(CreativeAsset, kept.asset_id)
@@ -226,6 +282,7 @@ async def request_video(
             "seconds": seconds,
             "resolution": resolution,
             "start_version_id": request["start_version_id"],
+            "speech_version_id": request.get("speech_version_id"),
             "max_cost_nanos": max_cost_nanos,
         },
     )
@@ -262,11 +319,16 @@ class Started:
     provider_job: str | None = None
 
 
-def _video_request(job: VideoJob, start_frame: Keyframe | None) -> VideoRequest:
+def _video_request(
+    job: VideoJob, start_frame: Keyframe | None, speech: SpeechTrack | None = None
+) -> VideoRequest:
     r = job.request
+    if speech is None and r.get("speech_version_id"):
+        # Billing a finished talking clip needs only its length: the voice is not read again.
+        speech = SpeechTrack(b"RIFF")
     return VideoRequest(
         r["prompt"], r["aspect_ratio"], int(r["seconds"]), r["resolution"], bool(r["loop"]),
-        start_frame,
+        start_frame, speech,
     )  # fmt: skip
 
 
@@ -297,6 +359,15 @@ async def start(
             return Started(await _end(session, ctx, job, "failed", "start_frame_gone", ""))
         data = await store.read(version.storage_key, MAX_VIDEO_BYTES)
         frame = Keyframe(data, version.detected_type, version.width or 0, version.height or 0)
+    speech: SpeechTrack | None = None
+    speech_id = job.request.get("speech_version_id")
+    if speech_id is not None:
+        voice = await session.get(AssetVersion, UUID(speech_id))
+        if voice is None or voice.status != "stored" or voice.detected_type is None:
+            return Started(await _end(session, ctx, job, "failed", "speech_gone", ""))
+        speech = SpeechTrack(
+            await store.read(voice.storage_key, MAX_SPEECH_TRACK_BYTES), voice.detected_type
+        )
     pending = await session.scalar(
         select(func.coalesce(func.sum(VideoJob.cost_nanos), 0)).where(VideoJob.status == "running")
     )
@@ -304,7 +375,7 @@ async def start(
         started: VideoStart = await media.start_video(
             session,
             ctx,
-            _video_request(job, frame),
+            _video_request(job, frame, speech),
             token=str(job.id),
             brand_id=job.brand_id,
             max_cost_nanos=job.max_cost_nanos,
@@ -404,6 +475,7 @@ async def finish(
                 for k in ("prompt", "aspect_ratio", "seconds", "resolution", "loop")
             },
             "start_version_id": job.request.get("start_version_id"),
+            "speech_version_id": job.request.get("speech_version_id"),
             "inputs_hash": job.inputs_hash,
             "generation_id": str(job.generation_id),
             "video_job_id": str(job.id),

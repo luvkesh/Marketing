@@ -55,7 +55,7 @@ export default async function VideoProjectPage({
               {p.seconds === p.target_seconds ? `${p.seconds} s` : `Runs ${p.seconds} s (you asked for ${p.target_seconds} s)`} · {p.shots}{" "}
               shot{p.shots === 1 ? "" : "s"} to film
               {p.estimate_nanos != null && p.currency ? ` · about ${formatEstimateNanos(p.estimate_nanos, p.currency)} to make` : ""}
-              {p.voice ? ` · voice-over by ${p.voice}` : ""}
+              {p.voice === "own" ? " · in your own voice" : p.voice ? ` · voice-over by ${p.voice}` : ""}
             </span>
           </span>
           {p.status === "failed" ? (

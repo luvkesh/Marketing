@@ -22,6 +22,8 @@ const MAX_AGE = 60 * 60 * 24 * 365;
 export const VOICE_GUIDE: Readonly<Record<string, string>> = {
   home:
     "This is Home. See what needs you today, how your marketing is doing, and what your AI team did lately. Start with anything marked waiting for you.",
+  daily:
+    "This is The Daily Grow, your business on one page each morning. Start with today's first thing, approve what waits, then see how yesterday went: numbers, sales, posts, trends and today's plan.",
   approvals:
     "This is Approvals. Anything your AI team wants to publish, send or spend waits here for your yes. Open a request, read it, then approve or reject it.",
   ask:
@@ -42,6 +44,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Festivals and seasons. The holidays, seasons and sales worth planning around, and when to start. Add the dates that matter to your business.",
   "ai-search":
     "This is AI search. See if ChatGPT, Gemini, Perplexity, Claude and DeepSeek name your business when customers ask, and what to fix so they do. Each answer is a sample.",
+  "map-grid":
+    "This is Map Grid. See where your business comes on Google Maps, street by street around your shop, for the words customers search. Each square is an estimate from Google's own search.",
   "page-tests":
     "This is Page tests. Try a new version of a page against the one you have, and see which brings more enquiries or bookings.",
   academy:
@@ -52,12 +56,16 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Google listing. Post offers, set your opening hours and add photos on your Google Business Profile. It also tells you what needs attention next.",
   reviews:
     "This is Reviews. What customers say about you on Google and the app stores, and your replies, in one place.",
+  "review-magnet":
+    "This is Review Magnet. After every order, each customer is asked for a Google review with a one-tap link, the same way for everyone, only where they agreed to hear from you.",
+  "praise-posts":
+    "This is Praise Posts. Once a happy customer says yes, their own words become a ready post picture and a quote on your wall of love.",
   creators:
     "This is Creators. Find creators who fit your brand, see how engaged their followers are, and write to them yourself.",
   "team-sharing":
     "This is Team Megaphone. Your team can share your approved posts from their own accounts, if they choose to. Each person gets their own link, so you can see who brought in clicks.",
   leads:
-    "This is Leads. The people most likely to buy, ranked by what they did lately. You can send them to your sales system once you confirm.",
+    "This is Lead Hunter. It finds the people who may buy among those already talking to you, sorts them from just watching to ready to buy, and lets you check each one.",
   voice:
     "This is What customers say. Comments, messages and reviews, counted by themes you choose, such as praise or complaints. Add your own themes to watch.",
   alerts:
@@ -72,6 +80,10 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is the Video maker. Plan a short video with a strong hook in the first seconds, a calm pace and one idea, then get it cut for Shorts, Reels and posts.",
   trends:
     "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
+  radar:
+    "This is Spark Radar. See which videos took off far above their usual views in your field, what was different about them, and save the opening lines to build your next seven videos on.",
+  "fan-photos":
+    "This is Fan photos. Customers' own posts about you. Ask the person who posted one, and share it only once they say yes. If they change their mind, it stops at once.",
   assets:
     "This is the Media library. Your pictures, videos, logos and templates, ready for your content. Upload a file to add it.",
   research:
@@ -106,6 +118,10 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Payment links. Make a UPI link and QR code for each offer, post or poster, and see which one brought in money. Customers pay you directly.",
   "tracked-links":
     "This is Links and bio page. Make a link to your website for each post, message or printed poster, and see how many clicks each one got. Put your best links on one page for your Instagram bio.",
+  quizzes:
+    "This is Quizzes. A short quiz, such as which trip suits you, gives each person a result and asks for their email or number. Offers go only to people who tick a box.",
+  giveaways:
+    "This is Lucky Draw. Run a giveaway on one of your posts. People enter free by commenting, the rules are checked for you, and the winner is picked in a way anyone can check.",
   budgets:
     "This is Budgets. Set how much may be spent, on what, and for how long. Your AI team can never spend past these limits.",
   costs:

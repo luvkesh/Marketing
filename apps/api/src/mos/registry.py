@@ -17,6 +17,8 @@ from mos.budget_planner import models as budget_planner_models
 from mos.catalog import models as catalog_models
 from mos.commerce import models as commerce_models
 from mos.community import assistant_models as community_assistant_models
+from mos.community import fan_photo_models as community_fan_photo_models
+from mos.community import first_hello_models as community_first_hello_models
 from mos.community import mention_models as community_mention_models
 from mos.community import models as community_models
 from mos.competitors import models as competitors_models
@@ -29,14 +31,18 @@ from mos.customers import models as customers_models
 from mos.data_rights import models as data_rights_models
 from mos.email import models as email_models
 from mos.experiments import models as experiments_models
+from mos.giveaways import models as giveaways_models
 from mos.governance import models as governance_models
 from mos.iam import models as iam_models
 from mos.integrations import models as integrations_models
 from mos.knowledge import models as knowledge_models
 from mos.languages import models as languages_models
+from mos.leads import booking_models as leads_booking_models
+from mos.leads import hunter_models as leads_hunter_models
 from mos.leads import models as leads_models
 from mos.learnings import models as learnings_models
 from mos.listing import models as listing_models
+from mos.map_grid import models as map_grid_models
 from mos.marketing_review import models as marketing_review_models
 from mos.measurement import models as measurement_models
 from mos.model_gateway import models as model_gateway_models
@@ -49,11 +55,15 @@ from mos.page_tests import models as page_tests_models
 from mos.paylinks import models as paylinks_models
 from mos.planning import models as planning_models
 from mos.plans import models as plans_models
+from mos.praise import models as praise_models
 from mos.publishing import models as publishing_models
+from mos.quizzes import models as quizzes_models
+from mos.radar import models as radar_models
 from mos.recovery import models as recovery_models
 from mos.reports import models as reports_models
 from mos.reputation import models as reputation_models
 from mos.research import models as research_models
+from mos.review_asks import models as review_asks_models
 from mos.scheduled_tasks import models as scheduled_tasks_models
 from mos.seasons import models as seasons_models
 from mos.tenancy import models as tenancy_models
@@ -82,6 +92,8 @@ __all__ = [
     "catalog_models",
     "commerce_models",
     "community_assistant_models",
+    "community_fan_photo_models",
+    "community_first_hello_models",
     "community_mention_models",
     "community_models",
     "competitors_models",
@@ -94,14 +106,18 @@ __all__ = [
     "data_rights_models",
     "email_models",
     "experiments_models",
+    "giveaways_models",
     "governance_models",
     "iam_models",
     "integrations_models",
     "knowledge_models",
     "languages_models",
+    "leads_booking_models",
+    "leads_hunter_models",
     "leads_models",
     "learnings_models",
     "listing_models",
+    "map_grid_models",
     "marketing_review_models",
     "measurement_models",
     "model_gateway_models",
@@ -114,11 +130,15 @@ __all__ = [
     "paylinks_models",
     "planning_models",
     "plans_models",
+    "praise_models",
     "publishing_models",
+    "quizzes_models",
+    "radar_models",
     "recovery_models",
     "reports_models",
     "reputation_models",
     "research_models",
+    "review_asks_models",
     "scheduled_tasks_models",
     "seasons_models",
     "tenancy_models",

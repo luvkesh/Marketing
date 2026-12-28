@@ -15,6 +15,7 @@ KINDS = (
     "complaint_review",
     "summary",
     "lead_follow_up",
+    "lead_call_booked",
 )
 MAX_TITLE = 120
 MAX_BODY = 300

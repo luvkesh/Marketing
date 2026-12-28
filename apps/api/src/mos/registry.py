@@ -33,6 +33,7 @@ from mos.iam import models as iam_models
 from mos.integrations import models as integrations_models
 from mos.knowledge import models as knowledge_models
 from mos.languages import models as languages_models
+from mos.leads import booking_models as leads_booking_models
 from mos.leads import hunter_models as leads_hunter_models
 from mos.leads import models as leads_models
 from mos.learnings import models as learnings_models
@@ -98,6 +99,7 @@ __all__ = [
     "integrations_models",
     "knowledge_models",
     "languages_models",
+    "leads_booking_models",
     "leads_hunter_models",
     "leads_models",
     "learnings_models",

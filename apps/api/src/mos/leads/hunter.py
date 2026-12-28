@@ -228,7 +228,8 @@ async def restage(
     order_key: bytes | None = None,
 ) -> int:
     """Works out the stage of each lead no person staged; returns how many changed."""
-    ruled = [lead for lead in leads if lead.stage_by == "rule" and lead.stage != "booked"]
+    # A booked call stays booked until they buy (or the call is cancelled).
+    ruled = [lead for lead in leads if lead.stage_by == "rule"]
     if not ruled:
         return 0
     ids = [lead.id for lead in ruled]
@@ -266,6 +267,8 @@ async def restage(
                 first_seen_at=lead.first_seen_at,
             )
         )
+        if lead.stage == "booked" and decided.stage != "won":
+            continue
         if (decided.stage, decided.reason) != (lead.stage, lead.stage_reason):
             if decided.stage != lead.stage:
                 changed += 1

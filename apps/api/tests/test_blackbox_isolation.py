@@ -148,6 +148,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "contacts/": "contact",
     "leads/": "contact",
     "lead-hunter/leads/": "lead",
+    "lead-hunter/bookings/": "lead_booking",
     "crm-syncs/": "crm_sync",
     "ad-account-details/": "ad_account_detail",
     "customer-groups/snapshots/": "customer_group_snapshot",
@@ -288,6 +289,10 @@ UNSCOPED = {
     "GET /api/v1/unsubscribe/{token}",
     "POST /api/v1/unsubscribe/{token}",
     "POST /api/v1/unsubscribe/{token}/resubscribe",
+    # A lead's booking page (mos.api.booking_routes): its signed token names the
+    # organization and the lead; tests/test_lead_booking.py checks it stays in its own.
+    "GET /api/v1/book/{token}",
+    "POST /api/v1/book/{token}",
     "GET /api/v1/pay/{token}",
     "POST /api/v1/pay/{token}/opened",
     "GET /api/v1/pay/{token}/qr",
@@ -995,7 +1000,14 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
     sync = {"integration_account_id": hubspot["id"], "idempotency_key": f"b-crm-{uuid4()}"}
     await t.made("owner", "POST", "/crm-syncs", sync)
     # The same contact kept as a Lead Hunter lead.
-    await t.made("owner", "POST", "/lead-hunter/leads", {"contact_id": b_lead["id"]})
+    hunted = await t.made("owner", "POST", "/lead-hunter/leads", {"contact_id": b_lead["id"]})
+    # And a call booked with them.
+    every_day = {str(d): [["00:00", "23:55"]] for d in range(1, 8)}
+    await t.made("owner", "PUT", "/lead-hunter/booking-times", {"taking": True, "hours": every_day})
+    link = await t.made("owner", "GET", f"/lead-hunter/leads/{hunted['id']}/booking", None)
+    free = (await t.client.get("/api/v1/book/" + link["url"].rsplit("/", 1)[1])).json()["free"]
+    call = {"starts_at": free[-1], "name": "B lead", "email": "b-lead@example.test"}
+    await t.made("owner", "POST", f"/lead-hunter/leads/{hunted['id']}/bookings", call)
     # An alert for B's owner (as an approval waiting would make one).
     system = OrgContext(UUID(t.org), "system", None)
     async with tenant_session(system, test_db.app_maker) as session:

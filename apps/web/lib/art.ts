@@ -112,6 +112,7 @@ export const PAGE_ART: Record<string, ArtName> = {
   trends: "flame",
   radar: "rocket",
   assets: "images",
+  "fan-photos": "star",
   research: "search",
   knowledge: "library",
 

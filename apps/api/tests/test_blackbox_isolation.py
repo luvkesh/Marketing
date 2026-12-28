@@ -132,6 +132,7 @@ RESOURCE_TABLES: dict[str, str] = {
     "campaigns/": "campaign",
     "claims/": "approved_claim",
     "brand-mentions/": "brand_mention",
+    "fan-photos/": "fan_photo",
     "comment-triages/": "community_triage",
     "comments/": "community_comment",
     "community-sources/": "community_source",
@@ -656,6 +657,10 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /creators": {"platform": "instagram", "handle": "b_creator", "realm": "demo"},
     "POST /radar-accounts": {"platform": "instagram", "handle": "b_radar", "realm": "demo"},
     "POST /radar-hooks": {"text": "Tenant B opening line"},
+    "POST /fan-photos": {
+        "post_url": "https://www.instagram.com/p/b-fan/",
+        "author_handle": "b_fan",
+    },
     "POST /presenters": {"kind": "ai_made", "name": "B", "description": "a calm woman, thirties"},
     "POST /suppressions": {"address": "b-suppressed@example.test"},
     "POST /quizzes": quiz_body(),

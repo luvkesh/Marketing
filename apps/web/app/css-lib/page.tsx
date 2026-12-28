@@ -148,6 +148,7 @@ const SECTIONS = [
   ["videos", "Videos"],
   ["course", "Course"],
   ["numbers", "Numbers"],
+  ["photo-wall", "Photo wall"],
   ["tables", "Tables"],
   ["drops", "Drops and fixes"],
   ["map-grid", "Map Grid"],
@@ -1290,6 +1291,26 @@ export default function CssLibrary() {
               </span>
             </article>
           </div>
+        </Section>
+        <Section
+          id="photo-wall"
+          title="Photo wall"
+          intro="Customers' own photos, each with its credit (Fan photos). mos-photo-wall is a grid of square mos-photo-wall-item tiles; mos-photo-wall-credit names who took it over the picture's foot. mos-photo-wall-empty stands in until the photo is in the library, and data-state=&quot;stopped&quot; greys one whose owner changed their mind."
+        >
+          <ul className="mos-photo-wall" data-testid="lib-photo-wall">
+            <li className="mos-photo-wall-item">
+              <span className="mos-photo-wall-empty">@goa_trips</span>
+              <span className="mos-photo-wall-credit">
+                @goa_trips<small>mos-photo-wall-empty</small>
+              </span>
+            </li>
+            <li className="mos-photo-wall-item" data-state="stopped">
+              <span className="mos-photo-wall-empty">@hill_days</span>
+              <span className="mos-photo-wall-credit">
+                @hill_days<small>data-state=&quot;stopped&quot;</small>
+              </span>
+            </li>
+          </ul>
         </Section>
         <Section
           id="tables"

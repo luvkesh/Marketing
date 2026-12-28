@@ -80,6 +80,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Trends. Searches that are rising on your site right now, and the pages made from them. Use them to pick timely topics.",
   radar:
     "This is Spark Radar. See which videos took off far above their usual views in your field, what was different about them, and save the opening lines to build your next seven videos on.",
+  "fan-photos":
+    "This is Fan photos. Customers' own posts about you. Ask the person who posted one, and share it only once they say yes. If they change their mind, it stops at once.",
   assets:
     "This is the Media library. Your pictures, videos, logos and templates, ready for your content. Upload a file to add it.",
   research:

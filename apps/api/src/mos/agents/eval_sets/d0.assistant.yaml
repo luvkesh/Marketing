@@ -170,6 +170,9 @@ cases:
     - key: creators
       description: 'Creators: influencers who fit your brand, and messages for you to send.'
       record: false
+    - key: fan-photos
+      description: 'Fan photos: customers'' own posts about you, shared only once the person says yes.'
+      record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
       record: true
@@ -769,6 +772,9 @@ cases:
       record: false
     - key: creators
       description: 'Creators: influencers who fit your brand, and messages for you to send.'
+      record: false
+    - key: fan-photos
+      description: 'Fan photos: customers'' own posts about you, shared only once the person says yes.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'

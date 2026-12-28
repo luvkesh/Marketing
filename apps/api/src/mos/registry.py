@@ -16,6 +16,7 @@ from mos.budget_planner import models as budget_planner_models
 from mos.catalog import models as catalog_models
 from mos.commerce import models as commerce_models
 from mos.community import assistant_models as community_assistant_models
+from mos.community import fan_photo_models as community_fan_photo_models
 from mos.community import first_hello_models as community_first_hello_models
 from mos.community import mention_models as community_mention_models
 from mos.community import models as community_models
@@ -89,6 +90,7 @@ __all__ = [
     "catalog_models",
     "commerce_models",
     "community_assistant_models",
+    "community_fan_photo_models",
     "community_first_hello_models",
     "community_mention_models",
     "community_models",

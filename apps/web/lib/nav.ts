@@ -117,6 +117,12 @@ export const NAV: readonly NavItem[] = [
     aliases: ["viral radar", "viral videos", "trending videos", "hooks", "opening lines", "what is taking off"],
   },
   { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
+  {
+    segment: "fan-photos",
+    label: "Fan photos",
+    group: "create",
+    aliases: ["ugc", "user generated content", "customer photos", "tagged posts", "reposts", "photo permission"],
+  },
   { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitor research"] },
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
 

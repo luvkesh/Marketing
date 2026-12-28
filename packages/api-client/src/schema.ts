@@ -5107,6 +5107,183 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fan Photos
+         * @description Newest first, each with its record.
+         */
+        get: operations["list_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_get"];
+        put?: never;
+        /**
+         * Add Fan Photo
+         * @description Add a customer's post by its link. 409 ``already_added`` names the one on the list.
+         */
+        post: operations["add_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count Fan Photos */
+        get: operations["count_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Fan Photo */
+        get: operations["get_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fan Photo Answer
+         * @description Record the owner's answer in their own words. A yes needs their words and must come
+         *     from who posted it; a yes in a comment must hold the yes words.
+         */
+        post: operations["fan_photo_answer_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Draft Fan Photo Ask
+         * @description The ask, written in code, for a person to edit and send from their own account.
+         */
+        get: operations["draft_fan_photo_ask_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__ask_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/asked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fan Photo Asked
+         * @description You sent the ask yourself: the words are kept, and must hold the yes words.
+         */
+        post: operations["fan_photo_asked_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__asked_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Fan Photo */
+        post: operations["dismiss_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Fan Photo
+         * @description After a yes: the file in Files that holds the photo. Its licence is recorded.
+         */
+        post: operations["keep_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__photo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/fan-photos/{fan_photo_id}/withdrawn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fan Photo Withdrawn
+         * @description The owner changed their mind: the licence ends and the file is archived, so no new
+         *     post can show it. ``uses`` lists the posts to take down.
+         */
+        post: operations["fan_photo_withdrawn_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__withdrawn_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/fatigue": {
         parameters: {
             query?: never;
@@ -15845,6 +16022,29 @@ export interface components {
             sync_run_id: string | null;
             value: components["schemas"]["MetricValue"];
         };
+        /** AnswerIn */
+        AnswerIn: {
+            /**
+             * From Owner
+             * @description The answer came from who posted it.
+             * @default false
+             */
+            from_owner: boolean;
+            /** Proof Url */
+            proof_url?: string | null;
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "comment" | "message" | "email" | "in_person" | "other";
+            /**
+             * Words
+             * @description Their own words.
+             */
+            words?: string | null;
+            /** Yes */
+            yes: boolean;
+        };
         /** AppliedOut */
         AppliedOut: {
             /** Notes */
@@ -16094,6 +16294,11 @@ export interface components {
             /** Template Id */
             template_id?: string | null;
         };
+        /** AskOut */
+        AskOut: {
+            /** Text */
+            text: string;
+        };
         /** AskRuleStatusIn */
         AskRuleStatusIn: {
             /**
@@ -16116,6 +16321,24 @@ export interface components {
              * @description The asks due in this many days up to now are counted.
              */
             days: number;
+        };
+        /** AskedIn */
+        AskedIn: {
+            /**
+             * Request
+             * @description As you sent it.
+             */
+            request: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "posts" | "posts_and_ads";
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "comment" | "message" | "email" | "in_person" | "other";
         };
         /** AskedPlanOut */
         AskedPlanOut: {
@@ -23960,6 +24183,261 @@ export interface components {
             /** Proposals */
             proposals: components["schemas"]["mos__api__knowledge_routes__FactOut"][];
         };
+        /** FanPhotoCountsOut */
+        FanPhotoCountsOut: {
+            /**
+             * Counts
+             * @description Fan photos in each state, zero included.
+             */
+            counts: {
+                [key: string]: number;
+            };
+        };
+        /** FanPhotoDetailOut */
+        FanPhotoDetailOut: {
+            /**
+             * Agree Tag
+             * @description The words the owner replies with to say yes.
+             */
+            agree_tag: string;
+            /**
+             * Asset Id
+             * @description The photo in Files, kept after the yes.
+             */
+            asset_id: string | null;
+            /** Author Handle */
+            author_handle: string;
+            /** Caption */
+            caption: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Found By
+             * @enum {string}
+             */
+            found_by: "person" | "instagram_tag" | "instagram_mention";
+            /**
+             * History
+             * @description Every step, oldest first.
+             */
+            history: components["schemas"]["FanPhotoEventOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Media Url */
+            media_url: string | null;
+            /**
+             * Photo Type
+             * @description That version's type, such as image/jpeg.
+             */
+            photo_type: string | null;
+            /**
+             * Photo Version Id
+             * @description The file's newest stored version, to show the photo; none without a file.
+             */
+            photo_version_id: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "threads" | "other";
+            /** Post Url */
+            post_url: string;
+            /**
+             * Request
+             * @description The ask as sent: what a yes agrees to.
+             */
+            request: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "posts" | "posts_and_ads";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "asked" | "agreed" | "declined" | "withdrawn" | "dismissed";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Uses
+             * @description Posts that show the photo: scheduled, waiting or live.
+             */
+            uses: components["schemas"]["FanPhotoUseOut"][];
+        };
+        /** FanPhotoEventOut */
+        FanPhotoEventOut: {
+            /** Asset Id */
+            asset_id: string | null;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By User */
+            by_user: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "added" | "asked" | "agreed" | "declined" | "withdrawn" | "dismissed" | "reopened" | "photo_kept";
+            /** Proof Url */
+            proof_url: string | null;
+            /** Via */
+            via: ("comment" | "message" | "email" | "in_person" | "other") | null;
+            /**
+             * Words
+             * @description The ask as sent, or the owner's own words.
+             */
+            words: string | null;
+        };
+        /** FanPhotoIn */
+        FanPhotoIn: {
+            /** Author Handle */
+            author_handle: string;
+            /** Caption */
+            caption?: string | null;
+            /**
+             * Post Url
+             * @description The post's link.
+             */
+            post_url: string;
+            /**
+             * Realm
+             * @default live
+             * @enum {string}
+             */
+            realm: "live" | "demo";
+            /**
+             * Scope
+             * @default posts
+             * @enum {string}
+             */
+            scope: "posts" | "posts_and_ads";
+        };
+        /** FanPhotoOut */
+        FanPhotoOut: {
+            /**
+             * Agree Tag
+             * @description The words the owner replies with to say yes.
+             */
+            agree_tag: string;
+            /**
+             * Asset Id
+             * @description The photo in Files, kept after the yes.
+             */
+            asset_id: string | null;
+            /** Author Handle */
+            author_handle: string;
+            /** Caption */
+            caption: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Found By
+             * @enum {string}
+             */
+            found_by: "person" | "instagram_tag" | "instagram_mention";
+            /**
+             * History
+             * @description Every step, oldest first.
+             */
+            history: components["schemas"]["FanPhotoEventOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Media Url */
+            media_url: string | null;
+            /**
+             * Photo Type
+             * @description That version's type, such as image/jpeg.
+             */
+            photo_type: string | null;
+            /**
+             * Photo Version Id
+             * @description The file's newest stored version, to show the photo; none without a file.
+             */
+            photo_version_id: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "threads" | "other";
+            /** Post Url */
+            post_url: string;
+            /**
+             * Request
+             * @description The ask as sent: what a yes agrees to.
+             */
+            request: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "posts" | "posts_and_ads";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "found" | "asked" | "agreed" | "declined" | "withdrawn" | "dismissed";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** FanPhotoUseOut */
+        FanPhotoUseOut: {
+            /**
+             * Adaptation Id
+             * Format: uuid
+             * @description Its post page, where it can be taken down.
+             */
+            adaptation_id: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /**
+             * Scheduled At
+             * Format: date-time
+             */
+            scheduled_at: string;
+            /** Status */
+            status: string;
+            /** Url */
+            url: string | null;
+        };
         /** FatigueOut */
         FatigueOut: {
             /** Acted At */
@@ -26530,7 +27008,7 @@ export interface components {
         /** ListingUpdateIn */
         ListingUpdateIn: {
             /** Change */
-            change: components["schemas"]["OfferIn"] | components["schemas"]["UpdateIn"] | components["schemas"]["HoursIn"] | components["schemas"]["SpecialHoursIn"] | components["schemas"]["PhotoIn"];
+            change: components["schemas"]["OfferIn"] | components["schemas"]["UpdateIn"] | components["schemas"]["HoursIn"] | components["schemas"]["SpecialHoursIn"] | components["schemas"]["mos__listing__service__PhotoIn"];
             /** Idempotency Key */
             idempotency_key: string;
             /**
@@ -29754,25 +30232,6 @@ export interface components {
             channel: "sms" | "whatsapp";
             /** Number */
             number: string;
-        };
-        /** PhotoIn */
-        PhotoIn: {
-            /**
-             * Asset Version Id
-             * Format: uuid
-             */
-            asset_version_id: string;
-            /**
-             * Category
-             * @default ADDITIONAL
-             * @enum {string}
-             */
-            category: "COVER" | "PROFILE" | "EXTERIOR" | "INTERIOR" | "PRODUCT" | "AT_WORK" | "FOOD_AND_DRINK" | "MENU" | "COMMON_AREA" | "ROOMS" | "TEAMS" | "ADDITIONAL";
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "photo";
         };
         /** PhotoLookOut */
         PhotoLookOut: {
@@ -40577,6 +41036,18 @@ export interface components {
              */
             used_minor: number;
         };
+        /** WithdrawnIn */
+        WithdrawnIn: {
+            /** Proof Url */
+            proof_url?: string | null;
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "comment" | "message" | "email" | "in_person" | "other";
+            /** Words */
+            words?: string | null;
+        };
         /** WorkbookOut */
         WorkbookOut: {
             /** Brief */
@@ -41272,6 +41743,23 @@ export interface components {
             message: string;
             /** Step */
             step: string;
+        };
+        /** DismissIn */
+        mos__api__fan_photo_routes__DismissIn: {
+            /**
+             * Back
+             * @description Put a dismissed one back to found.
+             * @default false
+             */
+            back: boolean;
+        };
+        /** PhotoIn */
+        mos__api__fan_photo_routes__PhotoIn: {
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
         };
         /** CheckOut */
         mos__api__fatigue_routes__CheckOut: {
@@ -41983,6 +42471,25 @@ export interface components {
             decision: "approve" | "reject";
             /** Note */
             note?: string | null;
+        };
+        /** PhotoIn */
+        mos__listing__service__PhotoIn: {
+            /**
+             * Asset Version Id
+             * Format: uuid
+             */
+            asset_version_id: string;
+            /**
+             * Category
+             * @default ADDITIONAL
+             * @enum {string}
+             */
+            category: "COVER" | "PROFILE" | "EXTERIOR" | "INTERIOR" | "PRODUCT" | "AT_WORK" | "FOOD_AND_DRINK" | "MENU" | "COMMON_AREA" | "ROOMS" | "TEAMS" | "ADDITIONAL";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "photo";
         };
         /** LinkIn */
         mos__paylinks__links__LinkIn: {
@@ -52756,6 +53263,363 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["mos__api__knowledge_routes__FactOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_get: {
+        parameters: {
+            query?: {
+                status?: ("found" | "asked" | "agreed" | "declined" | "withdrawn" | "dismissed") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FanPhotoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_fan_photos_api_v1_orgs__org_id__brands__brand_id__fan_photos_counts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoCountsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fan_photo_answer_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_fan_photo_ask_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__ask_get: {
+        parameters: {
+            query?: {
+                scope?: ("posts" | "posts_and_ads") | null;
+            };
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fan_photo_asked_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__asked_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__fan_photo_routes__DismissIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_fan_photo_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__photo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["mos__api__fan_photo_routes__PhotoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fan_photo_withdrawn_api_v1_orgs__org_id__brands__brand_id__fan_photos__fan_photo_id__withdrawn_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_photo_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FanPhotoDetailOut"];
                 };
             };
             /** @description Validation Error */

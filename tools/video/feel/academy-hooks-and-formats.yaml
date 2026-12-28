@@ -42,10 +42,10 @@ changes:
 judge-right:
   - ["friendly warning", "amused, going round and round"]
   - ["clear", "convinced, warm"]
-rule:
-  - ["light", "wry, shaking the head"]
-  - ["firm", "energetic, a line to remember"]
 try-studio:
   - ["clear and helpful, here it is in the app", "easy"]
   - ["helpful", "bright"]
   - ["playful", "quick", "respectful"]
+rule:
+  - ["light", "wry, shaking the head"]
+  - ["firm", "energetic, a line to remember"]

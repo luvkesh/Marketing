@@ -1,0 +1,61 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "intriguing, a warning with a smile"
+open:
+  - "leaning in, a costly secret"
+proof:
+  - ["gushing, a fake advert voice", "the same advert voice, grand", "dry, here is the catch"]
+  - ["slow, something is coming", "sharp, a real question"]
+  - ["matter of fact", "incredulous, caught out"]
+order:
+  - ["grave, reading a verdict", "stern", "heavy, the big number"]
+  - "quiet, the line to remember"
+promise:
+  - "knowing, a callback"
+  - "calm"
+  - "firm, a warning"
+draft:
+  - ["proud, a new voice", "uneasy", "a fake advert voice, loud", "suspicious, raised eyebrow", "flat, deadpan"]
+  - ["advert voice, brash", "serious, a warning"]
+  - ["advert voice, too much", "firm, the house rule", "dry, counting the damage"]
+asci:
+  - ["clear, citing a rulebook", "formal, reading it out"]
+  - "plain and warm"
+proof-test:
+  - "thoughtful, setting it up"
+  - "sharp, the real question"
+lists:
+  - ["dismissive, it never works", "plain"]
+  - ["bright, a better idea", "counting, one", "firm", "listing banned words, disapproving"]
+  - ["counting, two", "careful, precise"]
+  - "clever, a neat trick"
+never-list:
+  - "clear and helpful"
+  - ["clear", "reassuring"]
+  - ["clear", "pleased", "listing, crisp"]
+weak-strong:
+  - ["brisk, on to the next", "inviting", "smooth, a vague promise", "a shrug", "a real question"]
+  - ["clear, exact", "satisfied, solid"]
+  - ["counting the parts", "pleased, a small win"]
+claims-page:
+  - ["clear and helpful", "naming it"]
+  - "clear, a firm limit"
+  - ["warm, credit to her", "patient", "firm, a rule that matters"]
+  - ["pleased", "a small lift, good news"]
+  - ["clear and helpful", "simple"]
+the-catch:
+  - ["eager, watch this", "knowing, a callback", "matter of fact"]
+  - ["suspense", "a verdict, flat", "firm"]
+  - ["leaning in", "crisp, a failed test", "impressed, it caught them all"]
+  - ["crisp, another failure", "dry, caught out"]
+  - ["firm, reassuring", "steady, the line to remember"]
+judge:
+  - ["thoughtful", "serious, it matters", "careful, advice", "a real question"]
+  - ["asking, probing", "practical"]
+  - ["asking", "reassuring"]
+  - ["firm, a warning", "warm, the whole point"]
+next-steps:
+  - ["friendly, a small homework", "brisk", "encouraging"]
+  - ["curious", "proud, a real change"]
+teaser:
+  - ["crisp, the line to remember", "bright and freeing"]
+  - ["excited, the fun part", "inviting, a challenge"]

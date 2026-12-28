@@ -14,6 +14,7 @@ fixture: demo-business
 music: bright
 narrator: michael
 icon: key
+title_after: headline
 sources:
   - { title: "Apple Presents iPod: Ultra-Portable MP3 Music Player Puts 1,000 Songs in Your Pocket (Apple press release, 23 October 2001: \"stores up to 1,000 CD-quality songs on its super-thin 5 GB hard drive\", a \"6.5 ounce design that fits in your pocket\"; read 22 Dec 2026)", url: "https://www.apple.com/newsroom/2001/10/23Apple-Presents-iPod/" }
   - { title: "AutoGrow X Knowledge, Facts and the AI copywriter's rules (the app's own behaviour, read 22 Dec 2026)", url: "https://marketing.aertrip.com/" }
@@ -22,83 +23,175 @@ chapters:
   - id: challenge
     title: { en: "Nobody books a feature", hi: "सुविधा कोई बुक नहीं करता" }
     scenes:
-      - id: hook
+      - id: open
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Apple press release, 23 October 2001", hi: "Apple की प्रेस रिलीज़, 23 अक्टूबर 2001" }
-            lines:
-              - { text: { en: "Apple launches a music player.", hi: "Apple एक म्यूज़िक प्लेयर लॉन्च करता है।" }, line: 0 }
-              - { text: { en: "The fact: a 5 GB hard drive.", hi: "तथ्य: 5 GB की हार्ड ड्राइव।" }, accent: { en: "5 GB", hi: "5 GB" }, line: 1 }
+            set: mailroom
+            tag: { en: "Apple press release, 23 October 2001", hi: "Apple की प्रेस रिलीज़, 23 अक्टूबर 2001" }
+            camera:
+              - { x: 30, y: 46, zoom: 1.3, narrow: { x: 50, y: 50, zoom: 1.1 } }
+              - { line: 1, word: { en: fact, hi: तथ्य }, x: 50, y: 50, zoom: 1.0, dur: 1.6 }
+            cast:
+              - { art: postman, x: 18, y: 98, h: 66, enter: left, acts: [{ do: hop, line: 0, word: { en: launches, hi: लॉन्च }, amt: 5 }, { do: tilt, line: 1, word: { en: five, hi: पाँच }, amt: 6 }],
+                  tall: { x: 24, y: 92, h: 52 }, square: { x: 16, y: 99, h: 52 } }
+            words:
+              - { kind: line, line: 0, word: { en: Apple, hi: Apple }, after: -0.1, text: { en: "Apple launches a music player.", hi: "Apple एक म्यूज़िक प्लेयर लॉन्च करता है।" }, accent: { en: music player, hi: म्यूज़िक प्लेयर }, x: 58, y: 28, w: 64, size: 6,
+                  tall: { x: 50, y: 24, w: 80, size: 6.4 }, square: { x: 58, y: 26, w: 62, size: 4.8 } }
+              - { kind: count, line: 1, word: { en: five, hi: पाँच }, after: -0.2, to: 5, dur: 0.8, suffix: " GB", label: { en: "The fact: a hard drive", hi: "तथ्य: हार्ड ड्राइव" }, x: 60, y: 58,
+                  tall: { x: 50, y: 48 }, square: { x: 60, y: 60 } }
+            fx:
+              - { fx: dust, line: 0, word: { en: launches, hi: लॉन्च }, at: [18, 96], size: 26, tall: { at: [24, 90] }, square: { at: [16, 97] } }
+              - { fx: spot, line: 1, word: { en: five, hi: पाँच }, at: [60, 58], size: 34, tall: { at: [50, 48] }, square: { at: [60, 60] } }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: October, two thousand and one. Apple launches a music player.
-            hi: अक्टूबर, दो हज़ार एक। Apple एक म्यूज़िक प्लेयर लॉन्च करता है।
-            speak: { hi: "अक्टूबर, दो हज़ार एक। ऐपल एक म्यूज़िक प्लेयर लॉन्च करता है।" }
+            hi: "अक्टूबर, दो हज़ार एक। Apple एक म्यूज़िक प्लेयर लॉन्च करता है।"
+            speak: {"hi": "अक्टूबर, दो हज़ार एक। ऐपल एक म्यूज़िक प्लेयर लॉन्च करता है।"}
           - en: The fact is right there on the page, in black and white. A five gigabyte hard drive.
-            hi: तथ्य वहीं पेज पर लिखा है। पाँच गीगाबाइट की हार्ड ड्राइव।
+            hi: "तथ्य वहीं पेज पर लिखा है। पाँच गीगाबाइट की हार्ड ड्राइव।"
       - id: headline
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "The same press release", hi: "वही प्रेस रिलीज़" }
-            title: { en: "The headline said:", hi: "हेडलाइन ने कहा:" }
-            value: 1000
-            label: { en: "songs in your pocket", hi: "गाने, आपकी जेब में" }
-            accent: { en: in your pocket, hi: आपकी जेब में }
-            source: "Apple press release, “Apple Presents iPod”, 23 October 2001"
-            line: 0
+            set: mailroom
+            tag: { en: "The same press release", hi: "वही प्रेस रिलीज़" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.25, narrow: { x: 34, y: 60, zoom: 1.1 } }
+              - { line: 0, word: { en: thousand, hi: हज़ार }, x: 50, y: 42, zoom: 1.15, dur: 2.2, narrow: { x: 50, y: 46, zoom: 1.08 } }
+            cast:
+              - { art: customer-student, x: 106, y: 98, h: 60, idle: none, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.8, x: 80, dur: 1.4, steps: 4 }, { do: hop, line: 0, word: { en: thousand, hi: हज़ार }, after: 0.4, amt: 6 }],
+                  tall: { x: 110, y: 99, h: 44, acts: [{ do: move, line: 0, after: 0.2, x: 76, dur: 1.4, steps: 4 }, { do: hop, line: 0, word: { en: thousand, hi: हज़ार }, after: 0.4, amt: 6 }] }, square: { x: 108, y: 100, h: 48, acts: [{ do: move, line: 0, after: 0.2, x: 82, dur: 1.4, steps: 4 }, { do: hop, line: 0, word: { en: thousand, hi: हज़ार }, after: 0.4, amt: 6 }] } }
+              - { art: icon-package, x: 26, y: 70, h: 24, line: 0, after: 0.6, enter: pop, idle: none, front: true, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.6, x: 74, y: 70, dur: 0.8 }],
+                  tall: { x: 28, y: 72, h: 18, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.6, x: 70, y: 72, dur: 0.8 }] }, square: { x: 26, y: 72, h: 22, acts: [{ do: move, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.6, x: 76, y: 72, dur: 0.8 }] } }
+              - { art: postman, x: 18, y: 98, h: 66, acts: [{ do: hop, line: 0, word: { en: thousand, hi: हज़ार }, amt: 7 }],
+                  tall: { x: 24, y: 92, h: 52 }, square: { x: 16, y: 99, h: 52 } }
+            words:
+              - { kind: count, tone: gold, line: 0, word: { en: thousand, hi: हज़ार }, after: -0.3, to: 1000, dur: 1.4, label: { en: "songs in your pocket", hi: "गाने, आपकी जेब में" }, accent: { en: in your pocket, hi: आपकी जेब में }, x: 60, y: 46,
+                  tall: { x: 50, y: 40 }, square: { x: 60, y: 40 } }
+            fx:
+              - { fx: confetti, line: 0, word: { en: pocket, hi: जेब }, after: 0.1, at: [60, 40], size: 40, tall: { at: [50, 36] }, square: { at: [60, 40] } }
+              - { fx: spot, line: 0, word: { en: thousand, hi: हज़ार }, at: [60, 46], size: 40, tall: { at: [50, 40] }, square: { at: [60, 46] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: But the headline of that same press release said something else. One thousand songs in your pocket.
-            hi: पर उसी प्रेस रिलीज़ की हेडलाइन ने कुछ और कहा। एक हज़ार गाने, आपकी जेब में।
+            hi: "पर उसी प्रेस रिलीज़ की हेडलाइन ने कुछ और कहा। एक हज़ार गाने, आपकी जेब में।"
       - id: both
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Same product, same day", hi: "प्रोडक्ट वही, दिन वही" }
-            steps:
-              - { icon: badge-check, title: { en: "A 5 GB hard drive", hi: "5 GB की हार्ड ड्राइव" }, note: { en: "The fact", hi: "तथ्य" }, line: 0 }
-              - { icon: star, title: { en: "1,000 songs in your pocket", hi: "1,000 गाने, आपकी जेब में" }, note: { en: "The benefit", hi: "फ़ायदा" }, best: true, line: 1 }
-            source: "Apple press release, “Apple Presents iPod”, 23 October 2001"
+            set: pub
+            tag: { en: "Same product, same day", hi: "प्रोडक्ट वही, दिन वही" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: friend, hi: दोस्त }, x: 52, y: 54, zoom: 1.06, dur: 1.4, narrow: { x: 50, y: 56, zoom: 1.05 } }
+            cast:
+              - { art: friends, x: 76, y: 98, h: 68, line: 1, word: { en: friend, hi: दोस्त }, after: -0.4, enter: right, acts: [{ do: hop, line: 1, word: { en: repeat, hi: बताएँगे }, after: 0.4, amt: 6 }],
+                  tall: { x: 62, y: 92, h: 50 }, square: { x: 76, y: 99, h: 54 } }
+              - { art: publican, x: 14, y: 98, h: 64, acts: [{ do: tilt, line: 0, word: { en: fact, hi: तथ्य }, amt: 5 }],
+                  tall: { x: 20, y: 92, h: 46 }, square: { x: 13, y: 99, h: 50 } }
+            words:
+              - { kind: card, line: 0, word: { en: fact, hi: तथ्य }, after: -0.2, icon: badge-check, text: { en: "A 5 GB hard drive", hi: "5 GB की हार्ड ड्राइव" }, note: { en: "The fact", hi: "तथ्य" }, x: 40, y: 20, w: 56, size: 4.6,
+                  tall: { x: 50, y: 22, w: 74, size: 4.8 }, square: { x: 40, y: 19, w: 44, size: 3.8 } }
+              - { kind: card, tone: gold, line: 1, word: { en: benefit, hi: फ़ायदा }, after: -0.2, icon: star, text: { en: "1,000 songs in your pocket", hi: "1,000 गाने, आपकी जेब में" }, note: { en: "The benefit", hi: "फ़ायदा" }, x: 40, y: 46, w: 56, size: 4.6,
+                  tall: { x: 50, y: 40, w: 74, size: 4.8 }, square: { x: 40, y: 45, w: 44, size: 3.8 } }
+              - { kind: bubble, line: 1, word: { en: repeat, hi: बताएँगे }, after: 0.2, side: right, text: { en: "A thousand songs. In a pocket!", hi: "हज़ार गाने। जेब में!" }, x: 36, y: 72, w: 44, size: 4.4, dur: 0.8,
+                  tall: { x: 50, y: 58, w: 60, size: 4.6 }, square: { x: 38, y: 72, w: 36, size: 3.6 } }
+            fx:
+              - { fx: burst, line: 1, word: { en: benefit, hi: फ़ायदा }, after: 0.2, at: [40, 46], size: 28, over: true, tall: { at: [50, 40] }, square: { at: [46, 45] } }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: Same product, same day. One is a fact.
-            hi: प्रोडक्ट वही, दिन वही। एक तथ्य है।
+            hi: "प्रोडक्ट वही, दिन वही। एक तथ्य है।"
           - en: The other is a benefit. Which one would you repeat to a friend?
-            hi: दूसरा फ़ायदा। अपने दोस्त को आप इनमें से कौन-सी बात बताएँगे?
+            hi: "दूसरा फ़ायदा। अपने दोस्त को आप इनमें से कौन-सी बात बताएँगे?"
       - id: flat
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: instagram
-            format: post
-            side: right
-            kicker: { en: "Example draft", hi: "उदाहरण ड्राफ़्ट" }
-            title: { en: "True. And flat.", hi: "सच। और फीका।" }
-            image: hills
-            overlay: { en: "Kerala family package", hi: "केरल फ़ैमिली पैकेज" }
-            handle: sunriseholidays
-            likes: "41"
-            caption: { en: "Airport pickup included. 2 nights in a homestay. Local guide. Book now.", hi: "एयरपोर्ट पिकअप शामिल। होमस्टे में 2 रातें। लोकल गाइड। अभी बुक करें।" }
-            callouts:
-              - { icon: badge-check, text: { en: "Every line is a fact", hi: "हर लाइन एक तथ्य है" }, line: 1 }
-              - { icon: circle-pause, text: { en: "Not one reason to care", hi: "ऐसी एक भी बात नहीं, जिससे फ़र्क़ पड़े" }, accent: { en: reason to care, hi: एक भी बात नहीं }, line: 2 }
-              - { icon: search, text: { en: "Or the AI guesses the rest", hi: "या बाक़ी का अंदाज़ा AI लगा लेता है" }, line: 3 }
-            source: "Example draft"
+            set: night-desk
+            tag: { en: "Example draft", hi: "उदाहरण ड्राफ़्ट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: draft, hi: ड्राफ़्ट }, x: 52, y: 48, zoom: 1.06, dur: 1.4, narrow: { x: 50, y: 48, zoom: 1.05 } }
+            cast:
+              - { art: priya-worried, x: 20, y: 98, h: 68, enter: left, acts: [{ do: shake, line: 2, word: { en: not one, hi: एक भी }, amt: 3 }],
+                  tall: { x: 18, y: 92, h: 46 }, square: { x: 13, y: 99, h: 54 } }
+              - { art: laptop-big, x: 58, y: 96, h: 72, idle: none, line: 1, word: { en: draft, hi: ड्राफ़्ट }, after: -0.4, enter: pop,
+                  tall: { x: 56, y: 90, h: 50 }, square: { x: 58, y: 97, h: 60 } }
+            words:
+              - { kind: line, line: 0, word: { en: Kerala, hi: केरल }, after: -0.1, text: { en: "The Kerala family package. The heart of May.", hi: "केरल फ़ैमिली पैकेज। मई की जान।" }, accent: { en: Kerala family package, hi: केरल फ़ैमिली पैकेज }, x: 56, y: 26, w: 66, size: 5.6, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 24, w: 80, size: 5.8 }, square: { x: 56, y: 26, w: 62, size: 4.6 } }
+              - { kind: card, line: 1, word: { en: airport, hi: एयरपोर्ट }, after: -0.1, icon: badge-check, text: { en: "Airport pickup included.", hi: "एयरपोर्ट पिकअप शामिल।" }, x: 58, y: 40, w: 66, size: 5.2, until: { line: 1, word: { en: Two nights, hi: होमस्टे }, after: -0.35 },
+                  tall: { x: 50, y: 40, w: 74, size: 5.2 }, square: { x: 58, y: 38, w: 52, size: 4.2 } }
+              - { kind: card, line: 1, word: { en: Two nights, hi: होमस्टे }, after: -0.25, icon: house, text: { en: "2 nights in a homestay.", hi: "होमस्टे में 2 रातें।" }, x: 58, y: 40, w: 66, size: 5.2, until: { line: 1, word: { en: Local guide, hi: लोकल }, after: -0.12 },
+                  tall: { x: 50, y: 40, w: 74, size: 5.2 }, square: { x: 58, y: 38, w: 52, size: 4.2 } }
+              - { kind: card, line: 1, word: { en: Local guide, hi: लोकल }, after: -0.1, icon: compass, text: { en: "Local guide.", hi: "लोकल गाइड।" }, x: 58, y: 40, w: 66, size: 5.2,
+                  tall: { x: 50, y: 40, w: 74, size: 5.2 }, square: { x: 58, y: 38, w: 52, size: 4.2 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: "true", hi: सच }, after: -0.1, text: { en: "True", hi: "सच" }, x: 86, y: 22, size: 5.4, rot: 3,
+                  tall: { x: 76, y: 56, size: 5.0 }, square: { x: 86, y: 22, size: 3.6 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: not one, hi: एक भी }, after: 0.1, text: { en: "Not one reason to care", hi: "फ़र्क़ पड़ने की एक भी वजह नहीं" }, x: 74, y: 76, size: 4.1, rot: -3,
+                  tall: { x: 50, y: 76, size: 4.0 }, square: { x: 56, y: 70, size: 3.1 } }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: Sunrise Holidays has the same problem. Its Kerala family package is the heart of the May campaign.
-            hi: Sunrise Holidays की भी यही दिक़्क़त है। केरल फ़ैमिली पैकेज उसके मई कैंपेन की जान है।
-            speak: { hi: "सनराइज़ हॉलिडेज़ की भी यही दिक़्क़त है। केरल फ़ैमिली पैकेज उसके मई कैंपेन की जान है।" }
+            hi: "Sunrise Holidays की भी यही दिक़्क़त है। केरल फ़ैमिली पैकेज उसके मई कैंपेन की जान है।"
+            speak: {"hi": "सनराइज़ हॉलिडेज़ की भी यही दिक़्क़त है। केरल फ़ैमिली पैकेज उसके मई कैंपेन की जान है।"}
           - en: And the AI's draft says, airport pickup included. Two nights in a homestay. Local guide.
-            hi: और AI का ड्राफ़्ट कहता है, एयरपोर्ट पिकअप शामिल। होमस्टे में दो रातें। लोकल गाइड।
-            speak: { hi: "और ए आई का ड्राफ़्ट कहता है, एयरपोर्ट पिकअप शामिल। होमस्टे में दो रातें। लोकल गाइड।" }
+            hi: "और AI का ड्राफ़्ट कहता है, एयरपोर्ट पिकअप शामिल। होमस्टे में दो रातें। लोकल गाइड।"
+            speak: {"hi": "और ए आई का ड्राफ़्ट कहता है, एयरपोर्ट पिकअप शामिल। होमस्टे में दो रातें। लोकल गाइड।"}
           - en: Every line is true. And not one gives a parent a reason to care.
-            hi: हर लाइन सच है। पर एक भी ऐसी नहीं, जिससे माता-पिता को कोई फ़र्क़ पड़े।
-          - en: Or worse. The AI tries to add excitement, and guesses a detail nobody confirmed. So feed it two things. Facts, and benefits.
-            hi: या इससे भी बुरा। AI जोश भरने की कोशिश में ऐसी बात का अंदाज़ा लगा लेता है जो किसी ने पक्की नहीं की। इसलिए उसे दो चीज़ें दीजिए। तथ्य, और फ़ायदे।
-            speak: { hi: "या इससे भी बुरा। ए आई जोश भरने की कोशिश में ऐसी बात का अंदाज़ा लगा लेता है जो किसी ने पक्की नहीं की। इसलिए उसे दो चीज़ें दीजिए। तथ्य, और फ़ायदे।" }
+            hi: "हर लाइन सच है। पर एक भी ऐसी नहीं, जिससे माता-पिता को कोई फ़र्क़ पड़े।"
+      - id: guess
+        type: motion
+        motion:
+          template: story
+          data:
+            set: night-desk
+            tag: { en: "Example draft", hi: "उदाहरण ड्राफ़्ट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chatbot-worried, x: 18, y: 96, h: 60, enter: pop, acts: [{ do: shake, line: 0, word: { en: guesses, hi: अंदाज़ा }, after: 0.2, amt: 4 }, { do: swap, line: 2, word: { en: nothing, hi: कुछ नहीं }, after: -0.1, art: chatbot-happy }, { do: hop, line: 2, word: { en: nothing, hi: कुछ नहीं }, after: 0.1, amt: 6 }],
+                  tall: { x: 22, y: 90, h: 44 }, square: { x: 16, y: 98, h: 48 } }
+              - { art: icon-badge-check, x: 52, y: 64, h: 24, line: 1, word: { en: Facts, hi: तथ्य }, after: -0.2, enter: drop, idle: none, acts: [{ do: move, line: 2, after: -0.5, x: 22, y: 70, h: 8, dur: 0.6 }, { do: leave, line: 2, after: 0.1, dur: 0.3 }],
+                  tall: { x: 38, y: 62, h: 16, acts: [{ do: move, line: 2, after: -0.5, x: 24, y: 72, h: 5, dur: 0.6 }, { do: leave, line: 2, after: 0.1, dur: 0.3 }] },
+                  square: { x: 50, y: 64, h: 18, acts: [{ do: move, line: 2, after: -0.5, x: 18, y: 76, h: 7, dur: 0.6 }, { do: leave, line: 2, after: 0.1, dur: 0.3 }] } }
+              - { art: icon-star, x: 76, y: 64, h: 24, line: 1, word: { en: benefits, hi: फ़ायदे }, after: -0.2, enter: drop, idle: none, acts: [{ do: move, line: 2, after: -0.3, x: 22, y: 70, h: 8, dur: 0.6 }, { do: leave, line: 2, after: 0.3, dur: 0.3 }],
+                  tall: { x: 66, y: 62, h: 16, acts: [{ do: move, line: 2, after: -0.3, x: 24, y: 72, h: 5, dur: 0.6 }, { do: leave, line: 2, after: 0.3, dur: 0.3 }] },
+                  square: { x: 78, y: 64, h: 18, acts: [{ do: move, line: 2, after: -0.3, x: 18, y: 76, h: 7, dur: 0.6 }, { do: leave, line: 2, after: 0.3, dur: 0.3 }] } }
+            words:
+              - { kind: bubble, line: 0, word: { en: excitement, hi: जोश }, after: -0.2, side: left, text: { en: "Free houseboat night for every family!", hi: "हर परिवार के लिए हाउसबोट की एक रात मुफ़्त!" }, x: 58, y: 26, w: 70, size: 4.6, dur: 0.9, until: { line: 1, after: -0.2 },
+                  tall: { x: 52, y: 24, w: 74, size: 4.8 }, square: { x: 58, y: 24, w: 54, size: 3.8 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: guesses, hi: अंदाज़ा }, after: 0.2, text: { en: "Not confirmed", hi: "पक्का नहीं" }, x: 60, y: 52, size: 3.8, rot: -3, until: { line: 1, after: -0.2 },
+                  tall: { x: 52, y: 44, size: 3.8 }, square: { x: 60, y: 50, size: 3.1 } }
+              - { kind: stamp, style: luggage, tone: good, line: 1, word: { en: Facts, hi: तथ्य }, after: 0.1, text: { en: "Facts", hi: "तथ्य" }, x: 52, y: 30, size: 4.8, rot: -3, until: { line: 2, after: -0.4 },
+                  tall: { x: 28, y: 40, size: 4.3 }, square: { x: 50, y: 32, size: 3.8 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: benefits, hi: फ़ायदे }, after: 0.1, text: { en: "Benefits", hi: "फ़ायदे" }, x: 76, y: 30, size: 4.8, rot: 3, until: { line: 2, after: -0.4 },
+                  tall: { x: 74, y: 40, size: 4.3 }, square: { x: 78, y: 32, size: 3.8 } }
+              - { kind: line, line: 2, word: { en: nothing, hi: कुछ नहीं }, after: 0.2, text: { en: "Nothing left to guess.", hi: "अंदाज़े की कोई जगह नहीं।" }, accent: { en: Nothing, hi: कोई जगह नहीं }, x: 60, y: 36, w: 90, size: 6.4,
+                  tall: { x: 50, y: 34, w: 80, size: 6.4 }, square: { x: 60, y: 34, w: 60, size: 5 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: guesses, hi: अंदाज़ा }, after: 0.3, amt: 0.5 }
+              - { fx: burst, line: 2, word: { en: nothing, hi: कुछ नहीं }, after: 0.1, at: [20, 72], size: 26, over: true, tall: { at: [22, 74] }, square: { at: [16, 78] } }
+            shade:
+              - { side: all, amt: 0.4 }
+        say:
+          - en: Or worse. The AI tries to add excitement, and guesses a detail nobody confirmed.
+            hi: या इससे भी बुरा। AI जोश भरने की कोशिश में ऐसी बात का अंदाज़ा लगा लेता है जो किसी ने पक्की नहीं की।
+            speak: { hi: "या इससे भी बुरा। ए आई जोश भरने की कोशिश में ऐसी बात का अंदाज़ा लगा लेता है जो किसी ने पक्की नहीं की।" }
+          - en: So feed it two things. Facts, and benefits.
+            hi: इसलिए उसे दो चीज़ें दीजिए। तथ्य, और फ़ायदे।
+          - en: With both, it has nothing left to guess.
+            hi: दोनों हों, तो उसके पास अंदाज़ा लगाने को कुछ नहीं बचता।
 
   - id: concept
     title: { en: "The two words that sell", hi: "एक शब्द, जो बेचता है" }
@@ -106,46 +199,77 @@ chapters:
       - id: so-that
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Two words turn a fact into a benefit", hi: "एक शब्द, और तथ्य बन जाता है फ़ायदा" }
-            steps:
-              - { icon: badge-check, title: { en: "Airport pickup included", hi: "एयरपोर्ट पिकअप शामिल" }, note: { en: "A fact", hi: "तथ्य" }, line: 0 }
-              - { icon: lightbulb, title: { en: "…so that…", hi: "…ताकि…" }, note: { en: "Two words", hi: "जोड़ने वाला शब्द" }, line: 0 }
-              - { icon: users, title: { en: "No taxi hunt at midnight with tired kids", hi: "आधी रात को थके बच्चों के साथ टैक्सी नहीं ढूँढनी" }, note: { en: "A benefit", hi: "फ़ायदा" }, best: true, line: 1 }
-            source: "Example"
+            set: airport
+            tag: { en: "Example", hi: "उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: midnight, hi: आधी रात }, x: 60, y: 56, zoom: 1.1, dur: 1.6, narrow: { x: 50, y: 56, zoom: 1.05 } }
+            cast:
+              - { art: kid-sad, x: 86, y: 98, h: 48, line: 1, word: { en: taxi, hi: टैक्सी }, after: -0.4, enter: right, acts: [{ do: swap, line: 2, word: { en: customer, hi: ग्राहक }, art: kid-happy }, { do: hop, line: 2, word: { en: customer, hi: ग्राहक }, after: 0.3, amt: 6 }],
+                  tall: { x: 76, y: 92, h: 36 }, square: { x: 84, y: 99, h: 40 } }
+              - { art: minibus, x: 22, y: 98, h: 40, line: 1, word: { en: pickup, hi: पिकअप }, after: -0.3, enter: left, idle: none,
+                  tall: { x: 28, y: 92, h: 26 }, square: { x: 20, y: 99, h: 32 } }
+            words:
+              - { kind: card, line: 0, word: { en: Airport, hi: एयरपोर्ट }, after: -0.1, icon: badge-check, text: { en: "Airport pickup included", hi: "एयरपोर्ट पिकअप शामिल" }, x: 50, y: 18, w: 80, size: 4.8,
+                  tall: { x: 50, y: 24, w: 80, size: 5 }, square: { x: 50, y: 16, w: 54, size: 3.9 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 0, word: { en: So that, hi: ताकि }, after: -0.2, text: { en: "…so that…", hi: "…ताकि…" }, x: 50, y: 36, size: 6.8, rot: -3,
+                  tall: { x: 50, y: 37, size: 6.7 }, square: { x: 50, y: 33, size: 5.0 } }
+              - { kind: card, tone: gold, line: 1, word: { en: taxi, hi: टैक्सी }, after: -0.1, icon: users, text: { en: "No taxi hunt at midnight with tired kids", hi: "आधी रात को थके बच्चों के साथ टैक्सी नहीं ढूँढनी" }, accent: { en: tired kids, hi: थके बच्चों }, x: 50, y: 56, w: 90, size: 4.8,
+                  tall: { x: 50, y: 51, w: 80, size: 5 }, square: { x: 50, y: 52, w: 58, size: 3.9 } }
+              - { kind: line, line: 2, word: { en: customer, hi: ग्राहक }, after: -0.1, text: { en: "About the customer, not about you.", hi: "बात ग्राहक की, आपकी नहीं।" }, accent: { en: the customer, hi: ग्राहक }, x: 50, y: 76, w: 90, size: 4.6,
+                  tall: { x: 50, y: 66, w: 80, size: 5 }, square: { x: 50, y: 72, w: 52, size: 3.8 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: So that, hi: ताकि }, after: 0.1, at: [50, 36], size: 30, over: true, tall: { at: [50, 37] }, square: { at: [50, 33] } }
+              - { fx: dust, line: 1, word: { en: pickup, hi: पिकअप }, after: 0.2, at: [22, 96], size: 24, tall: { at: [28, 90] }, square: { at: [20, 97] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: Here is the trick. Take any fact. Airport pickup included. And add two words. So that.
-            hi: तरकीब यह रही। कोई भी तथ्य लीजिए। एयरपोर्ट पिकअप शामिल। और उसमें एक शब्द जोड़िए। ताकि।
-          - en: Airport pickup included, so that you are not hunting for a taxi at midnight with tired kids. Now it is about the customer, not about you.
-            hi: एयरपोर्ट पिकअप शामिल, ताकि आधी रात को थके बच्चों के साथ आपको टैक्सी न ढूँढनी पड़े। अब बात ग्राहक की है, आपकी नहीं।
+            hi: "तरकीब यह रही। कोई भी तथ्य लीजिए। एयरपोर्ट पिकअप शामिल। और उसमें एक शब्द जोड़िए। ताकि।"
+          - en: Airport pickup included, so that you are not hunting for a taxi at midnight with tired kids.
+            hi: एयरपोर्ट पिकअप शामिल, ताकि आधी रात को थके बच्चों के साथ आपको टैक्सी न ढूँढनी पड़े।
+          - en: Now it is about the customer, not about you.
+            hi: अब बात ग्राहक की है, आपकी नहीं।
       - id: customer-words
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: whatsapp
-            format: chat
-            side: left
-            kicker: { en: "Example message", hi: "उदाहरण संदेश" }
-            title: { en: "Benefits come from customers", hi: "फ़ायदे ग्राहकों से मिलते हैं" }
-            handle: A customer
-            messages:
-              - { from: them, text: { en: "Flight was 2 hours late. Your driver was still waiting. Kids slept the whole way.", hi: "फ़्लाइट 2 घंटे लेट थी। आपका ड्राइवर फिर भी इंतज़ार कर रहा था। बच्चे पूरे रास्ते सोते रहे।" }, time: "23:48", line: 0 }
-              - { from: them, text: { en: "And the homestay aunty packed lunch for our drive back!", hi: "और होमस्टे वाली आंटी ने वापसी के सफ़र के लिए खाना भी बाँध दिया!" }, time: "23:49", line: 1 }
-              - { from: us, text: { en: "So glad. May we use your words in a post?", hi: "बहुत ख़ुशी हुई। क्या हम आपके शब्द एक पोस्ट में ले सकते हैं?" }, time: "09:10", line: 2 }
-            callouts:
-              - { icon: message-quote, text: { en: "In the customer's own words", hi: "ग्राहक के अपने शब्दों में" }, line: 0 }
-              - { icon: lightbulb, text: { en: "A benefit you never listed", hi: "वह फ़ायदा, जो आपने गिना ही नहीं" }, line: 1 }
-              - { icon: shield-check, text: { en: "Ask before you quote", hi: "लिखने से पहले पूछिए" }, line: 2 }
-            source: "Example message"
+            set: helpdesk
+            tag: { en: "Example message", hi: "उदाहरण संदेश" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: customer-mum, x: 15, y: 98, h: 66, enter: left, acts: [{ do: hop, line: 2, word: { en: lunch, hi: खाना }, amt: 5 }],
+                  tall: { x: 18, y: 92, h: 46 }, square: { x: 13, y: 99, h: 52 } }
+              - { art: phone-big, x: 58, y: 96, h: 86, idle: none, line: 1, word: { en: example message, hi: उदाहरण संदेश }, after: -0.4, enter: pop,
+                  tall: { x: 56, y: 90, h: 70 }, square: { x: 58, y: 98, h: 76 } }
+            words:
+              - { kind: line, line: 0, word: { en: real benefits, hi: असली फ़ायदे }, after: -0.1, text: { en: "Benefits come from customers.", hi: "फ़ायदे ग्राहकों से मिलते हैं।" }, accent: { en: customers, hi: ग्राहकों }, x: 56, y: 30, w: 62, size: 6, until: { line: 1, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 80, size: 6.2 }, square: { x: 56, y: 28, w: 60, size: 4.8 } }
+              - { kind: bubble, line: 1, word: { en: flight, hi: फ़्लाइट }, after: -0.2, side: left, text: { en: "Flight 2 hours late. Driver still waiting. Kids slept.", hi: "फ़्लाइट 2 घंटे लेट। ड्राइवर फिर भी इंतज़ार में। बच्चे सोते रहे।" }, x: 58, y: 19, w: 40, size: 3.8, dur: 1.4,
+                  tall: { x: 54, y: 27, w: 62, size: 4 }, square: { x: 58, y: 18, w: 46, size: 3.2 } }
+              - { kind: bubble, line: 2, word: { en: lunch, hi: खाना }, after: -0.3, side: left, text: { en: "And the homestay aunty packed lunch for our drive back!", hi: "और होमस्टे वाली आंटी ने वापसी के सफ़र के लिए खाना भी बाँध दिया!" }, accent: { en: packed lunch, hi: खाना भी बाँध दिया }, x: 58, y: 54, w: 40, size: 3.8, dur: 1.2,
+                  tall: { x: 54, y: 48, w: 62, size: 4 }, square: { x: 58, y: 46, w: 46, size: 3.2 } }
+              - { kind: card, tone: gold, line: 2, word: { en: never, hi: कभी }, after: -0.1, icon: lightbulb, text: { en: "A benefit you never listed", hi: "वह फ़ायदा, जो आपने गिना ही नहीं" }, x: 82, y: 30, w: 40, size: 3.8,
+                  tall: { x: 50, y: 64, w: 74, size: 4.4 }, square: { x: 54, y: 70, w: 56, size: 3.4 } }
+              - { kind: stamp, style: luggage, tone: good, line: 3, word: { en: ask before, hi: पूछिए }, after: -0.2, text: { en: "Ask before you quote", hi: "लिखने से पहले पूछिए" }, x: 80, y: 84, size: 3.4, rot: 3,
+                  tall: { x: 42, y: 75, size: 3.6 }, square: { x: 60, y: 86, size: 2.8 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: never, hi: कभी }, after: 0.2, at: [82, 30], size: 22, over: true, tall: { at: [50, 65] }, square: { at: [54, 70] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
-          - en: Where do real benefits come from? Your customers. Here is an example message. The flight was late, the driver waited, the kids slept the whole way.
-            hi: असली फ़ायदे कहाँ से आते हैं? आपके ग्राहकों से। यह एक उदाहरण संदेश है। फ़्लाइट लेट थी, ड्राइवर इंतज़ार करता रहा, बच्चे पूरे रास्ते सोते रहे।
+          - en: Where do real benefits come from? Your customers.
+            hi: असली फ़ायदे कहाँ से आते हैं? आपके ग्राहकों से।
+          - en: Here is an example message. The flight was late, the driver waited, the kids slept the whole way.
+            hi: यह एक उदाहरण संदेश है। फ़्लाइट लेट थी, ड्राइवर इंतज़ार करता रहा, बच्चे पूरे रास्ते सोते रहे।
           - en: And a benefit you never thought to list. The homestay host packed lunch for the drive back. That is what families remember.
-            hi: और एक फ़ायदा, जो आपने कभी गिना ही नहीं। होमस्टे की मेज़बान ने वापसी के सफ़र के लिए खाना बाँध दिया। परिवारों को यही याद रहता है।
+            hi: "और एक फ़ायदा, जो आपने कभी गिना ही नहीं। होमस्टे की मेज़बान ने वापसी के सफ़र के लिए खाना बाँध दिया। परिवारों को यही याद रहता है।"
           - en: Borrow the idea in your own words. And ask before you quote a customer by name.
-            hi: बात अपने शब्दों में कहिए। और किसी ग्राहक का नाम लेकर लिखने से पहले उससे पूछिए।
+            hi: "बात अपने शब्दों में कहिए। और किसी ग्राहक का नाम लेकर लिखने से पहले उससे पूछिए।"
 
   - id: direct
     title: { en: "Give the AI the raw material", hi: "AI को कच्चा माल दीजिए" }
@@ -153,30 +277,56 @@ chapters:
       - id: weak-strong
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Two briefs for the Kerala post", hi: "केरल की पोस्ट के दो ब्रीफ़" }
-            left:
-              label: { en: Vague, hi: अधूरा }
-              text: { en: "“Write about our amazing Kerala package.”", hi: "“हमारे शानदार केरल पैकेज के बारे में लिखिए।”" }
-              note: { en: "The AI fills the gaps itself", hi: "ख़ाली जगहें AI ख़ुद भरता है" }
-              line: 0
-            right:
-              label: { en: Directed, hi: दिशा के साथ }
-              text: { en: "“Facts: airport pickup included, 2 nights in a family homestay, a local guide. Benefits, in customers' words: no taxi hunt at midnight with tired kids; hosts who treat you like family. Use only these facts and our confirmed facts. If you need another detail, ask me.”", hi: "“तथ्य: एयरपोर्ट पिकअप शामिल, फ़ैमिली होमस्टे में 2 रातें, एक लोकल गाइड। फ़ायदे, ग्राहकों के शब्दों में: आधी रात को थके बच्चों के साथ टैक्सी नहीं ढूँढनी; मेज़बान, जो परिवार जैसा रखते हैं। सिर्फ़ यही तथ्य और हमारे पक्के तथ्य लिखिए। कोई और बात चाहिए, तो मुझसे पूछिए।”" }
-              accent: { en: "If you need another detail, ask me", hi: "कोई और बात चाहिए, तो मुझसे पूछिए" }
-              line: 1
-            verdict: { text: { en: "Facts keep it true. Benefits make people want it.", hi: "तथ्य इसे सच रखते हैं। फ़ायदे चाहत जगाते हैं।" }, line: 2 }
-            source: "Example briefs"
+            set: control-room
+            tag: { en: "Example briefs", hi: "उदाहरण ब्रीफ़" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 15, y: 98, h: 64, enter: left, acts: [{ do: shake, line: 0, word: { en: gaps, hi: ख़ाली }, amt: 3 }, { do: hop, line: 3, word: { en: want, hi: चाहत }, amt: 6 }],
+                  tall: { x: 18, y: 92, h: 44 }, square: { x: 13, y: 99, h: 50 } }
+              - { art: icon-badge-check, x: 46, y: 62, h: 24, line: 1, word: { en: facts, hi: तथ्य }, after: -0.2, enter: drop, idle: none, acts: [{ do: move, line: 3, after: -0.6, x: 16, y: 74, h: 6, dur: 0.6 }, { do: leave, line: 3, after: 0.0, dur: 0.3 }],
+                  tall: { x: 26, y: 60, h: 16, acts: [{ do: move, line: 3, after: -0.6, x: 18, y: 76, h: 4, dur: 0.6 }, { do: leave, line: 3, after: 0.0, dur: 0.3 }] },
+                  square: { x: 44, y: 64, h: 16, acts: [{ do: move, line: 3, after: -0.6, x: 13, y: 78, h: 5, dur: 0.6 }, { do: leave, line: 3, after: 0.0, dur: 0.3 }] } }
+              - { art: icon-message-quote, x: 64, y: 62, h: 24, line: 1, word: { en: benefits, hi: फ़ायदे }, after: -0.2, enter: drop, idle: none, acts: [{ do: move, line: 3, after: -0.45, x: 16, y: 74, h: 6, dur: 0.6 }, { do: leave, line: 3, after: 0.15, dur: 0.3 }],
+                  tall: { x: 50, y: 60, h: 16, acts: [{ do: move, line: 3, after: -0.45, x: 18, y: 76, h: 4, dur: 0.6 }, { do: leave, line: 3, after: 0.15, dur: 0.3 }] },
+                  square: { x: 62, y: 64, h: 16, acts: [{ do: move, line: 3, after: -0.45, x: 13, y: 78, h: 5, dur: 0.6 }, { do: leave, line: 3, after: 0.15, dur: 0.3 }] } }
+              - { art: icon-shield-check, x: 82, y: 62, h: 24, line: 2, word: { en: one rule, hi: नियम }, after: -0.2, enter: drop, idle: none, acts: [{ do: move, line: 3, after: -0.3, x: 16, y: 74, h: 6, dur: 0.6 }, { do: leave, line: 3, after: 0.3, dur: 0.3 }],
+                  tall: { x: 74, y: 60, h: 16, acts: [{ do: move, line: 3, after: -0.3, x: 18, y: 76, h: 4, dur: 0.6 }, { do: leave, line: 3, after: 0.3, dur: 0.3 }] },
+                  square: { x: 80, y: 64, h: 16, acts: [{ do: move, line: 3, after: -0.3, x: 13, y: 78, h: 5, dur: 0.6 }, { do: leave, line: 3, after: 0.3, dur: 0.3 }] } }
+            words:
+              - { kind: bubble, line: 0, word: { en: Write about, hi: शानदार }, after: -0.2, side: left, text: { en: "Write about our amazing Kerala package.", hi: "हमारे शानदार केरल पैकेज के बारे में लिखिए।" }, x: 58, y: 26, w: 70, size: 4.6, dur: 0.9, until: { line: 1, after: -0.3 },
+                  tall: { x: 52, y: 24, w: 74, size: 4.8 }, square: { x: 58, y: 24, w: 54, size: 3.8 } }
+              - { kind: stamp, style: ribbon, line: 0, word: { en: gaps, hi: ख़ाली }, after: 0.1, text: { en: "Gaps filled by guesses", hi: "ख़ाली जगहें अंदाज़े से भरीं" }, x: 60, y: 52, size: 4.3, rot: -3, until: { line: 1, after: -0.3 },
+                  tall: { x: 52, y: 44, size: 4.1 }, square: { x: 60, y: 50, size: 3.4 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: facts, hi: तथ्य }, after: 0.1, text: { en: "Facts", hi: "तथ्य" }, x: 46, y: 70, size: 4.0, rot: -3, until: { line: 3, after: -0.6 },
+                  tall: { x: 24, y: 62, size: 3.8 }, square: { x: 44, y: 76, size: 3.1 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: benefits, hi: फ़ायदे }, after: 0.1, text: { en: "Benefits", hi: "फ़ायदे" }, x: 64, y: 70, size: 4.0, rot: 3, until: { line: 3, after: -0.45 },
+                  tall: { x: 50, y: 72, size: 3.8 }, square: { x: 62, y: 76, size: 3.1 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 2, word: { en: one rule, hi: नियम }, after: 0.1, text: { en: "Ask me", hi: "मुझसे पूछिए" }, x: 82, y: 70, size: 4.0, rot: -3, until: { line: 3, after: -0.3 },
+                  tall: { x: 76, y: 62, size: 3.8 }, square: { x: 80, y: 76, size: 3.1 } }
+              - { kind: line, line: 3, word: { en: Facts keep, hi: तथ्य इसे }, after: -0.1, text: { en: "Facts keep it true. Benefits make people want it.", hi: "तथ्य इसे सच रखते हैं। फ़ायदे चाहत जगाते हैं।" }, accent: { en: want it, hi: चाहत जगाते }, x: 58, y: 34, w: 100, size: 6,
+                  tall: { x: 50, y: 32, w: 80, size: 6.2 }, square: { x: 58, y: 34, w: 60, size: 4.8 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: gaps, hi: ख़ाली }, after: 0.15, amt: 0.4 }
+              - { fx: dust, line: 1, word: { en: facts, hi: तथ्य }, after: 0.1, at: [46, 62], size: 20, tall: { at: [26, 60] }, square: { at: [44, 64] } }
+              - { fx: dust, line: 1, word: { en: benefits, hi: फ़ायदे }, after: 0.1, at: [64, 62], size: 20, tall: { at: [50, 60] }, square: { at: [62, 64] } }
+              - { fx: dust, line: 2, word: { en: one rule, hi: नियम }, after: 0.1, at: [82, 62], size: 20, tall: { at: [74, 60] }, square: { at: [80, 64] } }
+              - { fx: confetti, line: 3, word: { en: want, hi: चाहत }, after: 0.1, at: [58, 30], size: 40, tall: { at: [50, 28] }, square: { at: [58, 30] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: Now brief it. Write about our amazing Kerala package. The AI has nothing to work with, so it fills the gaps itself.
-            hi: अब ब्रीफ़ दीजिए। हमारे शानदार केरल पैकेज के बारे में लिखिए। AI के पास काम करने को कुछ है ही नहीं, तो ख़ाली जगहें वह ख़ुद भरता है।
-            speak: { hi: "अब ब्रीफ़ दीजिए। हमारे शानदार केरल पैकेज के बारे में लिखिए। ए आई के पास काम करने को कुछ है ही नहीं, तो ख़ाली जगहें वह ख़ुद भरता है।" }
-          - en: The directed brief gives the facts. Then the benefits, in customers' words. And one rule. Use only these facts. If you need another detail, ask me.
+            hi: "अब ब्रीफ़ दीजिए। हमारे शानदार केरल पैकेज के बारे में लिखिए। AI के पास काम करने को कुछ है ही नहीं, तो ख़ाली जगहें वह ख़ुद भरता है।"
+            speak: {"hi": "अब ब्रीफ़ दीजिए। हमारे शानदार केरल पैकेज के बारे में लिखिए। ए आई के पास काम करने को कुछ है ही नहीं, तो ख़ाली जगहें वह ख़ुद भरता है।"}
+          - en: The directed brief gives the facts. Then the benefits, in customers' words.
+            hi: दिशा वाला ब्रीफ़ तथ्य देता है। फिर फ़ायदे, ग्राहकों के शब्दों में।
+          - en: And one rule. Use only these facts. If you need another detail, ask me.
             say_as: { use: verb }
-            hi: दिशा वाला ब्रीफ़ तथ्य देता है। फिर फ़ायदे, ग्राहकों के शब्दों में। और एक नियम। सिर्फ़ यही तथ्य लिखिए। कोई और बात चाहिए, तो मुझसे पूछिए।
+            hi: और एक नियम। सिर्फ़ यही तथ्य लिखिए। कोई और बात चाहिए, तो मुझसे पूछिए।
           - en: Facts keep it true. Benefits make people want it.
-            hi: तथ्य इसे सच रखते हैं। फ़ायदे चाहत जगाते हैं।
+            hi: "तथ्य इसे सच रखते हैं। फ़ायदे चाहत जगाते हैं।"
       - id: facts-page
         type: app
         route: /knowledge/facts
@@ -222,31 +372,58 @@ chapters:
           - { do: ring, target: { text: price_promise, exact: true }, line: 2 }
           # The whole cell, value and source: a ring on the small source line alone cuts through the value.
           - { do: ring, target: { css: 'tr:has-text("airport_pickup") td:nth-child(2)' }, line: 2 }
-
   - id: evaluate
     title: { en: "What the AI may state", hi: "AI क्या कह सकता है" }
     scenes:
       - id: may-state
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "What your AI writer may state", hi: "आपका AI राइटर क्या कह सकता है" }
-            items:
-              - { icon: badge-check, text: { en: "A confirmed fact", hi: "पक्का किया हुआ तथ्य" }, tone: do, line: 0 }
-              - { icon: shield-check, text: { en: "An approved statement", hi: "मंज़ूर की हुई बात" }, tone: do, line: 0 }
-              - { icon: notebook-pen, text: { en: "A price from a brochure it read", hi: "किसी ब्रोशर में पढ़ा हुआ दाम" }, tone: dont, line: 1 }
-              - { icon: circle-pause, text: { en: "A guess", hi: "अंदाज़ा" }, tone: dont, line: 2 }
-            source: "AutoGrow X AI copywriter's rules"
+            set: vault
+            tag: { en: "The AI writer's rules", hi: "AI राइटर के नियम" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: chest, x: 58, y: 96, h: 38, enter: drop, idle: none, acts: [{ do: glow, line: 0, word: { en: confirmed, hi: पक्के }, after: 0.6, to: 0.9 }, { do: hop, line: 1, after: 0.1, amt: 3 }],
+                  tall: { x: 60, y: 92, h: 26 }, square: { x: 60, y: 98, h: 30 } }
+              - { art: hero-copywriter, x: 10, y: 98, h: 60, acts: [{ do: tilt, line: 1, word: { en: never, hi: कभी }, amt: 6 }, { do: shake, line: 2, word: { en: guess, hi: अंदाज़ा }, amt: 3 }],
+                  tall: { x: 14, y: 92, h: 40 }, square: { x: 10, y: 99, h: 46 } }
+              - { art: icon-badge-check, x: 30, y: 64, h: 22, line: 0, word: { en: confirmed fact, hi: पक्के तथ्य }, after: -0.2, enter: pop, idle: none, acts: [{ do: move, line: 0, word: { en: approved, hi: मंज़ूर }, after: -0.7, x: 58, y: 80, h: 8, dur: 0.6 }, { do: leave, line: 0, word: { en: approved, hi: मंज़ूर }, after: -0.1, to: down, dur: 0.3 }],
+                  tall: { x: 34, y: 64, h: 16, acts: [{ do: move, line: 0, word: { en: approved, hi: मंज़ूर }, after: -0.7, x: 60, y: 82, h: 5, dur: 0.6 }, { do: leave, line: 0, word: { en: approved, hi: मंज़ूर }, after: -0.1, to: down, dur: 0.3 }] },
+                  square: { x: 30, y: 66, h: 20, acts: [{ do: move, line: 0, word: { en: approved, hi: मंज़ूर }, after: -0.7, x: 60, y: 84, h: 7, dur: 0.6 }, { do: leave, line: 0, word: { en: approved, hi: मंज़ूर }, after: -0.1, to: down, dur: 0.3 }] } }
+              - { art: icon-shield-check, x: 30, y: 64, h: 22, line: 0, word: { en: approved, hi: मंज़ूर }, after: 0.0, enter: pop, idle: none, acts: [{ do: move, line: 1, after: -0.4, x: 58, y: 80, h: 8, dur: 0.6 }, { do: leave, line: 1, after: 0.2, to: down, dur: 0.3 }],
+                  tall: { x: 34, y: 64, h: 16, acts: [{ do: move, line: 1, after: -0.4, x: 60, y: 82, h: 5, dur: 0.6 }, { do: leave, line: 1, after: 0.2, to: down, dur: 0.3 }] },
+                  square: { x: 30, y: 66, h: 20, acts: [{ do: move, line: 1, after: -0.4, x: 60, y: 84, h: 7, dur: 0.6 }, { do: leave, line: 1, after: 0.2, to: down, dur: 0.3 }] } }
+              - { art: icon-notebook-pen, x: 30, y: 64, h: 22, line: 1, word: { en: brochures, hi: ब्रोशर }, after: -0.1, enter: pop, idle: none, acts: [{ do: move, line: 1, word: { en: never, hi: कभी }, after: -0.5, x: 46, y: 70, dur: 0.5 }, { do: shake, line: 1, word: { en: never, hi: कभी }, after: 0.1, amt: 5 }, { do: leave, line: 1, word: { en: price, hi: दाम }, after: 0.4, to: left, dur: 0.6 }],
+                  tall: { x: 34, y: 64, h: 16, acts: [{ do: move, line: 1, word: { en: never, hi: कभी }, after: -0.5, x: 46, y: 70, dur: 0.5 }, { do: shake, line: 1, word: { en: never, hi: कभी }, after: 0.1, amt: 5 }, { do: leave, line: 1, word: { en: price, hi: दाम }, after: 0.4, to: left, dur: 0.6 }] },
+                  square: { x: 30, y: 66, h: 20, acts: [{ do: move, line: 1, word: { en: never, hi: कभी }, after: -0.5, x: 46, y: 72, dur: 0.5 }, { do: shake, line: 1, word: { en: never, hi: कभी }, after: 0.1, amt: 5 }, { do: leave, line: 1, word: { en: price, hi: दाम }, after: 0.4, to: left, dur: 0.6 }] } }
+              - { art: icon-circle-pause, x: 30, y: 64, h: 22, line: 2, word: { en: missing, hi: जानकारी नहीं }, after: -0.1, enter: pop, idle: none, acts: [{ do: move, line: 2, word: { en: say so, hi: बता }, after: -0.5, x: 46, y: 70, dur: 0.5 }, { do: shake, line: 2, word: { en: guess, hi: अंदाज़ा }, after: -0.2, amt: 5 }, { do: leave, line: 2, word: { en: guess, hi: अंदाज़ा }, after: 0.4, to: left, dur: 0.6 }],
+                  tall: { x: 34, y: 64, h: 16, acts: [{ do: move, line: 2, word: { en: say so, hi: बता }, after: -0.5, x: 46, y: 70, dur: 0.5 }, { do: shake, line: 2, word: { en: guess, hi: अंदाज़ा }, after: -0.2, amt: 5 }, { do: leave, line: 2, word: { en: guess, hi: अंदाज़ा }, after: 0.4, to: left, dur: 0.6 }] },
+                  square: { x: 30, y: 66, h: 20, acts: [{ do: move, line: 2, word: { en: say so, hi: बता }, after: -0.5, x: 46, y: 72, dur: 0.5 }, { do: shake, line: 2, word: { en: guess, hi: अंदाज़ा }, after: -0.2, amt: 5 }, { do: leave, line: 2, word: { en: guess, hi: अंदाज़ा }, after: 0.4, to: left, dur: 0.6 }] } }
+            words:
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: confirmed fact, hi: पक्के तथ्य }, after: 0.1, text: { en: "Confirmed fact: in", hi: "पक्का तथ्य: अंदर" }, x: 36, y: 22, size: 4.1, rot: -3,
+                  tall: { x: 50, y: 20, size: 4.1 }, square: { x: 28, y: 20, size: 2.9 } }
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: approved, hi: मंज़ूर }, after: 0.2, text: { en: "Approved statement: in", hi: "मंज़ूर बात: अंदर" }, x: 36, y: 36, size: 4.1, rot: 3,
+                  tall: { x: 50, y: 29, size: 4.1 }, square: { x: 28, y: 32, size: 2.9 } }
+              - { kind: stamp, style: ribbon, line: 1, word: { en: never, hi: कभी }, after: 0.1, text: { en: "Brochure price: out", hi: "ब्रोशर का दाम: बाहर" }, x: 76, y: 22, size: 4.1, rot: 3,
+                  tall: { x: 50, y: 38, size: 4.1 }, square: { x: 74, y: 20, size: 2.9 } }
+              - { kind: stamp, style: ribbon, line: 2, word: { en: guess, hi: अंदाज़ा }, after: -0.1, text: { en: "A guess: out", hi: "अंदाज़ा: बाहर" }, x: 76, y: 36, size: 4.1, rot: -3,
+                  tall: { x: 50, y: 47, size: 4.1 }, square: { x: 74, y: 32, size: 2.9 } }
+            fx:
+              - { fx: burst, line: 0, word: { en: approved, hi: मंज़ूर }, after: 0.0, at: [58, 82], size: 24, over: true, tall: { at: [60, 84] }, square: { at: [60, 86] } }
+              - { fx: quake, line: 1, word: { en: never, hi: कभी }, after: 0.15, amt: 0.4 }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: And the AI writer has a hard rule. Every price, figure or promise must come from a confirmed fact, or an approved statement.
-            hi: और AI राइटर का एक पक्का नियम है। हर दाम, हर आँकड़ा, हर वादा किसी पक्के तथ्य से आना चाहिए, या किसी मंज़ूर बात से।
-            speak: { hi: "और ए आई राइटर का एक पक्का नियम है। हर दाम, हर आँकड़ा, हर वादा किसी पक्के तथ्य से आना चाहिए, या किसी मंज़ूर बात से।" }
+            hi: "और AI राइटर का एक पक्का नियम है। हर दाम, हर आँकड़ा, हर वादा किसी पक्के तथ्य से आना चाहिए, या किसी मंज़ूर बात से।"
+            speak: {"hi": "और ए आई राइटर का एक पक्का नियम है। हर दाम, हर आँकड़ा, हर वादा किसी पक्के तथ्य से आना चाहिए, या किसी मंज़ूर बात से।"}
           - en: It may read your brochures and documents for background. But it is told never to take a price or a promise from them.
-            say_as: { read: present }
-            hi: बैकग्राउंड के लिए वह आपके ब्रोशर और दस्तावेज़ पढ़ सकता है। पर उसे साफ़ कहा गया है कि दाम या वादा वहाँ से कभी न ले।
+            hi: "बैकग्राउंड के लिए वह आपके ब्रोशर और दस्तावेज़ पढ़ सकता है। पर उसे साफ़ कहा गया है कि दाम या वादा वहाँ से कभी न ले।"
+            say_as: {"read": "present"}
           - en: And if a detail is missing, it is told to write around it and say so. Not to guess.
-            hi: और अगर कोई जानकारी नहीं है, तो उसे कहा गया है कि उसके बिना ही लिखे, और यह बता भी दे। अंदाज़ा न लगाए।
+            hi: "और अगर कोई जानकारी नहीं है, तो उसे कहा गया है कि उसके बिना ही लिखे, और यह बता भी दे। अंदाज़ा न लगाए।"
       - id: add-fact
         type: app
         caption: { en: "Confirm a fact", hi: "Confirm a fact" }
@@ -271,24 +448,39 @@ chapters:
       - id: twice
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Read every draft twice", hi: "हर ड्राफ़्ट दो बार पढ़िए" }
-            items:
-              - { icon: badge-check, text: { en: "Once for facts: is every detail confirmed?", hi: "एक बार तथ्यों के लिए: क्या हर बात पक्की है?" }, accent: { en: "Once for facts", hi: "एक बार तथ्यों के लिए" }, tone: do, line: 0 }
-              - { icon: key, text: { en: "Price wrong? Fix the fact, not just the post", hi: "दाम ग़लत? सिर्फ़ पोस्ट नहीं, तथ्य ठीक कीजिए" }, tone: do, line: 1 }
-              - { icon: users, text: { en: "Once for benefits: would a tired parent care?", hi: "एक बार फ़ायदों के लिए: क्या थके माता-पिता को फ़र्क़ पड़ेगा?" }, accent: { en: "Once for benefits", hi: "एक बार फ़ायदों के लिए" }, tone: do, line: 2 }
-              - { icon: lightbulb, text: { en: "If not, add “so that”", hi: "नहीं, तो “ताकि” जोड़िए" }, tone: do, line: 3 }
+            set: library
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya, x: 15, y: 98, h: 66, enter: left, acts: [{ do: hop, line: 0, word: { en: twice, hi: दो बार }, amt: 4 }, { do: hop, line: 3, word: { en: finish, hi: पूरा }, amt: 5 }],
+                  tall: { x: 18, y: 92, h: 46 }, square: { x: 13, y: 99, h: 52 } }
+              - { art: couple, x: 84, y: 98, h: 60, line: 2, word: { en: tired parent, hi: थके }, after: -0.3, enter: right,
+                  tall: { x: 78, y: 92, h: 40 }, square: { x: 86, y: 99, h: 46 } }
+            words:
+              - { kind: stamp, style: ribbon, tone: good, line: 0, word: { en: Once for facts, hi: एक बार तथ्यों }, after: -0.1, text: { en: "Once for facts", hi: "एक बार तथ्यों के लिए" }, x: 50, y: 20, size: 5.4, rot: -3,
+                  tall: { x: 50, y: 16, size: 5.0 }, square: { x: 50, y: 18, size: 4.0 } }
+              - { kind: card, line: 1, word: { en: fix the fact, hi: तथ्य ठीक }, after: -0.1, icon: key, text: { en: "Price wrong? Fix the fact, not just the post", hi: "दाम ग़लत? सिर्फ़ पोस्ट नहीं, तथ्य ठीक कीजिए" }, accent: { en: Fix the fact, hi: तथ्य ठीक कीजिए }, x: 50, y: 38, w: 80, size: 4.4,
+                  tall: { x: 50, y: 30, w: 80, size: 4.6 }, square: { x: 50, y: 36, w: 56, size: 3.6 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: once for benefits, hi: एक बार फ़ायदों }, after: -0.1, text: { en: "Once for benefits", hi: "एक बार फ़ायदों के लिए" }, x: 50, y: 58, size: 5.4, rot: 3,
+                  tall: { x: 50, y: 46, size: 5.0 }, square: { x: 50, y: 56, size: 4.0 } }
+              - { kind: line, line: 3, word: { en: If not, hi: "नहीं, तो" }, after: -0.1, text: { en: "If not, add “so that”.", hi: "नहीं, तो “ताकि” जोड़िए।" }, accent: { en: “so that”, hi: “ताकि” }, x: 50, y: 78, w: 90, size: 4.8,
+                  tall: { x: 50, y: 62, w: 80, size: 5 }, square: { x: 50, y: 74, w: 52, size: 4 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: once for benefits, hi: एक बार फ़ायदों }, after: 0.2, at: [50, 58], size: 26, over: true, tall: { at: [50, 46] }, square: { at: [50, 56] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: When the draft comes back, read it twice. Once for facts. Is every detail one you confirmed?
-            say_as: { read: present }
-            hi: जब ड्राफ़्ट लौटकर आए, उसे दो बार पढ़िए। एक बार तथ्यों के लिए। क्या हर बात आपकी पक्की की हुई है?
+            hi: "जब ड्राफ़्ट लौटकर आए, उसे दो बार पढ़िए। एक बार तथ्यों के लिए। क्या हर बात आपकी पक्की की हुई है?"
+            say_as: {"read": "present"}
           - en: If a price is wrong, fix the fact, not just the post. Otherwise the next post repeats it.
-            hi: दाम ग़लत हो, तो सिर्फ़ पोस्ट नहीं, तथ्य ठीक कीजिए। वरना अगली पोस्ट वही ग़लती दोहराएगी।
+            hi: "दाम ग़लत हो, तो सिर्फ़ पोस्ट नहीं, तथ्य ठीक कीजिए। वरना अगली पोस्ट वही ग़लती दोहराएगी।"
           - en: And once for benefits. Would a tired parent care about this line?
-            hi: और एक बार फ़ायदों के लिए। क्या थके हुए माता-पिता को इस लाइन से कोई फ़र्क़ पड़ेगा?
+            hi: "और एक बार फ़ायदों के लिए। क्या थके हुए माता-पिता को इस लाइन से कोई फ़र्क़ पड़ेगा?"
           - en: If not, add those two words, so that, and finish the sentence.
-            hi: नहीं, तो एक “ताकि” जोड़िए, और वाक्य पूरा कीजिए।
+            hi: "नहीं, तो एक “ताकि” जोड़िए, और वाक्य पूरा कीजिए।"
 
   - id: apply
     title: { en: "Five facts, three benefits", hi: "पाँच तथ्य, तीन फ़ायदे" }
@@ -296,36 +488,70 @@ chapters:
       - id: next-steps
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "This week: five facts, three benefits", hi: "इस हफ़्ते: पाँच तथ्य, तीन फ़ायदे" }
-            steps:
-              - { icon: badge-check, title: { en: "Confirm five facts", hi: "पाँच तथ्य पक्के करें" }, note: { en: "What customers ask most", hi: "जो ग्राहक सबसे ज़्यादा पूछते हैं" }, line: 0 }
-              - { icon: message-quote, title: { en: "Collect three benefits", hi: "तीन फ़ायदे जुटाएँ" }, note: { en: "From real customer messages", hi: "ग्राहकों के असली संदेशों से" }, line: 1 }
-              - { icon: notebook-pen, title: { en: "Brief both", hi: "ब्रीफ़ में दोनों दें" }, note: { en: "Benefits as key messages", hi: "फ़ायदे, key messages में" }, best: true, line: 1 }
-              - { icon: trending-up, title: { en: "Check it worked", hi: "असर देखें" }, note: { en: "Fewer fixes, more “how do I book?”", hi: "सुधार कम, “बुक कैसे करें?” ज़्यादा" }, line: 2 }
-            source: "Example plan"
+            set: office
+            tag: { en: "This week", hi: "इस हफ़्ते" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: priya-happy, x: 14, y: 98, h: 64, enter: left, acts: [{ do: hop, line: 1, word: { en: both, hi: दोनों }, amt: 5 }, { do: hop, line: 2, word: { en: how do I book, hi: बुक कैसे }, amt: 7 }],
+                  tall: { x: 18, y: 94, h: 40 }, square: { x: 12, y: 99, h: 50 } }
+              - { art: icon-notebook-pen, x: 56, y: 72, h: 24, line: 1, word: { en: both, hi: दोनों }, after: -0.3, enter: drop, idle: none, acts: [{ do: hop, line: 2, word: { en: how do I book, hi: बुक कैसे }, amt: 4 }],
+                  tall: { x: 56, y: 66, h: 14 }, square: { x: 56, y: 70, h: 20 } }
+            words:
+              - { kind: count, line: 0, word: { en: five, hi: पाँच }, after: -0.2, to: 5, dur: 0.6, label: { en: "facts to confirm", hi: "तथ्य पक्के करने हैं" }, x: 40, y: 22,
+                  tall: { x: 50, y: 26 }, square: { x: 30, y: 27 } }
+              - { kind: count, tone: gold, line: 1, word: { en: three, hi: तीन }, after: -0.2, to: 3, dur: 0.6, label: { en: "customer benefits", hi: "ग्राहकों से फ़ायदे" }, x: 72, y: 22,
+                  tall: { x: 50, y: 42 }, square: { x: 72, y: 27 } }
+              - { kind: line, line: 2, word: { en: fewer, hi: कम }, after: -0.1, text: { en: "Fewer fixes. More “how do I book?”", hi: "सुधार कम। “बुक कैसे करें?” ज़्यादा।" }, accent: { en: "“how do I book?”", hi: "“बुक कैसे करें?”" }, x: 58, y: 84, w: 100, size: 4.8,
+                  tall: { x: 50, y: 74, w: 80, size: 5 }, square: { x: 56, y: 84, w: 70, size: 3.8 } }
+            fx:
+              - { fx: arrow, line: 1, word: { en: both, hi: दोनों }, after: 0.0, from: [40, 34], to: [54, 52], size: 20, arc: 6, tall: { from: [36, 36], to: [52, 56] }, square: { from: [30, 38], to: [52, 54] } }
+              - { fx: arrow, line: 1, word: { en: both, hi: दोनों }, after: 0.2, from: [72, 34], to: [58, 52], size: 20, arc: -6, tall: { from: [64, 50], to: [58, 56] }, square: { from: [72, 38], to: [60, 54] } }
+              - { fx: confetti, line: 2, word: { en: how do I book, hi: बुक कैसे }, after: 0.1, at: [56, 56], size: 40, tall: { at: [56, 56] }, square: { at: [56, 56] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
           - en: Your task this week. Confirm the five facts customers ask about most. What is included, and how cancellation works.
-            hi: इस हफ़्ते का आपका काम। वे पाँच तथ्य पक्के कीजिए जो ग्राहक सबसे ज़्यादा पूछते हैं। पैकेज में क्या शामिल है, और कैंसिलेशन कैसे होता है।
+            hi: "इस हफ़्ते का आपका काम। वे पाँच तथ्य पक्के कीजिए जो ग्राहक सबसे ज़्यादा पूछते हैं। पैकेज में क्या शामिल है, और कैंसिलेशन कैसे होता है।"
           - en: Pull three benefits from real customer messages. Then put both in your next brief.
-            hi: ग्राहकों के असली संदेशों से तीन फ़ायदे निकालिए। फिर दोनों को अपने अगले ब्रीफ़ में रखिए।
+            hi: "ग्राहकों के असली संदेशों से तीन फ़ायदे निकालिए। फिर दोनों को अपने अगले ब्रीफ़ में रखिए।"
           - en: You will know it worked when fewer drafts come back with wrong details, and more replies ask, how do I book?
-            hi: आप जान जाएँगे कि यह काम कर गया, जब ग़लत बातों वाले ड्राफ़्ट कम लौटेंगे, और ज़्यादा जवाबों में पूछा जाएगा, बुक कैसे करें?
+            hi: "आप जान जाएँगे कि यह काम कर गया, जब ग़लत बातों वाले ड्राफ़्ट कम लौटेंगे, और ज़्यादा जवाबों में पूछा जाएगा, बुक कैसे करें?"
       - id: teaser
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "Facts keep it true.", hi: "तथ्य इसे सच रखते हैं।" }, line: 0 }
-              - { text: { en: "Benefits make them book.", hi: "फ़ायदे बुकिंग करवाते हैं।" }, accent: { en: "make them book", hi: "बुकिंग करवाते हैं" }, line: 0 }
-              - { text: { en: "Next: a picture is a promise too.", hi: "आगे: तस्वीर भी एक वादा है।" }, small: true, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: hero-copywriter, x: 16, y: 98, h: 60, acts: [{ do: hop, line: 1, word: { en: both, hi: दोनों }, amt: 6 }],
+                  tall: { x: 20, y: 92, h: 42 }, square: { x: 14, y: 99, h: 48 } }
+              - { art: director-chair, x: 84, y: 96, h: 46, enter: drop, idle: none,
+                  tall: { x: 80, y: 92, h: 32 }, square: { x: 86, y: 98, h: 36 } }
+            words:
+              - { kind: line, line: 0, word: { en: Facts keep, hi: तथ्य इसे }, after: -0.1, text: { en: "Facts keep it true. Benefits make them book.", hi: "तथ्य इसे सच रखते हैं। फ़ायदे बुकिंग करवाते हैं।" }, accent: { en: make them book, hi: बुकिंग करवाते हैं }, x: 50, y: 22, w: 100, size: 6, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 20, w: 80, size: 6.2 }, square: { x: 50, y: 20, w: 62, size: 4.8 } }
+              - { kind: stamp, style: luggage, line: 1, word: { en: Five, hi: पाँच }, after: -0.1, text: { en: "5 GB", hi: "5 GB" }, x: 30, y: 48, size: 5.2, rot: -3, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 40, w: 60, size: 4.3 }, square: { x: 28, y: 46, w: 28, size: 3.4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 1, word: { en: thousand, hi: हज़ार }, after: -0.1, text: { en: "1,000 songs", hi: "1,000 गाने" }, x: 66, y: 60, size: 5.2, rot: 3, until: { line: 2, after: -0.3 },
+                  tall: { x: 50, y: 53, w: 76, size: 4.3 }, square: { x: 60, y: 62, w: 40, size: 2.9 } }
+              - { kind: card, line: 2, word: { en: picture, hi: तस्वीर }, after: -0.2, icon: images, text: { en: "Next: a picture is a promise too", hi: "आगे: तस्वीर भी एक वादा है" }, accent: { en: a promise too, hi: एक वादा }, x: 50, y: 34, w: 80, size: 5,
+                  tall: { x: 50, y: 32, w: 80, size: 5.2 }, square: { x: 50, y: 32, w: 56, size: 4 } }
+            fx:
+              - { fx: burst, line: 1, word: { en: both, hi: दोनों }, after: 0.1, at: [68, 48], size: 28, over: true, tall: { at: [50, 53] }, square: { at: [66, 46] } }
+              - { fx: spot, line: 2, word: { en: picture, hi: तस्वीर }, at: [50, 34], size: 40, tall: { at: [50, 32] }, square: { at: [50, 32] } }
+            shade:
+              - { side: all, amt: 0.4 }
         say:
-          - en: Facts keep it true. Benefits make them book. Five gigabytes, or a thousand songs in your pocket. Give your AI both.
-            hi: तथ्य इसे सच रखते हैं। फ़ायदे बुकिंग करवाते हैं। पाँच गीगाबाइट, या एक हज़ार गाने आपकी जेब में। अपने AI को दोनों दीजिए।
-            speak: { hi: "तथ्य इसे सच रखते हैं। फ़ायदे बुकिंग करवाते हैं। पाँच गीगाबाइट, या एक हज़ार गाने आपकी जेब में। अपने ए आई को दोनों दीजिए।" }
+          - en: Facts keep it true. Benefits make them book.
+            hi: तथ्य इसे सच रखते हैं। फ़ायदे बुकिंग करवाते हैं।
+          - en: Five gigabytes, or a thousand songs in your pocket. Give your AI both.
+            hi: पाँच गीगाबाइट, या एक हज़ार गाने आपकी जेब में। अपने AI को दोनों दीजिए।
+            speak: { hi: "पाँच गीगाबाइट, या एक हज़ार गाने आपकी जेब में। अपने ए आई को दोनों दीजिए।" }
           - en: Next, we leave words behind. You will describe a picture so clearly that AI can make it. And you will see what happens when a picture promises more than the trip.
-            hi: आगे, शब्दों को पीछे छोड़ते हैं। आप किसी तस्वीर को इतना साफ़ बयान करेंगे कि AI उसे बना सके। और देखेंगे कि क्या होता है, जब तस्वीर ट्रिप से ज़्यादा का वादा कर दे।
-            speak: { hi: "आगे, शब्दों को पीछे छोड़ते हैं। आप किसी तस्वीर को इतना साफ़ बयान करेंगे कि ए आई उसे बना सके। और देखेंगे कि क्या होता है, जब तस्वीर ट्रिप से ज़्यादा का वादा कर दे।" }
+            hi: "आगे, शब्दों को पीछे छोड़ते हैं। आप किसी तस्वीर को इतना साफ़ बयान करेंगे कि AI उसे बना सके। और देखेंगे कि क्या होता है, जब तस्वीर ट्रिप से ज़्यादा का वादा कर दे।"
+            speak: {"hi": "आगे, शब्दों को पीछे छोड़ते हैं। आप किसी तस्वीर को इतना साफ़ बयान करेंगे कि ए आई उसे बना सके। और देखेंगे कि क्या होता है, जब तस्वीर ट्रिप से ज़्यादा का वादा कर दे।"}

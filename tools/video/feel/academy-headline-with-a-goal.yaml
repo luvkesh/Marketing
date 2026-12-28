@@ -1,0 +1,57 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright, a clear promise"
+open:
+  - ["proud, showing it off", "dreamy, an advert voice"]
+  - ["charmed", "pleased, all green"]
+decide:
+  - "a playful challenge"
+  - ["urgent, quick", "teasing, a dare"]
+sunrise:
+  - ["warm, setting the scene", "eager", "hopeful, asking"]
+  - ["knowing", "calm, the real question"]
+  - ["clear", "firm, the number that matters"]
+  - ["focused", "determined"]
+goal-remember:
+  - ["thoughtful, an idea", "soft, reaching for a feeling"]
+  - "nostalgic, warm"
+goal-replies:
+  - "bright, a new idea"
+  - "playful, asking a family"
+goal-bookings:
+  - ["brisk, getting specific", "counting it out"]
+  - ["confident, an offer", "crisp"]
+  - ["firm", "simple, the line to remember"]
+made:
+  - ["clear and helpful", "clear", "honest, a quick note"]
+  - ["reading a label", "clear", "reading it out, dreamy"]
+  - ["curious", "clear"]
+  - "a small lift, all green"
+test:
+  - ["serious, a quick test", "counting, one", "asking", "dry", "pointed, what is missing"]
+  - ["counting, two", "asking, a parent's voice", "clear", "disappointed"]
+score:
+  - ["counting, three", "asking", "fair", "flat, a poor score"]
+send-back:
+  - ["surprised, the twist", "clear", "firm, only you"]
+  - ["stopping you", "clear and helpful", "simple"]
+  - ["easy", "crisp, the line to remember"]
+cause:
+  - ["puzzled", "curious", "reading a label", "flat, reading it out", "dry, that was all"]
+  - ["counting the gaps", "plain, cause and effect", "fair", "pointed"]
+vague:
+  - ["determined", "flat, reading it out", "asking", "asking again", "sympathetic"]
+directed:
+  - ["clear, it all fits", "warm, picturing parents", "short", "confident, one step"]
+  - ["counting, brisk", "satisfied, aimed"]
+direct-it:
+  - ["clear and helpful", "clear"]
+  - ["clear", "pleased, all there"]
+  - ["inviting", "clear and helpful"]
+  - ["clear", "firm, just one"]
+next-steps:
+  - "friendly, a small homework"
+  - ["clear", "decisive"]
+  - ["confident", "clear", "firm, the line to remember"]
+teaser:
+  - ["knowing, a callback", "crisp", "warm, it follows"]
+  - ["curious, what comes next", "intriguing, a promise"]

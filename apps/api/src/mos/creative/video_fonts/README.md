@@ -8,4 +8,5 @@ Bundled so cuts look the same on every machine (no system fonts in the image). A
 | DMSerifDisplay-Regular.ttf | DM Serif Display | `editorial_serif` | https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/ |
 | Poppins-Medium.ttf | Poppins Medium | `clean_sans` | https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/ |
 | Anton-Regular.ttf | Anton | `bold_display` | https://raw.githubusercontent.com/google/fonts/main/ofl/anton/ |
-| Hind-SemiBold.ttf | Hind SemiBold (Devanagari and Latin) | words in Hindi or other Devanagari text | https://raw.githubusercontent.com/google/fonts/main/ofl/hind/ |
+| Hind-SemiBold.ttf | Hind SemiBold (Devanagari and Latin) | words in Hindi or other Devanagari text; brand templates' `hind` text slots | https://raw.githubusercontent.com/google/fonts/main/ofl/hind/ |
+| NotoEmoji-wght.ttf | Noto Emoji (variable; drawn at weight 500, one colour) | emoji in brand templates' `hind` text slots (`mos.creative.fonts`) | https://raw.githubusercontent.com/google/fonts/main/ofl/notoemoji/ (read 2026-12-28) |

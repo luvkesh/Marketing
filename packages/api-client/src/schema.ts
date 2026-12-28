@@ -7954,6 +7954,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/praise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Praise
+         * @description The brand's quotes, the good reviews still to ask about, and the wall's address.
+         */
+        get: operations["read_praise_api_v1_orgs__org_id__brands__brand_id__praise_get"];
+        put?: never;
+        /**
+         * Allow Quote
+         * @description Records the writer's yes and makes the quote. 403 ``people_only``; 422 ``not_good``,
+         *     ``not_their_words``, ``excerpt_length``; 409 ``already_made``.
+         */
+        post: operations["allow_quote_api_v1_orgs__org_id__brands__brand_id__praise_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/praise/{quote_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Quote
+         * @description Changes the words, the name, the picture style or whether it is on the wall. 409
+         *     ``withdrawn``.
+         */
+        patch: operations["change_quote_api_v1_orgs__org_id__brands__brand_id__praise__quote_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/praise/{quote_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make Picture
+         * @description Draws the quote as a square post picture in the media library (``checking`` until
+         *     the upload checks finish; the same quote and style give the same picture). 409
+         *     ``withdrawn``; 422 ``picture_letters``.
+         */
+        post: operations["make_picture_api_v1_orgs__org_id__brands__brand_id__praise__quote_id__picture_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/praise/{quote_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw Quote
+         * @description The writer changed their mind: off the wall at once, no new pictures.
+         */
+        post: operations["withdraw_quote_api_v1_orgs__org_id__brands__brand_id__praise__quote_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/presenters": {
         parameters: {
             query?: never;
@@ -9461,6 +9549,92 @@ export interface paths {
          *     the Money page's "30 days" counts.
          */
         get: operations["first_party_revenue_api_v1_orgs__org_id__brands__brand_id__revenue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/review-ask-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rule */
+        get: operations["get_rule_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_get"];
+        /**
+         * Save Rule
+         * @description Create (201) or change the brand's rule; it is a draft until turned on again. 422
+         *     ``unknown_template``, ``template_not_approved``, ``template_not_ours``,
+         *     ``unknown_adaptation``, ``adaptation_not_approved``, and ``ask_not_allowed`` (the
+         *     message lacks the review link, offers something for a review, or asks for a good one;
+         *     ``detail`` names each rule).
+         */
+        put: operations["save_rule_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/review-ask-rule/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Rule Status
+         * @description Turn the rule on (needs ``actions.execute`` too; orders from the first time it is
+         *     turned on are asked about, none before) or pause it.
+         */
+        post: operations["set_rule_status_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/review-asks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Asks
+         * @description Newest due first.
+         */
+        get: operations["list_asks_api_v1_orgs__org_id__brands__brand_id__review_asks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/review-asks/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ask Summary
+         * @description Asks due in the last 30 days, by status.
+         */
+        get: operations["ask_summary_api_v1_orgs__org_id__brands__brand_id__review_asks_summary_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -13070,6 +13244,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pay/love/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Wall
+         * @description What a brand's wall of love shows: quotes its writers allowed, from real reviews.
+         *     Changes nothing. 404 for a wall that is not ours or whose organization is not active.
+         */
+        get: operations["read_wall_api_v1_pay_love__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pay/short/{code}": {
         parameters: {
             query?: never;
@@ -15440,6 +15635,67 @@ export interface components {
             name: string;
             /** Position */
             position: number;
+        };
+        /** AskMessageIn */
+        AskMessageIn: {
+            /**
+             * Account Id
+             * @description Email: the provider account.
+             */
+            account_id?: string | null;
+            /**
+             * Adaptation Id
+             * @description Email: the adaptation.
+             */
+            adaptation_id?: string | null;
+            /**
+             * From Local
+             * @description Email: the sender, before the @ of the account's sending domain.
+             */
+            from_local?: string | null;
+            /** From Name */
+            from_name?: string | null;
+            /**
+             * Template Id
+             * @description WhatsApp: the template.
+             */
+            template_id?: string | null;
+        };
+        /** AskMessageOut */
+        AskMessageOut: {
+            /** Account Id */
+            account_id?: string | null;
+            /** Adaptation Id */
+            adaptation_id?: string | null;
+            /** From Local */
+            from_local?: string | null;
+            /** From Name */
+            from_name?: string | null;
+            /** Template Id */
+            template_id?: string | null;
+        };
+        /** AskRuleStatusIn */
+        AskRuleStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused";
+        };
+        /** AskSummaryOut */
+        AskSummaryOut: {
+            /**
+             * Counts
+             * @description Asks by status (operational counts, measured).
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /**
+             * Days
+             * @description The asks due in this many days up to now are counted.
+             */
+            days: number;
         };
         /** AskedPlanOut */
         AskedPlanOut: {
@@ -29440,6 +29696,206 @@ export interface components {
             /** @description Pending; poll the conversation for the answer. */
             reply: components["schemas"]["MessageOut"];
         };
+        /** PraiseCandidateOut */
+        PraiseCandidateOut: {
+            /**
+             * Ask Words
+             * @description A reply that asks the writer's permission.
+             */
+            ask_words: string;
+            /** Author Name */
+            author_name: string;
+            /** Channel */
+            channel: string;
+            /** Channel Name */
+            channel_name: string | null;
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo" | "test";
+            /** Rating */
+            rating: number;
+            /**
+             * Review Id
+             * Format: uuid
+             */
+            review_id: string;
+            /**
+             * Reviewed At
+             * Format: date-time
+             */
+            reviewed_at: string;
+            /** Text */
+            text: string;
+        };
+        /** PraiseOut */
+        PraiseOut: {
+            /**
+             * Candidates
+             * @description 4 and 5 star reviews with words and no quote yet, newest first.
+             */
+            candidates: components["schemas"]["PraiseCandidateOut"][];
+            /**
+             * Embed Html
+             * @description Code to put the wall on the business's website.
+             */
+            embed_html: string;
+            /**
+             * On Wall
+             * @description Quotes the public wall shows now (real reviews only).
+             */
+            on_wall: number;
+            /** Quotes */
+            quotes: components["schemas"]["PraiseQuoteOut"][];
+            /**
+             * Wall Url
+             * @description The public wall of love.
+             */
+            wall_url: string;
+        };
+        /** PraiseQuoteChange */
+        PraiseQuoteChange: {
+            /** Excerpt */
+            excerpt?: string | null;
+            /** Name Style */
+            name_style?: ("full" | "first_initial" | "anonymous") | null;
+            /** On Wall */
+            on_wall?: boolean | null;
+            /** Style */
+            style?: ("night" | "paper" | "sky" | "leaf") | null;
+        };
+        /** PraiseQuoteIn */
+        PraiseQuoteIn: {
+            /**
+             * Excerpt
+             * @description A part of the review, word for word (spaces may differ).
+             */
+            excerpt: string;
+            /**
+             * Name Style
+             * @enum {string}
+             */
+            name_style: "full" | "first_initial" | "anonymous";
+            /**
+             * On Wall
+             * @default true
+             */
+            on_wall: boolean;
+            /**
+             * Permission How
+             * @description How the writer said yes: in a reply to the review, a message, in person.
+             * @enum {string}
+             */
+            permission_how: "review_reply" | "message" | "in_person" | "other";
+            /**
+             * Permission Note
+             * @description What they said and when, so the yes can be shown later.
+             */
+            permission_note: string;
+            /**
+             * Review Id
+             * Format: uuid
+             */
+            review_id: string;
+            /**
+             * Style
+             * @default night
+             * @enum {string}
+             */
+            style: "night" | "paper" | "sky" | "leaf";
+        };
+        /** PraiseQuoteOut */
+        PraiseQuoteOut: {
+            /** Channel */
+            channel: string;
+            /** Channel Name */
+            channel_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Data Realm
+             * @enum {string}
+             */
+            data_realm: "live" | "demo" | "test";
+            /** Excerpt */
+            excerpt: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Name Style
+             * @enum {string}
+             */
+            name_style: "full" | "first_initial" | "anonymous";
+            /** On Wall */
+            on_wall: boolean;
+            /**
+             * Permission How
+             * @enum {string}
+             */
+            permission_how: "review_reply" | "message" | "in_person" | "other";
+            /** Permission Note */
+            permission_note: string;
+            /** Picture Asset Id */
+            picture_asset_id: string | null;
+            /**
+             * Picture Drawable
+             * @description Whether the picture font can draw the words and the name.
+             */
+            picture_drawable: boolean;
+            /**
+             * Picture Status
+             * @enum {string}
+             */
+            picture_status: "none" | "checking" | "ready" | "failed";
+            /**
+             * Picture Url
+             * @description A short-lived link (an hour) to the picture.
+             */
+            picture_url: string | null;
+            /** Rating */
+            rating: number;
+            /**
+             * Recorded By
+             * Format: uuid
+             */
+            recorded_by: string;
+            /**
+             * Review Id
+             * Format: uuid
+             */
+            review_id: string;
+            /**
+             * Reviewed At
+             * Format: date-time
+             */
+            reviewed_at: string;
+            /**
+             * Shown Name
+             * @description How the writer is named; null for no name.
+             */
+            shown_name: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "allowed" | "withdrawn";
+            /**
+             * Style
+             * @enum {string}
+             */
+            style: "night" | "paper" | "sky" | "leaf";
+            /** Version */
+            version: number;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
         /** PresenterMadeOut */
         PresenterMadeOut: {
             /** Cost Nanos */
@@ -30103,6 +30559,40 @@ export interface components {
             upi_id: string;
             /** Upi Uri */
             upi_uri: string;
+        };
+        /** PublicPraiseQuoteOut */
+        PublicPraiseQuoteOut: {
+            /** Channel Name */
+            channel_name: string | null;
+            /** Excerpt */
+            excerpt: string;
+            /** Rating */
+            rating: number;
+            /**
+             * Reviewed At
+             * Format: date-time
+             */
+            reviewed_at: string;
+            /** Shown Name */
+            shown_name: string | null;
+            /**
+             * Style
+             * @description The look the business chose for it.
+             * @enum {string}
+             */
+            style: "night" | "paper" | "sky" | "leaf";
+        };
+        /** PublicPraiseWallOut */
+        PublicPraiseWallOut: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** Brand */
+            brand: string;
+            /** Quotes */
+            quotes: components["schemas"]["PublicPraiseQuoteOut"][];
         };
         /** PublicationChangeOut */
         PublicationChangeOut: {
@@ -32553,6 +33043,142 @@ export interface components {
             title: string;
             /** Why */
             why: string;
+        };
+        /** ReviewAskOut */
+        ReviewAskOut: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Email Campaign Id */
+            email_campaign_id: string | null;
+            /** Has Contact */
+            has_contact: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Order External Id */
+            order_external_id: string | null;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Ordered At */
+            ordered_at: string | null;
+            /**
+             * Reason
+             * @description no_customer, no_contact, no_address, no_consent, opted_out, suppressed, asked_recently, too_late, rule_changed…
+             */
+            reason: string | null;
+            /** Sent At */
+            sent_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "skipped" | "cancelled" | "sending" | "sent" | "failed";
+            /** Whatsapp Broadcast Id */
+            whatsapp_broadcast_id: string | null;
+        };
+        /** ReviewAskRuleIn */
+        ReviewAskRuleIn: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /**
+             * Delay Hours
+             * @default 24
+             */
+            delay_hours: number;
+            /**
+             * Gap Days
+             * @default 90
+             */
+            gap_days: number;
+            message: components["schemas"]["AskMessageIn"];
+            /**
+             * Quiet End
+             * Format: time
+             * @default 09:00:00
+             */
+            quiet_end: string;
+            /**
+             * Quiet Start
+             * Format: time
+             * @default 21:00:00
+             */
+            quiet_start: string;
+            /** Review Link */
+            review_link: string;
+        };
+        /** ReviewAskRuleOut */
+        ReviewAskRuleOut: {
+            /** Activated At */
+            activated_at: string | null;
+            /** Activated By */
+            activated_by: string | null;
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /** Delay Hours */
+            delay_hours: number;
+            /** Gap Days */
+            gap_days: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            message: components["schemas"]["AskMessageOut"];
+            /**
+             * Paused Reason
+             * @description Why sending paused it: the person who turned it on lost what it needs.
+             */
+            paused_reason: string | null;
+            /**
+             * Quiet End
+             * Format: time
+             */
+            quiet_end: string;
+            /**
+             * Quiet Start
+             * Format: time
+             */
+            quiet_start: string;
+            /** Review Link */
+            review_link: string;
+            /**
+             * Starts From
+             * @description When it was first turned on: orders from then on are asked about.
+             */
+            starts_from: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "active" | "paused";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
         };
         /** ReviewCountOut */
         ReviewCountOut: {
@@ -36084,6 +36710,13 @@ export interface components {
             align: "left" | "center" | "right";
             /** Colour */
             colour: string;
+            /**
+             * Font
+             * @description default: the renderer's Latin font. hind: Hind for Latin and Devanagari (Hindi, Marathi...) with emoji from Noto Emoji in the text's colour (mos.creative.fonts).
+             * @default default
+             * @enum {string}
+             */
+            font: "default" | "hind";
             /** H */
             h: number;
             /**
@@ -56906,6 +57539,177 @@ export interface operations {
             };
         };
     };
+    read_praise_api_v1_orgs__org_id__brands__brand_id__praise_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    allow_quote_api_v1_orgs__org_id__brands__brand_id__praise_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PraiseQuoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_quote_api_v1_orgs__org_id__brands__brand_id__praise__quote_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quote_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PraiseQuoteChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    make_picture_api_v1_orgs__org_id__brands__brand_id__praise__quote_id__picture_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quote_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_quote_api_v1_orgs__org_id__brands__brand_id__praise__quote_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quote_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_presenters_api_v1_orgs__org_id__brands__brand_id__presenters_get: {
         parameters: {
             query?: {
@@ -60210,6 +61014,178 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevenueReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rule_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewAskRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_rule_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewAskRuleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewAskRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_rule_status_api_v1_orgs__org_id__brands__brand_id__review_ask_rule_status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRuleStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewAskRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_asks_api_v1_orgs__org_id__brands__brand_id__review_asks_get: {
+        parameters: {
+            query?: {
+                status?: ("planned" | "skipped" | "cancelled" | "sending" | "sent" | "failed") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewAskOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_summary_api_v1_orgs__org_id__brands__brand_id__review_asks_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskSummaryOut"];
                 };
             };
             /** @description Validation Error */
@@ -67740,6 +68716,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicBioOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_wall_api_v1_pay_love__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPraiseWallOut"];
                 };
             };
             /** @description Validation Error */

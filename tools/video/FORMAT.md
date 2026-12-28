@@ -311,6 +311,8 @@ side by side (the same `y`) are equally high. Words that would stand on somebody
 tag or on other words move, all that stand together at once, to the nearest place that is free for
 as long as they are there. `over: true` on words leaves them where they are written. The scene's
 label stands at the top left, or at the top right when somebody's head is under it.
+The `source` line keeps off people's shoes, pictures and words in the wide and square film: it
+goes to the other end or the middle of its line, or to the widest free place.
 Words one above the other always have at least 1.9 hundredths of air between them: what is
 closer moves apart by itself. A wall of posts (`fx: posts`) stands evenly, a last row that is not
 full in the middle, and its posts make way while words stand over them. With more than twelve

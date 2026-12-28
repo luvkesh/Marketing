@@ -71,8 +71,8 @@ chapters:
               - { art: icon-sparkles, x: 78, y: 82, h: 24, line: 0, word: { en: play on words, hi: शब्दों के खेल }, after: -0.3, enter: pop, idle: float, acts: [{ do: leave, line: 2, word: { en: That is the lesson, hi: यही सबक }, after: -0.3, to: right }] }
             words:
               - { kind: line, line: 0, word: { en: frame, hi: ढाँचा }, after: -0.1, text: { en: "The frame stays.", hi: "ढाँचा वही रहता है।" }, x: 50, y: 18, w: 110, size: 7, until: { line: 1, after: -0.2 } }
-              - { kind: line, line: 0, word: { en: week's news, hi: हफ़्ते की ख़बर }, after: 0.0, text: { en: "The week's news", hi: "हफ़्ते की ख़बर" }, x: 22, y: 92, w: 40, size: 5, until: { line: 2, word: { en: That is the lesson, hi: यही सबक }, after: -0.4 } }
-              - { kind: line, line: 0, word: { en: play on words, hi: शब्दों के खेल }, after: 0.0, text: { en: "A play on words", hi: "शब्दों का खेल" }, x: 78, y: 92, w: 40, size: 5, until: { line: 2, word: { en: That is the lesson, hi: यही सबक }, after: -0.4 } }
+              - { kind: line, line: 0, word: { en: week's news, hi: हफ़्ते की ख़बर }, after: 0.0, text: { en: "The week's news", hi: "हफ़्ते की ख़बर" }, x: 22, y: 89, w: 60, size: 5, until: { line: 2, word: { en: That is the lesson, hi: यही सबक }, after: -0.4 } }
+              - { kind: line, line: 0, word: { en: play on words, hi: शब्दों के खेल }, after: 0.0, text: { en: "A play on words", hi: "शब्दों का खेल" }, x: 78, y: 89, w: 40, size: 5, until: { line: 2, word: { en: That is the lesson, hi: यही सबक }, after: -0.4 } }
               - { kind: line, line: 1, word: { en: utterly, hi: अटरली }, after: -0.1, text: { en: "“Utterly butterly delicious”", hi: "“अटरली बटरली डिलीशियस”" }, accent: { en: Utterly butterly, hi: अटरली बटरली }, x: 50, y: 22, w: 120, size: 7.4, until: { line: 2, after: -0.2 } }
             fx:
               - { fx: paint, style: wall, line: 2, word: { en: Change the topic, hi: विषय हर हफ़्ते }, after: -0.2, text: { en: "New topic.\nSame voice.", hi: "विषय नया।\nआवाज़ वही।" }, tone: gold, at: [56, 35], w: 84, size: 16 }

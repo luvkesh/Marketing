@@ -584,7 +584,7 @@
     };
     tick((t) => M.draw(t));
     // With the pictures there, it is known where everybody's head is.
-    M.ready = () => Promise.all(Object.values(pictures).map((p) => p.img.decode())).then(() => { cast.forEach((a) => lit(a.art)); labelAside(said.filter(([w]) => w.x != null)); makeRoom(said.filter(([w]) => w.x != null && w.kind !== "sign" && !w.over)); breathe(said.filter(([w]) => w.x != null && !["sign", "stamp"].includes(w.kind) && !w.over)); clearWalls(said.filter(([w]) => w.x != null && (w.kind !== "stamp" || w.style === "board") && w.kind !== "sign")); legible(said.filter(([w, e]) => w.x != null && /\b(big|count)\b/.test(e.className))); });
+    M.ready = () => Promise.all(Object.values(pictures).map((p) => p.img.decode())).then(() => { cast.forEach((a) => lit(a.art)); labelAside(said.filter(([w]) => w.x != null)); makeRoom(said.filter(([w]) => w.x != null && w.kind !== "sign" && !w.over)); breathe(said.filter(([w]) => w.x != null && !["sign", "stamp"].includes(w.kind) && !w.over)); sourceAside(said.filter(([w]) => w.x != null)); clearWalls(said.filter(([w]) => w.x != null && (w.kind !== "stamp" || w.style === "board") && w.kind !== "sign")); legible(said.filter(([w, e]) => w.x != null && /\b(big|count)\b/.test(e.className))); });
 
     // ---------- the words ----------
     if (d.tag) words({ kind: "tag", text: d.tag, t: 0.25 });
@@ -643,6 +643,40 @@
       const covered = (x) => { let n = 0; for (let t = 0.5; t < S.dur; t += 0.25) n += covers(x, t) ? 0.25 : 0; return n; };
       const written = all.map(([, e]) => spot(e)).some((b) => b.right > right - U && b.left < right + w + U && b.bottom > top - U && b.top < top + h + U);
       if (covered(left) >= 0.5 && !written && covered(right) < 0.5) tag.style.left = `${right}px`;
+    }
+
+    /** The source stands where the frame has it, or somewhere else on the same line when
+     * somebody's shoes (or any other picture) are under it there: a name printed on a shoe looks
+     * like a mistake. The other end and the middle come first, then the widest free place. */
+    function sourceAside(all) {
+      const line = root.querySelector(".source"), print = line && document.createRange();
+      if (!print || SHAPE === "tall") return;
+      print.selectNodeContents(line);
+      const { left, width: w, top, height: h } = print.getBoundingClientRect(), edge = Math.min(left, W - left - w);
+      if (h > 1.8 * parseFloat(getComputedStyle(line).fontSize) || edge < 0) return;
+      // How much of the time each place along the line has a picture (1) or words (more) on it.
+      const N = 160, over = new Float32Array(N), seen = [];
+      for (let t = 1; t < S.dur; t += 0.3) seen.push(M.pictures(t));
+      for (const ps of seen) for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) {
+        const px = ((i + 0.5) / N) * W, py = top + ((j + 0.5) / 3) * h;
+        if (ps.some((p) => p.on((px - p.left) / p.w, (py - p.top) / p.h))) over[i] += 1 / (3 * seen.length);
+      }
+      for (const [, e] of all) {
+        const b = spot(e);
+        if (b.bottom > top - U && b.top < top + h + U) for (let i = Math.max(0, Math.floor((b.left / W) * N)); i < Math.min(N, (b.right / W) * N); i++) over[i] += 9;
+      }
+      const covered = (x) => { const a = Math.max(0, Math.floor(((x - U) / W) * N)), b = Math.min(N, Math.ceil(((x + w + U) / W) * N)); let n = 0; for (let i = a; i < b; i++) n += over[i]; return n / (b - a); };
+      const now = covered(left), go = (x) => { line.style.cssText += `left: ${Math.round(x)}px; right: auto; width: max-content;`; };
+      if (now < 0.03) return;
+      const known = [W - edge - w, edge, (W - w) / 2].find((x) => covered(x) < 0.03);
+      if (known != null) return go(known);
+      const at = [];
+      for (let x = edge; x <= W - edge - w; x += U) at.push([x, covered(x)]);
+      const least = Math.min(...at.map(([, c]) => c));
+      if (least > 0.6 * now) return;
+      let best = [], run = [];
+      for (const [x, c] of at) { run = c <= least + 0.01 ? [...run, x] : []; if (run.length > best.length) best = run; }
+      go((best[0] + best[best.length - 1]) / 2);
     }
 
     /** Words keep off people's faces and off each other (owner, 2026-12-27: a card stood on a

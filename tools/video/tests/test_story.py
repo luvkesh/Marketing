@@ -326,6 +326,45 @@ def test_a_tilted_ribbon_stands_where_the_script_says() -> None:
     assert straight == tilted == ["610px", "355px"]
 
 
+def test_the_source_line_keeps_off_what_stands_there() -> None:
+    """A source printed on somebody's shoes looks like a mistake: it goes to the other end or the
+    middle of the same line, or to the widest free place, and stays where it is when it is free
+    or when no other place is better."""
+    js = (HERE / "motion/story.js").read_text(encoding="utf-8")
+    found = re.search(r"function sourceAside\(all\) \{.*?\n    \}\n", js, flags=re.DOTALL)
+    assert found
+    code = (
+        """
+        const SHAPE = "wide", W = 1920, H = 1080, U = 10.8, S = { dur: 4 };
+        const spot = (b) => b, getComputedStyle = () => ({ fontSize: "22px" });
+        const stand = (left, w) => ({ left, top: 700, w, h: 350, on: (x, y) => x > 0 && x < 1 && y > 0 && y < 1 });
+        let here = [];
+        const M = { pictures: () => here }, line = { style: {} };
+        const root = { querySelector: () => line };
+        const rect = { left: 1436, width: 400, top: 1014, height: 26 };
+        const document = { createRange: () => ({ selectNodeContents() {}, getBoundingClientRect: () => rect }) };
+        """
+        + found.group(0)
+        + """
+        const at = (people, words = []) => {
+          line.style = { cssText: "" }; here = people.map(([x, w]) => stand(x, w)); sourceAside(words);
+          const left = /left: (\\d+)px/.exec(line.style.cssText);
+          return left ? Number(left[1]) : null;
+        };
+        const label = { left: 60, right: 500, top: 980, bottom: 1040 };
+        console.log(JSON.stringify([
+          at([[100, 300]]), at([[1500, 300]]), at([[100, 300], [1500, 300]]), at([[1500, 300]], [[{}, label]]),
+          at([[0, 900], [1500, 420]]), at([[0, 1920]]),
+        ]));
+        """
+    )
+    free, other_end, middle, beside_words, gap, nowhere = node(code)
+    assert free is None and nowhere is None
+    assert other_end == 84
+    assert middle == beside_words == 760
+    assert abs(gap - 1000) < 12
+
+
 def test_words_one_above_the_other_keep_the_same_air() -> None:
     """Owner, 2026-12-27: "here the spacing is inconsistent". A label that touches the card under
     it moves apart from it, half each way; what has its room already stays where it is, and so

@@ -5,7 +5,7 @@ says how it is meant (feel/<id>.yaml), and a film is spoken a passage at a time,
 being the scenes of about a minute, so the voice carries its feeling from line to line. The
 passage is then cut into its lines at the rests the voice makes, and each line is
 listened to: English by Whisper (mosvideo/hear.py), Hindi by a Gemini model that writes down
-what it hears.
+what it hears, or by a larger Whisper when that model does not answer.
 
 `mosvideo speak` asks for the passages that are not there yet, because each is paid for, and
 keeps them by what was said and how: <key>.flac is the take as it came, <key>.json where its
@@ -18,6 +18,7 @@ from __future__ import annotations
 import base64
 import difflib
 import hashlib
+import http.client
 import io
 import json
 import re
@@ -54,9 +55,9 @@ RATE = 24_000
 MODEL = gemini.MODELS[0]
 LISTENER = "gemini-3.8-flash"
 WOMAN, MAN = "Sulafat", "Puck"
-# The films that have changed to these voices: every passage of theirs, in each language, is in
-# the bucket. The others keep the voice they have. A film is added here when it is complete.
-READY: frozenset[str] = frozenset()
+# The films that have changed to these voices, and in which languages: every passage of theirs in
+# that language is in the bucket. The others keep the voice they have.
+READY: dict[str, tuple[str, ...]] = {"academy-director-mindset": ("en",)}
 PASSAGE = 1000  # letters, about 75 seconds: a longer take can drift from its voice
 MEN = {"michael", "fenrir"}
 WORKERS = 4  # passages asked for at once
@@ -143,9 +144,9 @@ def directed(script_id: str) -> bool:
     return (FEEL / f"{script_id}.yaml").exists()
 
 
-def told(script_id: str) -> bool:
-    """Whether a film is drawn with these voices already (READY)."""
-    return script_id in READY and directed(script_id)
+def told(script_id: str, lang: str) -> bool:
+    """Whether a film is drawn with these voices already in a language (READY)."""
+    return lang in READY.get(script_id, ()) and directed(script_id)
 
 
 def feelings(script_id: str) -> dict[str, Any]:
@@ -267,6 +268,7 @@ def _speaks(x: Audio) -> float:
 
 
 LEAST, MOST = 0.55, 1.3  # seconds a rest inside a line lasts, when it is one (0.35 s or more)
+LEVEL = 0.12  # how loud every passage speaks: asked for one by one, they came 4 dB apart
 SOFTEST_DB = -4.0  # a whispered line against the whole: a film is heard on a phone too
 
 
@@ -314,11 +316,11 @@ def takes(script: Script, lang: str) -> Takes | None:
         if not (p.file.exists() and p.note.exists()):
             return None
         x, _ = sf.read(p.file, dtype="float32")
-        whole = _speaks(x)
+        x = np.asarray(x * (LEVEL / max(1e-6, _speaks(x))), np.float32)
         note = json.loads(p.note.read_text(encoding="utf-8"))
         bad += wrong(p, note["heard"])
-        for said, piece in zip(p.lines, pieces(np.asarray(x, np.float32), note["cuts"]), strict=True):
-            found.setdefault(said.scene, []).append(finished(piece, whole))
+        for said, piece in zip(p.lines, pieces(x, note["cuts"]), strict=True):
+            found.setdefault(said.scene, []).append(finished(piece, LEVEL))
     return Takes(found.pop("title")[0], found, bad)
 
 
@@ -329,9 +331,11 @@ class Spent(RuntimeError):
     """The key's allowance for today is used up."""
 
 
-def patient(ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = time.sleep) -> dict[str, Any]:
+def patient(
+    ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = time.sleep, turns: int = 10
+) -> dict[str, Any]:
     """An answer, waiting as long as a refusal says to; Spent when that is until tomorrow."""
-    for turn in range(10):
+    for turn in range(turns):
         try:
             return ask()
         except urllib.error.HTTPError as e:
@@ -348,10 +352,10 @@ def patient(ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = t
             limit = re.search(r'"quotaId":\s*"([^"]+)"', why)
             print(f"refused ({e.code}{', ' + limit.group(1) if limit else ''}), waiting {nap} s", flush=True)
             naps(nap)
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (OSError, http.client.HTTPException) as e:  # no line, a line cut off, too slow
             print(f"no answer ({e}), waiting", flush=True)
             naps(5 * 2 ** min(turn, 4))
-    raise RuntimeError("no answer after ten tries")
+    raise RuntimeError(f"no answer after {turns} tries")
 
 
 def _bare(text: str) -> str:
@@ -360,9 +364,39 @@ def _bare(text: str) -> str:
     return re.sub(r"[^\w\u0900-\u097f]|[।_]", "", text)
 
 
+# What is left of a word that one person writes in Devanagari and another in Latin letters
+# ("ट्रैवल एजेंसी", "Travel Agency"): its consonants, those that sound alike as one letter.
+_SOUNDS = {
+    ord(letter): sound
+    for sound, letters in {
+        "k": "कखkqcx",
+        "g": "गघg",
+        "s": "चछशषसs",
+        "j": "जझjz",
+        "t": "टठतथt",
+        "d": "डढदधd",
+        "n": "ङञणन\u0902n",
+        "p": "पफpf",
+        "b": "बभb",
+        "m": "मm",
+        "r": "रr",
+        "l": "लl",
+        "v": "वvw",
+    }.items()
+    for letter in letters
+}
+
+
+def _by_ear(text: str) -> str:
+    text = _bare(text).replace("ph", "f")
+    text = re.sub(r"[cs]h|c(?=[eiy])", "s", text).translate(_SOUNDS)
+    return re.sub(r"(.)\1+", r"\1", re.sub(r"[^a-z]|[aeiouhy]", "", text))
+
+
 def alike(said: str, heard: str) -> float:
-    a, b = _bare(said), _bare(heard)
-    return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if a else 1.0
+    """How much of a Hindi line was heard, by its letters or, across two alphabets, its sounds."""
+    pairs = [(_bare(said), _bare(heard)), (_by_ear(said), _by_ear(heard))]
+    return max(difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if a else 1.0 for a, b in pairs)
 
 
 def write_down(recorded: list[Audio]) -> list[str]:
@@ -388,7 +422,13 @@ def write_down(recorded: list[Audio]) -> list[str]:
             "responseSchema": {"type": "ARRAY", "items": {"type": "STRING"}},
         },
     }
-    answer = patient(lambda: gemini.post(LISTENER, body))
+    try:
+        answer = patient(lambda: gemini.post(LISTENER, body), turns=4 if hear.ready("hi") else 10)
+    except RuntimeError as e:
+        if not hear.ready("hi"):
+            raise
+        print(f"{LISTENER} does not listen ({e}): Whisper does", flush=True)
+        return [hear.transcribe(x, RATE, "hi") for x in recorded]
     text = "".join(p.get("text", "") for p in answer["candidates"][0]["content"]["parts"])
     out = [str(t) for t in json.loads(text)]
     return [*out, *[""] * len(recorded)][: len(recorded)]
@@ -426,15 +466,23 @@ def listened(p: Passage, x: Audio) -> dict[str, Any] | None:
 
 
 def ask(p: Passage) -> dict[str, Any]:
-    """Has a passage spoken, cut and listened to, up to TRIES times, and keeps the best take."""
+    """Has a passage spoken, cut and listened to, up to TRIES times, and keeps the best take.
+
+    A take is kept before it is listened to: a listener that does not answer (28 Dec 2026) must
+    not lose what was spoken. The next run finds it without its note and listens to it first."""
     best: tuple[Audio, dict[str, Any]] | None = None
     tokens = 0
+    p.file.parent.mkdir(parents=True, exist_ok=True)
     for turn in range(TRIES):
-        answer = patient(lambda: gemini.post(MODEL, gemini.request(MODEL, p.voice, p.parts())))
-        tokens += int(answer.get("usageMetadata", {}).get("candidatesTokenCount", 0))
-        x, rate = gemini.heard(answer)
-        if rate != RATE:
-            raise RuntimeError(f"a take at {rate} Hz, not {RATE}")
+        if turn == 0 and p.file.exists():
+            x = np.asarray(sf.read(p.file, dtype="float32")[0], np.float32)
+        else:
+            answer = patient(lambda: gemini.post(MODEL, gemini.request(MODEL, p.voice, p.parts())))
+            tokens += int(answer.get("usageMetadata", {}).get("candidatesTokenCount", 0))
+            x, rate = gemini.heard(answer)
+            if rate != RATE:
+                raise RuntimeError(f"a take at {rate} Hz, not {RATE}")
+            sf.write(p.file, x, RATE)
         note = listened(p, x)
         if note is None:
             continue
@@ -445,7 +493,6 @@ def ask(p: Passage) -> dict[str, Any]:
             break
     if best is None:
         raise RuntimeError("the voice did not rest between the lines")
-    p.file.parent.mkdir(parents=True, exist_ok=True)
     sf.write(p.file, best[0], RATE)
     note = {**best[1], "tokens": tokens}
     p.note.write_text(json.dumps(note, ensure_ascii=False), encoding="utf-8")
@@ -508,7 +555,7 @@ def speak(scripts: list[Script], langs: list[str], limit: int = 0, show: bool = 
             return p, None, ""
         try:
             return p, ask(p), ""
-        except (RuntimeError, ValueError, KeyError) as e:
+        except (RuntimeError, ValueError, KeyError, OSError) as e:
             return p, None, f"{type(e).__name__}: {e}"
 
     with ThreadPoolExecutor(WORKERS) as pool:

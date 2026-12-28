@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sys
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -25,8 +26,12 @@ from mosvideo.words import MARKED
 ASR = Path(
     os.environ.get("MOSVIDEO_ASR", Path(__file__).resolve().parents[1] / ".cache/models/whisper-base.en")
 )
+# Whisper large-v3 turbo knows Hindi. It is only fetched where Hindi is spoken in the course's own
+# voices (`get-models.sh hindi`, mosvideo/spoken.py), and takes about ten seconds a line.
+ASR_HI = ASR.with_name("whisper-turbo")
 MIN_MATCH = 0.85
-_rec: Any = None
+_recs: dict[str, Any] = {}
+_one = threading.Lock()
 _warned = False
 
 ONES = [
@@ -121,8 +126,10 @@ def _spell(text: str) -> str:
     return re.sub(r"\d+(?:\.\d+)?", _say_number, text)
 
 
-def ready() -> bool:
-    return (ASR / "base.en-encoder.int8.onnx").exists()
+def ready(lang: str = "en") -> bool:
+    return (
+        ASR_HI / "turbo-encoder.int8.onnx" if lang == "hi" else ASR / "base.en-encoder.int8.onnx"
+    ).exists()
 
 
 def _words(text: str) -> list[str]:
@@ -148,23 +155,30 @@ def match(said: str, heard: str) -> float:
     return hit / len(a)
 
 
-def transcribe(x: np.ndarray, rate: int) -> str:
-    global _rec
-    if _rec is None:
-        import sherpa_onnx
+def _recognizer(lang: str) -> Any:
+    with _one:
+        if lang not in _recs:
+            import sherpa_onnx
 
-        _rec = sherpa_onnx.OfflineRecognizer.from_whisper(
-            encoder=str(ASR / "base.en-encoder.int8.onnx"),
-            decoder=str(ASR / "base.en-decoder.int8.onnx"),
-            tokens=str(ASR / "base.en-tokens.txt"),
-            num_threads=4,
-        )
+            model = ASR_HI / "turbo" if lang == "hi" else ASR / "base.en"
+            _recs[lang] = sherpa_onnx.OfflineRecognizer.from_whisper(
+                encoder=f"{model}-encoder.int8.onnx",
+                decoder=f"{model}-decoder.int8.onnx",
+                tokens=f"{model}-tokens.txt",
+                language=lang,
+                num_threads=4,
+            )
+        return _recs[lang]
+
+
+def transcribe(x: np.ndarray, rate: int, lang: str = "en") -> str:
+    rec = _recognizer(lang)
     # Whisper hears 16 kHz; resampled here so the library does not log a resampler per take.
     n = int(len(x) * 16_000 / rate)
     y = np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
-    s = _rec.create_stream()
+    s = rec.create_stream()
     s.accept_waveform(16_000, y)
-    _rec.decode_stream(s)
+    rec.decode_stream(s)
     return str(s.result.text).strip()
 
 

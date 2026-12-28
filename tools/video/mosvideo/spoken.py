@@ -5,7 +5,7 @@ says how it is meant (feel/<id>.yaml), and a film is spoken a passage at a time,
 being the scenes of about a minute, so the voice carries its feeling from line to line. The
 passage is then cut into its lines at the rests the voice makes, and each line is
 listened to: English by Whisper (mosvideo/hear.py), Hindi by a Gemini model that writes down
-what it hears.
+what it hears, or by a larger Whisper when that model does not answer.
 
 `mosvideo speak` asks for the passages that are not there yet, because each is paid for, and
 keeps them by what was said and how: <key>.flac is the take as it came, <key>.json where its
@@ -331,9 +331,11 @@ class Spent(RuntimeError):
     """The key's allowance for today is used up."""
 
 
-def patient(ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = time.sleep) -> dict[str, Any]:
+def patient(
+    ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = time.sleep, turns: int = 10
+) -> dict[str, Any]:
     """An answer, waiting as long as a refusal says to; Spent when that is until tomorrow."""
-    for turn in range(10):
+    for turn in range(turns):
         try:
             return ask()
         except urllib.error.HTTPError as e:
@@ -353,7 +355,7 @@ def patient(ask: Callable[[], dict[str, Any]], naps: Callable[[float], None] = t
         except (OSError, http.client.HTTPException) as e:  # no line, a line cut off, too slow
             print(f"no answer ({e}), waiting", flush=True)
             naps(5 * 2 ** min(turn, 4))
-    raise RuntimeError("no answer after ten tries")
+    raise RuntimeError(f"no answer after {turns} tries")
 
 
 def _bare(text: str) -> str:
@@ -362,9 +364,39 @@ def _bare(text: str) -> str:
     return re.sub(r"[^\w\u0900-\u097f]|[।_]", "", text)
 
 
+# What is left of a word that one person writes in Devanagari and another in Latin letters
+# ("ट्रैवल एजेंसी", "Travel Agency"): its consonants, those that sound alike as one letter.
+_SOUNDS = {
+    ord(letter): sound
+    for sound, letters in {
+        "k": "कखkqcx",
+        "g": "गघg",
+        "s": "चछशषसs",
+        "j": "जझjz",
+        "t": "टठतथt",
+        "d": "डढदधd",
+        "n": "ङञणन\u0902n",
+        "p": "पफpf",
+        "b": "बभb",
+        "m": "मm",
+        "r": "रr",
+        "l": "लl",
+        "v": "वvw",
+    }.items()
+    for letter in letters
+}
+
+
+def _by_ear(text: str) -> str:
+    text = _bare(text).replace("ph", "f")
+    text = re.sub(r"[cs]h|c(?=[eiy])", "s", text).translate(_SOUNDS)
+    return re.sub(r"(.)\1+", r"\1", re.sub(r"[^a-z]|[aeiouhy]", "", text))
+
+
 def alike(said: str, heard: str) -> float:
-    a, b = _bare(said), _bare(heard)
-    return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if a else 1.0
+    """How much of a Hindi line was heard, by its letters or, across two alphabets, its sounds."""
+    pairs = [(_bare(said), _bare(heard)), (_by_ear(said), _by_ear(heard))]
+    return max(difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if a else 1.0 for a, b in pairs)
 
 
 def write_down(recorded: list[Audio]) -> list[str]:
@@ -390,7 +422,13 @@ def write_down(recorded: list[Audio]) -> list[str]:
             "responseSchema": {"type": "ARRAY", "items": {"type": "STRING"}},
         },
     }
-    answer = patient(lambda: gemini.post(LISTENER, body))
+    try:
+        answer = patient(lambda: gemini.post(LISTENER, body), turns=4 if hear.ready("hi") else 10)
+    except RuntimeError as e:
+        if not hear.ready("hi"):
+            raise
+        print(f"{LISTENER} does not listen ({e}): Whisper does", flush=True)
+        return [hear.transcribe(x, RATE, "hi") for x in recorded]
     text = "".join(p.get("text", "") for p in answer["candidates"][0]["content"]["parts"])
     out = [str(t) for t in json.loads(text)]
     return [*out, *[""] * len(recorded)][: len(recorded)]

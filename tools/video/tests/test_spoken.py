@@ -123,6 +123,26 @@ def test_hindi_is_compared_by_its_letters() -> None:
     assert spoken.alike("आप, और आपकी मार्केटर प्रिया।", "कल बारिश होगी") < spoken.HEARD
 
 
+def test_hindi_is_compared_by_its_sounds_across_two_alphabets() -> None:
+    # What Whisper wrote down of the voice's first Hindi, on 27 Dec 2026.
+    said = "अब, सनराइज़ हॉलिडेज़, पुणे की आपकी ट्रैवल एजेंसी। पूरी कंपनी में बस दो लोग।"
+    assert spoken.alike(said, "अब, Sunrise Holidays, पूने की आपकी Travel Agency. पूरी कंपनी में बस दो लोग.") > 0.9
+    assert spoken.alike("ये रहे वे। ए आई कंट्रोल्स में ए आई टीम खोलिए।", said) < spoken.HEARD
+
+
+def test_another_listener_steps_in_when_googles_does_not_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    def spent(ask: Any, turns: int = 10) -> dict[str, Any]:
+        raise spoken.Spent("today's 20 requests are used up")
+
+    monkeypatch.setattr(spoken, "patient", spent)
+    monkeypatch.setattr(spoken.hear, "ready", lambda lang="en": False)
+    with pytest.raises(spoken.Spent):
+        spoken.write_down([_tone(1.0)])
+    monkeypatch.setattr(spoken.hear, "ready", lambda lang="en": lang == "hi")
+    monkeypatch.setattr(spoken.hear, "transcribe", lambda x, rate, lang="en": f"{lang} {len(x) / rate:.0f} s")
+    assert spoken.write_down([_tone(1.0), _tone(2.0)]) == ["hi 1 s", "hi 2 s"]
+
+
 def test_a_pause_mark_read_aloud_is_wrong() -> None:
     p = spoken.passages(LESSON, "en")[0]
     fine = [said.text for said in p.lines]

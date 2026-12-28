@@ -262,6 +262,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Fan photos: customers' own posts about you, shared only once the person says yes.",
         ),
         _d(
+            "team-sharing",
+            "Team Megaphone: approved posts your team can share from their own accounts, each "
+            "with their own link, and who brought in clicks.",
+        ),
+        _d(
             "website",
             "Website: your sites and the changes waiting to go live.",
             record_path="website/{id}",

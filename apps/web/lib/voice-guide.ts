@@ -62,6 +62,8 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
     "This is Praise Posts. Once a happy customer says yes, their own words become a ready post picture and a quote on your wall of love.",
   creators:
     "This is Creators. Find creators who fit your brand, see how engaged their followers are, and write to them yourself.",
+  "team-sharing":
+    "This is Team Megaphone. Your team can share your approved posts from their own accounts, if they choose to. Each person gets their own link, so you can see who brought in clicks.",
   leads:
     "This is Lead Hunter. It finds the people who may buy among those already talking to you, sorts them from just watching to ready to buy, and lets you check each one.",
   voice:

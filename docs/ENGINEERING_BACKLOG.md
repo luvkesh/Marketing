@@ -1074,6 +1074,17 @@ Owner 2026-12-20: "Add an option to create multi lingual and multi currency cont
 | L.5 | Ads from a market: a draft for a market version starts with the market's places and language | S | L.1, L.3 | browser test |
 | L.6 | Landing page and story video show the local reach (landing and film threads) | S | L.1–L.5 merged | owner's review |
 
+## Team Megaphone — staff share approved posts (task level, 2026-12-28)
+
+Owner 2026-12-28 "All 10 are good" (idea 6 of the second list). Module `mos.advocacy`, page Team Megaphone under Reach customers, migration 0470, ADR-041.
+
+### EM.1 Team Megaphone
+- M.1.1 Built: offer an approved post to the team (suggested words, the page links lead to), close an offer.
+- M.1.2 Built: each member joins or leaves for themselves; their own tracked link per post (placement `staff`, short address), clicks counted.
+- M.1.3 Built: share buttons that open each platform's own share screen (WhatsApp, X, Threads, Telegram, Bluesky), copy-and-open for Facebook, LinkedIn and Instagram, the phone's share sheet; presses counted, never called posts.
+- M.1.4 Built: who brought in clicks (last 30 days), only people who took a link.
+- M.1.5 Not built: telling staff about a new post (through the Action Gateway, with consent); Facebook Share Dialog with the Meta app id; orders per person on screen.
+
 ## Review Magnet and Praise Posts (task level, 2026-12-28)
 
 Owner 2026-12-28 ("All 10 are good", on the second ranked list of ideas): **Review Magnet** asks every customer for a Google review after an order, with a one-tap link; **Praise Posts** turns 5-star reviews into post pictures and a "wall of love" for the business's website.

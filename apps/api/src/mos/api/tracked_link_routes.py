@@ -91,7 +91,8 @@ async def public_limit(request: Request, kind: str, target: str) -> bool:
     )
 
 
-def _go_url(settings: Settings, row: TrackedLink, code: str | None = None) -> str:
+def go_address(settings: Settings, row: TrackedLink, code: str | None = None) -> str:
+    """The address to share for a tracked link: its short one when it has a code."""
     if code is not None:
         return f"{settings.short_link_base}/{code}"
     token = tokens.token(
@@ -117,7 +118,7 @@ def _out(
         placement=row.placement,
         url=row.url,
         destination=links.tagged(row),
-        go_url=_go_url(settings, row, code),
+        go_url=go_address(settings, row, code),
         campaign_id=row.campaign_id,
         calendar_entry_id=row.calendar_entry_id,
         on_bio=row.on_bio,
@@ -274,7 +275,7 @@ async def read_link_page(token: Token, request: Request, maker: Maker) -> Public
     return PublicBioOut(
         brand=page.brand,
         links=[
-            PublicBioLinkOut(name=r.name, go_url=_go_url(settings, r, codes.get(r.id)))
+            PublicBioLinkOut(name=r.name, go_url=go_address(settings, r, codes.get(r.id)))
             for r in page.links
         ],
     )

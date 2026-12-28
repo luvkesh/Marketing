@@ -172,6 +172,8 @@ cases:
       record: false
     - key: fan-photos
       description: 'Fan photos: customers'' own posts about you, shared only once the person says yes.'
+    - key: team-sharing
+      description: 'Team Megaphone: approved posts your team can share from their own accounts, each with their own link, and who brought in clicks.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'
@@ -775,6 +777,8 @@ cases:
       record: false
     - key: fan-photos
       description: 'Fan photos: customers'' own posts about you, shared only once the person says yes.'
+    - key: team-sharing
+      description: 'Team Megaphone: approved posts your team can share from their own accounts, each with their own link, and who brought in clicks.'
       record: false
     - key: website
       description: 'Website: your sites and the changes waiting to go live.'

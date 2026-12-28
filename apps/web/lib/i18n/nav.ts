@@ -40,6 +40,7 @@ export const HI_PAGES: Record<string, string> = {
   "map-grid": "मैप ग्रिड",
   "how-it-works": "यह कैसे काम करता है",
   creators: "क्रिएटर",
+  "team-sharing": "टीम के साथ शेयर",
   leads: "संभावित ग्राहक",
   voice: "ग्राहक क्या कहते हैं",
   alerts: "सूचनाएँ",

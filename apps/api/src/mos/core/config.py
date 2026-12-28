@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     recovery_interval_minutes: int = Field(default=15, ge=1, le=60)
     # How often Results' daily readings of the brand's orders are brought up to date.
     order_readings_interval_hours: int = Field(default=3, ge=1, le=24)
+    # How often Lead Hunter reads new comments, messages and sign-ups and sends follow-up
+    # alerts that are due.
+    lead_hunts_interval_minutes: int = Field(default=15, ge=1, le=60)
     # Decision scoring (backlog 8.2.2): how much a candidate must beat keeping a campaign as
     # it is by (in weighted standard errors), in two evaluations in a row, to be proposed.
     optimization_switch_margin: Decimal = Field(default=Decimal("1.0"), ge=0, le=100)

@@ -207,6 +207,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
+            "radar",
+            "Spark Radar: what is taking off in your field, and why, with opening lines to "
+            "build your next videos on.",
+        ),
+        _d(
             "competitors",
             "Competitors: their prices, pages, posts and ads you watch, and what changed.",
         ),
@@ -262,7 +267,8 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d(
             "leads",
-            "Leads: the contacts most likely to buy, from what they did, with the reasons.",
+            "Lead Hunter: finds people who may buy among those already talking to you, sorts "
+            "them from just watching to ready to buy, with scores and reasons.",
             permission=_PEOPLE_DATA,
         ),
         _d(

@@ -145,8 +145,12 @@ RESOURCE_TABLES: dict[str, str] = {
     "competitors/": "competitor",
     "creator-outreach/": "creator_outreach",
     "creators/": "creator",
+    "radar-accounts/": "radar_account",
+    "radar-sparks/": "radar_video",
+    "radar-hooks/": "radar_hook",
     "contacts/": "contact",
     "leads/": "contact",
+    "lead-hunter/leads/": "lead",
     "crm-syncs/": "crm_sync",
     "ad-account-details/": "ad_account_detail",
     "customer-groups/snapshots/": "customer_group_snapshot",
@@ -256,6 +260,7 @@ NATURAL_KEYS: dict[str, str] = {
     "item": "goals-and-funnel",
     "lesson_id": "goals-and-funnel",
     "kpi": "impressions",
+    "kind": "comments",
 }
 
 # Routes outside any organization: nothing in the path names a tenant.
@@ -628,6 +633,8 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /sites/{site_id}/zones": {"kind": "path", "pattern": "/offers/**"},
     "POST /sites": {"base_url": "https://example.test"},
     "POST /creators": {"platform": "instagram", "handle": "b_creator", "realm": "demo"},
+    "POST /radar-accounts": {"platform": "instagram", "handle": "b_radar", "realm": "demo"},
+    "POST /radar-hooks": {"text": "Tenant B opening line"},
     "POST /presenters": {"kind": "ai_made", "name": "B", "description": "a calm woman, thirties"},
     "POST /suppressions": {"address": "b-suppressed@example.test"},
 }
@@ -990,9 +997,11 @@ async def seeded_team(client: AsyncClient, test_db: DbHandles, store: S3ObjectSt
         "notice_version": "privacy-1",
     }
     body = {"email": "b-lead@example.test", "data_realm": "demo", "consent": [opt_in]}
-    await t.made("owner", "POST", "/contacts", body)
+    b_lead = await t.made("owner", "POST", "/contacts", body)
     sync = {"integration_account_id": hubspot["id"], "idempotency_key": f"b-crm-{uuid4()}"}
     await t.made("owner", "POST", "/crm-syncs", sync)
+    # The same contact kept as a Lead Hunter lead.
+    await t.made("owner", "POST", "/lead-hunter/leads", {"contact_id": b_lead["id"]})
     # An alert for B's owner (as an approval waiting would make one).
     system = OrgContext(UUID(t.org), "system", None)
     async with tenant_session(system, test_db.app_maker) as session:

@@ -41,6 +41,7 @@ import { formatMinor } from "@/lib/money";
 import { dateOnly, dateTime } from "@/lib/when";
 import { can, rightsIn, roleIn, whoCan } from "@/lib/roles";
 
+import { addToLeadHunter } from "../../leads/hunter-actions";
 import { recordConsent, updateContact } from "../actions";
 
 /**
@@ -127,6 +128,13 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
                 </div>
               </SheetContent>
             </Sheet>
+            {can(rights, "contacts.manage") ? (
+              <ActionForm
+                action={addToLeadHunter.bind(null, org, brand, contact)}
+                submitLabel="Add to Lead Hunter"
+                variant="secondary"
+              />
+            ) : null}
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="secondary">Record consent</Button>

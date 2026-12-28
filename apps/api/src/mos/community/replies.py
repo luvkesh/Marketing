@@ -10,9 +10,12 @@ the platform's own read returns it. Every attempt is its own gateway request
 (``reply:<id>:<n>``); after an unknown outcome the next attempt reads the account first, so
 one request makes at most one reply (constraint 10).
 
-Only people ask for replies here (``ctx.user_id`` is required), so a comment a rule sent to a
+People ask for replies here (``ctx.user_id`` is required), so a comment a rule sent to a
 person is never answered without one (AUTONOMY_POLICY.md section 4). A sent reply marks the
-comment handled by the person who asked for it.
+comment handled by the person who asked for it. Two agents also ask, through
+``request_as_agent`` and only for a message still new: the WhatsApp sales assistant and First
+Hello on comments (``mos.community.first_hello``); their replies are asked in the agent's
+name and checked again before every attempt.
 
 A WhatsApp reply (backlog 6.6.3) goes to the customer's number, which the brand's contact
 holds: the engine gives it to the worker for the one call, so it is never in the request or
@@ -233,14 +236,13 @@ async def request(
         raise ProblemError(
             409, "idempotency_conflict", "this key is being used for another reply"
         ) from None
-    if comment.channel == whatsapp.CHANNEL:
-        from mos.community import sales_assistant  # here: it imports this module
+    from mos.community import sales_assistant  # here: it imports this module
 
-        # A person answers the message: the assistant's answer that has not gone never goes,
-        # so the customer does not get two (t4-07).
-        await sales_assistant.stop_waiting_replies(
-            session, ctx, brand_id, sales_assistant.PERSON_FIRST, comment_id=comment.id
-        )
+    # A person answers the message or the comment: an agent's answer that has not gone
+    # never goes, so the customer does not get two (t4-07; First Hello's too).
+    await sales_assistant.stop_waiting_replies(
+        session, ctx, brand_id, sales_assistant.PERSON_FIRST, comment_id=comment.id
+    )
     await _event(
         session,
         ctx,
@@ -270,30 +272,34 @@ async def request_as_agent(
     starter: UUID,
     idempotency_key: str,
 ) -> Requested:
-    """Queue the WhatsApp sales assistant's answer to a customer's message, to be asked of
-    the gateway in the agent's name (``mos.community.sales_assistant``): the brand's
-    autonomy level, pauses and policy rules decide whether it goes out, waits for a person's
-    approval or is refused. ``starter`` (the person who had the assistant on) is kept as
-    ``requested_by``. Never for a message a rule or an agent sent to a person."""
+    """Queue an agent's answer to a message or a comment, to be asked of the gateway in the
+    agent's name: the WhatsApp sales assistant's (``mos.community.sales_assistant``) or First
+    Hello's on a comment (``mos.community.first_hello``). The brand's autonomy level, pauses
+    and policy rules decide whether it goes out, waits for a person's approval or is
+    refused. ``starter`` (the person who turned the agent on) is kept as ``requested_by``.
+    Never for a message a rule or an agent sent to a person."""
     existing = await session.scalar(
         select(CommunityReply).where(CommunityReply.idempotency_key == idempotency_key)
     )
     if existing is not None:
         return Requested(existing, created=False)
     cleaned = text.strip()
-    if comment.channel != whatsapp.CHANNEL:
-        raise ProblemError(422, "reply_not_supported", "the assistant answers WhatsApp only")
     if comment.status != "new":
         raise ProblemError(409, "not_new", f"the message is {comment.status}")
     if not cleaned or reply_length(comment.channel, cleaned) > reply_limit(comment.channel):
-        raise ProblemError(422, "reply_too_long", "the answer does not fit a WhatsApp message")
+        raise ProblemError(
+            422,
+            "reply_too_long",
+            f"the answer does not fit a {channel_name(comment.channel)} reply",
+        )
     account = await session.get(IntegrationAccount, comment.integration_account_id)
     assert account is not None  # noqa: S101 (composite FK)
     if account.status != "connected":
         raise ProblemError(
             409, "integration_not_connected", f"the {account.display_name} account is not connected"
         )
-    await _whatsapp_ready(session, comment)
+    if comment.channel == whatsapp.CHANNEL:
+        await _whatsapp_ready(session, comment)
     row = CommunityReply(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -648,9 +654,13 @@ async def attempt(
     # message, a turned-off assistant, a changed product or a lower level stop it. Not after
     # an unknown outcome: the last attempt may have sent it, and the worker reads first.
     if row.requested_by_agent is not None and row.status != "unknown":
-        from mos.community import sales_assistant  # here: it imports this module
+        # here: they import this module
+        from mos.community import first_hello, sales_assistant
 
-        stale = await sales_assistant.recheck(session, ctx, row)
+        if first_hello.is_ours(row.requested_by_agent):
+            stale = await first_hello.recheck(session, ctx, row)
+        else:
+            stale = await sales_assistant.recheck(session, ctx, row)
         if stale is not None:
             await _set(session, ctx, row, "failed", stale)
             return _final(row)

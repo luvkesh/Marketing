@@ -165,6 +165,7 @@ async def test_leads_are_found_checked_and_staged(t: Team, test_db: DbHandles) -
     assert leads["Meera"]["stage"] == "checking"
     assert leads["Kabir"]["stage"] == "watching"
     assert listed["counts"][realm]["checking"] == 2
+    assert leads["Meera"]["last_excerpt"] == "How much for 2 people?"
     assert listed["last_hunt"]["id"] == run["id"]
 
     # A second hunt starts where the first stopped: nothing new, nothing doubled.

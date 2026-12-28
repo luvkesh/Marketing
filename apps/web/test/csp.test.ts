@@ -21,6 +21,7 @@ describe("content security policy", () => {
   it("ignores a storage origin that is not a bare origin", async () => {
     vi.stubEnv("MOS_UPLOAD_ORIGIN", "https://evil.test; script-src *");
     expect(await directive("img-src")).toBe("img-src 'self' data: blob:");
+    expect(await directive("media-src")).toBe("media-src 'self' blob:");
   });
 
   it("lets every app page show pictures from the business's own website, and no other page", async () => {

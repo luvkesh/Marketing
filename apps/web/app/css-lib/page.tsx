@@ -146,6 +146,7 @@ const SECTIONS = [
   ["frame", "Frame"],
   ["preview", "Page preview"],
   ["videos", "Videos"],
+  ["clips", "Clips"],
   ["course", "Course"],
   ["numbers", "Numbers"],
   ["photo-wall", "Photo wall"],
@@ -1102,6 +1103,83 @@ export default function CssLibrary() {
             </Card>
           </div>
           <Code>{`<div className="mos-meter" style={{ "--at": 0.4 }} />\n<span className="mos-cover"><img …/><span className="mos-cover-time">4:12</span></span>\n<ol className="mos-chapters"><li><button className="mos-chapter" aria-current="true">…</button></li></ol>`}</Code>
+        </Section>
+
+        <Section
+          id="clips"
+          title="Clips"
+          intro="Clip Mine's parts: short clips as tall phone screens in a reel, the whole long video as one bar with a mark where each clip sits, the steps of a run, and the drop zone for a long file."
+        >
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card className="flex flex-col gap-3">
+              <p className="font-semibold">mos-reel, mos-clip, mos-clip-screen, mos-clip-pin, mos-clip-wait</p>
+              <ul className="mos-reel">
+                <li className="mos-clip">
+                  <span className="mos-clip-screen">
+                    <span className="mos-clip-wait">
+                      Why do small hotels lose money in the monsoon?
+                      <small>Ready</small>
+                    </span>
+                    <span className="mos-clip-pin" data-side="start">
+                      #1
+                    </span>
+                    <span className="mos-clip-pin" data-side="end">
+                      86
+                    </span>
+                  </span>
+                  <span className="mos-clip-hook">Why do small hotels lose money in the monsoon?</span>
+                  <span className="mos-clip-meta">0:14–0:46 · 32 s</span>
+                </li>
+                <li className="mos-clip" data-state="dropped">
+                  <span className="mos-clip-screen">
+                    <span className="mos-clip-wait" data-busy="">
+                      Never post your prices first
+                      <small>Being cut</small>
+                    </span>
+                  </span>
+                  <span className="mos-clip-hook">Never post your prices first</span>
+                  <span className="mos-clip-meta">data-state=&quot;dropped&quot; fades the screen</span>
+                </li>
+              </ul>
+              <p className="text-[0.8125rem] text-fg-muted">A video or img goes straight inside mos-clip-screen. mos-clip-wait with data-busy shows a moving line.</p>
+            </Card>
+            <div className="flex flex-col gap-4">
+              <Card className="flex flex-col gap-3">
+                <p className="font-semibold">mos-moments, mos-moment, mos-moments-scale</p>
+                <div className="mos-moments" role="img" aria-label="Three clips in a 12 minute video">
+                  <span className="mos-moment" style={{ "--at": 0.05, "--w": 0.08 } as CSSProperties}>1</span>
+                  <span className="mos-moment" aria-current="true" style={{ "--at": 0.4, "--w": 0.06 } as CSSProperties}>2</span>
+                  <span className="mos-moment" style={{ "--at": 0.78, "--w": 0.1 } as CSSProperties}>3</span>
+                </div>
+                <div className="mos-moments-scale">
+                  <span>0:00</span>
+                  <span>6:00</span>
+                  <span>12:00</span>
+                </div>
+                <p className="text-[0.8125rem] text-fg-muted">Set --at (start) and --w (length) from 0 to 1 on each mark.</p>
+              </Card>
+              <Card className="flex flex-col gap-3">
+                <p className="font-semibold">mos-run, mos-run-step</p>
+                <ol className="mos-run">
+                  <li className="mos-run-step" data-state="done">Checking</li>
+                  <li className="mos-run-step" data-state="done">Hearing</li>
+                  <li className="mos-run-step" data-state="now">Finding</li>
+                  <li className="mos-run-step" data-state="todo">Cutting</li>
+                  <li className="mos-run-step" data-state="stopped">Stopped</li>
+                </ol>
+                <p className="text-[0.8125rem] text-fg-muted">data-state: done, now, todo or stopped.</p>
+              </Card>
+              <Card className="flex flex-col gap-3">
+                <p className="font-semibold">mos-video-drop</p>
+                <label className="mos-video-drop">
+                  <input type="file" accept="video/mp4" aria-label="Example drop zone" />
+                  <span className="font-semibold">Drop your long video here, or choose it</span>
+                  <span className="text-[0.8125rem] text-fg-muted">data-chosen once a file is picked; data-over while one is dragged over.</span>
+                </label>
+              </Card>
+            </div>
+          </div>
+          <Code>{`<ul className="mos-reel"><li className="mos-clip"><span className="mos-clip-screen"><video …/><span className="mos-clip-pin" data-side="start">#1</span></span>…</li></ul>\n<div className="mos-moments"><a className="mos-moment" style={{ "--at": 0.4, "--w": 0.06 }}>2</a></div>\n<ol className="mos-run"><li className="mos-run-step" data-state="now">Finding</li></ol>`}</Code>
         </Section>
 
         <Section

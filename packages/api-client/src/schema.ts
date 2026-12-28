@@ -3280,6 +3280,119 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clip-mine/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Options */
+        get: operations["options_api_v1_orgs__org_id__brands__brand_id__clip_mine_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clip-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_api_v1_orgs__org_id__brands__brand_id__clip_sources_get"];
+        put?: never;
+        /**
+         * Start Source
+         * @description A long video and an upload ticket for it: POST the file to ``url`` with ``fields``,
+         *     then call ``.../uploaded``.
+         */
+        post: operations["start_source_api_v1_orgs__org_id__brands__brand_id__clip_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clip-sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Source */
+        get: operations["get_source_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clip-sources/{source_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Source */
+        post: operations["retry_source_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clip-sources/{source_id}/uploaded": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Source Uploaded
+         * @description The file is sent: checking, hearing, finding and cutting start.
+         */
+        post: operations["source_uploaded_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__uploaded_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/clips/{clip_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Clip
+         * @description Change a clip's opening line, times or frame (it is cut again), its name, or drop it.
+         */
+        patch: operations["change_clip_api_v1_orgs__org_id__brands__brand_id__clips__clip_id__patch"];
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/comment-triages": {
         parameters: {
             query?: never;
@@ -20369,6 +20482,247 @@ export interface components {
             /** Valid To */
             valid_to?: string | null;
         };
+        /** ClipLengthOut */
+        ClipLengthOut: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "short" | "medium" | "long";
+            /** Label */
+            label: string;
+            /** Max Seconds */
+            max_seconds: number;
+            /** Min Seconds */
+            min_seconds: number;
+        };
+        /** ClipOptionsOut */
+        ClipOptionsOut: {
+            /**
+             * Ai Finder
+             * @description Whether the AI picks the moments (else the rules do).
+             */
+            ai_finder: boolean;
+            /** Credits Per Clip */
+            credits_per_clip: number;
+            /**
+             * Credits Per Minute
+             * @description Credits for each started minute of the video.
+             */
+            credits_per_minute: number;
+            /** Default Count */
+            default_count: number;
+            /** Languages */
+            languages: string[];
+            /** Lengths */
+            lengths: components["schemas"]["ClipLengthOut"][];
+            /** Max Bytes */
+            max_bytes: number;
+            /** Max Count */
+            max_count: number;
+            /** Max Seconds */
+            max_seconds: number;
+            /** Min Seconds */
+            min_seconds: number;
+            /** Rights Text */
+            rights_text: string;
+        };
+        /** ClipSourceDetailOut */
+        ClipSourceDetailOut: {
+            /** Captions */
+            captions: boolean;
+            /** Clip Count */
+            clip_count: number;
+            /** Clip Length */
+            clip_length: string;
+            /** Clips */
+            clips: components["schemas"]["MinedClipOut"][];
+            /**
+             * Clips Ready
+             * @default 0
+             */
+            clips_ready: number;
+            /**
+             * Cover Url
+             * @description A link to watch the best ready clip (1 h), as the cover.
+             */
+            cover_url?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Error Detail */
+            error_detail: string | null;
+            /** Error Kind */
+            error_kind: string | null;
+            /** Filename */
+            filename: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Frame */
+            frame: string;
+            /** Heard Language */
+            heard_language: string | null;
+            /** Height */
+            height: number | null;
+            /**
+             * Hooks
+             * @description Ready clips' opening lines.
+             */
+            hooks?: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Picked By */
+            picked_by: string | null;
+            /**
+             * Problem
+             * @description Why it stopped, in words.
+             */
+            problem?: string | null;
+            /**
+             * Rights At
+             * Format: date-time
+             */
+            rights_at: string;
+            /** Rights Text */
+            rights_text: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Width */
+            width: number | null;
+        };
+        /** ClipSourceIn */
+        ClipSourceIn: {
+            /**
+             * Captions
+             * @default true
+             */
+            captions: boolean;
+            /**
+             * Clip Count
+             * @default 10
+             */
+            clip_count: number;
+            /**
+             * Clip Length
+             * @default medium
+             * @enum {string}
+             */
+            clip_length: "short" | "medium" | "long";
+            /** Filename */
+            filename: string;
+            /**
+             * Frame
+             * @default fill
+             * @enum {string}
+             */
+            frame: "fill" | "fit";
+            /**
+             * Language
+             * @default auto
+             */
+            language: string;
+            /**
+             * Rights
+             * @description The person's tick on ``rights_text``.
+             */
+            rights: boolean;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Title */
+            title: string;
+        };
+        /** ClipSourceOut */
+        ClipSourceOut: {
+            /** Captions */
+            captions: boolean;
+            /** Clip Count */
+            clip_count: number;
+            /** Clip Length */
+            clip_length: string;
+            /**
+             * Clips Ready
+             * @default 0
+             */
+            clips_ready: number;
+            /**
+             * Cover Url
+             * @description A link to watch the best ready clip (1 h), as the cover.
+             */
+            cover_url?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Error Detail */
+            error_detail: string | null;
+            /** Error Kind */
+            error_kind: string | null;
+            /** Filename */
+            filename: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Frame */
+            frame: string;
+            /** Heard Language */
+            heard_language: string | null;
+            /** Height */
+            height: number | null;
+            /**
+             * Hooks
+             * @description Ready clips' opening lines.
+             */
+            hooks?: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Language */
+            language: string;
+            /** Picked By */
+            picked_by: string | null;
+            /**
+             * Problem
+             * @description Why it stopped, in words.
+             */
+            problem?: string | null;
+            /**
+             * Rights At
+             * Format: date-time
+             */
+            rights_at: string;
+            /** Rights Text */
+            rights_text: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Width */
+            width: number | null;
+        };
+        /** ClipSourceStarted */
+        ClipSourceStarted: {
+            source: components["schemas"]["ClipSourceOut"];
+            upload: components["schemas"]["UploadTicket"];
+        };
         /** CloseIn */
         CloseIn: {
             /**
@@ -28312,6 +28666,68 @@ export interface components {
             value: string | null;
             /** Version */
             version: number;
+        };
+        /** MinedClipIn */
+        MinedClipIn: {
+            /** Drop */
+            drop?: boolean | null;
+            /** End Ms */
+            end_ms?: number | null;
+            /** Focus */
+            focus?: number | null;
+            /** Frame */
+            frame?: ("fill" | "fit") | null;
+            /** Hook */
+            hook?: string | null;
+            /** Start Ms */
+            start_ms?: number | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** MinedClipOut */
+        MinedClipOut: {
+            /** Asset Id */
+            asset_id: string | null;
+            /** Asset Version Id */
+            asset_version_id: string | null;
+            /** End Ms */
+            end_ms: number;
+            /** Error Kind */
+            error_kind: string | null;
+            /** Focus */
+            focus: number;
+            /** Frame */
+            frame: string | null;
+            /** Hook */
+            hook: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Play Url
+             * @description A link to watch the clip (1 h).
+             */
+            play_url?: string | null;
+            /** Position */
+            position: number;
+            /**
+             * Said
+             * @description The words said in the clip.
+             * @default
+             */
+            said: string;
+            /** Score */
+            score: number;
+            /** Start Ms */
+            start_ms: number;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
         };
         /** MissingFeatureOut */
         MissingFeatureOut: {
@@ -49715,6 +50131,242 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClaimOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    options_api_v1_orgs__org_id__brands__brand_id__clip_mine_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipOptionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_orgs__org_id__brands__brand_id__clip_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipSourceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_source_api_v1_orgs__org_id__brands__brand_id__clip_sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClipSourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipSourceStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_source_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipSourceDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_source_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipSourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    source_uploaded_api_v1_orgs__org_id__brands__brand_id__clip_sources__source_id__uploaded_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipSourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_clip_api_v1_orgs__org_id__brands__brand_id__clips__clip_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MinedClipIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MinedClipOut"];
                 };
             };
             /** @description Validation Error */

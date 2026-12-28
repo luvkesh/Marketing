@@ -1,8 +1,9 @@
 """Timing for one language: when each line is spoken and when each recorded step happens.
 
 Every language gets its own plan, because the same line runs longer or shorter in another
-language. Steps tied to a line (`line: N`) happen as that line starts; the others are spread
-evenly between them. A scene grows if its steps need more room than its lines give.
+language. Steps tied to a line (`line: N`) happen as that line starts, or as its `word` is
+said; the others are spread evenly between them. A scene grows if its steps need more room
+than its lines give.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from mosvideo import motion
 from mosvideo.script import Scene, Script
 
 INTRO_MIN = 3.6
@@ -80,16 +82,24 @@ class Plan:
     intro_start: float = 0.0  # later than 0 when the film opens in the middle of its story
 
 
+def due(ev: dict[str, Any], lines: list[LineCue], lang: str) -> float | None:
+    """When a tied step should happen: just after its line starts, or as its word is said."""
+    n: int | None = ev.get("line")
+    if n is None or n >= len(lines):
+        return None
+    if not ev.get("word"):
+        return lines[n].start + 0.35
+    said = [motion.Said(c.start, c.dur, c.text, c.said) for c in lines]
+    return motion.moment({"line": n, "word": ev["word"]}, said, lang)
+
+
 def _place_events(
-    rec: dict[str, Any], lines: list[LineCue], start: float, end: float
+    rec: dict[str, Any], lines: list[LineCue], start: float, end: float, lang: str
 ) -> tuple[list[EventCue], float]:
     events = rec.get("events", [])
     if not events:
         return [], end
-    anchors: list[float | None] = []
-    for ev in events:
-        n = ev.get("line")
-        anchors.append(lines[n].start + 0.35 if n is not None and n < len(lines) else None)
+    anchors = [due(ev, lines, lang) for ev in events]
     # Spread unanchored steps evenly between the anchors around them.
     hi = max(start + 1.0, end - 0.6)
     times: list[float] = [0.0] * len(events)
@@ -136,16 +146,17 @@ def _place_events(
 SYNC_SLACK = 0.45  # how far after its line's start a tied step may land
 
 
-def late_steps(lines: list[LineCue], events: list[EventCue]) -> list[tuple[int, float]]:
+def late_steps(lines: list[LineCue], events: list[EventCue], lang: str) -> list[tuple[int, float]]:
     """(line, seconds late) for each line whose first tied step lands later than it allows."""
     late = []
     seen: set[int] = set()
     for cue in events:
         n = cue.ev.get("line")
-        if n is None or n >= len(lines) or n in seen:
+        at = due(cue.ev, lines, lang)
+        if n is None or at is None or n in seen:
             continue
         seen.add(n)
-        by = cue.t - (lines[n].start + 0.35 + SYNC_SLACK)
+        by = cue.t - (at + SYNC_SLACK)
         if by > 0.01:
             late.append((n, by + 0.05))
     return late
@@ -166,7 +177,10 @@ def sync_problems(p: Plan) -> list[str]:
                 problems.append(f"{where} comes before line {n}")
             elif cue.t > line.start + line.dur and cue.t > firsts[n] + 0.05:
                 problems.append(f"{where} comes after line {n} has ended: give it the next line")
-            elif cue.t > line.start + 0.35 + SYNC_SLACK + 0.06 and cue.t <= firsts[n] + 0.05:
+            elif (
+                cue.t > (due(cue.ev, sp.lines, p.lang) or 0.0) + SYNC_SLACK + 0.06
+                and cue.t <= firsts[n] + 0.05
+            ):
                 problems.append(f"{where} is late for line {n}")
     return problems
 
@@ -240,11 +254,11 @@ def plan(
                 events: list[EventCue] = []
                 if scene.type != "app" or r is None:
                     break
-                events, end = _place_events(r, lines, start, end)
+                events, end = _place_events(r, lines, start, end, lang)
                 # A step tied to a line happens as the line starts. When the steps before it
                 # need longer, the line waits for it, so the words never run ahead of the
                 # picture (owner, 2026-12-21: spoken and on-screen "out of sync").
-                late = late_steps(lines, events)
+                late = late_steps(lines, events, lang)
                 if not late:
                     break
                 li, by = late[0]

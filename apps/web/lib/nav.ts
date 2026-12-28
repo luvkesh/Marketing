@@ -100,6 +100,12 @@ export const NAV: readonly NavItem[] = [
     aliases: ["video", "reels", "shorts", "make a video", "presenter", "model", "human video"],
   },
   { segment: "trends", label: "Trends", group: "create", aliases: ["trending searches", "rising searches"] },
+  {
+    segment: "radar",
+    label: "Spark Radar",
+    group: "create",
+    aliases: ["viral radar", "viral videos", "trending videos", "hooks", "opening lines", "what is taking off"],
+  },
   { segment: "assets", label: "Media library", group: "create", aliases: ["assets", "images", "videos", "files"] },
   { segment: "research", label: "Research", group: "create", aliases: ["findings", "market", "competitor research"] },
   { segment: "knowledge", label: "Knowledge", group: "create", aliases: ["documents", "facts"] },
@@ -155,7 +161,7 @@ export const NAV: readonly NavItem[] = [
   { segment: "creators", label: "Creators", group: "reach", aliases: ["influencers", "influencer finder", "collaborations"] },
   { segment: "ads", label: "Ads", group: "reach", aliases: ["google ads", "meta ads", "paid"] },
   { segment: "contacts", label: "Contacts", group: "reach", aliases: ["customers", "consent", "subscribers"], permission: "contacts.read" },
-  { segment: "leads", label: "Leads", group: "reach", aliases: ["lead scoring", "hot leads", "likely buyers"], permission: "contacts.read" },
+  { segment: "leads", label: "Lead Hunter", group: "reach", aliases: ["leads", "lead scoring", "hot leads", "likely buyers", "ready to buy", "qualify leads"], permission: "contacts.read" },
 
   { segment: "analytics", label: "Results", group: "results", aliases: ["analytics", "kpi", "reports", "numbers"] },
   {

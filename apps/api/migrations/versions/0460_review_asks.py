@@ -6,7 +6,7 @@ rule; it runs as its owner and returns organization ids only, with a read policy
 on ``review_ask_rule`` (as migration 0134 does for booking follow-ups). Expand only.
 
 Revision ID: 0460
-Revises: 0426
+Revises: 0466
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import APP_ROLE, enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0460"
-down_revision = "0426"
+down_revision = "0466"
 branch_labels = None
 depends_on = None
 

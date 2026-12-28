@@ -48,6 +48,7 @@ with workflow.unsafe.imports_passed_through():
         ExportActivities,
         GaveUpActivities,
         GraphActivities,
+        LeadHuntActivities,
         ListingUpdateActivities,
         ListingUpdateCheckActivities,
         MonthKitActivities,
@@ -59,6 +60,7 @@ with workflow.unsafe.imports_passed_through():
         PublishActivities,
         PublishCheckActivities,
         QaTeamActivities,
+        RadarReadActivities,
         RecoveryActivities,
         ReleaseActivities,
         ReplyActivities,
@@ -151,6 +153,8 @@ with workflow.unsafe.imports_passed_through():
         GraphReport,
         GraphRequest,
         GraphStep,
+        LeadHuntsReport,
+        LeadHuntsRound,
         ListingUpdateRequest,
         MonthKitReport,
         MonthKitRunRequest,
@@ -177,6 +181,8 @@ with workflow.unsafe.imports_passed_through():
         QaTeamReport,
         QaTeamRunRequest,
         QaTeamStep,
+        RadarReadReport,
+        RadarReadRequest,
         RecoveryReport,
         RecoveryRound,
         ReplyReport,
@@ -271,6 +277,22 @@ class IntegrationSyncWorkflow:
             request,
             task_queue=sibling(workflow.info().task_queue, "connectors"),
             start_to_close_timeout=timedelta(minutes=10),
+            retry_policy=SYNC_RETRY,
+        )
+
+
+@workflow.defn(name="RadarRead")
+class RadarReadWorkflow:
+    """Reads one live Spark Radar account in the connector worker. The outbox relay starts
+    it on ``radar.read_requested``; a running read is joined."""
+
+    @workflow.run
+    async def run(self, request: RadarReadRequest) -> RadarReadReport:
+        return await workflow.execute_activity_method(
+            RadarReadActivities.read,
+            request,
+            task_queue=sibling(workflow.info().task_queue, "connectors"),
+            start_to_close_timeout=timedelta(minutes=5),
             retry_policy=SYNC_RETRY,
         )
 
@@ -2668,4 +2690,41 @@ class OrderReadingsWorkflow:
                 continue
             report.brands += done.brands
             report.written += done.written
+        return report
+
+
+LEAD_HUNTS_WORKFLOW = "LeadHunts"
+LEAD_HUNTS_ROUND_TIMEOUT = timedelta(minutes=5)
+
+
+@workflow.defn(name=LEAD_HUNTS_WORKFLOW)
+class LeadHuntsWorkflow:
+    """Lead Hunter by itself (``mos.leads.hunter``). A Temporal schedule starts it every
+    ``lead_hunts_interval_minutes``; a run still going when the next is due makes the next
+    one skip. One round per organization with new comments, messages or sign-ups or a
+    follow-up due; a round that fails is counted and done again at the next run, which
+    reads from where the last hunt stopped."""
+
+    @workflow.run
+    async def run(self) -> LeadHuntsReport:
+        due: DueOrganizations = await workflow.execute_activity_method(
+            LeadHuntActivities.due,
+            start_to_close_timeout=DB_TIMEOUT,
+            retry_policy=DB_RETRY,
+        )
+        report = LeadHuntsReport(organizations=len(due.org_ids))
+        for org_id in due.org_ids:
+            try:
+                done: LeadHuntsRound = await workflow.execute_activity_method(
+                    LeadHuntActivities.round,
+                    org_id,
+                    start_to_close_timeout=LEAD_HUNTS_ROUND_TIMEOUT,
+                    retry_policy=DB_RETRY,
+                )
+            except ActivityError:
+                report.failed_rounds += 1
+                continue
+            report.brands += done.brands
+            report.found += done.found
+            report.alerted += done.alerted
         return report

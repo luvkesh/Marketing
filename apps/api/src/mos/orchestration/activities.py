@@ -19,6 +19,7 @@ from temporalio.exceptions import ApplicationError
 from mos.ads import budget_stops, spend_checks
 from mos.ads import decisions as ad_decisions
 from mos.ads import launch as ad_launch
+from mos.ads import leads as ad_leads
 from mos.ads import outcomes as ad_outcomes
 from mos.ads import pausing as ad_pausing
 from mos.audit import service as audit
@@ -51,7 +52,9 @@ from mos.integrations import credentials as sign_ins
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
+from mos.leads import api as lead_signals
 from mos.leads import crm as crm_syncs
+from mos.leads import hunter as lead_hunter
 from mos.listing import service as listing_updates
 from mos.measurement import orders as order_readings
 from mos.measurement import service as measurement
@@ -113,6 +116,7 @@ from mos.orchestration.types import (
     FreshnessOutcome,
     GraphRequest,
     GraphStep,
+    LeadHuntsRound,
     MonthKitRunRequest,
     MonthKitStep,
     MonthlyPlanRunRequest,
@@ -129,6 +133,8 @@ from mos.orchestration.types import (
     PublicationState,
     QaTeamRunRequest,
     QaTeamStep,
+    RadarReadReport,
+    RadarReadRequest,
     RecoveryRound,
     ReplyState,
     ResearchQuestionRunRequest,
@@ -162,6 +168,7 @@ from mos.orchestration.types import (
 from mos.outbox.stream import stream_key
 from mos.publishing import changes as post_changes
 from mos.publishing import engine as publishing
+from mos.radar import service as radar
 from mos.recovery import sending as recovery_sending
 from mos.reputation import replies as review_replies
 from mos.reputation import service as reputation
@@ -243,6 +250,14 @@ async def sync_and_keep(
                 await whatsapp_inbox.ingest(
                     session, ctx, row, outcome.ingest.run.id, outcome.whatsapp_messages
                 )
+                # After the ingest, which made each sender's contact.
+                chats = await ad_leads.keep_chat_starts(
+                    session, ctx, row, outcome.whatsapp_messages
+                )
+                await ad_leads.hand_over(session, ctx, chats, lead_signals.note_contact_signal)
+            if outcome.ingest is not None and outcome.ad_leads:
+                forms = await ad_leads.keep_form_leads(session, ctx, row, outcome.ad_leads)
+                await ad_leads.hand_over(session, ctx, forms, lead_signals.note_contact_signal)
             if outcome.ingest is not None and outcome.whatsapp_statuses:
                 await whatsapp_statuses.ingest(session, ctx, row, outcome.whatsapp_statuses)
             if outcome.ingest is not None and request.resource == SEARCH_QUERY_PAGES:
@@ -2303,6 +2318,31 @@ class ScheduledTaskActivities:
 
 
 @dataclass
+class RadarReadActivities:
+    """One live Spark Radar read (connectors pool): Business Discovery with the brand's own
+    Instagram token, which only this worker can get. A rate limit or an unreachable platform
+    is retried; any other refusal is kept on the account in words."""
+
+    maker: async_sessionmaker[AsyncSession]
+    limiter: RateLimiter | None = None
+    credentials: CredentialAccess | None = None
+
+    @activity.defn(name="radar_read")
+    async def read(self, request: RadarReadRequest) -> RadarReadReport:
+        ctx = _system(request.org_id)
+        try:
+            async with tenant_session(ctx, self.maker) as session:
+                row = await radar.read_live(
+                    session, ctx, request.account_id, self.credentials, limiter=self.limiter
+                )
+        except ProblemError as problem:
+            raise as_application_error(problem) from None
+        if row is None:
+            return RadarReadReport(read=False)
+        return RadarReadReport(read=row.read_problem is None, problem=row.read_problem)
+
+
+@dataclass
 class RecoveryActivities:
     """The customer follow-ups sender's steps: booking follow-ups (``mos.recovery``) and
     review asks (``mos.review_asks``). ``due`` is database work only (orchestration pool);
@@ -2378,6 +2418,28 @@ class GaveUpActivities:
         ctx = _system(org_id)
         async with tenant_session(ctx, self.maker) as session:
             await mark(session, ctx, item_id)
+
+
+@dataclass
+class LeadHuntActivities:
+    """Lead Hunter's scheduled pass (``mos.leads.hunter``): database work only,
+    orchestration pool. ``due`` lists the organizations with something new or a follow-up
+    due; ``round`` hunts each of their brands and sends the follow-up alerts that are due.
+    Running it again finds nothing new and alerts nobody twice."""
+
+    maker: async_sessionmaker[AsyncSession]
+
+    @activity.defn(name="lead_hunts_due")
+    async def due(self) -> DueOrganizations:
+        async with self.maker() as session, session.begin():
+            return DueOrganizations(org_ids=await lead_hunter.due_orgs(session))
+
+    @activity.defn(name="lead_hunts_round")
+    async def round(self, org_id: UUID) -> LeadHuntsRound:
+        ctx = _system(org_id)
+        async with tenant_session(ctx, self.maker) as session:
+            done = await lead_hunter.round_(session, ctx, datetime.now(UTC))
+        return LeadHuntsRound(brands=done.brands, found=done.found, alerted=done.alerted)
 
 
 # The days each round brings up to date: the Money page's longest window and today.

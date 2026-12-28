@@ -75,7 +75,7 @@ jobs:
           LIMIT: ${{ inputs.limit }}
           SHOW: ${{ inputs.show && '--show' || '' }}
         # $ONLY is a list of ids: it is split into words on purpose.
-        run: uv run python -m mosvideo speak $ONLY --languages "$LANGUAGES" --limit "$LIMIT" $SHOW
+        run: uv run --with onnx python try_hear.py
       - name: AWS sign-in again (the first one lasts an hour)
         if: always()
         uses: aws-actions/configure-aws-credentials@v6
@@ -83,5 +83,5 @@ jobs:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
       - name: Keep what was spoken
-        if: always() && env.BUCKET != ''
+        if: false
         run: aws s3 sync .cache/spoken/ "s3://$BUCKET/_spoken/" --only-show-errors

@@ -362,4 +362,5 @@ chapters:
           - { do: ring, target: { role: heading, name: Make something }, line: 0 }
           - { do: scroll, target: { role: heading, name: Inspirations, exact: true } }
           - { do: zoom, target: { role: heading, name: Inspirations, exact: true }, scale: 1.4, line: 1 }
+          - { do: ring, target: { role: heading, name: Inspirations, exact: true }, line: 1, word: { en: in your own voice, hi: अपनी आवाज़ } }
           - { do: zoom, scale: 1, line: 2 }

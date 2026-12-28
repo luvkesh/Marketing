@@ -299,8 +299,11 @@ chapters:
         steps:
           - { do: ring, target: { role: heading, name: AI search, exact: true }, line: 0 }
           - { do: ring, target: { text: No check yet }, line: 0 }
+          - { do: zoom, target: { text: No check yet }, scale: 1.2, line: 0, word: { en: ChatGPT, hi: चैटजीपीटी } }
+          - { do: zoom, target: { text: No check yet }, scale: 1.4, line: 0, word: { en: shows whether, hi: दिखाता है } }
           - { do: click, target: { role: link, name: Your questions }, line: 1 }
           - { do: ring, target: { label: A question customers ask }, line: 1 }
+          - { do: zoom, target: { label: A question customers ask }, scale: 1.5, line: 1, word: { en: Each answer, hi: हर जवाब } }
       - id: this-week
         type: motion
         motion:

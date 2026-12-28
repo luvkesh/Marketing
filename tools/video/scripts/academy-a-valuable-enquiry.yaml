@@ -13,9 +13,10 @@ fixture: academy-enquiries
 music: bright
 narrator: fenrir
 icon: magnet
+title_after: hbr
 sources:
-  - { title: "The Short Life of Online Sales Leads (James B. Oldroyd, Kristina McElheran and David Elkington, Harvard Business Review, March 2011; opening of the article, read 22 Dec 2026)", url: "https://hbr.org/2011/03/the-short-life-of-online-sales-leads" }
-  - { title: "Digital Personal Data Protection Act 2023, section 6(1): consent is limited to the personal data necessary for the specified purpose (dpdpa.com, read 22 Dec 2026)", url: "https://dpdpa.com/dpdpa2023/chapter-2/section6.html" }
+  - { title: "The Short Life of Online Sales Leads (James B. Oldroyd, Kristina McElheran and David Elkington, Harvard Business Review, March 2011; opening of the article, read 22 Dec 2026; abstract at BYU ScholarsArchive read 27 Dec 2026)", url: "https://hbr.org/2011/03/the-short-life-of-online-sales-leads" }
+  - { title: "Digital Personal Data Protection Act 2023, section 6(1): consent is limited to the personal data necessary for the specified purpose (dpdpa.com, read 27 Dec 2026)", url: "https://dpdpa.com/dpdpa2023/chapter-2/section6.html" }
 
 chapters:
   - id: challenge
@@ -24,13 +25,31 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Sunrise Holidays, this month (example)", hi: "Sunrise Holidays, इस महीने (उदाहरण)" }
-            lines:
-              - { text: { en: "40 enquiries.", hi: "40 पूछताछ।" }, line: 0 }
-              - { text: { en: "2 hours a week.", hi: "हफ़्ते में 2 घंटे।" }, line: 1 }
-              - { text: { en: "Who gets the first call?", hi: "पहला कॉल किसे?" }, accent: { en: first call, hi: पहला कॉल }, line: 2 }
+            set: bedroom
+            tag: { en: "Sunrise Holidays · example numbers", hi: "Sunrise Holidays · उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 60, zoom: 1.3, narrow: { x: 50, y: 60, zoom: 1.1 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: phone-big, x: 50, y: 98, h: 72, enter: pop, acts: [{ do: shake, line: 0, word: { en: forty, hi: चालीस }, after: 0.2, amt: 3 }, { do: shake, line: 2, word: { en: first call, hi: पहला कॉल }, amt: 2 }],
+                  tall: { y: 94, h: 96 }, square: { y: 98, h: 66 } }
+            words:
+              - { kind: card, line: 0, after: 0.1, tone: gold, icon: rocket, text: { en: "The landing page worked", hi: "लैंडिंग पेज चल निकला" }, x: 50, y: 30, w: 56, size: 4.8, until: { line: 0, word: { en: forty, hi: चालीस }, after: 0.3 },
+                  tall: { w: 80 }, square: { w: 56, size: 4.2 } }
+              - { kind: count, line: 1, after: -0.25, to: 40, dur: 1.6, label: { en: "enquiries this month", hi: "पूछताछ, इस महीने" }, x: 50, y: 42,
+                  tall: { y: 40 }, square: { y: 42 } }
+              - { kind: card, line: 1, word: { en: two hours, hi: दो घंटे }, icon: hourglass, text: { en: "2 hours a week", hi: "हफ़्ते में 2 घंटे" }, x: 80, y: 30, w: 40, size: 4.4,
+                  tall: { x: 50, y: 24, w: 66 }, square: { x: 78, y: 22, w: 38, size: 3.8 } }
+              - { kind: stamp, style: board, tone: gold, line: 2, word: { en: first call, hi: पहला कॉल }, text: { en: "First call: who?", hi: "पहला कॉल: किसे?" }, x: 50, y: 70, size: 5.9,
+                  tall: { y: 58, size: 4.9 }, square: { y: 62, size: 4.4 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: forty, hi: चालीस }, n: 40, dur: 1.6, from: [50, 70], gone: { line: 1, after: -0.6 } }
+              - { fx: dial, line: 1, word: { en: two hours, hi: दो घंटे }, at: [20, 40], size: 18, from: 1, color: "#ff7a5c", steps: [{ line: 2, after: 0, to: 0.3 }], tall: { at: [50, 74], size: 22 }, square: { at: [20, 40], size: 16 } }
+              - { fx: quake, line: 2, word: { en: first call, hi: पहला कॉल }, after: 0.1, amt: 0.7 }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
         say:
           - en: Your landing page worked. Say forty enquiries came in this month.
             hi: आपका लैंडिंग पेज चल निकला। मान लीजिए इस महीने चालीस पूछताछ आईं।
@@ -38,22 +57,65 @@ chapters:
             hi: और मार्केटिंग के लिए आपके पास हफ़्ते में बस दो घंटे हैं।
           - en: So who gets the first call?
             hi: तो पहला कॉल किसे जाए?
+      - id: hbr
+        type: motion
+        motion:
+          template: story
+          data:
+            set: mailroom
+            tag: { en: "Harvard Business Review, March 2011", hi: "हार्वर्ड बिज़नेस रिव्यू, मार्च 2011" }
+            camera:
+              - { x: 30, y: 55, zoom: 1.2, narrow: { x: 50, y: 55, zoom: 1.05 } }
+              - { line: 0, word: { en: not responding, hi: जवाब देती ही नहीं }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: postman, x: 24, y: 98, h: 64, enter: left, acts: [{ do: strain, line: 0, word: { en: one line, hi: एक लाइन }, after: -0.2 }, { do: shake, line: 0, word: { en: not responding, hi: जवाब देती ही नहीं }, amt: 3 }],
+                  tall: { x: 30, y: 96, h: 40 }, square: { x: 22, y: 98, h: 50 } }
+            words:
+              - { kind: card, line: 0, word: { en: Researchers, hi: रिसर्चरों }, icon: library, text: { en: "Researchers, in the Harvard Business Review", hi: "हार्वर्ड बिज़नेस रिव्यू में रिसर्चर" }, x: 62, y: 32, w: 64, size: 4.6, until: { line: 0, word: { en: Most companies, hi: ज़्यादातर कंपनियाँ }, after: -0.3 },
+                  tall: { x: 50, y: 28, w: 84, size: 4.4 }, square: { x: 62, y: 28, w: 62, size: 3.8 } }
+              - { kind: line, line: 0, word: { en: Most companies, hi: ज़्यादातर कंपनियाँ }, after: -0.2, text: { en: "“Most companies are not responding nearly fast enough.”", hi: "“ज़्यादातर कंपनियाँ उतनी जल्दी जवाब नहीं देतीं, जितनी जल्दी देना चाहिए।”" }, accent: { en: not responding, hi: जवाब नहीं देतीं }, x: 62, y: 32, w: 110, size: 6.4,
+                  tall: { x: 50, y: 28, w: 86, size: 6.2 }, square: { x: 62, y: 28, w: 70, size: 5 } }
+              - { kind: line, line: 0, word: { en: fast enough, hi: देना चाहिए }, text: { en: Waiting, hi: इंतज़ार में }, x: 64, y: 58, size: 6.4,
+                  tall: { x: 50, y: 50, size: 6 }, square: { x: 64, y: 56, size: 6 } }
+            fx:
+              - { fx: posts, line: 0, after: 0.2, n: 30, dur: 1.6, from: [24, 70], wall: [4, 6, 36, 46], gone: { line: 0, word: { en: Most companies, hi: ज़्यादातर कंपनियाँ }, after: -0.8 } }
+              - { fx: quake, line: 0, word: { en: fast enough, hi: देना चाहिए }, after: 0.1, amt: 0.6 }
+            shade:
+              - { side: right, amt: 0.45, reach: 66, tall: { side: top, reach: 55 } }
+        say:
+          - en: Researchers writing in the Harvard Business Review put it in one line. Most companies are not responding nearly fast enough.
+            speak: { en: "Researchers writing in the [Harvard](/hˈɑɹvəɹd/) Business Review put it in one line. Most companies are not responding nearly fast enough." }
+            hi: हार्वर्ड बिज़नेस रिव्यू में रिसर्चरों ने यह बात एक लाइन में कह दी। ज़्यादातर कंपनियाँ उतनी जल्दी जवाब देती ही नहीं, जितनी जल्दी देना चाहिए।
       - id: first-come
         type: motion
         motion:
-          template: stat
+          template: story
           data:
-            kicker: { en: "Calling in the order they came (example)", hi: "जिस क्रम में आईं, उसी में कॉल (उदाहरण)" }
-            title: { en: "One month of enquiries", hi: "एक महीने की पूछताछ" }
-            value: 40
-            label: { en: "enquiries, and only three became bookings", hi: "पूछताछ, और बुकिंग बनीं सिर्फ़ तीन" }
-            accent: { en: only three, hi: सिर्फ़ तीन }
-            line: 0
-            bars:
-              - { label: { en: "Enquiries", hi: "पूछताछ" }, value: 40, text: { en: "40", hi: "40" }, line: 0 }
-              - { label: { en: "Called back the same day", hi: "उसी दिन कॉल बैक" }, value: 12, text: { en: "12", hi: "12" }, line: 1 }
-              - { label: { en: "Booked", hi: "बुकिंग" }, value: 3, text: { en: "3", hi: "3" }, best: true, line: 1 }
-            source: "Example numbers"
+            set: warehouse
+            tag: { en: "Example numbers", hi: "उदाहरण के आँकड़े" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-users, x: 18, y: 96, h: 14, line: 0, word: { en: order they arrived, hi: जिस क्रम }, enter: left, acts: [{ do: move, line: 0, word: { en: example numbers, hi: उदाहरण }, x: 30, dur: 1.4 }],
+                  tall: { y: 94, h: 9 }, square: { y: 96, h: 11 } }
+              - { art: icon-users, x: 9, y: 96, h: 14, line: 0, word: { en: order they arrived, hi: जिस क्रम }, after: 0.3, enter: left, acts: [{ do: move, line: 0, word: { en: example numbers, hi: उदाहरण }, x: 22, dur: 1.4 }],
+                  tall: { y: 94, h: 9 }, square: { y: 96, h: 11 } }
+              - { art: kid-sad, x: 80, y: 98, h: 44, line: 2, after: -0.2, enter: right, acts: [{ do: tilt, line: 2, word: { en: thirty, hi: तीस }, rot: -6 }],
+                  tall: { x: 78, y: 96, h: 26 }, square: { x: 82, y: 98, h: 34 } }
+            words:
+              - { kind: card, line: 0, word: { en: order they arrived, hi: जिस क्रम }, icon: list-checks, text: { en: "First come, first called", hi: "जो पहले आया, उसे पहले कॉल" }, x: 50, y: 30, w: 60, size: 4.8,
+                  tall: { y: 24, w: 84, size: 4.4 }, square: { y: 22, w: 60, size: 4 } }
+              - { kind: count, line: 1, word: { en: Twelve, hi: बारह }, to: 12, dur: 1, label: { en: "called back the same day", hi: "उसी दिन कॉल बैक" }, x: 32, y: 50,
+                  tall: { x: 50, y: 38 }, square: { x: 30, y: 44 } }
+              - { kind: count, line: 1, word: { en: Three book, hi: सिर्फ़ तीन }, to: 3, dur: 0.8, label: { en: "bookings", hi: "बुकिंग" }, x: 68, y: 50,
+                  tall: { x: 50, y: 52 }, square: { x: 70, y: 44 } }
+              - { kind: stamp, style: luggage, line: 2, word: { en: thirty, hi: तीस }, text: { en: "3 of 30", hi: "30 में से 3" }, x: 50, y: 78, size: 6.8, rot: -3,
+                  tall: { y: 66, size: 6.9 }, square: { y: 76, size: 5.7 } }
+            fx:
+              - { fx: quake, line: 2, word: { en: thirty, hi: तीस }, after: 0.1, amt: 0.8 }
+              - { fx: burst, line: 2, word: { en: thirty, hi: तीस }, after: 0.1, at: [50, 70], size: 40, color: "#ff8a70", over: true, tall: { at: [50, 66] }, square: { at: [50, 66] } }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
         say:
           - en: Call them in the order they arrived, and a month can look like this. These are example numbers.
             hi: जिस क्रम में आईं, उसी में कॉल करते जाइए, तो महीना कुछ ऐसा दिख सकता है। ये उदाहरण के आँकड़े हैं।
@@ -61,30 +123,31 @@ chapters:
             hi: बारह को उसी दिन कॉल बैक मिला। बुकिंग हुईं सिर्फ़ तीन।
           - en: And your goal is thirty family bookings by the fifteenth of April.
             hi: और आपका लक्ष्य है पंद्रह अप्रैल तक तीस फ़ैमिली बुकिंग।
-      - id: hbr
-        type: motion
-        motion:
-          template: quote
-          data:
-            text: { en: "Our research shows that most companies are not responding nearly fast enough.", hi: "हमारी रिसर्च दिखाती है कि ज़्यादातर कंपनियाँ उतनी जल्दी जवाब देती ही नहीं, जितनी जल्दी देना चाहिए।" }
-            accent: { en: not responding nearly fast enough, hi: उतनी जल्दी जवाब देती ही नहीं }
-            who: "Oldroyd, McElheran and Elkington"
-            role: { en: "The Short Life of Online Sales Leads", hi: "The Short Life of Online Sales Leads" }
-            source: "Harvard Business Review, March 2011"
-            line: 0
-        say:
-          - en: Researchers writing in the Harvard Business Review put it in one line. Most companies are not responding nearly fast enough.
-            speak: { en: "Researchers writing in the [Harvard](/hˈɑɹvəɹd/) Business Review put it in one line. Most companies are not responding nearly fast enough." }
-            hi: हार्वर्ड बिज़नेस रिव्यू में रिसर्चरों ने यह बात एक लाइन में कह दी। ज़्यादातर कंपनियाँ उतनी जल्दी जवाब देती ही नहीं, जितनी जल्दी देना चाहिए।
       - id: right-ones
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "So choose who comes first", hi: "तो तय कीजिए कि पहले कौन" }
-            lines:
-              - { text: { en: "Not fast for everyone.", hi: "सबके लिए फ़ौरन नहीं।" }, line: 0 }
-              - { text: { en: "Fast for the right ones.", hi: "सही लोगों के लिए फ़ौरन।" }, accent: { en: the right ones, hi: सही लोगों }, line: 1 }
+            set: pub
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: right ones, hi: सही लोगों }, after: -0.3, x: 60, y: 50, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.04 } }
+            cast:
+              - { art: support-agent, x: 22, y: 98, h: 62, enter: fade, acts: [{ do: strain, line: 0, word: { en: fast for everyone, hi: हर किसी }, after: -0.2 }, { do: hop, line: 1, word: { en: right ones, hi: सही लोगों }, amt: 4 }],
+                  tall: { x: 26, y: 96, h: 38 }, square: { x: 20, y: 98, h: 48 } }
+              - { art: hero-researcher, x: 80, y: 98, h: 54, line: 1, word: { en: teach, hi: सिखाइए }, after: -0.2, enter: right, acts: [{ do: hop, line: 1, word: { en: who they are, hi: कौन हैं }, amt: 4 }],
+                  tall: { x: 76, y: 96, h: 32 }, square: { x: 82, y: 98, h: 42 } }
+            words:
+              - { kind: line, line: 0, word: { en: fast for everyone, hi: हर किसी }, text: { en: "Fast for all? Impossible", hi: "सबको फ़ौरन? नामुमकिन" }, x: 56, y: 58, w: 80, size: 6.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 56, size: 5.6 }, square: { x: 58, y: 58, size: 5.2 } }
+              - { kind: card, line: 1, word: { en: right ones, hi: सही लोगों }, tone: gold, icon: target, text: { en: "Fast for the right ones", hi: "सही लोगों को फ़ौरन" }, x: 54, y: 32, w: 56, size: 5,
+                  tall: { x: 50, y: 30, w: 80 }, square: { x: 52, y: 30, w: 54, size: 4.4 } }
+              - { kind: bubble, line: 1, word: { en: who they are, hi: कौन हैं }, side: right, text: { en: "“So who are they?”", hi: "“तो वे कौन हैं?”" }, x: 62, y: 52, w: 44, size: 4.8,
+                  tall: { x: 60, y: 46, w: 60, size: 4.6 }, square: { x: 62, y: 50, w: 40, size: 4.2 } }
+            fx:
+              - { fx: posts, line: 0, word: { en: fast for everyone, hi: हर किसी }, n: 26, dur: 1.4, from: [22, 70], wall: [6, 6, 88, 40], gone: { line: 1, after: -0.3 } }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
         say:
           - en: You cannot be fast for everyone.
             hi: आप हर किसी को फ़ौरन जवाब नहीं दे सकते।
@@ -98,15 +161,28 @@ chapters:
       - id: four-parts
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "A valuable enquiry, for Sunrise Holidays", hi: "Sunrise Holidays के लिए काम की पूछताछ" }
-            items:
-              - { icon: users, text: { en: "Fit: a family of three or more", hi: "फ़िट: तीन या ज़्यादा लोगों का परिवार" }, accent: { en: "Fit:", hi: "फ़िट:" }, tone: do, line: 0 }
-              - { icon: calendar, text: { en: "Time: wants to travel in May", hi: "समय: मई में जाना चाहते हैं" }, accent: { en: "Time:", hi: "समय:" }, tone: do, line: 1 }
-              - { icon: wallet, text: { en: "Money: a budget your trips can meet", hi: "पैसा: बजट आपके ट्रिप से मेल खाता है" }, accent: { en: "Money:", hi: "पैसा:" }, tone: do, line: 1 }
-              - { icon: badge-check, text: { en: "Permission: said yes to a call back", hi: "इजाज़त: कॉल बैक के लिए हाँ कहा" }, accent: { en: "Permission:", hi: "इजाज़त:" }, tone: do, line: 2 }
-              - { icon: circle-pause, text: { en: "Only asked: how much is Goa?", hi: "बस पूछा: गोवा कितने का है?" }, tone: dont, line: 3 }
+            set: office
+            tag: { en: "A valuable enquiry, for Sunrise", hi: "Sunrise के लिए काम की पूछताछ" }
+            camera:
+              - { x: 40, y: 50, zoom: 1.1, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: priya, x: 22, y: 98, h: 64, enter: left, acts: [{ do: hop, line: 0, word: { en: fit, hi: फ़िट }, amt: 3 }, { do: hop, line: 2, word: { en: permission, hi: इजाज़त }, amt: 3 }, { do: tilt, line: 3, word: { en: Goa, hi: गोवा }, rot: -5 }],
+                  tall: { x: 26, y: 96, h: 38 }, square: { x: 20, y: 98, h: 48 } }
+            words:
+              - { kind: card, line: 0, word: { en: fit, hi: फ़िट }, icon: users, text: { en: "Fit: a family of three or more", hi: "फ़िट: तीन या ज़्यादा का परिवार" }, x: 68, y: 22, w: 70, size: 4,
+                  tall: { x: 50, y: 22, w: 84, size: 4 }, square: { x: 68, y: 18, w: 56, size: 3.4 } }
+              - { kind: card, line: 1, word: { en: May, hi: मई }, icon: calendar, text: { en: "Time: travelling in May", hi: "समय: मई में यात्रा" }, x: 68, y: 37, w: 70, size: 4,
+                  tall: { x: 50, y: 31, w: 84, size: 4 }, square: { x: 68, y: 32, w: 56, size: 3.4 } }
+              - { kind: card, line: 1, word: { en: budget, hi: बजट }, icon: wallet, text: { en: "Money: a budget your trips meet", hi: "पैसा: बजट आपके ट्रिप से मेल खाए" }, x: 68, y: 52, w: 70, size: 4,
+                  tall: { x: 50, y: 40, w: 84, size: 4 }, square: { x: 68, y: 46, w: 56, size: 3.4 } }
+              - { kind: card, line: 2, word: { en: call back, hi: कॉल बैक }, tone: gold, icon: handshake, text: { en: "Permission: yes to a call back", hi: "इजाज़त: कॉल बैक के लिए हाँ" }, x: 68, y: 67, w: 70, size: 4,
+                  tall: { x: 50, y: 49, w: 84, size: 4 }, square: { x: 68, y: 60, w: 56, size: 3.4 } }
+              - { kind: line, line: 3, word: { en: wait, hi: बारी }, text: { en: "“Goa price?” waits", hi: "“गोवा का दाम?” रुके" }, x: 68, y: 82, size: 5.8,
+                  tall: { x: 50, y: 60, size: 5.0 }, square: { x: 64, y: 74, size: 4.4 } }
+            shade:
+              - { side: right, amt: 0.45, reach: 66, tall: { side: top, reach: 58 } }
         say:
           - en: A valuable enquiry is one you can turn into a booking you want. For Sunrise, that starts with fit. A family of three or more.
             speak: { hi: "काम की पूछताछ वह है जो ऐसी बुकिंग में बदल सके जो आपको चाहिए। सनराइज़ के लिए पहली बात है फ़िट। तीन या ज़्यादा लोगों का परिवार।" }
@@ -144,22 +220,30 @@ chapters:
       - id: hot-or-valuable
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "Hot is not the same as valuable", hi: "Hot होना, काम का होना नहीं" }
-            left:
-              label: { en: "Hot, score 65", hi: "Hot, स्कोर 65" }
-              text: { en: "“Do you have fares to Shimla this weekend?”", hi: "“क्या इस वीकेंड शिमला का किराया मिलेगा?”" }
-              note: { en: "This weekend, not your May trip", hi: "इसी वीकेंड, आपका मई वाला ट्रिप नहीं" }
-              line: 0
-            right:
-              label: { en: "Cool, score 20", hi: "Cool, स्कोर 20" }
-              text: { en: "“Goa in May, two adults and two children. What does it cost per person?”", hi: "“मई में गोवा, दो बड़े और दो बच्चे। प्रति व्यक्ति कितना ख़र्च आएगा?”" }
-              accent: { en: Goa in May, hi: मई में गोवा }
-              note: { en: "A family, in May: call first", hi: "परिवार, मई में: पहला कॉल" }
-              line: 1
-            verdict: { text: { en: "The score says busy. You say valuable.", hi: "स्कोर बताता है एक्टिव। आप बताते हैं काम का।" }, line: 2 }
-            source: "Example enquiries"
+            set: airport
+            tag: { en: "Sample contacts", hi: "सैंपल कॉन्टैक्ट" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: scales, x: 50, y: 98, h: 44, enter: pop, acts: [{ do: tilt, line: 0, word: { en: Shimla, hi: शिमला }, after: 0.3, rot: 6 }, { do: tilt, line: 1, word: { en: family of four, hi: चार लोगों }, after: 0.3, rot: -8 }],
+                  tall: { y: 94, h: 30 }, square: { y: 98, h: 32 } }
+            words:
+              - { kind: card, line: 0, word: { en: Shimla, hi: शिमला }, icon: flame, text: { en: "Asha · Hot", hi: "आशा · Hot" }, note: { en: "Shimla fares, this weekend", hi: "शिमला का किराया, इसी वीकेंड" }, x: 24, y: 34, w: 50, size: 4,
+                  tall: { x: 50, y: 24, w: 84, size: 4 }, square: { x: 26, y: 26, w: 46, size: 3.6 } }
+              - { kind: stamp, line: 0, word: { en: not your, hi: नहीं है }, text: { en: "Not your May trip", hi: "मई ट्रिप नहीं" }, x: 24, y: 54, size: 5, rot: -6,
+                  tall: { x: 30, y: 36, size: 4.2 }, square: { x: 26, y: 44, size: 3.8 } }
+              - { kind: card, line: 1, word: { en: Score twenty, hi: स्कोर बीस }, icon: users, text: { en: "Score 20 · Cool", hi: "स्कोर 20 · Cool" }, note: { en: "Family of four, Goa in May", hi: "चार का परिवार, मई में गोवा" }, x: 76, y: 34, w: 50, size: 4,
+                  tall: { x: 50, y: 48, w: 84, size: 4 }, square: { x: 74, y: 26, w: 46, size: 3.6 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 1, word: { en: family of four, hi: चार लोगों }, text: { en: "Valuable", hi: "काम की" }, x: 76, y: 54, size: 5.4, rot: -3,
+                  tall: { x: 70, y: 60, size: 4.5 }, square: { x: 74, y: 44, size: 4.1 } }
+              - { kind: line, line: 2, word: { en: valuable, hi: काम का }, after: -0.2, text: { en: "Busy is not valuable", hi: "एक्टिव, पर काम का नहीं" }, accent: { en: not valuable, hi: काम का नहीं }, x: 50, y: 16, size: 6,
+                  tall: { y: 70, size: 5 }, square: { y: 12, size: 4.8 } }
+            fx:
+              - { fx: burst, line: 1, word: { en: family of four, hi: चार लोगों }, after: 0.1, at: [76, 54], size: 34, over: true, tall: { at: [70, 60] }, square: { at: [74, 44] } }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
         say:
           - en: But look at what Asha asked. Fares to Shimla, this weekend. That is not your May family trip.
             speak: { en: "But look at what [Asha](/ˈɑʃə/) asked. Fares to Shimla, this weekend. That is not your May family trip." }
@@ -215,6 +299,7 @@ chapters:
           - { do: zoom, target: { label: Short name }, scale: 1.6, line: 2 }
           - { do: type, target: { label: Short name }, text: valuable_enquiry, line: 2 }
           - { do: type, target: { label: Value }, text: "Family of 3+, in May, budget, call OK", line: 3 }
+          - { do: zoom, target: { label: Value }, scale: 1.8, line: 3, word: { en: agreed to a call back, hi: कॉल बैक } }
           - { do: ring, target: { role: button, name: Confirm fact }, line: 4 }
 
   - id: evaluate
@@ -223,21 +308,35 @@ chapters:
       - id: ask-form
         type: motion
         motion:
-          template: phone
+          template: story
           data:
-            platform: autogrowx
-            format: chat
-            side: right
-            kicker: { en: Example, hi: उदाहरण }
-            title: { en: "Turn the definition into questions", hi: "परिभाषा को सवालों में बदलिए" }
-            handle: AutoGrow X
-            messages:
-              - { from: us, text: { en: "Using our valuable_enquiry fact, what should our enquiry form ask?", hi: "हमारे valuable_enquiry तथ्य के हिसाब से, पूछताछ फ़ॉर्म में क्या पूछें?" }, time: "11:20", line: 0 }
-              - { from: them, text: { en: "Your fact names four things, so ask four questions: who is travelling, which month, your budget per person, and may we call you back?", hi: "आपके तथ्य में चार बातें हैं, तो चार सवाल पूछिए: कौन-कौन जा रहा है, किस महीने, प्रति व्यक्ति बजट, और क्या हम आपको कॉल कर सकते हैं?" }, time: "11:20", line: 1 }
-            callouts:
-              - { icon: search, text: { en: "Starts from your confirmed fact", hi: "आपके पक्के तथ्य से शुरू" }, line: 1 }
-              - { icon: shield-check, text: { en: "Four questions, nothing extra", hi: "चार सवाल, कुछ फ़ालतू नहीं" }, accent: { en: nothing extra, hi: कुछ फ़ालतू नहीं }, line: 2 }
-            source: "Example chat"
+            set: control-room
+            tag: { en: "An example answer", hi: "जवाब का एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: phone-big, x: 70, y: 99, h: 86, line: 0, word: { en: enquiry form, hi: फ़ॉर्म }, after: -0.3, enter: pop,
+                  tall: { x: 50, y: 94, h: 110 }, square: { x: 68, y: 99, h: 86 } }
+              - { art: hero-assistant, x: 18, y: 98, h: 58, enter: left, acts: [{ do: hop, line: 1, word: { en: your fact, hi: आपके तथ्य }, amt: 4 }, { do: glow, line: 2, word: { en: home address, hi: घर का पता }, after: 0.3 }],
+                  tall: { x: 18, y: 97, h: 28 }, square: { x: 16, y: 98, h: 44 } }
+              - { art: icon-users, x: 62, y: 42, h: 20, line: 1, word: { en: your fact, hi: आपके तथ्य }, enter: pop, idle: float,
+                  tall: { x: 38, y: 54, h: 16 }, square: { x: 60, y: 42, h: 16 } }
+              - { art: icon-calendar, x: 78, y: 42, h: 20, line: 1, word: { en: your fact, hi: आपके तथ्य }, after: 0.25, enter: pop, idle: float,
+                  tall: { x: 62, y: 54, h: 16 }, square: { x: 76, y: 42, h: 16 } }
+              - { art: icon-wallet, x: 62, y: 64, h: 20, line: 1, word: { en: your fact, hi: आपके तथ्य }, after: 0.5, enter: pop, idle: float,
+                  tall: { x: 38, y: 70, h: 16 }, square: { x: 60, y: 62, h: 16 } }
+              - { art: icon-handshake, x: 78, y: 64, h: 20, line: 1, word: { en: your fact, hi: आपके तथ्य }, after: 0.75, enter: pop, idle: float,
+                  tall: { x: 62, y: 70, h: 16 }, square: { x: 76, y: 62, h: 16 } }
+            words:
+              - { kind: line, line: 1, word: { en: your fact, hi: आपके तथ्य }, text: { en: "Each part, one simple question", hi: "हर हिस्सा, एक आसान सवाल" }, accent: { en: one simple question, hi: एक आसान सवाल }, x: 34, y: 24, w: 50, size: 5.6, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 40, size: 4.4 }, square: { x: 26, y: 24, size: 4.4, w: 40 } }
+              - { kind: bubble, line: 0, word: { en: enquiry form, hi: फ़ॉर्म }, side: left, text: { en: "“What should my enquiry form ask? Use my valuable enquiry fact.”", hi: "“मेरे पूछताछ फ़ॉर्म में क्या पूछा जाए? मेरा काम की पूछताछ वाला तथ्य लीजिए।”" }, x: 56, y: 30, w: 66, size: 4.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 24, w: 84, size: 4.2 }, square: { x: 56, y: 26, w: 66, size: 3.8 } }
+              - { kind: line, line: 2, word: { en: date of birth, hi: जन्म }, text: { en: No date of birth. No home address., hi: जन्म की तारीख़ नहीं। घर का पता नहीं। }, x: 34, y: 24, w: 50, size: 5.0,
+                  tall: { x: 50, y: 78, size: 4.0 }, square: { x: 26, y: 24, size: 4.4, w: 40 } }
+            fx:
+            shade:
+              - { side: right, amt: 0.45, reach: 66, tall: { side: top, reach: 58 } }
         say:
           - en: Now put the AI to work. On Ask, for example, ask what your enquiry form should ask, using that fact.
             speak: { hi: "अब ए आई को काम पर लगाइए। जैसे आस्क पर पूछिए कि उस तथ्य के हिसाब से आपके पूछताछ फ़ॉर्म में क्या पूछा जाए।" }
@@ -250,27 +349,60 @@ chapters:
       - id: only-what-you-need
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "…limited to such personal data as is necessary for such specified purpose.", hi: "…सिर्फ़ उतने निजी डेटा तक सीमित, जितना उस तय मक़सद के लिए ज़रूरी हो।" }
-            accent: { en: necessary, hi: ज़रूरी }
-            who: "Digital Personal Data Protection Act, 2023"
-            role: { en: "Section 6(1), on consent", hi: "धारा 6(1), सहमति पर" }
-            source: "DPDP Act 2023, section 6(1)"
-            line: 0
+            set: tribunal
+            tag: { en: "Digital Personal Data Protection Act 2023, section 6(1)", hi: "डिजिटल पर्सनल डेटा प्रोटेक्शन क़ानून 2023, धारा 6(1)" }
+            camera:
+              - { x: 40, y: 50, zoom: 1.1, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: judge, on_set: true, x: 26, y: 70, h: 56, enter: fade, acts: [{ do: tilt, line: 0, word: { en: data protection Act, hi: डेटा प्रोटेक्शन }, rot: 4 }],
+                  tall: { x: 50, y: 80, h: 34 }, square: { x: 24, y: 76, h: 44 } }
+              - { art: gavel, x: 30, y: 98, h: 16, line: 0, word: { en: the purpose needs, hi: मक़सद }, after: -0.4, enter: pop, acts: [{ do: swing, line: 0, word: { en: the purpose needs, hi: मक़सद } }],
+                  tall: { x: 50, y: 98, h: 10 }, square: { x: 28, y: 98, h: 12 } }
+            words:
+              - { kind: card, line: 0, word: { en: good manners, hi: तमीज़ }, icon: handshake, text: { en: "Good manners", hi: "तमीज़" }, x: 68, y: 30, w: 50, size: 4.6, until: { line: 0, word: { en: data protection Act, hi: डेटा प्रोटेक्शन }, after: -0.2 },
+                  tall: { x: 50, y: 26, w: 70 }, square: { x: 68, y: 26, w: 46, size: 4 } }
+              - { kind: line, line: 0, word: { en: data protection Act, hi: डेटा प्रोटेक्शन }, text: { en: "Consent covers only the data the purpose needs", hi: "सहमति उतने ही डेटा की, जितना मक़सद को चाहिए" }, accent: { en: only the data, hi: उतने ही }, x: 66, y: 32, w: 64, size: 5.4,
+                  tall: { x: 50, y: 26, w: 86, size: 5.4 }, square: { x: 66, y: 28, w: 56, size: 4.4 } }
+              - { kind: line, line: 0, word: { en: the purpose needs, hi: मक़सद }, after: 0.2, text: { en: Ask only what you need, hi: "उतना ही पूछिए, जितना चाहिए" }, x: 66, y: 60, size: 6.2,
+                  tall: { x: 50, y: 46, size: 5.0 }, square: { x: 64, y: 58, size: 4.6 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: the purpose needs, hi: मक़सद }, after: 0.3, amt: 0.6 }
+            shade:
+              - { side: right, amt: 0.45, reach: 66, tall: { side: top, reach: 58 } }
         say:
           - en: That is not only good manners. India's data protection Act limits consent to the personal data the purpose needs.
             hi: यह सिर्फ़ तमीज़ की बात नहीं है। भारत का डेटा प्रोटेक्शन क़ानून कहता है कि सहमति उतने ही निजी डेटा की होती है, जितना उस मक़सद के लिए ज़रूरी हो।
       - id: one-test
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "One test for every extra question", hi: "हर नए सवाल की एक ही कसौटी" }
-            steps:
-              - { icon: sparkles, title: { en: "AI adds a question", hi: "AI एक सवाल जोड़ता है" }, note: { en: "The form gets longer", hi: "फ़ॉर्म लंबा हो जाता है" } }
-              - { icon: search, title: { en: "Ask why it is there", hi: "पूछिए, यह क्यों है" }, note: { en: "Every single one", hi: "हर सवाल पर" } }
-              - { icon: scroll-text, title: { en: "No help sorting? Cut it", hi: "छाँटने में मदद नहीं? हटाइए" }, note: { en: "Keep only what you need", hi: "सिर्फ़ ज़रूरी सवाल रखिए" }, best: true, line: 1 }
+            set: shelves
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-users, x: 50, y: 52, h: 22, line: 0, word: { en: longer form, hi: लंबा फ़ॉर्म }, enter: pop, idle: float,
+                  tall: { x: 30, y: 40, h: 18 }, square: { x: 30, y: 38, h: 18 } }
+              - { art: icon-calendar, x: 62, y: 52, h: 22, line: 0, word: { en: longer form, hi: लंबा फ़ॉर्म }, after: 0.25, enter: pop, idle: float,
+                  tall: { x: 70, y: 40, h: 18 }, square: { x: 70, y: 38, h: 18 } }
+              - { art: icon-building, x: 74, y: 52, h: 22, line: 0, word: { en: longer form, hi: लंबा फ़ॉर्म }, after: 0.5, enter: pop, idle: float, acts: [{ do: leave, line: 1, word: { en: cut it, hi: हटा दीजिए }, after: 0.1 }],
+                  tall: { x: 30, y: 56, h: 18 }, square: { x: 30, y: 54, h: 18 } }
+              - { art: icon-house, x: 86, y: 52, h: 22, line: 0, word: { en: longer form, hi: लंबा फ़ॉर्म }, after: 0.75, enter: pop, idle: float, acts: [{ do: leave, line: 1, word: { en: cut it, hi: हटा दीजिए }, after: 0.1 }],
+                  tall: { x: 70, y: 56, h: 18 }, square: { x: 70, y: 54, h: 18 } }
+              - { art: hero-assistant, x: 40, y: 98, h: 52, enter: pop, acts: [{ do: hop, line: 0, word: { en: longer form, hi: लंबा फ़ॉर्म }, amt: 4 }, { do: tilt, line: 0, word: { en: why, hi: क्यों }, rot: 6 }],
+                  tall: { x: 40, y: 96, h: 32 }, square: { x: 36, y: 98, h: 40 } }
+            words:
+              - { kind: bubble, line: 0, word: { en: why, hi: क्यों }, side: left, text: { en: "“Why is this one here?”", hi: "“यह यहाँ क्यों?”" }, x: 74, y: 68, w: 40, size: 4.4, until: { line: 1, after: -0.1 },
+                  tall: { x: 60, y: 68, w: 60, size: 4.2 }, square: { x: 64, y: 68, w: 44, size: 3.8 } }
+              - { kind: stamp, line: 1, word: { en: cut it, hi: हटा दीजिए }, after: 0.2, text: { en: "Cut", hi: "हटाइए" }, x: 74, y: 34, size: 9, rot: -6,
+                  tall: { x: 50, y: 40, size: 6 }, square: { x: 50, y: 38, size: 5 } }
+            fx:
+              - { fx: dust, line: 1, word: { en: cut it, hi: हटा दीजिए }, after: 0.2, at: [74, 40], tall: { at: [50, 42] }, square: { at: [50, 40] } }
+              - { fx: quake, line: 1, word: { en: cut it, hi: हटा दीजिए }, after: 0.2, amt: 0.7 }
+            shade:
+              - { side: top, amt: 0.4, reach: 50 }
         say:
           - en: So when an AI suggests a longer form, ask why each extra question is there.
             speak: { hi: "तो जब ए आई लंबा फ़ॉर्म सुझाए, हर नए सवाल पर पूछिए, यह क्यों?" }
@@ -280,14 +412,30 @@ chapters:
       - id: review-checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Before you approve the AI's work", hi: "AI के काम को मंज़ूरी देने से पहले" }
-            items:
-              - { icon: target, text: { en: "Every question checks fit, time, money or permission", hi: "हर सवाल फ़िट, समय, पैसा या इजाज़त जाँचता है" }, tone: do, line: 0 }
-              - { icon: search, text: { en: "It rests on your fact, not its own idea", hi: "आपके तथ्य पर टिका है, अपनी राय पर नहीं" }, accent: { en: your fact, hi: आपके तथ्य }, tone: do, line: 1 }
-              - { icon: shield-check, text: { en: "It asks for nothing extra", hi: "कुछ भी फ़ालतू नहीं माँगता" }, tone: do, line: 1 }
-              - { icon: circle-pause, text: { en: "A high score standing in for your definition", hi: "ऊँचा स्कोर, आपकी परिभाषा की जगह" }, tone: dont, line: 2 }
+            set: night-desk
+            tag: { en: "Before you approve", hi: "मंज़ूरी देने से पहले" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: director-chair, x: 14, y: 98, h: 32, enter: fade, acts: [{ do: hop, line: 2, word: { en: high score, hi: ऊँचे स्कोर }, amt: 3 }],
+                  tall: { x: 18, y: 97, h: 18 }, square: { x: 12, y: 98, h: 24 } }
+            words:
+              - { kind: line, line: 0, word: { en: four parts, hi: चार बातों }, text: { en: Each question maps to a part, hi: हर सवाल किसी हिस्से से जुड़ा }, x: 40, y: 34, w: 90, size: 7, until: { line: 1, word: { en: your fact, hi: आपके तथ्य }, after: -0.1 },
+                  tall: { x: 50, y: 22, size: 6.4, w: 86 }, square: { x: 50, y: 16, size: 5.6, w: 62 } }
+              - { kind: line, line: 1, word: { en: your fact, hi: आपके तथ्य }, text: { en: It rests on your fact, hi: आपके तथ्य पर टिका }, x: 50, y: 34, w: 90, size: 7, until: { line: 1, word: { en: nothing extra, hi: फ़ालतू }, after: -0.1 },
+                  tall: { x: 50, y: 32, size: 6.4, w: 86 }, square: { x: 50, y: 32, size: 5.6, w: 62 } }
+              - { kind: line, line: 1, word: { en: nothing extra, hi: फ़ालतू }, text: { en: Nothing extra asked, hi: कुछ फ़ालतू नहीं माँगा }, x: 62, y: 34, w: 90, size: 7,
+                  tall: { x: 50, y: 42, size: 6.4, w: 86 }, square: { x: 50, y: 46, size: 5.6, w: 62 } }
+              - { kind: count, line: 2, word: { en: high score, hi: ऊँचे स्कोर }, to: 95, dur: 1, label: { en: "a high score", hi: "ऊँचा स्कोर" }, x: 50, y: 58,
+                  tall: { y: 58 }, square: { y: 68 } }
+              - { kind: stamp, style: board, line: 2, word: { en: your definition, hi: परिभाषा }, text: { en: "Not your definition", hi: "आपकी परिभाषा नहीं" }, x: 50, y: 74, size: 4.4,
+                  tall: { y: 70, size: 3.7 }, square: { y: 86, size: 3 } }
+            fx:
+              - { fx: quake, line: 2, word: { en: your definition, hi: परिभाषा }, after: 0.1, amt: 0.6 }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
         say:
           - en: Before you approve, check three things. Every question maps to one of your four parts.
             hi: मंज़ूरी देने से पहले तीन बातें जाँचिए। हर सवाल आपकी चार बातों में से किसी एक से जुड़ा हो।
@@ -297,19 +445,35 @@ chapters:
             hi: और ऊँचे स्कोर को कभी अपनी परिभाषा की जगह मत लेने दीजिए।
 
   - id: apply
-    title: { en: "Call the right family first", hi: "पहला कॉल सही परिवार को" }
+    title: { en: "Call the right family first", hi: "सही परिवार को पहले कॉल कीजिए" }
     scenes:
       - id: routine
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "Your two-hour routine", hi: "आपके दो घंटे का रूटीन" }
-            steps:
-              - { icon: notebook-pen, title: { en: Confirm the fact, hi: तथ्य पक्का कीजिए }, note: { en: "Once, in Knowledge", hi: "एक बार, Knowledge में" }, line: 0 }
-              - { icon: flame, title: { en: Open Leads, hi: Leads खोलिए }, note: { en: "Who acted lately", hi: "हाल में किसने कुछ किया" }, line: 0 }
-              - { icon: target, title: { en: Call by your definition, hi: परिभाषा से कॉल }, note: { en: "Fit, time, money, permission", hi: "फ़िट, समय, पैसा, इजाज़त" }, best: true, line: 1 }
-              - { icon: chart-column, title: { en: Watch Good leads, hi: Good leads देखिए }, note: { en: "In Results", hi: "Results में" }, line: 2 }
+            set: road
+            tag: { en: "Your routine", hi: "आपका रूटीन" }
+            camera:
+              - { x: 30, y: 60, zoom: 1.2, narrow: { x: 50, y: 60, zoom: 1.05 } }
+              - { line: 2, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+            cast:
+              - { art: minibus, x: 6, y: 94, h: 22, enter: left, acts: [{ do: move, line: 0, word: { en: Confirm the fact once, hi: एक बार पक्का }, x: 18, dur: 1.0 }, { do: move, line: 1, after: 0.1, x: 50, dur: 1.4 }, { do: move, line: 2, after: 0.1, x: 84, dur: 1.6 }],
+                  tall: { y: 94, h: 12 }, square: { y: 95, h: 16 } }
+            words:
+              - { kind: line, line: 0, word: { en: Confirm the fact once, hi: एक बार पक्का }, text: { en: "1 · Confirm the fact once", hi: "1 · तथ्य एक बार पक्का" }, x: 40, y: 40, w: 90, size: 7, until: { line: 0, word: { en: open Leads, hi: Leads खोलिए }, after: -0.1 },
+                  tall: { x: 50, y: 24, size: 6.4, w: 86 }, square: { x: 50, y: 18, size: 5.6, w: 62 } }
+              - { kind: line, line: 0, word: { en: open Leads, hi: Leads खोलिए }, text: { en: "2 · Open Leads: who acted lately", hi: "2 · Leads: हाल में किसने क्या किया" }, x: 50, y: 40, w: 90, size: 7, until: { line: 1, word: { en: your definition, hi: परिभाषा }, after: -0.1 },
+                  tall: { x: 50, y: 36, size: 6.4, w: 86 }, square: { x: 50, y: 32, size: 5.6, w: 62 } }
+              - { kind: line, line: 1, word: { en: your definition, hi: परिभाषा }, text: { en: "3 · Call by your definition", hi: "3 · परिभाषा के क्रम में कॉल" }, x: 62, y: 40, w: 90, size: 7,
+                  tall: { x: 50, y: 48, size: 6.4, w: 86 }, square: { x: 50, y: 46, size: 5.6, w: 62 } }
+              - { kind: count, line: 2, word: { en: watch Good leads, hi: Good leads से }, to: 11, dur: 1.4, label: { en: "Good leads, in Results (example)", hi: "Good leads, Results में (उदाहरण)" }, x: 50, y: 62,
+                  tall: { y: 64 }, square: { y: 66 } }
+            fx:
+              - { fx: dust, line: 1, after: 0.2, at: [34, 94], tall: { at: [34, 94] } }
+              - { fx: dust, line: 2, after: 0.2, at: [70, 94], tall: { at: [70, 94] } }
+            shade:
+              - { side: top, amt: 0.4, reach: 50 }
         say:
           - en: Here is your routine. Confirm the fact once. Then, each time you sit down, open Leads to see who acted lately.
             say_as: { leads: to-lead }
@@ -324,13 +488,30 @@ chapters:
       - id: teaser
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Remember", hi: "याद रखिए" }
-            lines:
-              - { text: { en: "The score says who is busy.", hi: "स्कोर बताता है, कौन एक्टिव है।" }, line: 0 }
-              - { text: { en: "You say who is worth the call.", hi: "आप बताते हैं, कॉल किसे जाए।" }, accent: { en: worth the call, hi: कॉल किसे जाए }, line: 0 }
-              - { text: { en: "Next: where did those enquiries come from?", hi: "आगे: ये पूछताछ आईं कहाँ से?" }, small: true, line: 1 }
+            set: stage
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: director-chair, x: 16, y: 96, h: 30, enter: fade, acts: [{ do: hop, line: 0, word: { en: worth the call, hi: कॉल किसे }, amt: 3 }],
+                  tall: { x: 18, y: 94, h: 18 }, square: { x: 14, y: 96, h: 22 } }
+              - { art: inspector, x: 80, y: 96, h: 56, line: 1, word: { en: somewhere, hi: कहीं से }, after: -0.2, enter: right, acts: [{ do: hop, line: 1, word: { en: only a guess, hi: अंदाज़ा }, amt: 5 }],
+                  tall: { x: 76, y: 94, h: 34 }, square: { x: 82, y: 96, h: 42 } }
+            words:
+              - { kind: card, line: 0, word: { en: busy, hi: एक्टिव }, icon: flame, text: { en: "The score: who is busy", hi: "स्कोर: कौन एक्टिव" }, x: 34, y: 34, w: 52, size: 4.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 26, w: 80 }, square: { x: 28, y: 30, w: 40, size: 3.4 } }
+              - { kind: card, line: 0, word: { en: worth the call, hi: कॉल किसे }, tone: gold, icon: target, text: { en: "You: who is worth the call", hi: "आप: कॉल किसे जाए" }, x: 66, y: 34, w: 52, size: 4.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 38, w: 80 }, square: { x: 72, y: 30, w: 40, size: 3.4 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 0, word: { en: knows the difference, hi: फ़र्क़ }, text: { en: "Your AI team knows it too", hi: "AI टीम भी जानती है" }, x: 50, y: 56, size: 5.2, rot: -3, until: { line: 1, after: -0.2 },
+                  tall: { y: 52, size: 4.3 }, square: { y: 52, size: 4.0 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Next: where did the forty come from?", hi: "आगे: चालीस आईं कहाँ से?" }, accent: { en: where, hi: कहाँ से }, x: 46, y: 32, size: 6.4, w: 110,
+                  tall: { x: 50, y: 30, w: 86, size: 6 }, square: { x: 46, y: 28, w: 80, size: 5.2 } }
+              - { kind: stamp, line: 1, word: { en: only a guess, hi: अंदाज़ा }, text: { en: "Catch the guess", hi: "अंदाज़ा पकड़िए" }, x: 46, y: 54, size: 6.4, rot: -6,
+                  tall: { x: 50, y: 50, size: 5.4 }, square: { x: 46, y: 50, size: 4.8 } }
+            fx:
+              - { fx: spot, line: 1, word: { en: somewhere, hi: कहीं से }, at: [80, 80], size: 44, tall: { at: [76, 80], size: 50 } }
+              - { fx: burst, line: 1, word: { en: only a guess, hi: अंदाज़ा }, after: 0.1, at: [46, 54], size: 36, over: true, tall: { at: [50, 50] }, square: { at: [46, 50] } }
         say:
           - en: The score says who is busy. You say who is worth the call. And now your AI team knows the difference.
             speak: { hi: "स्कोर बताता है कि कौन एक्टिव है। आप बताते हैं कि कॉल किसे जाए। और अब आपकी ए आई टीम भी यह फ़र्क़ जानती है।" }

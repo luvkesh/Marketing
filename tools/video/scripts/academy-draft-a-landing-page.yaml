@@ -15,8 +15,9 @@ fixture: academy-landing-page
 music: bright
 narrator: bella
 icon: notebook-pen
+title_after: not-taste
 sources:
-  - { title: "How Obama Raised $60 Million by Running a Simple Experiment (Dan Siroker, Optimizely blog, 29 Nov 2010, read 22 Dec 2026)", url: "https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/" }
+  - { title: "How Obama Raised $60 Million by Running a Simple Experiment (Dan Siroker, Optimizely blog, 29 Nov 2010, read 27 Dec 2026)", url: "https://www.optimizely.com/insights/blog/how-obama-raised-60-million-by-running-a-simple-experiment/" }
 
 chapters:
   - id: challenge
@@ -25,13 +26,37 @@ chapters:
       - id: hook
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Obama 2008 campaign", hi: "ओबामा 2008 चुनाव अभियान" }
-            lines:
-              - { text: { en: "The staff had a favourite.", hi: "टीम की एक पसंद थी।" }, line: 0 }
-              - { text: { en: "A video.", hi: "एक वीडियो।" }, accent: { en: A video., hi: एक वीडियो। }, line: 0 }
-              - { text: { en: "Then the page was tested.", hi: "फिर पेज को परखा गया।" }, line: 1 }
+            set: film-studio
+            tag: { en: "Obama 2008 campaign · Optimizely blog, 29 Nov 2010", hi: "ओबामा 2008 अभियान · Optimizely ब्लॉग, 29 नवंबर 2010" }
+            camera:
+              - { x: 30, y: 55, zoom: 1.3, narrow: { x: 50, y: 55, zoom: 1.1 } }
+              - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.3 }
+            cast:
+              - { art: icon-clapperboard, x: 60, y: 38, h: 26, line: 1, word: { en: Three videos, hi: तीन वीडियो }, enter: pop, idle: float,
+                  tall: { x: 50, y: 36, h: 20 }, square: { x: 60, y: 36, h: 22 } }
+              - { art: icon-images, x: 60, y: 78, h: 26, line: 1, word: { en: three pictures, hi: तीन तस्वीरों }, enter: pop, idle: float,
+                  tall: { x: 50, y: 62, h: 20 }, square: { x: 60, y: 70, h: 22 } }
+              - { art: film-director, x: 24, y: 98, h: 66, enter: fade, acts: [{ do: hop, line: 0, word: { en: A video, hi: एक वीडियो }, amt: 4 }, { do: tilt, line: 1, word: { en: tested, hi: परखा }, rot: -5 }],
+                  tall: { x: 30, y: 96, h: 40 }, square: { x: 22, y: 98, h: 50 } }
+              - { art: friends, x: 80, y: 98, h: 46, line: 0, word: { en: heavily favoured, hi: सबकी पसंद }, after: -0.3, enter: right, acts: [{ do: hop, line: 0, word: { en: heavily favoured, hi: सबकी पसंद }, after: 0.2, amt: 6 }, { do: leave, line: 1, after: -0.2, to: right }],
+                  tall: { x: 76, y: 96, h: 26 }, square: { x: 80, y: 98, h: 34 } }
+            words:
+              - { kind: line, line: 0, after: 0.3, text: { en: The sign-up page, hi: साइन-अप पेज }, x: 56, y: 36, size: 6.2, until: { line: 0, word: { en: A video, hi: एक वीडियो }, after: -0.2 },
+                  tall: { x: 50, y: 32, size: 6.0 }, square: { x: 56, y: 34, size: 5.199999999999999 } }
+              - { kind: card, line: 0, word: { en: A video, hi: एक वीडियो }, tone: gold, icon: clapperboard, text: { en: "The video", hi: "वीडियो" }, note: { en: "The staff's favourite", hi: "टीम की पसंद" }, x: 56, y: 36, w: 50, size: 5.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 32, w: 70 }, square: { x: 56, y: 34, w: 46, size: 4.6 } }
+              - { kind: line, line: 0, word: { en: heavily favoured, hi: सबकी पसंद }, text: { en: Everyone loved it, hi: सबको पसंद }, x: 56, y: 58, size: 6.4, until: { line: 1, after: -0.2 },
+                  tall: { x: 50, y: 50, size: 6 }, square: { x: 56, y: 56, size: 6.0 } }
+              - { kind: line, line: 1, word: { en: against, hi: सामने }, after: -0.1, text: { en: "against", hi: "बनाम" }, x: 60, y: 45, size: 6,
+                  tall: { x: 50, y: 43, size: 6 }, square: { x: 60, y: 42, size: 5 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: A video, hi: एक वीडियो }, at: [24, 80], size: 44, tall: { at: [30, 80], size: 50 } }
+              - { fx: confetti, line: 0, word: { en: heavily favoured, hi: सबकी पसंद }, after: 0.2, at: [70, 40], n: 50, over: true }
+              - { fx: quake, line: 1, word: { en: three pictures, hi: तीन तस्वीरों }, after: 0.2, amt: 0.5 }
+            shade:
+              - { side: right, amt: 0.45, reach: 66, tall: { side: top, reach: 55 } }
         say:
           - en: The Obama campaign's staff had a favourite for their sign-up page. A video. They heavily favoured it.
             hi: ओबामा के चुनाव अभियान की टीम को अपने साइन-अप पेज के लिए एक चीज़ सबसे ज़्यादा पसंद थी। एक वीडियो। लगभग सबकी पसंद वही था।
@@ -40,30 +65,97 @@ chapters:
       - id: verdict
         type: motion
         motion:
-          template: quote
+          template: story
           data:
-            text: { en: "“…all of the videos did worse than all of the images.”", hi: "“…सारे वीडियो का नतीजा सारी तस्वीरों से ख़राब रहा।”" }
-            accent: { en: "did worse", hi: "ख़राब रहा" }
-            who: Dan Siroker
-            role: { en: "Director of Analytics, Obama 2008 campaign", hi: "डायरेक्टर ऑफ़ एनालिटिक्स, ओबामा 2008 अभियान" }
-            source: "Dan Siroker, Optimizely blog, 29 November 2010"
-            line: 0
+            set: lab
+            tag: { en: "Dan Siroker, who ran the test · 29 Nov 2010", hi: "डैन सिरोकर, जिन्होंने टेस्ट चलाया · 29 नवंबर 2010" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-clapperboard, x: 30, y: 90, h: 20, enter: pop, idle: float, acts: [{ do: dim, line: 0, word: { en: worse, hi: ख़राब }, to: 0.45 }, { do: shake, line: 0, word: { en: worse, hi: ख़राब }, amt: 3 }],
+                  tall: { x: 28, y: 86, h: 12 }, square: { x: 30, y: 90, h: 16 } }
+              - { art: icon-images, x: 70, y: 90, h: 20, enter: pop, idle: float, acts: [{ do: hop, line: 0, word: { en: images, hi: तस्वीरों }, amt: 6 }, { do: glow, line: 0, word: { en: images, hi: तस्वीरों }, after: 0.1 }],
+                  tall: { x: 72, y: 86, h: 12 }, square: { x: 70, y: 90, h: 16 } }
+            words:
+              - { kind: line, line: 0, word: { en: all of the videos, hi: सारे वीडियो }, after: -0.2, text: { en: "“All of the videos did worse than all of the images.”", hi: "“सारे वीडियो का नतीजा सारी तस्वीरों से ख़राब रहा।”" }, accent: { en: did worse, hi: ख़राब रहा }, x: 50, y: 30, w: 130, size: 6.6,
+                  tall: { y: 30, w: 86, size: 6.6 }, square: { y: 28, w: 86, size: 5.6 } }
+              - { kind: count, line: 0, word: { en: worse, hi: ख़राब }, from: 3, to: 0, dur: 1, label: { en: "videos that won", hi: "जीते वीडियो" }, x: 30, y: 58,
+                  tall: { x: 26, y: 56 }, square: { x: 28, y: 56 } }
+              - { kind: count, line: 0, word: { en: images, hi: तस्वीरों }, to: 3, dur: 1, label: { en: "pictures that won", hi: "जीती तस्वीरें" }, x: 70, y: 58,
+                  tall: { x: 74, y: 56 }, square: { x: 72, y: 56 } }
+            fx:
+              - { fx: spot, line: 0, word: { en: images, hi: तस्वीरों }, after: 0.1, at: [70, 82], size: 40, tall: { at: [72, 80], size: 44 } }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
         say:
           - en: In the words of the man who ran the test, all of the videos did worse than all of the images.
             hi: टेस्ट चलाने वाले के शब्दों में, सारे वीडियो का नतीजा सारी तस्वीरों से ख़राब रहा।
+      - id: not-taste
+        type: motion
+        motion:
+          template: story
+          data:
+            set: vault
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 0, word: { en: Three checks, hi: तीन जाँचें }, after: -0.3, x: 56, y: 46, zoom: 1.12, dur: 1.0, narrow: { x: 50, y: 46, zoom: 1.05 } }
+            cast:
+              - { art: director-chair, x: 18, y: 98, h: 34, enter: fade, acts: [{ do: dim, line: 0, word: { en: your taste, hi: आपकी पसंद नहीं }, to: 0.6 }, { do: tilt, line: 0, word: { en: your taste, hi: आपकी पसंद नहीं }, rot: -6 }],
+                  tall: { x: 20, y: 97, h: 20 }, square: { x: 16, y: 98, h: 26 } }
+            words:
+              - { kind: stamp, line: 0, word: { en: favourite lost, hi: पसंद हार }, after: -0.2, text: { en: "The favourite lost", hi: "पसंद हार गई" }, x: 50, y: 30, size: 9, rot: -6, until: { line: 0, word: { en: your taste, hi: आपकी पसंद नहीं }, after: -0.3 },
+                  tall: { y: 30, size: 7 }, square: { y: 30, size: 6.6 } }
+              - { kind: line, line: 0, word: { en: your taste, hi: आपकी पसंद नहीं }, after: -0.2, text: { en: "Your taste is not the judge", hi: "फ़ैसला आपकी पसंद नहीं करती" }, accent: { en: not the judge, hi: नहीं करती }, x: 56, y: 26, size: 6.6, w: 110,
+                  tall: { x: 50, y: 24, w: 86, size: 6 }, square: { x: 56, y: 22, w: 80, size: 5.4 } }
+              - { kind: card, line: 0, word: { en: Three checks, hi: तीन जाँचें }, icon: list-checks, text: { en: "Three checks", hi: "तीन जाँचें" }, x: 42, y: 46, w: 44, size: 5,
+                  tall: { x: 50, y: 40, w: 66 }, square: { x: 30, y: 44, w: 36, size: 3.8 } }
+              - { kind: card, line: 0, word: { en: one number, hi: एक आँकड़ा }, tone: gold, icon: chart-column, text: { en: "Then one number", hi: "फिर एक आँकड़ा" }, x: 72, y: 46, w: 44, size: 5,
+                  tall: { x: 50, y: 52, w: 66 }, square: { x: 72, y: 44, w: 36, size: 3.8 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: favourite lost, hi: पसंद हार }, after: 0.1, amt: 1 }
+              - { fx: burst, line: 0, word: { en: favourite lost, hi: पसंद हार }, after: 0.1, at: [50, 30], size: 44, color: "#ff8a70", over: true }
+              - { fx: burst, line: 0, word: { en: one number, hi: एक आँकड़ा }, after: 0.1, at: [72, 46], size: 34, over: true, tall: { at: [50, 52] }, square: { at: [72, 44] } }
+            shade:
+              - { side: all, amt: 0.3 }
+        say:
           - en: The favourite lost. So when your AI team hands you a landing page, your taste is not the judge. Three checks are, and then one number!
             hi: सबकी पसंद हार गई। इसलिए जब आपकी AI टीम आपको लैंडिंग पेज सौंपे, तो फ़ैसला आपकी पसंद नहीं करेगी। फ़ैसला करेंगी तीन जाँचें, और फिर एक आँकड़ा!
             speak: { hi: "सबकी पसंद हार गई। इसलिए जब आपकी ए आई टीम आपको लैंडिंग पेज सौंपे, तो फ़ैसला आपकी पसंद नहीं करेगी। फ़ैसला करेंगी तीन जाँचें, और फिर एक आँकड़ा!" }
       - id: sunrise
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "Sunrise Holidays, this week", hi: "Sunrise Holidays, इस हफ़्ते" }
-            lines:
-              - { text: { en: "The page's job is written.", hi: "पेज का काम लिखा जा चुका है।" }, line: 0 }
-              - { text: { en: "The page is not.", hi: "पेज अभी नहीं लिखा गया।" }, accent: { en: is not, hi: नहीं लिखा गया }, line: 1 }
-              - { text: { en: "AI drafts. You check.", hi: "ड्राफ़्ट AI का। जाँच आपकी।" }, small: true, line: 1 }
+            set: hills
+            tag: { en: "Sunrise Holidays, this week", hi: "Sunrise Holidays, इस हफ़्ते" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: icon-users, x: 14, y: 52, h: 26, line: 0, word: { en: Who arrives, hi: कौन आता }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 50, y: 36, h: 20 }, square: { x: 28, y: 38, h: 22 } }
+              - { art: icon-shield-check, x: 38, y: 52, h: 26, line: 0, word: { en: must believe, hi: भरोसा }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 50, y: 45, h: 20 }, square: { x: 72, y: 38, h: 22 } }
+              - { art: icon-message-circle, x: 62, y: 52, h: 26, line: 0, word: { en: one action, hi: एक क़दम }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 50, y: 54, h: 20 }, square: { x: 28, y: 52, h: 22 } }
+              - { art: icon-chart-column, x: 86, y: 52, h: 26, line: 0, word: { en: one number, hi: एक आँकड़ा }, enter: pop, idle: float, acts: [{ do: leave, line: 1, after: -0.2 }],
+                  tall: { x: 50, y: 63, h: 20 }, square: { x: 72, y: 52, h: 22 } }
+              - { art: priya-worried, x: 20, y: 98, h: 60, line: 1, after: -0.2, enter: left, acts: [{ do: shake, line: 1, word: { en: the time, hi: लिखने का समय }, amt: 2 }, { do: swap, line: 1, word: { en: you check it, hi: जाँचेंगे आप }, art: priya-happy }],
+                  tall: { x: 24, y: 96, h: 36 }, square: { x: 18, y: 98, h: 46 } }
+              - { art: hero-copywriter, x: 80, y: 98, h: 54, line: 1, word: { en: drafts it, hi: ड्राफ़्ट }, after: -0.2, enter: right, acts: [{ do: hop, line: 1, word: { en: drafts it, hi: ड्राफ़्ट }, after: 0.3, amt: 5 }],
+                  tall: { x: 76, y: 96, h: 34 }, square: { x: 82, y: 98, h: 42 } }
+            words:
+              - { kind: line, line: 0, word: { en: one number, hi: एक आँकड़ा }, after: 0.5, text: { en: "Job: written", hi: "काम: लिखा गया" }, x: 50, y: 56, size: 6.4, until: { line: 1, after: -0.2 },
+                  tall: { y: 62, size: 5.6 }, square: { y: 56, size: 6.0 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "Missing: the page, and the time", hi: "कमी: पेज, और समय" }, accent: { en: the time, hi: समय }, x: 50, y: 30, size: 6.6, w: 110, until: { line: 1, word: { en: So your AI team, hi: ड्राफ़्ट }, after: -0.2 },
+                  tall: { y: 30, w: 86, size: 6 }, square: { y: 28, w: 80, size: 5.4 } }
+              - { kind: card, line: 1, word: { en: So your AI team, hi: तो ड्राफ़्ट }, icon: notebook-pen, text: { en: "Your AI team drafts", hi: "AI टीम ड्राफ़्ट बनाती है" }, x: 50, y: 34, w: 56, size: 4.6,
+                  tall: { y: 30, w: 80 }, square: { y: 30, w: 56, size: 4 } }
+              - { kind: card, line: 1, word: { en: you check it, hi: जाँचेंगे आप }, tone: gold, icon: badge-check, text: { en: "You check", hi: "आप जाँचते हैं" }, x: 50, y: 50, w: 56, size: 4.6,
+                  tall: { y: 42, w: 80 }, square: { y: 46, w: 56, size: 4 } }
+            fx:
+              - { fx: dial, line: 1, word: { en: the time, hi: लिखने का समय }, after: -0.3, at: [50, 62], size: 20, from: 1, color: "#ff7a5c", steps: [{ line: 1, word: { en: the time, hi: लिखने का समय }, after: 0.2, to: 0.15 }], until: { line: 1, word: { en: drafts it, hi: ड्राफ़्ट }, after: -0.2 }, tall: { at: [50, 56], size: 30 } }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
         say:
           - en: Back to Sunrise Holidays. The job of your Munnar landing page is written. Who arrives, what they must believe, one action, one number.
             hi: वापस Sunrise Holidays पर। आपके मुन्नार वाले लैंडिंग पेज का काम लिखा जा चुका है। कौन आता है, उसे किस बात का भरोसा हो, एक क़दम, एक आँकड़ा।
@@ -78,14 +170,30 @@ chapters:
       - id: anatomy
         type: motion
         motion:
-          template: flow
+          template: story
           data:
-            title: { en: "A landing page, top to bottom", hi: "लैंडिंग पेज, ऊपर से नीचे तक" }
-            steps:
-              - { icon: megaphone, title: { en: "The headline", hi: "हेडलाइन" }, note: { en: "Repeats the promise they tapped", hi: "वही वादा, जिस पर टैप हुआ" }, best: true, line: 0 }
-              - { icon: badge-check, title: { en: "The reason to believe", hi: "भरोसे की वजह" }, note: { en: "What the price covers", hi: "दाम में क्या शामिल है" }, line: 1 }
-              - { icon: message-circle, title: { en: "One action", hi: "एक क़दम" }, note: { en: "Message us on WhatsApp", hi: "व्हाट्सऐप पर मैसेज कीजिए" }, line: 2 }
-            source: "Example"
+            set: library
+            tag: { en: "A landing page, top to bottom", hi: "लैंडिंग पेज, ऊपर से नीचे तक" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+            cast:
+              - { art: phone-big, x: 50, y: 99, h: 90, enter: pop, acts: [{ do: hop, line: 2, word: { en: WhatsApp, hi: व्हाट्सऐप }, after: 0.1, amt: 2 }],
+                  tall: { y: 94, h: 110 }, square: { y: 99, h: 86 } }
+              - { art: hero-copywriter, x: 84, y: 98, h: 50, line: 0, after: 0.3, enter: right, acts: [{ do: hop, line: 0, word: { en: the headline, hi: हेडलाइन }, amt: 4 }, { do: hop, line: 1, word: { en: reason to believe, hi: भरोसा करने }, amt: 4 }, { do: glow, line: 2, word: { en: one action, hi: एक ही क़दम } }],
+                  tall: { x: 82, y: 98, h: 28 }, square: { x: 86, y: 98, h: 38 } }
+            words:
+              - { kind: card, line: 0, word: { en: the headline, hi: हेडलाइन }, icon: megaphone, text: { en: "Munnar with the kids: one clear price", hi: "बच्चों के साथ मुन्नार: एक साफ़ दाम" }, note: { en: "The headline repeats the promise", hi: "हेडलाइन वही वादा दोहराती है" }, x: 50, y: 22, w: 66, size: 3.4,
+                  tall: { y: 34, w: 56, size: 3.6 }, square: { y: 20, w: 44, size: 3.2 } }
+              - { kind: card, line: 1, word: { en: reason to believe, hi: भरोसा करने }, icon: badge-check, text: { en: "Stay, transport, sightseeing", hi: "ठहरना, आना-जाना, घूमना" }, note: { en: "What the one price covers", hi: "एक दाम में क्या शामिल है" }, x: 50, y: 46, w: 66, size: 3.4,
+                  tall: { y: 48, w: 56, size: 3.6 }, square: { y: 45, w: 44, size: 3.2 } }
+              - { kind: line, line: 1, word: { en: confirmed, hi: पक्के }, text: { en: Confirmed facts only, hi: सिर्फ़ पक्के तथ्य }, x: 50, y: 59, size: 4,
+                  tall: { x: 50, y: 58, size: 4 }, square: { x: 50, y: 58, size: 3.4 } }
+              - { kind: card, line: 2, word: { en: one action, hi: एक ही क़दम }, tone: gold, icon: message-circle, text: { en: "Message us on WhatsApp", hi: "व्हाट्सऐप पर मैसेज कीजिए" }, x: 50, y: 70, w: 66, size: 3.4,
+                  tall: { y: 66, w: 56, size: 3.6 }, square: { y: 70, w: 44, size: 3.2 } }
+            fx:
+              - { fx: burst, line: 2, word: { en: WhatsApp, hi: व्हाट्सऐप }, after: 0.1, at: [50, 70], size: 30, over: true, tall: { at: [50, 66] }, square: { at: [50, 70] } }
+            shade:
+              - { side: all, amt: 0.35 }
         say:
           - en: A landing page that does its job has three parts. First the headline, which repeats the promise the visitor just tapped on.
             hi: जो लैंडिंग पेज अपना काम करता है, उसके तीन हिस्से होते हैं। सबसे पहले हेडलाइन, जो वही वादा दोहराती है जिस पर विज़िटर ने अभी टैप किया।
@@ -96,21 +204,35 @@ chapters:
       - id: message-match
         type: motion
         motion:
-          template: compare
+          template: story
           data:
-            title: { en: "The first line decides if they stay", hi: "पहली पंक्ति तय करती है कि वे रुकेंगे या नहीं" }
-            left:
-              label: { en: "No match", hi: "मेल नहीं" }
-              text: { en: "Post: “Munnar with the kids: one clear price.” Page: “Welcome to Sunrise Holidays.”", hi: "पोस्ट: “बच्चों के साथ मुन्नार: एक साफ़ दाम।” पेज: “Sunrise Holidays में आपका स्वागत है।”" }
-              note: { en: "Am I in the right place?", hi: "क्या मैं सही जगह आया हूँ?" }
-              line: 0
-            right:
-              label: { en: "Message match", hi: "मैसेज मैच" }
-              text: { en: "Post: “Munnar with the kids: one clear price.” Page: “Munnar with the kids: one clear price.”", hi: "पोस्ट: “बच्चों के साथ मुन्नार: एक साफ़ दाम।” पेज: “बच्चों के साथ मुन्नार: एक साफ़ दाम।”" }
-              note: { en: "Yes, this is it", hi: "हाँ, यही है" }
-              line: 1
-            verdict: { text: { en: "Say again what made them tap", hi: "वही दोहराइए जिसने टैप करवाया" }, line: 2 }
-            source: "Example"
+            set: beach
+            tag: { en: "An example", hi: "एक उदाहरण" }
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 2, after: -0.3, x: 56, y: 50, zoom: 1.1, dur: 1.0, narrow: { x: 50, y: 50, zoom: 1.0 } }
+            cast:
+              - { art: customer-mum, x: 22, y: 98, h: 62, enter: fade, acts: [{ do: tilt, line: 0, word: { en: wonders, hi: सोचता }, rot: -7 }, { do: hop, line: 1, word: { en: "Yes,", hi: "हाँ," }, amt: 6 }],
+                  tall: { x: 26, y: 96, h: 38 }, square: { x: 20, y: 98, h: 48 } }
+            words:
+              - { kind: line, line: 0, word: { en: Munnar with the kids, hi: बच्चों के साथ }, text: { en: "The post: “Munnar with the kids, one clear price”", hi: "पोस्ट: “बच्चों के साथ मुन्नार, एक साफ़ दाम”" }, x: 64, y: 24, size: 5.0,
+                  tall: { x: 50, y: 26, size: 4.6 }, square: { x: 56, y: 18, size: 3.2 } }
+              - { kind: card, line: 0, word: { en: Welcome, hi: स्वागत }, icon: globe, text: { en: "The page: “Welcome to Sunrise Holidays”", hi: "पेज: “Sunrise Holidays में आपका स्वागत है”" }, x: 64, y: 46, w: 62, size: 4.2, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 38, w: 84, size: 4 }, square: { x: 62, y: 38, w: 60, size: 3.6 } }
+              - { kind: bubble, line: 0, word: { en: wonders, hi: सोचता }, side: left, text: { en: "“Is this the right place?”", hi: "“क्या मैं सही जगह आई हूँ?”" }, x: 44, y: 72, w: 50, size: 4.6, until: { line: 1, after: -0.1 },
+                  tall: { x: 54, y: 52, w: 70, size: 4.4 }, square: { x: 56, y: 58, w: 46, size: 4 } }
+              - { kind: card, line: 1, after: 0.05, tone: gold, icon: globe, text: { en: "The page: “Munnar with the kids, one clear price”", hi: "पेज: “बच्चों के साथ मुन्नार, एक साफ़ दाम”" }, x: 64, y: 46, w: 62, size: 4.2,
+                  tall: { x: 50, y: 38, w: 84, size: 4 }, square: { x: 62, y: 38, w: 60, size: 3.6 } }
+              - { kind: bubble, line: 1, word: { en: "Yes,", hi: "हाँ," }, side: left, text: { en: "“Yes, this is it.”", hi: "“हाँ, यही है।”" }, x: 44, y: 72, w: 44, size: 4.6, until: { line: 2, after: -0.1 },
+                  tall: { x: 54, y: 52, w: 60, size: 4.4 }, square: { x: 56, y: 58, w: 40, size: 4 } }
+              - { kind: stamp, style: ribbon, tone: gold, line: 2, word: { en: message match, hi: मैसेज मैच }, text: { en: "Message match", hi: "मैसेज मैच" }, x: 64, y: 78, size: 7.2, rot: -3,
+                  tall: { x: 50, y: 64, size: 6.3 }, square: { x: 62, y: 72, size: 5.4 } }
+            fx:
+              - { fx: quake, line: 0, word: { en: wonders, hi: सोचता }, amt: 0.5 }
+              - { fx: burst, line: 1, after: 0.1, at: [64, 46], size: 36, over: true, tall: { at: [50, 38] }, square: { at: [62, 38] } }
+              - { fx: confetti, line: 2, word: { en: message match, hi: मैसेज मैच }, after: 0.2, at: [64, 50], n: 60, over: true }
+            shade:
+              - { side: right, amt: 0.45, reach: 66, tall: { side: top, reach: 58 } }
         say:
           - en: The headline matters most. If the post says Munnar with the kids, one clear price, and the page says Welcome to Sunrise Holidays, the visitor wonders if this is the right place.
             hi: सबसे ज़्यादा मायने हेडलाइन रखती है। अगर पोस्ट कहे, बच्चों के साथ मुन्नार, एक साफ़ दाम, और पेज कहे, Sunrise Holidays में आपका स्वागत है, तो विज़िटर सोचता है कि वह सही जगह आया भी है या नहीं।
@@ -141,9 +263,12 @@ chapters:
           - { do: click, target: { text: "Or make a post already on your calendar" }, line: 0 }
           - { do: scroll, y: -70, line: 0 }
           - { do: zoom, target: { css: "#auto-entry" }, scale: 1.4, line: 0 }
+          - { do: ring, target: { css: "#auto-say" }, line: 0, word: { en: below the box, hi: बॉक्स के नीचे } }
+          - { do: ring, target: { css: "#auto-entry" }, line: 0, word: { en: For a landing page, hi: लैंडिंग पेज के } }
           - { do: ring, target: { css: "#auto-entry" }, line: 1 }
           - { do: type, target: { css: "#auto-say" }, text: "One clear price. Message us on WhatsApp.", line: 1 }
           - { do: ring, target: { role: button, name: Make it for me, nth: 1 }, line: 2 }
+          - { do: zoom, scale: 1, line: 2, word: { en: We only type, hi: यहाँ हम सिर्फ़ } }
 
   - id: evaluate
     title: { en: "Three checks before your yes", hi: "हाँ कहने से पहले तीन जाँचें" }
@@ -151,14 +276,39 @@ chapters:
       - id: three-checks
         type: motion
         motion:
-          template: checklist
+          template: story
           data:
-            title: { en: "Three checks on any draft page", hi: "किसी भी ड्राफ़्ट पेज पर तीन जाँचें" }
-            items:
-              - { icon: megaphone, text: { en: "The headline repeats the promise", hi: "हेडलाइन वही वादा दोहराती है" }, accent: { en: the promise, hi: वही वादा }, line: 0 }
-              - { icon: badge-check, text: { en: "Every fact is confirmed, and still true", hi: "हर तथ्य पक्का है, और अब भी सच है" }, line: 1 }
-              - { icon: target, text: { en: "One action, the one from the page's job", hi: "एक क़दम, वही जो पेज के काम में है" }, line: 2 }
-              - { text: { en: "“I like it”", hi: "“मुझे पसंद आया”" }, tone: dont, line: 3 }
+            set: bank
+            tag: { en: "Three checks on any draft page", hi: "किसी भी ड्राफ़्ट पेज पर तीन जाँचें" }
+            camera:
+              - { x: 46, y: 50, zoom: 1.1, narrow: { x: 50, y: 50, zoom: 1.0 } }
+              - { line: 3, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
+            cast:
+              - { art: icon-megaphone, x: 52, y: 66, h: 24, line: 0, word: { en: headline, hi: हेडलाइन }, enter: pop, idle: float,
+                  tall: { x: 30, y: 46, h: 16 }, square: { x: 52, y: 64, h: 16 } }
+              - { art: icon-badge-check, x: 68, y: 66, h: 24, line: 1, after: 0.1, enter: pop, idle: float,
+                  tall: { x: 50, y: 46, h: 16 }, square: { x: 68, y: 64, h: 16 } }
+              - { art: icon-message-circle, x: 84, y: 66, h: 24, line: 2, after: 0.1, enter: pop, idle: float,
+                  tall: { x: 70, y: 46, h: 16 }, square: { x: 84, y: 64, h: 16 } }
+              - { art: inspector, x: 22, y: 98, h: 64, enter: left, acts: [{ do: hop, line: 0, word: { en: headline, hi: हेडलाइन }, amt: 3 }, { do: tilt, line: 1, word: { en: Only you, hi: सिर्फ़ आप }, rot: -5 }, { do: hop, line: 2, word: { en: one action, hi: क़दम एक }, amt: 3 }, { do: shake, line: 3, word: { en: Whether you like it, hi: पसंद आया }, amt: 3 }],
+                  tall: { x: 26, y: 96, h: 38 }, square: { x: 20, y: 98, h: 48 } }
+              - { art: icon-clapperboard, x: 50, y: 92, h: 16, line: 3, word: { en: Remember the video, hi: वीडियो याद }, after: -0.2, enter: pop, acts: [{ do: dim, line: 3, word: { en: Remember the video, hi: वीडियो याद }, after: 0.4, to: 0.4 }],
+                  tall: { x: 70, y: 88, h: 10 }, square: { x: 50, y: 92, h: 12 } }
+            words:
+              - { kind: line, line: 0, word: { en: headline, hi: हेडलाइन }, text: { en: "1 · Does the headline repeat the promise?", hi: "1 · क्या हेडलाइन वही वादा दोहराती है?" }, x: 66, y: 30, size: 4.8, until: { line: 1, after: -0.1 },
+                  tall: { x: 50, y: 24, size: 4.6 }, square: { x: 62, y: 28, size: 3.8 } }
+              - { kind: line, line: 1, after: 0.1, text: { en: "2 · Is every fact still true?", hi: "2 · क्या हर तथ्य अब भी सच है?" }, x: 66, y: 30, size: 4.8, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 24, size: 4.6 }, square: { x: 62, y: 28, size: 3.8 } }
+              - { kind: line, line: 1, word: { en: Only you, hi: सिर्फ़ आप }, text: { en: "Only you know that", hi: "यह सिर्फ़ आप जानते हैं" }, accent: { en: Only you, hi: सिर्फ़ आप }, x: 66, y: 42, size: 4.4, until: { line: 2, after: -0.1 },
+                  tall: { x: 50, y: 32, size: 4.2 }, square: { x: 62, y: 38, size: 3.6 } }
+              - { kind: line, line: 2, after: 0.1, text: { en: "3 · One action, from the page's job?", hi: "3 · क़दम एक, पेज के काम वाला?" }, x: 66, y: 30, size: 4.8,
+                  tall: { x: 50, y: 24, size: 4.6 }, square: { x: 62, y: 28, size: 3.8 } }
+              - { kind: stamp, line: 3, word: { en: Whether you like it, hi: पसंद आया }, text: { en: "Your taste: not on the list", hi: "आपकी पसंद: सूची में नहीं" }, x: 72, y: 72, size: 5, rot: -5,
+                  tall: { x: 50, y: 58, size: 4.4 }, square: { x: 62, y: 70, size: 3.4 } }
+            fx:
+              - { fx: quake, line: 3, word: { en: Whether you like it, hi: पसंद आया }, after: 0.15, amt: 0.6 }
+            shade:
+              - { side: right, amt: 0.45, reach: 66, tall: { side: top, reach: 58 } }
         say:
           - en: When the draft arrives, make three checks. One. Does the headline repeat the promise that made them tap?
             hi: जब ड्राफ़्ट आए, तो तीन जाँचें कीजिए। पहली। क्या हेडलाइन वही वादा दोहराती है जिसने टैप करवाया?
@@ -214,6 +364,7 @@ chapters:
           - { do: zoom, target: { role: region, name: On the website }, scale: 1.35, line: 0 }
           - { do: ring, target: { role: button, name: Draft as a new page }, line: 0 }
           - { do: ring, target: { text: "The title, the text and the description become the page" }, line: 1 }
+          - { do: zoom, target: { role: region, name: On the website }, scale: 1.7, line: 1, word: { en: It goes live, hi: पेज तभी लाइव } }
       - id: maker
         type: app
         as: priya@sunriseholidays.example
@@ -260,6 +411,7 @@ chapters:
           - { do: ring, target: { role: button, name: Approve, exact: true }, line: 0 }
           - { do: scroll, target: { css: "iframe" }, line: 1 }
           - { do: zoom, target: { css: "iframe" }, scale: 1.2, line: 1 }
+          - { do: zoom, target: { css: iframe }, scale: 1.5, line: 1, word: { en: What the price covers, hi: दाम में } }
           - { do: zoom, scale: 1, line: 2 }
           - { do: click, target: { text: "Show each check" }, line: 2 }
           - { do: scroll, target: { text: "Title and description length" }, line: 2 }
@@ -267,16 +419,39 @@ chapters:
           - { do: ring, target: { text: "Safe links and images" }, line: 3 }
           - { do: ring, target: { text: "No words the brand avoids" }, line: 3 }
           - { do: ring, target: { text: "Title and description length" }, line: 3 }
+          - { do: zoom, scale: 1, line: 3, word: { en: This is a practice site, hi: अभ्यास साइट } }
       - id: next
         type: motion
         motion:
-          template: kinetic
+          template: story
           data:
-            kicker: { en: "How you know it worked", hi: "कैसे पता चले कि काम हुआ" }
-            lines:
-              - { text: { en: "Three checks. Then one number.", hi: "तीन जाँचें। फिर एक आँकड़ा।" }, accent: { en: one number, hi: एक आँकड़ा }, line: 0 }
-              - { text: { en: "Qualified leads, not compliments.", hi: "Qualified leads, तारीफ़ें नहीं।" }, line: 0 }
-              - { text: { en: "Next: forty enquiries, two hours. Who gets the first call?", hi: "आगे: चालीस पूछताछ, दो घंटे। पहला कॉल किसे?" }, small: true, line: 1 }
+            set: helpdesk
+            camera:
+              - { x: 50, y: 50, zoom: 1.0 }
+              - { line: 1, word: { en: Who gets, hi: पहला कॉल }, after: -0.3, x: 50, y: 46, zoom: 1.15, dur: 1.0 }
+            cast:
+              - { art: icon-hourglass, x: 80, y: 46, h: 26, line: 1, word: { en: two hours, hi: दो घंटे }, enter: pop, idle: float,
+                  tall: { x: 76, y: 50, h: 20 }, square: { x: 82, y: 36, h: 22 } }
+              - { art: phone-big, x: 50, y: 99, h: 70, line: 1, after: -0.2, enter: pop, acts: [{ do: shake, line: 1, word: { en: Forty, hi: चालीस }, after: 0.3, amt: 3 }],
+                  tall: { y: 94, h: 90 }, square: { y: 99, h: 62 } }
+              - { art: support-agent, x: 16, y: 98, h: 58, line: 1, word: { en: two hours, hi: दो घंटे }, after: -0.2, enter: left, acts: [{ do: tilt, line: 1, word: { en: Who gets, hi: पहला कॉल }, rot: 6 }],
+                  tall: { x: 18, y: 97, h: 32 }, square: { x: 14, y: 98, h: 44 } }
+            words:
+              - { kind: card, line: 0, word: { en: three checks, hi: तीन जाँचों }, icon: list-checks, text: { en: "Three checks: done", hi: "तीन जाँचें: पूरी" }, x: 50, y: 28, w: 66, size: 4.6, until: { line: 1, after: -0.3 },
+                  tall: { w: 74 }, square: { y: 28, w: 50, size: 4.4 } }
+              - { kind: card, line: 0, word: { en: one number, hi: एक आँकड़ा }, tone: gold, icon: chart-column, text: { en: "The judge: qualified leads", hi: "फ़ैसला: Qualified leads" }, x: 50, y: 46, w: 66, size: 4.6, until: { line: 1, after: -0.3 },
+                  tall: { y: 42, w: 74 }, square: { y: 46, w: 50, size: 4.4 } }
+              - { kind: stamp, style: luggage, line: 0, word: { en: not compliments, hi: तारीफ़ें }, text: { en: "Not compliments", hi: "तारीफ़ें नहीं" }, x: 50, y: 64, size: 6.0, rot: -3, until: { line: 1, after: -0.3 },
+                  tall: { y: 58, size: 5.2 }, square: { y: 68, size: 4.2 } }
+              - { kind: count, line: 1, word: { en: and you have, hi: और आपके }, after: -0.1, to: 40, dur: 1.4, label: { en: "enquiries", hi: "पूछताछ" }, x: 50, y: 30,
+                  tall: { y: 26 }, square: { y: 24 } }
+              - { kind: stamp, style: board, tone: gold, line: 1, word: { en: Who gets, hi: पहला कॉल }, text: { en: "Who first?", hi: "पहले कौन?" }, x: 50, y: 52, size: 5.9,
+                  tall: { y: 50, size: 5.2 }, square: { y: 50, size: 4.4 } }
+            fx:
+              - { fx: posts, line: 1, word: { en: Forty, hi: चालीस }, n: 40, dur: 1.6, from: [50, 70], gone: { line: 1, word: { en: and you have, hi: और आपके }, after: -0.3 } }
+              - { fx: dial, line: 1, word: { en: two hours, hi: दो घंटे }, at: [80, 50], size: 16, from: 1, color: "#ff7a5c", steps: [{ line: 1, word: { en: Who gets, hi: पहला कॉल }, to: 0.6 }], tall: { at: [76, 52], size: 22 }, square: { at: [82, 40], size: 14 } }
+            shade:
+              - { side: top, amt: 0.4, reach: 45 }
         say:
           - en: So the page goes up with three checks behind it. After that, one number judges it. Qualified leads, not compliments.
             hi: तो पेज तीन जाँचों के बाद लाइव होता है। उसके बाद फ़ैसला एक आँकड़ा करता है। Qualified leads, तारीफ़ें नहीं।

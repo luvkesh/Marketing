@@ -32,23 +32,23 @@ chapters:
               - { x: 62, y: 50, zoom: 1.35, narrow: { x: 50, y: 50, zoom: 1.1 } }
               - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
-              - { art: phone-big, x: 72, y: 96, h: 86, enter: rise, idle: none,
-                  tall: { x: 50, y: 82, h: 60 }, square: { x: 66, y: 98, h: 74 } }
+              - { art: phone-big, x: 74, y: 97, h: 94, enter: rise, idle: none,
+                  tall: { x: 54, y: 97, h: 92 }, square: { x: 66, y: 98, h: 74 } }
               - { art: inspector, x: 13, y: 97, h: 76, line: 1, after: -0.3, enter: left, acts: [{ do: hop, line: 1, word: { en: link in bio, hi: लिंक इन बायो }, amt: 5 }, { do: tilt, line: 1, word: { en: hashtags, hi: हैशटैग }, rot: -6 }],
-                  tall: { x: 22, y: 86, h: 46 }, square: { x: 20, y: 98, h: 56 } }
+                  tall: { x: 14, y: 92, h: 36 }, square: { x: 20, y: 98, h: 56 } }
             words:
               - { kind: line, line: 0, text: { en: "Can you spot what is wrong?", hi: "क्या आप ग़लती पकड़ सकते हैं?" }, accent: { en: wrong, hi: ग़लती }, x: 25, y: 36, w: 70, size: 8.4, until: { line: 1, after: -0.3 },
                   tall: { x: 50, y: 20, w: 86, size: 9 }, square: { x: 27, y: 30, w: 46, size: 6.4 } }
-              - { kind: card, line: 0, after: 0.3, icon: images, text: { en: "Tea hills. Cool air. Link in bio! #Munnar #FamilyHoliday #TravelGram #InstaTravel #Wanderlust", hi: "Tea hills. Cool air. Link in bio! #Munnar #FamilyHoliday #TravelGram #InstaTravel #Wanderlust" }, accent: { en: "Link in bio!", hi: "Link in bio!" }, x: 72, y: 50, w: 38, size: 3.2,
-                  tall: { x: 50, y: 56, w: 50, size: 4 }, square: { x: 66, y: 56, w: 36, size: 3.4 } }
+              - { kind: card, line: 0, after: 0.3, text: { en: "Tea hills. Cool air. Link in bio! #Munnar #FamilyHoliday #TravelGram #InstaTravel #Wanderlust", hi: "Tea hills. Cool air. Link in bio! #Munnar #FamilyHoliday #TravelGram #InstaTravel #Wanderlust" }, accent: { en: "Link in bio!", hi: "Link in bio!" }, x: 74, y: 52, w: 40, size: 4.0,
+                  tall: { x: 54, y: 60, w: 40, size: 4.4 }, square: { x: 66, y: 56, w: 36, size: 3.4 } }
               - { kind: stamp, line: 1, word: { en: link in bio, hi: लिंक इन बायो }, after: 0.1, text: { en: "Link in bio? On Facebook?", hi: "फ़ेसबुक पर लिंक इन बायो?" }, x: 42, y: 30, size: 4.2, rot: -6,
                   tall: { x: 50, y: 34, size: 5 }, square: { x: 60, y: 18, size: 3.8 } }
               - { kind: stamp, line: 1, word: { en: hashtags, hi: हैशटैग }, after: 0.1, text: { en: "A wall of hashtags", hi: "हैशटैग की दीवार" }, x: 42, y: 66, size: 5, rot: 5,
-                  tall: { x: 60, y: 72, size: 4.6 }, square: { x: 64, y: 86, size: 4.8 } }
+                  tall: { x: 56, y: 76, size: 4.6 }, square: { x: 64, y: 86, size: 4.8 } }
             fx:
-              - { fx: dust, line: 0, after: 0.05, at: [72, 96], size: 30, tall: { at: [50, 82] }, square: { at: [66, 98] } }
+              - { fx: dust, line: 0, after: 0.05, at: [74, 97], size: 30, tall: { at: [54, 97] }, square: { at: [66, 98] } }
               - { fx: quake, line: 1, word: { en: link in bio, hi: लिंक इन बायो }, after: 0.2, amt: 0.7 }
-              - { fx: burst, line: 1, word: { en: hashtags, hi: हैशटैग }, after: 0.2, at: [42, 66], size: 30, color: "#ff8a70", over: true, tall: { at: [50, 74] }, square: { at: [64, 86] } }
+              - { fx: burst, line: 1, word: { en: hashtags, hi: हैशटैग }, after: 0.2, at: [42, 66], size: 30, color: "#ff8a70", over: true, tall: { at: [56, 76] }, square: { at: [64, 86] } }
             shade:
               - { side: all, amt: 0.35 }
         say:
@@ -145,26 +145,26 @@ chapters:
             cast:
               - { art: hero-copywriter, x: 50, y: 97, h: 48, enter: rise, acts: [{ do: hop, line: 1, word: { en: written once, hi: एक बार }, amt: 5 }, { do: hop, line: 2, word: { en: same facts, hi: उन्हीं तथ्यों }, amt: 5 }],
                   tall: { x: 50, y: 86, h: 40 }, square: { x: 50, y: 98, h: 40 } }
-              - { art: phone-big, x: 20, y: 96, h: 50, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: -0.2, enter: drop, idle: none,
-                  tall: { x: 22, y: 84, h: 30 }, square: { x: 18, y: 98, h: 38 } }
-              - { art: phone-big, x: 80, y: 96, h: 50, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: 0.0, enter: drop, idle: none,
-                  tall: { x: 78, y: 84, h: 30 }, square: { x: 82, y: 98, h: 38 } }
+              - { art: phone-big, x: 20, y: 97, h: 60, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: -0.2, enter: drop, idle: none,
+                  tall: { x: 24, y: 86, h: 52 }, square: { x: 20, y: 98, h: 56 } }
+              - { art: phone-big, x: 80, y: 97, h: 60, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: 0.0, enter: drop, idle: none,
+                  tall: { x: 76, y: 86, h: 52 }, square: { x: 80, y: 98, h: 56 } }
             words:
               - { kind: card, line: 0, word: { en: one brief, hi: एक ब्रीफ़ }, icon: notebook-pen, text: { en: "The brief", hi: "ब्रीफ़" }, note: { en: "Goal, message, next step", hi: "लक्ष्य, संदेश, अगला क़दम" }, x: 50, y: 14, w: 56, size: 4.6,
                   tall: { x: 50, y: 20, w: 74, size: 4.8 }, square: { x: 50, y: 18, w: 50, size: 3.8 } }
               - { kind: card, line: 1, word: { en: main version, hi: मुख्य वर्शन }, icon: badge-check, text: { en: "Main version", hi: "मुख्य वर्शन" }, note: { en: "The facts, written once", hi: "तथ्य, एक बार लिखे हुए" }, accent: { en: Main, hi: मुख्य }, x: 50, y: 33, w: 56, size: 4.6,
                   tall: { x: 50, y: 30, w: 74, size: 4.8 }, square: { x: 50, y: 33, w: 50, size: 3.8 } }
-              - { kind: card, line: 2, word: { en: its own version, hi: अपना वर्शन }, icon: images, text: { en: "Instagram version", hi: "इंस्टाग्राम वर्शन" }, x: 20, y: 66, w: 26, size: 2.9,
-                  tall: { x: 28, y: 42, w: 38, size: 3.6 }, square: { x: 24, y: 50, w: 36, size: 3.2 } }
-              - { kind: card, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: 0.2, icon: messages-square, text: { en: "Facebook version", hi: "फ़ेसबुक वर्शन" }, x: 80, y: 66, w: 26, size: 2.9,
-                  tall: { x: 72, y: 42, w: 38, size: 3.6 }, square: { x: 76, y: 50, w: 36, size: 3.2 } }
+              - { kind: card, line: 2, word: { en: its own version, hi: अपना वर्शन }, text: { en: "Instagram version", hi: "इंस्टाग्राम वर्शन" }, x: 20, y: 62, w: 26, size: 3.6,
+                  tall: { x: 24, y: 72, w: 23, size: 3.0 }, square: { x: 20, y: 66, w: 25, size: 3.3 } }
+              - { kind: card, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: 0.2, text: { en: "Facebook version", hi: "फ़ेसबुक वर्शन" }, x: 80, y: 62, w: 26, size: 3.6,
+                  tall: { x: 76, y: 72, w: 23, size: 3.0 }, square: { x: 80, y: 66, w: 25, size: 3.3 } }
             fx:
               - { fx: arrow, line: 1, word: { en: main version, hi: मुख्य वर्शन }, after: -0.25, from: [50, 21], to: [50, 27], size: 8, arc: 0, tall: { from: [50, 23.5], to: [50, 27] }, square: { from: [50, 23], to: [50, 28.5] } }
               - { fx: lamp, line: 1, word: { en: single source, hi: एक ही ठिकाना }, at: [50, 33], size: 30, tall: { at: [50, 30] }, square: { at: [50, 33] } }
-              - { fx: arrow, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: -0.3, from: [40, 38], to: [22, 52], size: 12, arc: 4, tall: { from: [44, 33], to: [30, 39] }, square: { from: [42, 34], to: [26, 44] } }
-              - { fx: arrow, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: -0.1, from: [60, 38], to: [78, 52], size: 12, arc: 4, tall: { from: [56, 33], to: [70, 39] }, square: { from: [58, 34], to: [74, 44] } }
-              - { fx: dust, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: 0.1, at: [20, 96], size: 22, tall: { at: [22, 84] }, square: { at: [18, 98] } }
-              - { fx: dust, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: 0.3, at: [80, 96], size: 22, tall: { at: [78, 84] }, square: { at: [82, 98] } }
+              - { fx: arrow, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: -0.3, from: [40, 38], to: [22, 40], size: 12, arc: 4, tall: { from: [44, 33], to: [26, 58] }, square: { from: [42, 34], to: [22, 42] } }
+              - { fx: arrow, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: -0.1, from: [60, 38], to: [78, 40], size: 12, arc: 4, tall: { from: [56, 33], to: [74, 58] }, square: { from: [58, 34], to: [78, 42] } }
+              - { fx: dust, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: 0.1, at: [20, 96], size: 22, tall: { at: [24, 86] }, square: { at: [20, 98] } }
+              - { fx: dust, line: 2, word: { en: its own version, hi: अपना वर्शन }, after: 0.3, at: [80, 96], size: 22, tall: { at: [76, 86] }, square: { at: [80, 98] } }
             shade:
               - { side: top, amt: 0.5, reach: 60 }
         say:
@@ -366,20 +366,20 @@ chapters:
               - { line: 1, after: -0.3, x: 72, y: 54, zoom: 1.3, dur: 1.2, narrow: { x: 70, y: 54, zoom: 1.05 } }
               - { line: 2, after: -0.2, x: 50, y: 50, zoom: 1.0, dur: 1.0 }
             cast:
-              - { art: phone-big, x: 24, y: 97, h: 84, enter: rise, idle: none, tall: { x: 27, y: 84, h: 52 }, square: { x: 25, y: 99, h: 70 } }
-              - { art: phone-big, x: 76, y: 97, h: 84, line: 1, after: -0.4, enter: rise, idle: none, tall: { x: 73, y: 84, h: 52 }, square: { x: 75, y: 99, h: 70 } }
+              - { art: phone-big, x: 24, y: 98, h: 94, enter: rise, idle: none, tall: { x: 26, y: 84, h: 84 }, square: { x: 25, y: 99, h: 72 } }
+              - { art: phone-big, x: 76, y: 98, h: 94, line: 1, after: -0.4, enter: rise, idle: none, tall: { x: 74, y: 84, h: 84 }, square: { x: 75, y: 99, h: 72 } }
             words:
-              - { kind: card, line: 0, word: { en: Tea hills, hi: चाय के बाग़ान }, after: -0.3, icon: images, text: { en: "Tea hills. Cool air. No surprises on the bill.", hi: "Tea hills. Cool air. No surprises on the bill." }, note: { en: "Instagram: short, the picture leads", hi: "इंस्टाग्राम: छोटी, तस्वीर आगे" }, x: 24, y: 58, w: 36, size: 3.0,
-                  tall: { x: 27, y: 62, w: 44, size: 3.6 }, square: { x: 25, y: 62, w: 40, size: 3.2 } }
-              - { kind: card, line: 1, word: { en: Planning the summer, hi: गर्मी की छुट्टियों }, after: -0.3, icon: messages-square, text: { en: "Planning the summer holidays? A Munnar trip for families, one clear price.", hi: "Planning the summer holidays? A Munnar trip for families, one clear price." }, note: { en: "Facebook: longer, talks to the planner", hi: "फ़ेसबुक: लंबी, योजना बनाने वाले से बात" }, x: 76, y: 58, w: 36, size: 3.0,
-                  tall: { x: 73, y: 62, w: 44, size: 3.6 }, square: { x: 75, y: 62, w: 40, size: 3.2 } }
-              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: Same facts, hi: तथ्य वही }, text: { en: "Same facts", hi: "तथ्य वही" }, x: 50, y: 36, size: 4.8, rot: -3,
-                  tall: { x: 50, y: 24, size: 7.2 }, square: { x: 50, y: 16, size: 5.5 } }
-              - { kind: line, line: 2, word: { en: same next step, hi: अगला क़दम वही }, text: { en: "Same promise. Same next step.", hi: "वादा वही। अगला क़दम वही।" }, x: 50, y: 56, w: 44, size: 5,
-                  tall: { x: 50, y: 33, w: 86, size: 5.6 }, square: { x: 50, y: 26, w: 80, size: 4.4 } }
+              - { kind: card, line: 0, word: { en: Tea hills, hi: चाय के बाग़ान }, after: -0.3, text: { en: "Tea hills. Cool air. No surprises on the bill.", hi: "Tea hills. Cool air. No surprises on the bill." }, note: { en: "Instagram: short, the picture leads", hi: "इंस्टाग्राम: छोटी, तस्वीर आगे" }, x: 24, y: 56, w: 40, size: 3.9,
+                  tall: { x: 26, y: 62, w: 38, size: 3.6 }, square: { x: 25, y: 62, w: 32, size: 3.2 } }
+              - { kind: card, line: 1, word: { en: Planning the summer, hi: गर्मी की छुट्टियों }, after: -0.3, text: { en: "Planning the summer holidays? A Munnar trip for families, one clear price.", hi: "Planning the summer holidays? A Munnar trip for families, one clear price." }, note: { en: "Facebook: longer, talks to the planner", hi: "फ़ेसबुक: लंबी, योजना बनाने वाले से बात" }, x: 76, y: 56, w: 40, size: 3.9,
+                  tall: { x: 74, y: 62, w: 38, size: 3.6 }, square: { x: 75, y: 62, w: 32, size: 3.2 } }
+              - { kind: stamp, style: luggage, tone: gold, line: 2, word: { en: Same facts, hi: तथ्य वही }, text: { en: "Same facts", hi: "तथ्य वही" }, x: 50, y: 38, size: 4.4, rot: -3,
+                  tall: { x: 50, y: 18, size: 7.2 }, square: { x: 50, y: 12, size: 4.2 } }
+              - { kind: line, line: 2, word: { en: same next step, hi: अगला क़दम वही }, text: { en: "Same promise. Same next step.", hi: "वादा वही। अगला क़दम वही।" }, x: 50, y: 56, w: 38, size: 4.6,
+                  tall: { x: 50, y: 27, w: 86, size: 5.6 }, square: { x: 50, y: 21, w: 80, size: 3.8 } }
             fx:
-              - { fx: dust, line: 1, after: -0.15, at: [76, 97], size: 28, tall: { at: [73, 84] }, square: { at: [75, 99] } }
-              - { fx: burst, line: 2, word: { en: Same facts, hi: तथ्य वही }, after: 0.15, at: [50, 36], size: 30, over: true, tall: { at: [50, 24] }, square: { at: [50, 16] } }
+              - { fx: dust, line: 1, after: -0.15, at: [76, 97], size: 28, tall: { at: [74, 84] }, square: { at: [75, 99] } }
+              - { fx: burst, line: 2, word: { en: Same facts, hi: तथ्य वही }, after: 0.15, at: [50, 36], size: 30, over: true, tall: { at: [50, 18] }, square: { at: [50, 12] } }
               - { fx: quake, line: 2, word: { en: Same facts, hi: तथ्य वही }, after: 0.15, amt: 0.7 }
             shade:
               - { side: top, amt: 0.45, reach: 50 }

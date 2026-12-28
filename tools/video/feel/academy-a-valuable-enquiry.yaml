@@ -1,0 +1,54 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "urgent, a phone that won't stop"
+hook:
+  - ["pleased, it worked", "excited, a big number"]
+  - "honest, the clock"
+  - "tense, the real question"
+hbr:
+  - ["weighty, introducing experts", "blunt, quoting them"]
+first-come:
+  - ["plain, the obvious way", "light, an aside"]
+  - ["counting, a little hope", "deflated, only three"]
+  - "worried, far from the goal"
+right-ones:
+  - "firm, a hard truth"
+  - "bright, the way out"
+four-parts:
+  - ["clear, a definition", "steady", "warm, a family"]
+  - ["the next part", "clear"]
+  - ["the last part", "warm, welcome"]
+  - ["fair, not a no", "gentle, they wait"]
+score-page:
+  - ["clear and helpful", "clear and helpful"]
+  - ["clear and helpful", "explaining", "firm, code not AI"]
+  - ["a small lift, top of the list", "clear and helpful"]
+hot-or-valuable:
+  - ["sharp, look closer", "reading her question", "firm, not our trip"]
+  - ["curious, further down", "unimpressed, low", "warm, a real fit"]
+  - ["plain, the score", "ringing, your call"]
+write-fact:
+  - ["knowing, a vague wish", "clear and helpful"]
+  - ["reassuring", "a small lift"]
+  - ["clear and helpful", "light"]
+  - ["clear and helpful", "ticking them off"]
+  - ["satisfied", "light, an aside"]
+ask-form:
+  - ["energetic, put it to work", "clear and helpful"]
+  - "approving, simple"
+  - ["sharp, look again", "pleased, nothing extra"]
+only-what-you-need:
+  - ["warm, a kind point", "weighty, the law"]
+one-test:
+  - "sceptical, a question to ask"
+  - "decisive"
+review-checks:
+  - ["brisk, a checklist", "the first"]
+  - ["the second, firm", "the third, simple"]
+  - "stern, a warning"
+routine:
+  - ["practical, a habit", "the first step", "steady, the second"]
+  - "firm, your order"
+  - ["bright, see it work", "explaining"]
+teaser:
+  - ["plain", "warm, your call", "satisfied, a team that knows"]
+  - ["intrigued, a mystery", "sly, catch it out"]

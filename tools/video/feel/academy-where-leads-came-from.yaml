@@ -1,0 +1,51 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "sharp, catch the bluff"
+hook:
+  - ["breezy, too easy", "a slick salesman, reading numbers"]
+  - ["suspicious, too neat", "a reveal, shocked"]
+  - "determined, the fix"
+stakes:
+  - ["serious, real money", "clear, three places"]
+  - ["weighty, it all hangs on this", "pointed, the real question"]
+honest:
+  - ["calm, honest", "clear, the first"]
+  - "the second"
+  - "the third"
+  - ["a twist, the unknown", "firm, no cheating", "bright, a useful gap"]
+source-rule:
+  - ["clear, a definition", "concrete, examples"]
+  - ["clear", "firm, this month not forever"]
+  - ["firm, the turn", "a hearsay voice, then the verdict"]
+leads-page:
+  - ["clear and helpful", "clear and helpful"]
+  - ["clear and helpful", "satisfied, proof"]
+weak-strong:
+  - ["dismissive, a vague ask", "ticking off what's missing"]
+  - "precise, building it up"
+  - ["crisp, the four", "triumphant, nowhere to hide"]
+ask-page:
+  - "clear and helpful"
+  - ["reassuring", "firm, honest by design"]
+answer:
+  - ["inviting, look at this", "light, an aside"]
+  - ["the first", "clear"]
+  - "pleased, you can check it"
+  - ["approving, honest", "warm, the lesson"]
+held:
+  - ["tense, what if", "reassuring, here is the guard", "a polite machine, owning up"]
+standard:
+  - "firm, a promise"
+  - "rousing, the rule"
+checks:
+  - "careful, before you spend"
+  - ["sharp, asking", "firm"]
+  - ["thoughtful, a warning", "explaining"]
+  - "sceptical, too neat"
+links-page:
+  - ["energetic, shrink it", "clear and helpful", "light"]
+  - ["clear and helpful", "ticking off"]
+  - "pleased, every channel counts"
+  - ["honest", "clear", "candid, the catch"]
+teaser:
+  - ["crisp, the motto", "firm", "proud, a new skill"]
+  - ["warm, someone waiting", "intrigued", "a real question"]

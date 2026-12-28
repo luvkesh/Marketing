@@ -1,0 +1,47 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "confident, a director's check"
+hook:
+  - ["a storyteller, a little gossip", "proud, their darling", "amused, they loved it"]
+  - ["tense, the moment of truth", "a contest, three against three"]
+verdict:
+  - "quoting, a blunt result"
+not-taste:
+  - ["dramatic, a fall", "firm, a hard truth", "ringing, the real judges"]
+sunrise:
+  - ["warm, back to our story", "satisfied, done", "brisk, the four"]
+  - ["honest, the squeeze", "relieved, a way out"]
+anatomy:
+  - ["clear, a plan", "warm, the promise again"]
+  - ["the second, sincere", "explaining", "firm, a rule"]
+  - ["the third", "simple, an invitation"]
+message-match:
+  - ["serious, the big one", "puzzled, a lost visitor"]
+  - ["relieved", "happy, a parent who found it"]
+  - ["knowing, a name for it", "practical, easy"]
+studio:
+  - ["clear and helpful", "clear and helpful", "light, an aside"]
+  - ["pleased, ready", "clear and helpful"]
+  - ["clear, a little lift", "steady, step by step", "light, an aside"]
+three-checks:
+  - ["brisk, a checklist", "one", "asking"]
+  - ["two", "asking, careful", "confident", "firm, your part"]
+  - ["three", "asking"]
+  - ["knowing, look closer", "dismissive, crossed out", "a wink, the video"]
+version:
+  - ["clear and helpful", "light, an aside", "reassuring"]
+  - ["one", "clear", "pleased, it matches", "satisfied"]
+  - ["two", "clear", "ticking them off", "asking, careful", "firm, your part"]
+  - ["three", "clear", "satisfied"]
+on-the-website:
+  - ["careful, not yet", "clear and helpful", "explaining"]
+  - ["leaning in", "reassuring", "firm, a safety rule"]
+maker:
+  - ["clear and helpful", "curious, look here", "firm, a rule", "weighty, the principle"]
+your-yes:
+  - ["clear, a little lift", "warm, your call"]
+  - ["clear and helpful", "ticking off", "ticking off", "ticking off"]
+  - ["clear and helpful", "steady", "inviting"]
+  - ["ticking off", "ticking off", "ticking off", "pleased, all passed", "light, an aside"]
+next:
+  - ["satisfied", "firm, one judge", "crisp, the motto"]
+  - ["excited, the phone buzzes", "tense, too many", "a teaser, a real question"]

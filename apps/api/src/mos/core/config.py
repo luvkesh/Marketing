@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     recovery_interval_minutes: int = Field(default=15, ge=1, le=60)
     # How often Results' daily readings of the brand's orders are brought up to date.
     order_readings_interval_hours: int = Field(default=3, ge=1, le=24)
+    # How often comments are read between scheduled rounds while a brand has First Hello on
+    # (AccountSync fast reads): the most a new comment waits before First Hello sees it.
+    first_hello_read_seconds: int = Field(default=120, ge=30, le=3_600)
     # How often Lead Hunter reads new comments, messages and sign-ups and sends follow-up
     # alerts that are due.
     lead_hunts_interval_minutes: int = Field(default=15, ge=1, le=60)

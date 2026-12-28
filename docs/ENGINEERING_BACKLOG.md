@@ -990,6 +990,24 @@ Official docs read 2026-12-19:
 | AS.6 | The optional keys reach the live app: GitHub secrets `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PERPLEXITY_API_KEY`, `DEEPSEEK_API_KEY` through Terraform to the API and the connectors worker. **Built 2026-12-19** | S | AS.2 | terraform validate in CI |
 | AS.7 | Claude and DeepSeek join the assistants (owner, 2026-12-19). Claude: Messages API `web_search_20260318` tool through the SDK, docs https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool (read 2026-12-19); asked with the platform's Claude API key. DeepSeek: `POST https://api.deepseek.com/anthropic/v1/messages` with `deepseek_web_search`, docs https://api-docs.deepseek.com/guides/web_tools (read 2026-12-19); no location option. Migration 0237. **Built 2026-12-19** | M | AS.2 | parser and request tests |
 
+## Map Grid (task level, 2026-12-28)
+
+Owner approved 2026-12-28 ("All 10 are good", second ranked list, idea 10): where the business ranks on Google Maps street by street round its shop, if Google's terms allow it. Ground rules:
+
+- **Only Google's official API, never Google Maps pages** (constraint 14). Places API (New) Text Search with `locationBias.circle` round each grid point and the field mask `places.id,nextPageToken` (Text Search Essentials IDs Only: no charge, no monthly cap); up to three pages of 20, stopping where the business is.
+- **Keep only what the terms allow** (Maps Platform Terms 3.2.3, Service Specific Terms "Google ID Caching" and Places API 14.1 to 14.3, Places policies; read 2026-12-28, links in `connectors/google_places/README.md`): place IDs and positions we work out. Names are read when a person opens a point and never stored; coordinates are never stored (the centre is read again each check). No map under the grid (no Places content on a non-Google map); "Google Maps" credit shown in text.
+- **An estimate, not what each person sees**: the Maps app tailors results; the API says results may differ for the same request. Numbers are `MetricValue` with classification `proxy` and a note. A point Google did not answer is failed with the reason, never "not found".
+- No clause of the terms speaks of rank tracking; our reading is that positions worked out from cacheable place IDs are allowed (told to the owner 2026-12-28).
+- Checking changes nothing outside: not an Action Gateway action.
+
+| ID | Task | Size | Depends | Acceptance |
+|---|---|---|---|---|
+| MG.1 | `map_grid_setup`, `map_grid_check`, `map_grid_point` (migration 0485); `mos.connectors.google_places` (live client and twin); setup with find-your-business; demo checks at once; numbers in code (`map_grid@1`). **Built 2026-12-28** | M | — | another organization sees nothing; only IDs stored |
+| MG.2 | Live checks from the connectors worker (`MapGridCheck`, started from `map_grid.check_requested`): busy Google is tried again keeping ranked points, a refused key fails what is left with the reason. Key `MOS_GOOGLE_PLACES_API_KEY` (GitHub secret `GOOGLE_PLACES_API_KEY` through Terraform). **Built 2026-12-28**, not yet run against Google | M | MG.1 | tests against the documented shapes |
+| MG.3 | Page "Map Grid" (Reach customers): the grid first, a square per point with its position in words, who is first at a point, words and grid settings, test data badge. **Built 2026-12-28** | M | MG.1 | browser test |
+| MG.4 | Weekly check as a scheduled task kind; trend over weeks per word | S | MG.2, X.5.1 | the weekly run makes one check per word |
+| MG.5 | Competitors on the grid: which rival place IDs lead most points (names read on view only) | S | MG.1 | names never stored |
+
 ## Google Business Profile upkeep (task level, 2026-12-19)
 The owner chose this on 2026-12-19 from the feature ideas list (feature 3): post offers, keep the hours and photos current. Built on the Google Business Profile twin first (`simulated_google_business`, which already reads reviews, EG.2), through the Action Gateway like every other public change.
 

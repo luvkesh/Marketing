@@ -113,7 +113,12 @@
     font-size: 0.8125rem;
     color: #5e5e5e;
   }
-  :where(.dark) .mos-mapgrid-credit {
+  :root[data-theme="dark"] .mos-mapgrid-credit {
     color: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .mos-mapgrid-credit {
+      color: #ffffff;
+    }
   }
 }

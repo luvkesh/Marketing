@@ -265,8 +265,9 @@ class SimulatedPlaces:
         dy = (at.latitude - DEMO_CENTRE.latitude) * 111_320
         dx = (at.longitude - DEMO_CENTRE.longitude) * 111_320 * math.cos(math.radians(at.latitude))
         km = math.hypot(dx, dy) / 1000
-        noise = _seed(keyword.lower(), round(at.latitude, 5), round(at.longitude, 5)) % 5
-        place = 1 + int(km * 2.2) + noise - 2
+        noise = _seed(keyword.lower(), round(at.latitude, 5), round(at.longitude, 5)) % 7
+        # Right at the shop it is first or second; further out the noise grows.
+        place = 1 + int(km * km * 1.6) + (noise - 3 if km > 0.5 else noise % 2)
         rivals = [f"demo-rival-{n:010d}" for n in range(1, PAGE * MAX_PAGES + 1)]
         start = _seed(keyword.lower(), round(at.latitude, 3)) % len(DEMO_RIVALS)
         rivals = rivals[start:] + rivals[:start]

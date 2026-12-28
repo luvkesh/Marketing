@@ -115,13 +115,12 @@ export default async function MapGrid({
       ) : null}
 
       {setup.keywords.length > 1 ? (
-        <nav aria-label="Search words" className="mb-4 flex flex-wrap gap-2">
+        <nav aria-label="Search words" className="mos-segmented mb-4">
           {setup.keywords.map((k) => (
             <Link
               key={k}
               href={`${here}?${new URLSearchParams({ word: k }).toString()}`}
               aria-current={k === word ? "page" : undefined}
-              className="mos-pill rounded-full px-3 py-1 text-[0.875rem]"
             >
               {k}
             </Link>
@@ -157,6 +156,11 @@ export default async function MapGrid({
                   pendingLabel="Checking…"
                 />
               </div>
+            ) : null}
+            {detail && detail.summary.top3.status === "ok" ? (
+              <p className="text-[1.375rem] font-semibold leading-snug" data-testid="map-grid-headline">
+                In Google&apos;s top 3 at {detail.summary.top3.value} of {detail.summary.points} spots around your shop
+              </p>
             ) : null}
             {detail === null ? (
               <EmptyState title="No check for this word yet">Press the button above to see the grid.</EmptyState>

@@ -2,8 +2,9 @@ id: d9.community_manager
 version: 4
 # Version 4 may offer a call: a comment whose author Lead Hunter would offer one carries the
 # brand's booking page (booking_link), and First Hello lets a reply hold exactly that link.
-# Draft until its live eval passes.
-status: draft
+# Active since its live eval (2026-12-28, score 1.0, 12 cases, run 52290253409; version 3
+# scored 0.92 on the same set).
+status: active
 department: community
 role: Reads comments people left on the brand's posts and reviews of its business or app, says what each one is, and writes a reply in the brand's voice that a person sends or, for thanks and simple questions, First Hello may send when the brand allows it.
 responsibilities:

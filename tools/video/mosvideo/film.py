@@ -39,6 +39,8 @@ Rect = tuple[float, float, float, float]
 # that matrix and the file says so (left to itself, ffmpeg converts with BT.601 and says
 # nothing, and the app's greens come out a shade off).
 COLOUR = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+# The encoder's own choice gives dark, soft places so few bits that they show as squares.
+DARK = "aq-mode=3"
 
 
 @dataclass(frozen=True)
@@ -163,6 +165,52 @@ def _union(a: list[float], b: list[float]) -> list[float]:
     return [x1, y1, x2 - x1, y2 - y1]
 
 
+def _on(at: tuple[float, float] | None, box: list[float]) -> bool:
+    """Whether a click landed on the thing in box."""
+    return at is not None and box[0] <= at[0] <= box[0] + box[2] and box[1] <= at[1] <= box[1] + box[3]
+
+
+def _ringed(img: np.ndarray, box: list[float], dsf: float) -> np.ndarray:
+    """The part of a recorded picture that a ring around box goes around."""
+    x, y = max(0, int((box[0] - RING_GAP) * dsf)), max(0, int((box[1] - RING_GAP) * dsf))
+    return img[
+        y : int((box[1] + box[3] + RING_GAP) * dsf) + 1, x : int((box[0] + box[2] + RING_GAP) * dsf) + 1
+    ]
+
+
+def _crossed(gray: np.ndarray, side: int, at: float, ends: tuple[float, float], dsf: float) -> int:
+    """How many pixels of one side of a ring (0 top, 1 right, 2 bottom, 3 left) run over
+    letters: its line at `at`, between `ends`, in a picture's own pixels."""
+    across, along = 0 if side % 2 == 0 else 1, 1 if side % 2 == 0 else 0
+    lo, hi = max(0, round(at - RING_HALF * dsf)), min(gray.shape[across], round(at + RING_HALF * dsf) + 1)
+    a, b = max(0, round(ends[0])), min(gray.shape[along], round(ends[1]) + 1)
+    if hi - lo < 1 or b - a < 2:
+        return 0
+    line = gray[lo:hi, a:b] if across == 0 else gray[a:b, lo:hi].T
+    return int((np.abs(np.diff(line.astype(np.int16), axis=1)) > RING_INK).any(axis=0).sum())
+
+
+def ring_gaps(img: np.ndarray, box: list[float], dsf: float) -> tuple[float, float, float, float]:
+    """How far from its target each side of a ring stands (top, right, bottom, left): RING_GAP,
+    or the nearest to it where the line runs through no words."""
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
+    gaps = [float(RING_GAP)] * 4
+    for side in range(4):
+        best: tuple[int, float] | None = None
+        for gap in RING_GAPS:
+            gaps[side] = float(gap)
+            top, right, bottom, left = gaps
+            x0, x1 = (box[0] - left) * dsf, (box[0] + box[2] + right) * dsf
+            y0, y1 = (box[1] - top) * dsf, (box[1] + box[3] + bottom) * dsf
+            crossed = _crossed(gray, side, (y0, x1, y1, x0)[side], ((x0, x1), (y0, y1))[side % 2], dsf)
+            if best is None or crossed < best[0]:
+                best = (crossed, float(gap))
+            if not crossed:
+                break
+        gaps[side] = best[1] if best else float(RING_GAP)
+    return gaps[0], gaps[1], gaps[2], gaps[3]
+
+
 def _inside(box: list[float], rect: Rect, slack: float = -24) -> bool:
     """Whether box is wholly in rect; a negative slack asks for that much room around it."""
     x, y, w, h = rect
@@ -191,11 +239,21 @@ OPENING = 1.3
 # LATE seconds after it appears.
 RING = 2.4
 # How far outside its target a ring is drawn (window pixels): close, because the app's lists
-# and labels sit 4 to 8 apart and a wider ring strikes through the next line of words.
+# and labels sit 4 to 8 apart and a wider ring strikes through the next line of words. Where
+# words stand this close, the side facing them takes the first of RING_GAPS that runs clear
+# (measured on 86 recordings: 49 of 545 rings ran through words, 3 do now).
 RING_GAP = 5
+RING_GAPS = (5, 4, 6, 3, 7, 2, 8, 1, 9, 0)
+# Half of a ring's line (window pixels), and how much lighter or darker the next pixel along
+# it is where it crosses a letter: a card's edge or a soft backdrop changes less.
+RING_HALF = 1.8
+RING_INK = 36
 # A target smaller than this either way is not something a viewer can see (words kept for
 # screen readers are one pixel square).
 RING_LEAST = 8
+# How much the pixels under a ring may differ after a click (mean, of 255) for it still to
+# mark the same thing: a tile's border turning green is under this, another line of words over.
+RING_SAME = 4.0
 LATE = 0.9
 # How long a caption takes to go or come back, and the least time it is worth showing.
 CAPTION_FADE, CAPTION_LEAST = 0.35, 2.0
@@ -226,8 +284,14 @@ class AppScene:
         self.rings: list[tuple[float, list[float]]] = []
         # When the page under the picture moves: it scrolls, or another page opens.
         self.moved: list[float] = []
+        # What a click changed on the page that stays open: when, where the click was, and the
+        # pictures before and after it.
+        self.clicked: list[tuple[float, tuple[float, float] | None, str, str]] = []
+        self._seen: dict[tuple[tuple[float, ...], str, str], bool] = {}
+        self._gaps: dict[tuple[float, tuple[float, ...]], tuple[float, float, float, float]] = {}
         # When a step opens another page, the caption (about the page before) goes with it.
         self.leave: float | None = None
+        self._away: list[tuple[float, float]] | None = None
         # Pictures shown whole, without a cross-fade: typing shots, whose letters would blend
         # into ghosts in letter-spaced fields such as code boxes.
         self.cuts: set[str] = set()
@@ -259,7 +323,10 @@ class AppScene:
                     self.cuts.add(ev["after"])
                     self._show(t + dur, ev["after"])
             elif ev.get("after"):
+                was = self.pictures[-1][1]
                 self._show(t + 0.12, ev["after"])
+                if ev["do"] in POINTER and not ev.get("navigated"):
+                    self.clicked.append((self.pictures[-1][0], center, was, ev["after"]))
             if ev.get("after") and (ev["do"] == "scroll" or ev.get("navigated")):
                 self.moved.append(self.pictures[-1][0])
             if ev.get("after"):
@@ -271,6 +338,9 @@ class AppScene:
                 self.leave = max(tp for tp, _ in self.pictures)
             if ev["do"] == "ring" and box:
                 self.rings.append((t, box))
+                aside = self._aside(t, box)
+                if aside:
+                    self.moves.append((t, t + 0.4, aside))
         self.has_pointer = bool(self.moves)
         if self.narrow:
             self._follow_narrow()
@@ -289,8 +359,71 @@ class AppScene:
 
     def ring_end(self, tr: float) -> float:
         """A ring shows for RING seconds, or until the page moves away from under it: left
-        where it was, it would mark whatever came there."""
-        return min([tr + RING, *(tm for tm in self.moved if tm > tr)])
+        where it was, it would mark whatever came there. A click elsewhere on the page can do
+        the same without a scroll (a form closes, a list grows). A ring that waits for a word
+        takes over from the one before it: the voice has gone on to the next thing."""
+        ends = [tr + RING, *(tm for tm in self.moved if tm > tr)]
+        ends += [c.t for c in self.sp.events if c.ev["do"] == "ring" and c.ev.get("word") and c.t > tr]
+        for box in (b for t, b in self.rings if t == tr):
+            for tm, at, was, now in self.clicked:
+                if tr < tm < tr + RING and not _on(at, box) and self._changed(box, was, now):
+                    ends.append(tm)
+        return min(ends)
+
+    def _aside(self, t: float, box: list[float]) -> tuple[float, float] | None:
+        """Where the pointer goes when a ring comes around the words it rests on: it covered
+        them just as they were read. Beside a small target, or along a wide field to the part
+        with the least in it; a card is large enough to leave it where it is."""
+        if not self.moves or not _on(self.moves[-1][2], box) or box[3] > 64:
+            return None
+        x, y, w, h = box
+        places = [
+            (x + w + 16, y + h + 8),
+            (x + w + 16, y + h / 2),
+            (x + w * 0.9, y + h / 2),
+            (x + w * 0.7, y + h / 2),
+        ]
+        places = [p for p in (places[2:] if w > 460 else places[:2]) if p[0] < VW - 20]
+        path = self._shown(t)
+        if path is None or not places:
+            return places[0] if places else None
+        gray = cv2.cvtColor(_read(str(path)), cv2.COLOR_BGR2GRAY)
+
+        def letters(p: tuple[float, float]) -> float:
+            left, top = int((p[0] - 2) * self.dsf), int((p[1] - 2) * self.dsf)
+            under = gray[max(0, top) : top + int(24 * self.dsf), max(0, left) : left + int(18 * self.dsf)]
+            return (
+                float((np.abs(np.diff(under.astype(np.int16), axis=1)) > RING_INK).mean())
+                if under.size
+                else 1.0
+            )
+
+        return min(places, key=letters)
+
+    def _shown(self, t: float) -> Path | None:
+        """The recorded picture a step at t is about."""
+        names = [name for tp, name in self.pictures if tp <= t + SWAP] or [self.pictures[0][1]]
+        path = self.dir / names[-1]
+        return path if names[-1] and path.exists() else None
+
+    def ring_gap(self, tr: float, box: list[float]) -> tuple[float, float, float, float]:
+        """How far each side of the ring that comes at tr stands from its target."""
+        key = (tr, tuple(box))
+        if key not in self._gaps:
+            path = self._shown(tr)
+            self._gaps[key] = ring_gaps(_read(str(path)), box, self.dsf) if path else (RING_GAP,) * 4
+        return self._gaps[key]
+
+    def _changed(self, box: list[float], was: str, now: str) -> bool:
+        """Whether what stands under a ring is another thing in the later picture."""
+        key = (tuple(box), was, now)
+        if key not in self._seen:
+            paths = [self.dir / was, self.dir / now]
+            self._seen[key] = False
+            if all(p.exists() for p in paths):
+                one, two = (_ringed(_read(str(p)), box, self.dsf) for p in paths)
+                self._seen[key] = one.shape != two.shape or float(cv2.absdiff(one, two).mean()) > RING_SAME
+        return self._seen[key]
 
     def _fit(self, box: list[float], margin: float) -> float:
         """How near the camera can stand and still show all of box, with a margin around it."""
@@ -552,13 +685,53 @@ class AppScene:
     def caption_room(self, t: float) -> float:
         """1, or less while a step works near the bottom of the screen, where the caption sits,
         for as long as the narrator is still on that step's line or its ring is shown. A
-        caption that would come back only to leave with the scene stays away."""
-        rect = self.camera(t)
+        caption that would come for a moment only, between two such steps or before the scene
+        ends, stays away: it read as a blink (two in five app scenes had one)."""
+        if self._away is None:
+            self._away = self._caption_away()
         room = 1.0
-        if self.leave is not None and t > self.leave - 0.3:
-            room = 1 - ease((t - self.leave + 0.3) / 0.3)
+        for since, until in self._away:
+            if since < t < until:
+                room = min(room, 1 - ease(min(t - since, until - t) / CAPTION_FADE))
+        return room
+
+    def _caption_away(self) -> list[tuple[float, float]]:
+        """The stretches of the scene without its caption."""
+        sp = self.sp
+        first = sp.start + (CHAPTER_SHOWN + 0.1 if sp.first_in_chapter else 0.5)
+        last = sp.end - 0.6
+        # It is about the page the scene opens on and goes with it. When that page leaves
+        # before the caption could be read, it is about the page that comes.
+        if self.leave is not None:
+            if self.leave - first < CAPTION_LEAST:
+                first = max(first, self.leave + SWAP)
+            else:
+                last = min(last, self.leave)
+        n = max(1, math.ceil((sp.end - sp.start) / 0.05))
+        times = [sp.start + (sp.end - sp.start) * i / n for i in range(n + 1)]
+        shown = [first <= t <= last and not self._foot_busy(t) for t in times]
+        away: list[tuple[float, float]] = []
+        since = sp.start - 1.0
+        i = 0
+        while i < len(shown):
+            if not shown[i]:
+                i += 1
+                continue
+            k = i
+            while k + 1 < len(shown) and shown[k + 1]:
+                k += 1
+            if times[k] - times[i] >= CAPTION_LEAST:
+                away.append((since, times[i] + CAPTION_FADE))
+                since = times[k] - CAPTION_FADE
+            i = k + 1
+        away.append((since, sp.end + 1.0))
+        return away
+
+    def _foot_busy(self, t: float) -> bool:
+        """Whether a step's target stands where the caption would, while it is spoken of."""
         if self.shape.band is not None:
-            return room  # the caption has its own band, clear of the picture
+            return False  # the caption has its own band, clear of the picture
+        rect = self.camera(t)
         steps = [c for c in self.sp.events if c.ev.get("frame") or c.ev.get("box")]
         for i, cue in enumerate(steps):
             box = cue.ev.get("frame") or cue.ev["box"]
@@ -571,12 +744,10 @@ class AppScene:
                 until = max(until, min(spoken, then))
             if cue.ev["do"] == "ring":
                 until = max(until, self.ring_end(cue.t) + CAPTION_FADE)
-            if until > self.sp.end - CAPTION_LEAST:
-                until = self.sp.end + CAPTION_FADE
             _, bottom = self._to_view((box[0], box[1] + box[3]), rect)
-            if bottom > (self.shape.h - 170) * self.px and since < t < until:
-                room = min(room, 1 - ease(min(t - since, until - t) / CAPTION_FADE))
-        return room
+            if since < t < until and bottom > (self.shape.h - 170) * self.px:
+                return True
+        return False
 
     def camera(self, t: float) -> Rect:
         cur = self.cameras[0][1]
@@ -628,8 +799,9 @@ class AppScene:
             gone = self.ring_end(tr)
             if tr <= t < gone:
                 a = ease((t - tr) / 0.3) * (1 - ease((t - gone + 0.5) / 0.5))
-                x, y = self._to_view((box[0] - RING_GAP, box[1] - RING_GAP), rect)
-                x2, y2 = self._to_view((box[0] + box[2] + RING_GAP, box[1] + box[3] + RING_GAP), rect)
+                top, right, bottom, left = self.ring_gap(tr, box)
+                x, y = self._to_view((box[0] - left, box[1] - top), rect)
+                x2, y2 = self._to_view((box[0] + box[2] + right, box[1] + box[3] + bottom), rect)
                 th = max(4 * px, int(2.4 * k))
                 # Only the ring's own patch of the picture is blended, not the whole frame.
                 x0, y0 = max(0, int(x) - th), max(0, int(y) - th)
@@ -921,6 +1093,8 @@ class Film:
             preset,
             "-crf",
             str(crf),
+            "-x264-params",
+            DARK,
             "-g",
             str(FPS * 10),
             "-vf",

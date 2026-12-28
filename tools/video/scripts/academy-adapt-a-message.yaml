@@ -105,9 +105,9 @@ chapters:
             drift: 0
             camera:
               - { x: 50, y: 40, zoom: 1.2, narrow: { x: 50, y: 46, zoom: 1.04 } }
-              - { line: 1, word: { en: sixty, hi: पैंसठ }, after: -0.4, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
+              - { line: 0, word: { en: stay in, hi: अंग्रेज़ी }, after: 0.1, x: 50, y: 50, zoom: 1.0, dur: 2.6 }
             cast:
-              - { art: family, x: 14, y: 97, h: 56, enter: fade, acts: [{ do: move, line: 0, word: { en: stay in, hi: अंग्रेज़ी }, after: 0.1, x: 86, dur: 2.6, steps: 9 }, { do: flip, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.1, keep: true, turns: 1, dur: 0.3 }, { do: hop, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.4, amt: 6 }, { do: hop, line: 2, word: { en: reviews, hi: रिव्यू }, amt: 5 }, { do: move, line: 3, after: -0.2, x: 87, h: 56, dur: 0.8, steps: 3 }, { do: hop, line: 3, word: { en: like home, hi: घर जैसा }, amt: 9 }],
+              - { art: family, x: 14, y: 97, h: 56, enter: fade, acts: [{ do: move, line: 0, word: { en: stay in, hi: अंग्रेज़ी }, after: 0.1, x: 84, dur: 2.6, steps: 9 }, { do: flip, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.1, keep: true, turns: 1, dur: 0.3 }, { do: hop, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.4, amt: 6 }, { do: hop, line: 2, word: { en: reviews, hi: रिव्यू }, amt: 5 }, { do: move, line: 3, after: -0.2, x: 87, h: 56, dur: 0.8, steps: 3 }, { do: hop, line: 3, word: { en: like home, hi: घर जैसा }, amt: 9 }],
                   tall: { x: 18, y: 84, h: 40, acts: [{ do: move, line: 0, word: { en: stay in, hi: अंग्रेज़ी }, after: 0.1, x: 80, dur: 2.6, steps: 9 }, { do: flip, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.1, keep: true, turns: 1, dur: 0.3 }, { do: hop, line: 1, word: { en: their own, hi: अपनी भाषा }, after: 0.4, amt: 5 }, { do: hop, line: 2, word: { en: reviews, hi: रिव्यू }, amt: 5 }, { do: move, line: 3, after: -0.2, x: 70, h: 44, dur: 0.8, steps: 2 }, { do: hop, line: 3, word: { en: like home, hi: घर जैसा }, amt: 8 }] },
                   square: { x: 14, y: 98, h: 42 } }
               - { art: hero-community, x: 13, y: 97, h: 56, line: 3, after: -0.2, enter: pop, acts: [{ do: hop, line: 3, word: { en: like home, hi: घर जैसा }, after: 0.15, amt: 6 }],
@@ -160,6 +160,8 @@ chapters:
         steps:
           - { do: ring, target: { text: Approved, exact: true, nth: 0 }, line: 0 }
           - { do: zoom, target: { css: "section:has(> h2:text-is('Text'))" }, scale: 1.7, line: 1 }
+          - { do: zoom, target: { role: region, name: Preview, exact: true }, scale: 1.7, line: 2 }
+          - { do: zoom, target: { css: "section:has(> h2:text-is('Text'))" }, scale: 1.7, line: 3 }
           - { do: ring, target: { css: "section:has(> h2:text-is('Text'))" }, line: 3 }
 
   - id: concept
@@ -333,7 +335,7 @@ chapters:
               - { art: icon-notebook-pen, x: 34, y: 95, h: 40, line: 1, word: { en: brand guidelines, hi: ब्रांड गाइडलाइन }, after: -0.35, enter: drop, front: true, idle: none, shadow: 1, acts: [{ do: glow, line: 1, word: { en: tone of, hi: आपका लहजा }, to: 0.8 }, { do: hop, line: 2, word: { en: one note, hi: एक नोट }, amt: 6 }],
                   tall: { x: 24, y: 85, h: 26 }, square: { x: 30, y: 97, h: 30 } }
             words:
-              - { kind: stamp, line: 0, word: { en: Not in, hi: चैट में }, after: 0.05, text: { en: "Not in a chat", hi: "चैट में नहीं" }, x: 34, y: 40, size: 10, rot: -6, until: { line: 1, after: -0.15 },
+              - { kind: stamp, line: 0, word: { en: Not in, hi: चैट में }, after: 0.05, text: { en: "Not in a chat", hi: "चैट में नहीं" }, x: 29, y: 45, size: 9.2, rot: -6, until: { line: 1, after: -0.15 },
                   tall: { x: 50, y: 30, size: 9.4 }, square: { x: 42, y: 30, size: 8.4 } }
               - { kind: card, line: 1, word: { en: brand guidelines, hi: ब्रांड गाइडलाइन }, after: 0.0, icon: library, text: { en: "Brand guidelines", hi: "ब्रांड गाइडलाइन" }, note: { en: "Read before it writes", hi: "लिखने से पहले पढ़ता है" }, x: 34, y: 24, w: 80, size: 6.4, until: { line: 2, after: -0.1 },
                   tall: { x: 50, y: 23, w: 82, size: 5.8 }, square: { x: 40, y: 20, w: 64, size: 5 } }
@@ -476,6 +478,7 @@ chapters:
           - { do: ring, target: { css: "[data-testid=translations] section:nth-of-type(1) ul" }, line: 1 }
           - { do: zoom, target: { css: "[data-testid=translations] section:nth-of-type(2)" }, scale: 2.6, line: 2 }
           - { do: ring, target: { css: "[data-testid=translations] section:nth-of-type(2) ul" }, line: 2 }
+          - { do: ring, target: { css: "[data-testid=translations] section:nth-of-type(2) ul > li:first-child" }, line: 3 }
           - { do: click, target: { css: "[data-testid=translations] section:nth-of-type(2) summary" }, line: 4 }
           - { do: zoom, target: { css: "[data-testid=translations] section:nth-of-type(2) textarea[name=note]" }, scale: 2.4, line: 5 }
           - { do: type, target: { css: "[data-testid=translations] section:nth-of-type(2) textarea[name=note]" }, text: "The price is still in rupees. Use our approved AED price.", line: 5 }
@@ -538,9 +541,9 @@ chapters:
             cast:
               - { art: hero-copywriter, on_set: true, x: 50, y: 56, h: 36, behind: 40.4, enter: fade, shadow: false, acts: [{ do: hop, line: 0, word: { en: own case, hi: फ़ैसला }, amt: 3 }, { do: shake, line: 0, word: { en: refuses, hi: मना }, after: 0.1, amt: 1.4 }, { do: leave, line: 1, after: -0.7, to: down }] }
               - { art: judge, on_set: true, x: 50, y: 58, h: 38, behind: 40.4, line: 1, after: -0.1, enter: rise, shadow: false, acts: [{ do: hop, line: 1, word: { en: like home, hi: घर जैसा }, amt: 2.5 }] }
-              - { art: family, x: 20, y: 98, h: 58, line: 1, word: { en: this time, hi: इस बार }, after: -0.4, enter: left, front: true, acts: [{ do: hop, line: 1, word: { en: like home, hi: घर जैसा }, amt: 9 }],
+              - { art: family, x: 17, y: 98, h: 48, line: 1, word: { en: this time, hi: इस बार }, after: -0.4, enter: left, front: true, acts: [{ do: hop, line: 1, word: { en: like home, hi: घर जैसा }, amt: 9 }],
                   tall: { x: 27, y: 86, h: 42 }, square: { x: 20, y: 98, h: 40 } }
-              - { art: minibus, x: 80, y: 98, h: 44, line: 1, word: { en: this time, hi: इस बार }, after: -0.2, enter: right, front: true, idle: none, acts: [{ do: hop, line: 1, word: { en: like home, hi: घर जैसा }, after: 0.15, amt: 4 }],
+              - { art: minibus, x: 84, y: 98, h: 36, line: 1, word: { en: this time, hi: इस बार }, after: -0.2, enter: right, front: true, idle: none, acts: [{ do: hop, line: 1, word: { en: like home, hi: घर जैसा }, after: 0.15, amt: 4 }],
                   tall: { x: 74, y: 86, h: 36 }, square: { x: 78, y: 98, h: 33 } }
             words:
               - { kind: card, line: 0, word: { en: Whoever wrote, hi: जिसने }, after: 0.0, icon: notebook-pen, text: { en: "Wrote it", hi: "ख़ुद लिखा" }, x: 22, y: 76, w: 50, size: 6.2, until: { line: 1, after: -0.2 },
@@ -549,7 +552,7 @@ chapters:
                   tall: { x: 50, y: 74, w: 66, size: 5.8 }, square: { x: 73, y: 80, w: 43, size: 4.4 } }
               - { kind: stamp, line: 0, word: { en: refuses, hi: मना }, after: 0.05, text: { en: "Refused", hi: "नामंज़ूर" }, x: 50, y: 60, size: 11, rot: -7, until: { line: 1, after: -0.2 },
                   tall: { x: 50, y: 53, size: 9.6 }, square: { x: 50, y: 62, size: 8.6 } }
-              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: like home, hi: घर जैसा }, text: { en: "Sounds like home", hi: "बिल्कुल घर जैसा" }, x: 50, y: 62, size: 8.6, rot: -2,
+              - { kind: stamp, style: ribbon, tone: good, line: 1, word: { en: like home, hi: घर जैसा }, text: { en: "Sounds like home", hi: "बिल्कुल घर जैसा" }, x: 51, y: 62, size: 7.4, rot: -2,
                   tall: { x: 50, y: 55, size: 7.3 }, square: { x: 50, y: 60, size: 6.3 } }
             fx:
               - { fx: quake, line: 0, word: { en: refuses, hi: मना }, after: 0.2, amt: 1 }

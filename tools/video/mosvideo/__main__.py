@@ -68,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("ids", nargs="+")
     st.add_argument("--languages", default="en,hi")
     st.add_argument("--shapes", default="", help="wide, tall, square; default: what the script asks for")
+    st.add_argument("--laid", action="store_true", help="also list words on pictures and faces cut off")
     rh = sub.add_parser("rehearse", help="everything a build refuses, without drawing the film")
     rh.add_argument("ids", nargs="+")
     rh.add_argument("--languages", default="en,hi")
@@ -128,7 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "stills":
         from mosvideo.build import stills
 
-        return stills(args.ids, args.languages.split(","), [x for x in args.shapes.split(",") if x] or None)
+        shapes = [x for x in args.shapes.split(",") if x] or None
+        return stills(args.ids, args.languages.split(","), shapes, args.laid)
 
     if args.command == "rehearse":
         from mosvideo.build import rehearse

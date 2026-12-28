@@ -145,6 +145,11 @@ async def ingest(
             data,
             brand_id=account.brand_id,
         )
+        if len(escalated) < len(added):
+            # First Hello answers new comments at once where the brand has it on.
+            from mos.community import first_hello  # here: it imports this module
+
+            await first_hello.consider(session, ctx, account.brand_id)
     return result
 
 

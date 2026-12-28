@@ -31,6 +31,7 @@ from mos.connectors.sdk import (
     FormFactor,
     Health,
     InboundMessage,
+    LeadRead,
     MessageStatus,
     PageReader,
     PermanentError,
@@ -682,6 +683,8 @@ class SyncOutcome:
     whatsapp_statuses: tuple[MessageStatus, ...] = ()
     # Reviews of the brand's listing or app (resource ``reviews``), for mos.reputation.
     reviews: tuple[ReviewRead, ...] = ()
+    # Leads from the forms in an ad account's ads (resource ``ad_leads``), for mos.ads.
+    ad_leads: tuple[LeadRead, ...] = ()
 
 
 async def acknowledged(outcome: SyncOutcome) -> None:
@@ -795,6 +798,7 @@ async def sync(
         whatsapp_messages=result.whatsapp_messages,
         whatsapp_statuses=result.whatsapp_statuses,
         reviews=result.reviews,
+        ad_leads=result.ad_leads,
     )
 
 

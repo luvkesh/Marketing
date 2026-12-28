@@ -18,6 +18,9 @@ cases:
     - key: home
       description: 'Home: what needs your attention today and how the brand is doing.'
       record: false
+    - key: daily
+      description: 'The Daily Grow: the business on one page each morning: yesterday''s numbers, money, where sales came from, what waits for you and today''s plan.'
+      record: false
     - key: approvals
       description: 'Approvals: things the AI asked to do that wait for a person to say yes or no.'
       record: false
@@ -134,6 +137,9 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: radar
+      description: 'Spark Radar: what is taking off in your field, and why, with opening lines to build your next videos on.'
+      record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
       record: false
@@ -145,6 +151,12 @@ cases:
       record: false
     - key: reviews
       description: 'Reviews: what customers say on Google and the app stores, and your replies.'
+      record: false
+    - key: review-magnet
+      description: 'Review Magnet: after every order, each customer is asked for a Google review with a one-tap link, the same way for everyone.'
+      record: false
+    - key: praise-posts
+      description: 'Praise Posts: happy customers'' reviews, with their yes, as post pictures and a wall of love for your website.'
       record: false
     - key: listing
       description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
@@ -177,7 +189,7 @@ cases:
         hear from you.'
       record: true
     - key: leads
-      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      description: 'Lead Hunter: finds people who may buy among those already talking to you, sorts them from just watching to ready to buy, with scores and reasons.'
       record: false
     - key: email
       description: 'Email: email campaigns and how they did.'
@@ -206,6 +218,12 @@ cases:
       record: false
     - key: tracked-links
       description: 'Links and bio page: a tracked link to your website for each post or poster, the clicks each one got, and one page of links for an Instagram bio.'
+      record: false
+    - key: quizzes
+      description: 'Quizzes: a short quiz such as "Which trip suits you?" that gives each person a result and asks for their email or number, with offers only if they tick a box.'
+      record: false
+    - key: giveaways
+      description: 'Lucky Draw: a giveaway on a post where people enter free by commenting, the entry rules checked in code and a fair winner anyone can check.'
       record: false
     - key: voice
       description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'
@@ -600,6 +618,9 @@ cases:
     - key: home
       description: 'Home: what needs your attention today and how the brand is doing.'
       record: false
+    - key: daily
+      description: 'The Daily Grow: the business on one page each morning: yesterday''s numbers, money, where sales came from, what waits for you and today''s plan.'
+      record: false
     - key: approvals
       description: 'Approvals: things the AI asked to do that wait for a person to say yes or no.'
       record: false
@@ -716,6 +737,9 @@ cases:
     - key: trends
       description: 'Trends: searches rising on your site and the pages made from them.'
       record: false
+    - key: radar
+      description: 'Spark Radar: what is taking off in your field, and why, with opening lines to build your next videos on.'
+      record: false
     - key: competitors
       description: 'Competitors: their prices, pages, posts and ads you watch, and what changed.'
       record: false
@@ -727,6 +751,12 @@ cases:
       record: false
     - key: reviews
       description: 'Reviews: what customers say on Google and the app stores, and your replies.'
+      record: false
+    - key: review-magnet
+      description: 'Review Magnet: after every order, each customer is asked for a Google review with a one-tap link, the same way for everyone.'
+      record: false
+    - key: praise-posts
+      description: 'Praise Posts: happy customers'' reviews, with their yes, as post pictures and a wall of love for your website.'
       record: false
     - key: listing
       description: 'Google listing: offers, opening hours and photos on your Google Business Profile.'
@@ -759,7 +789,7 @@ cases:
         hear from you.'
       record: true
     - key: leads
-      description: 'Leads: the contacts most likely to buy, from what they did, with the reasons.'
+      description: 'Lead Hunter: finds people who may buy among those already talking to you, sorts them from just watching to ready to buy, with scores and reasons.'
       record: false
     - key: email
       description: 'Email: email campaigns and how they did.'
@@ -788,6 +818,12 @@ cases:
       record: false
     - key: tracked-links
       description: 'Links and bio page: a tracked link to your website for each post or poster, the clicks each one got, and one page of links for an Instagram bio.'
+      record: false
+    - key: quizzes
+      description: 'Quizzes: a short quiz such as "Which trip suits you?" that gives each person a result and asks for their email or number, with offers only if they tick a box.'
+      record: false
+    - key: giveaways
+      description: 'Lucky Draw: a giveaway on a post where people enter free by commenting, the entry rules checked in code and a fair winner anyone can check.'
       record: false
     - key: voice
       description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'

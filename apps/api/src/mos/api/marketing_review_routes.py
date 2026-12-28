@@ -1,7 +1,10 @@
 """The weekly marketing review (backlog H.5.1, H.5.2, ``mos.marketing_review``): last week's
 facts against the week before and the top three things to do. Reading and making one need
 ``analytics.read`` (as a results report does); a week has one review, made again in place
-when late data changed its numbers."""
+when late data changed its numbers.
+
+The morning page (``daily@1``, "The Daily Grow" in the app): yesterday's numbers against the
+day before, worked out when read and never stored, with the same right."""
 
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
@@ -12,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
-from mos.marketing_review import service
+from mos.marketing_review import daily, service
 from mos.marketing_review.models import MarketingReview
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["weekly review"])
@@ -95,3 +98,46 @@ async def list_reviews(
 async def get_review(review_id: UUID, s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         return review_out(await service.get(session, s.brand_id, review_id))
+
+
+class DailyPageOut(BaseModel):
+    today: date = Field(description="Today, in the brand's time zone.")
+    day: date = Field(description="Yesterday: the day the numbers are for.")
+    day_before: date = Field(description="The day each number is set against.")
+    timezone: str
+    method: str
+    data_realm: str
+    numbers: list[dict[str, Any]] = Field(
+        description="KPIs, ad spend and orders: each with key, kind, label and its numbers "
+        "for yesterday and day_before (and the change) as MetricValue envelopes. Orders' "
+        "change is their value's; count_change is the number of orders'."
+    )
+    posts: list[dict[str, Any]] = Field(
+        description="Yesterday's published posts, most seen first, each with its impressions "
+        "as a MetricValue (unavailable until the platform sends them) and its first "
+        "picture_version_id (null for a video or text post)."
+    )
+    sales_by_channel: dict[str, Any] = Field(
+        description="Yesterday's orders by where the customer came from (last visit), with "
+        "status, reason and limitations; sales as MetricValue envelopes."
+    )
+    post_sales: dict[str, Any] = Field(
+        description="What each post brought in yesterday: orders whose last visit came "
+        "through a tracked link made for that planned post, with posts_with_links (how many "
+        "posts have such a link; the others cannot be credited)."
+    )
+    waiting: list[dict[str, Any]] = Field(
+        description="Counted now: approvals waiting, unfinished bookings, new ideas."
+    )
+    actions: list[ReviewActionOut] = Field(description="At most three things to do today.")
+    made_at: datetime
+
+
+@router.get("/daily-page", response_model=DailyPageOut)
+async def daily_page(
+    s: Read, maker: Maker, realm: Literal["live", "demo"] = "live"
+) -> DailyPageOut:
+    """Today's morning page. Read-only: nothing is stored or audited."""
+    async with tenant_session(s.ctx, maker) as session:
+        found = await daily.edition(session, s.ctx, s.brand_id, realm=realm)
+    return DailyPageOut.model_validate(found)

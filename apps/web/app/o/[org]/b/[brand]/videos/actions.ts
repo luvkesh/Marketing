@@ -188,3 +188,58 @@ export async function archivePerson(
   revalidatePath(`${base(org, brand)}/people`);
   return { ok: "Removed from new videos." };
 }
+
+/** An upload ticket for the member's own voice recording (a WAV made in the page). */
+export async function startRecordingUpload(
+  org: string,
+  brand: string,
+  size: number,
+): Promise<{ ok: true; versionId: string; url: string; fields: Record<string, string> } | { ok: false; error: string }> {
+  const client = await api(`${base(org, brand)}/starring-you`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/starring-you/recording", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { filename: "my-voice.wav", size_bytes: size },
+  });
+  if (result.error) return { ok: false, error: problemState(result.error).error ?? "The recording could not be sent." };
+  return { ok: true, versionId: result.data.version.id, url: result.data.upload.url, fields: result.data.upload.fields };
+}
+
+/** Puts the member in the brand's videos: their photos and their own voice, from the recording. */
+export async function addStarringYou(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const recording = text(form, "recording_version_id");
+  if (!recording) return { error: "Record your voice first." };
+  const photos = form.getAll("photo_version_ids").map(String).filter(Boolean);
+  if (photos.length === 0) return { error: "Choose at least one photo of you." };
+  const client = await api(`${base(org, brand)}/starring-you`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/starring-you", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: {
+      name: text(form, "name"),
+      photo_version_ids: photos,
+      recording_version_id: recording,
+      consent: form.get("consent") === "on",
+    },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/starring-you`);
+  revalidatePath(`${base(org, brand)}/people`);
+  return { ok: "You are in your videos now. Pick yourself as the person in a new video." };
+}
+
+/** Deletes a person's face and voice for good (their own voice at the provider too). */
+export async function erasePerson(
+  org: string,
+  brand: string,
+  presenter: string,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const client = await api(`${base(org, brand)}/people`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/presenters/{presenter_id}/erase", {
+    params: { path: { org_id: org, brand_id: brand, presenter_id: presenter } },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`${base(org, brand)}/people`);
+  revalidatePath(`${base(org, brand)}/starring-you`);
+  return { ok: "Deleted: the photos, the recording and the copy of the voice are gone." };
+}

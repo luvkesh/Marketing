@@ -15,13 +15,14 @@ export async function makeTrackedLink(org: string, brand: string, _prev: FormSta
   const placement = text(form, "placement");
   const url = cleanAddress(text(form, "url"));
   const campaign = text(form, "campaign_id");
+  const post = text(form, "calendar_entry_id");
   if (!name) return { error: "Give the link a name." };
   if (url === null) return { error: "Give the full address of a web page, such as https://yourshop.in/offers." };
   if (!isPlacement(placement)) return { error: "Choose where you will use it." };
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/tracked-links", {
     params: { path: { org_id: org, brand_id: brand } },
-    body: { name, placement, url, campaign_id: campaign === "" ? null : campaign, on_bio: form.get("on_bio") === "on" },
+    body: { name, placement, url, campaign_id: campaign === "" ? null : campaign, calendar_entry_id: post === "" ? null : post, on_bio: form.get("on_bio") === "on" },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand));

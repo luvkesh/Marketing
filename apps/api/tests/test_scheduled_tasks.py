@@ -622,12 +622,15 @@ async def test_the_kind_s_permission_decides_who_manages_a_task(
     assert {k["key"]: k["can_manage"] for k in kinds} == {
         "ai_search_check": False,
         "approval_digest": False,
+        # A person's own morning email: anyone who may read results.
+        "daily_grow": True,
         "research_question": False,
         "results_report": True,
         "trend_check": False,
         "weekly_review": True,
     }
-    assert kinds[3]["params_schema"]["properties"]["kpis"]["maxItems"] == 12
+    report = next(k for k in kinds if k["key"] == "results_report")
+    assert report["params_schema"]["properties"]["kpis"]["maxItems"] == 12
     # A viewer reads tasks and may set up a results report or a weekly review
     # (analytics.read), nothing else.
     listed = (await client.get(f"{base(b)}/scheduled-tasks", headers=auth(viewer))).json()

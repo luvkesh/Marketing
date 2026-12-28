@@ -406,7 +406,8 @@ again: { open: 1 }                     # the take is wrong: ask for its passage 
 ```
 
 Write how the sentence is *meant*, in a few plain words, and give a joke, a warning or a surprise
-its own. A script with such a file will be told by the course's voices; one without keeps its old voice.
+its own. A script with such a file is told by the course's voices once it stands in `READY`
+(`mosvideo/spoken.py`); until then, and without a file, it keeps its old voice.
 `mosvideo speak <id>` has the passages spoken that are not there yet (each is paid for; the
 workflows do it, `--limit` holds it back), and `mosvideo check` says when a file and its script no
 longer agree.

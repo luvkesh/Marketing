@@ -5,7 +5,7 @@ the business comes in Google's local results at each point of a grid round its s
 place IDs and positions worked out in code are kept (Google's terms).
 
 Revision ID: 0485
-Revises: 0426
+Revises: 0436
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0485"
-down_revision = "0426"
+down_revision: str | None = "0436"
 branch_labels = None
 depends_on = None
 

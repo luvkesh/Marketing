@@ -143,6 +143,31 @@ class _Received:
     name: str
     text: str
     at: datetime
+    # The ad a click-to-WhatsApp chat came from (Meta's ``referral.source_id``).
+    ad_ref: str | None = None
+
+
+def _message(m: _Received) -> dict[str, Any]:
+    """A received message as the webhook carries it; one sent from a chat ad has Meta's
+    ``referral`` (Click-to-WhatsApp ads docs: source_type "ad", the ad's id, a click id)."""
+    out: dict[str, Any] = {
+        "from": m.wa_id,
+        "id": m.id,
+        "timestamp": str(int(m.at.timestamp())),
+        "type": "text",
+        "text": {"body": m.text},
+    }
+    if m.ad_ref is not None:
+        out["referral"] = {
+            "source_url": "https://fb.me/ad",
+            "source_id": m.ad_ref,
+            "source_type": "ad",
+            "headline": "Chat with us",
+            "body": "",
+            "media_type": "image",
+            "ctwa_clid": f"clid-{m.id}",
+        }
+    return out
 
 
 @dataclass
@@ -282,10 +307,18 @@ class SimulatedWhatsApp:
         return f"wamid.SIM{self._next_id()}"
 
     def receive(
-        self, account_ref: str, wa_id: str, name: str, text: str, at: datetime | None = None
+        self,
+        account_ref: str,
+        wa_id: str,
+        name: str,
+        text: str,
+        at: datetime | None = None,
+        *,
+        ad_ref: str | None = None,
     ) -> str:
-        """A customer sends the number a message (tests and demos)."""
-        message = _Received(self._wamid(), wa_id, name, text, at or datetime.now(UTC))
+        """A customer sends the number a message (tests and demos); ``ad_ref``: sent by
+        tapping that click-to-WhatsApp ad."""
+        message = _Received(self._wamid(), wa_id, name, text, at or datetime.now(UTC), ad_ref)
         self._chosen(account_ref).received.append(message)
         return message.id
 
@@ -463,15 +496,7 @@ class SimulatedWhatsApp:
                                         "phone_number_id": business.phone_number_id,
                                     },
                                     "contacts": [{"profile": {"name": m.name}, "wa_id": m.wa_id}],
-                                    "messages": [
-                                        {
-                                            "from": m.wa_id,
-                                            "id": m.id,
-                                            "timestamp": str(int(m.at.timestamp())),
-                                            "type": "text",
-                                            "text": {"body": m.text},
-                                        }
-                                    ],
+                                    "messages": [_message(m)],
                                 },
                             }
                         ],

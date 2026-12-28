@@ -91,6 +91,22 @@ def test_a_take_is_cut_at_the_rests_its_lines_end_at() -> None:
     assert spoken.cut([*texts, "And more.", "And more.", "And more."], _take(3.0), RATE) is None
 
 
+def test_a_rest_inside_a_line_is_not_taken_for_its_end(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The rests of the first take of 28 Dec 2026: "And it is wrong." was cut off its line and
+    # said with the next one, for the voice rests as long before it as after it.
+    texts = [
+        "The airline's chatbot is happy to help. Buy your ticket now, it says. Claim the discount within ninety days.",
+        "It sounds so sure. And it is wrong.",
+        "The customer asks for the money back. And the airline has an answer. The chatbot is responsible!",
+    ]
+    heard = [(1.11, 1.37), (1.64, 1.94), (2.58, 3.6), (4.45, 4.65), (5.12, 5.87), (6.84, 7.11), (8.16, 9.1)]
+    heard += [(10.24, 11.31), (11.63, 11.82), (11.96, 12.16), (12.72, 13.5), (15.03, 15.79), (16.59, 16.85)]
+    heard += [(17.45, 18.17), (18.47, 18.59), (18.84, 18.96), (20.08, 20.17)]
+    monkeypatch.setattr(spoken, "rests", lambda x, rate: heard)
+    cuts = spoken.cut(texts, np.zeros(int(21.12 * RATE), np.float32), RATE)
+    assert cuts == [(0.0, 8.16), (9.1, 12.72), (13.5, 21.12)]
+
+
 def test_a_line_rests_between_its_sentences_and_is_never_too_soft() -> None:
     x = _take(1.0, 0.4, 1.0, 0.2, 1.0, 2.0, 1.0)
     y = spoken.finished(x, spoken._speaks(x))
@@ -176,6 +192,13 @@ def test_a_film_is_spoken_kept_and_read_back(monkeypatch: pytest.MonkeyPatch, tm
             assert speech == pytest.approx(spoken.weight(line.texts()["en"]) / 15, rel=0.25)
     note = json.loads(next(tmp_path.rglob("*.json")).read_text())
     assert note["takes"] == 1 and note["tokens"] == 10
+
+    # A take cut the way it was before is cut and heard again, and the voice is asked for nothing.
+    file = next(tmp_path.rglob("*.json"))
+    file.write_text(json.dumps({**note, "cut": 1, "cuts": [], "wrong": ["a line"]}))
+    before = len(asked)
+    assert spoken.speak([LESSON], ["en"]) == 0 and len(asked) == before
+    assert json.loads(file.read_text()) == note
 
 
 def test_only_a_film_with_directions_is_spoken() -> None:

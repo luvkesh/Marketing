@@ -45,6 +45,24 @@ ad it replaces paused (Meta's ad creatives take no new content once made). It sp
 nothing new: the campaign's budget and its cap stay as the launch reserved them.
 ``ads.audience_change``: ``{"campaign_ref", "ad_group_ref", "audience"}``: the ad group's
 whole audience replaced, read back as asked; it spends nothing new either.
+
+Where an ad sends people (Chat-Click Ads and Form Funnel). A creative carries a
+``destination``; without one it is ``{"kind": "website"}`` and needs its ``link``::
+
+    "destination": {"kind": "whatsapp", "greeting": "Hi! Ask us about Goa trips.",
+                    "ice_breakers": ["Prices?", "Best dates?"], "prefill": null}
+    "destination": {"kind": "lead_form", "button": "SIGN_UP",
+                    "form": {"key": "ad-0193…:f1", "name": "Goa winter", "fields":
+                             ["full_name", "phone"], "questions": [{"key": "dates",
+                             "label": "When do you want to travel?"}],
+                             "privacy_url": "https://…", "privacy_text": "Privacy policy",
+                             "thank_you": "Thanks! We will call you today.",
+                             "consent": "Send me offers on WhatsApp"}}
+
+A chat ad opens the brand's WhatsApp number (the one linked to the Page the ads run as)
+with the greeting filled in; a form ad opens a form inside the ad. Neither needs a link.
+The form is made by the connector with the ad (its key finds it again), so it keeps the
+launch's gateway key like the ad itself.
 """
 
 import hashlib
@@ -68,6 +86,28 @@ MAX_IMAGES: Final = 10
 _LANGUAGE = re.compile(r"^[a-z]{2,3}$")
 _INTEREST = re.compile(r"^\d{1,20}$")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
+_FORM_KEY = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+
+# Where an ad sends people: a website (its link), a chat with the brand's WhatsApp number,
+# or a form inside the ad.
+WEBSITE: Final = "website"
+CHAT: Final = "whatsapp"
+FORM: Final = "lead_form"
+DESTINATIONS: Final = (WEBSITE, CHAT, FORM)
+MAX_GREETING: Final = 300
+MAX_ICE_BREAKERS: Final = 3  # Meta's examples show three; the product takes no more
+MAX_ICE_BREAKER: Final = 80
+# What a chat ad fills in for the person to send when it offers no ready questions.
+DEFAULT_PREFILL: Final = "Hi! I saw your ad and would like to know more."
+# The contact details a form asks for, filled in from the person's profile, and the
+# button that opens it (Meta's lead ad call to action types).
+FORM_FIELDS: Final = ("full_name", "email", "phone", "city")
+FORM_BUTTONS: Final = ("SIGN_UP", "GET_QUOTE", "LEARN_MORE", "APPLY_NOW", "SUBSCRIBE")
+MAX_QUESTIONS: Final = 3
+MAX_LABEL: Final = 80
+MAX_PRIVACY_TEXT: Final = 70  # leadgen_forms privacy_policy.link_text
+# A form's consent box agrees to offers on one channel, whose address the form asks for.
+CONSENT_CHANNELS: Final = {"whatsapp": "phone", "email": "email"}
 
 CREATE: Final = "ads.create_campaign"
 BUDGET: Final = "ads.budget_change"
@@ -77,6 +117,8 @@ CREATIVE: Final = "ads.creative_swap"
 AUDIENCE: Final = "ads.audience_change"
 ACTIONS: Final = (CREATE, BUDGET, PAUSE, RESUME, CREATIVE, AUDIENCE)
 SPEND: Final = "campaign_spend"
+# Leads from the forms in the account's ads (Meta: ``/{form_id}/leads``), by day sent.
+LEADS: Final = "ad_leads"
 MAX_NAME: Final = 200
 MAX_DAYS: Final = 366
 _TAG = re.compile(r" \[mos ([0-9a-f]{10})\]$")
@@ -412,14 +454,70 @@ class Image:
 
 
 @dataclass(frozen=True)
+class Question:
+    # A question of the form's own, answered in the person's words.
+    key: str
+    label: str
+
+
+@dataclass(frozen=True)
+class LeadForm:
+    """A form inside an ad: the contact details it asks for (at least a phone number or an
+    email address), up to three questions of the brand's own, the brand's privacy policy
+    (every form links to one), the thank-you words, and an optional box the person ticks
+    to agree to marketing (never ticked for them)."""
+
+    key: str
+    name: str
+    fields: tuple[str, ...]
+    questions: tuple[Question, ...]
+    privacy_url: str
+    privacy_text: str
+    thank_you: str
+    consent: str | None = None
+    # The channel a ticked consent box agrees to (``mos.contacts`` channels): its address
+    # must be one the form asks for.
+    consent_channel: str = "whatsapp"
+
+    def stored(self) -> dict[str, Any]:
+        return {
+            "key": self.key,
+            "name": self.name,
+            "fields": list(self.fields),
+            "questions": [{"key": q.key, "label": q.label} for q in self.questions],
+            "privacy_url": self.privacy_url,
+            "privacy_text": self.privacy_text,
+            "thank_you": self.thank_you,
+            "consent": self.consent,
+            "consent_channel": self.consent_channel,
+        }
+
+
+@dataclass(frozen=True)
+class Destination:
+    """Where an ad sends people (``DESTINATIONS``): a chat carries the words it opens
+    with and up to three ready questions; a form ad carries its form and button."""
+
+    kind: str = WEBSITE
+    greeting: str | None = None
+    ice_breakers: tuple[str, ...] = ()
+    # The words filled in for the person to send (when there are no ice breakers).
+    prefill: str | None = None
+    form: LeadForm | None = None
+    button: str | None = None
+
+
+@dataclass(frozen=True)
 class Creative:
     """Approved creative as an ad shows it: the adaptation's text, the link it opens and
-    its images (asset versions, uploaded to the platform before the ad is made)."""
+    its images (asset versions, uploaded to the platform before the ad is made). A chat or
+    form ad has no link of its own (``link`` is empty)."""
 
     adaptation_id: str
     text: str
     link: str
     images: tuple[Image, ...]
+    destination: Destination = Destination()
 
 
 @dataclass(frozen=True)
@@ -436,12 +534,101 @@ class AdIn:
     creative: Creative
 
 
+def _https(raw: Mapping[str, Any], key: str) -> str:
+    value = _text(raw, key, 2000)
+    if not value.startswith("https://") or any(ch.isspace() for ch in value):
+        raise PermanentError(f"{key} is an https:// address")
+    return value
+
+
+def read_form(raw: Any) -> LeadForm:
+    """A lead form as stored or sent. Raises ``PermanentError`` naming what is wrong."""
+    if not isinstance(raw, Mapping):
+        raise PermanentError("a form is {key, name, fields, questions, privacy_url, …}")
+    fields = [str(x) for x in raw.get("fields") or []]
+    if not fields or len(set(fields)) != len(fields) or not set(fields) <= set(FORM_FIELDS):
+        raise PermanentError(f"a form asks for some of {', '.join(FORM_FIELDS)}, each once")
+    if not {"email", "phone"} & set(fields):
+        raise PermanentError("a form asks for a phone number or an email address")
+    questions = []
+    for item in raw.get("questions") or []:
+        if not isinstance(item, Mapping) or not _FORM_KEY.match(str(item.get("key", ""))):
+            raise PermanentError("a question is {key (a-z, 0-9, _), label}")
+        questions.append(Question(str(item["key"]), _text(item, "label", MAX_LABEL)))
+    if len(questions) > MAX_QUESTIONS or len({q.key for q in questions}) != len(questions):
+        raise PermanentError(f"a form asks at most {MAX_QUESTIONS} questions of its own")
+    if {q.key for q in questions} & set(FORM_FIELDS):
+        raise PermanentError("a question's key is not one of the contact details")
+    consent = raw.get("consent")
+    channel = str(raw.get("consent_channel") or "whatsapp")
+    if channel not in CONSENT_CHANNELS:
+        raise PermanentError("a form's consent is for whatsapp or email")
+    if consent not in (None, "") and CONSENT_CHANNELS[channel] not in fields:
+        words = "phone number" if channel == "whatsapp" else "email address"
+        raise PermanentError(f"a form that asks to send offers by {channel} asks for a {words}")
+    return LeadForm(
+        _text(raw, "key", 160),
+        _text(raw, "name", MAX_NAME - 20),
+        tuple(f for f in FORM_FIELDS if f in fields),
+        tuple(questions),
+        _https(raw, "privacy_url"),
+        _text(raw, "privacy_text", MAX_PRIVACY_TEXT),
+        _text(raw, "thank_you", 500),
+        None if consent in (None, "") else _text(raw, "consent", 500),
+        channel,
+    )
+
+
+def read_destination(raw: Any) -> Destination:
+    if raw is None:
+        return Destination()
+    if not isinstance(raw, Mapping) or raw.get("kind") not in DESTINATIONS:
+        raise PermanentError(f"a destination's kind is one of {', '.join(DESTINATIONS)}")
+    kind = str(raw["kind"])
+    if kind == WEBSITE:
+        return Destination()
+    if kind == CHAT:
+        greeting = raw.get("greeting")
+        breakers = [str(x).strip() for x in raw.get("ice_breakers") or []]
+        if len(breakers) > MAX_ICE_BREAKERS or not all(
+            0 < len(x) <= MAX_ICE_BREAKER for x in breakers
+        ):
+            raise PermanentError(
+                f"a chat ad offers up to {MAX_ICE_BREAKERS} ready questions of up to "
+                f"{MAX_ICE_BREAKER} characters"
+            )
+        prefill = raw.get("prefill")
+        return Destination(
+            CHAT,
+            None if greeting in (None, "") else _text(raw, "greeting", MAX_GREETING),
+            tuple(breakers),
+            prefill=None if prefill in (None, "") else _text(raw, "prefill", MAX_GREETING),
+        )
+    button = str(raw.get("button") or FORM_BUTTONS[0])
+    if button not in FORM_BUTTONS:
+        raise PermanentError(f"a form ad's button is one of {', '.join(FORM_BUTTONS)}")
+    return Destination(FORM, form=read_form(raw.get("form")), button=button)
+
+
+def destination_stored(d: Destination) -> dict[str, Any]:
+    if d.kind == CHAT:
+        return {
+            "kind": CHAT,
+            "greeting": d.greeting,
+            "ice_breakers": list(d.ice_breakers),
+            "prefill": d.prefill,
+        }
+    if d.kind == FORM:
+        assert d.form is not None  # noqa: S101 (read_destination)
+        return {"kind": FORM, "button": d.button, "form": d.form.stored()}
+    return {"kind": WEBSITE}
+
+
 def _creative(raw: Any) -> Creative:
     if not isinstance(raw, Mapping):
         raise PermanentError("an ad states its creative")
-    link = _text(raw, "link", 2000)
-    if not link.startswith("https://"):
-        raise PermanentError("an ad's link is an https:// address")
+    destination = read_destination(raw.get("destination"))
+    link = _https(raw, "link") if destination.kind == WEBSITE else ""
     images = []
     for item in raw.get("images") or []:
         if not isinstance(item, Mapping) or not _SHA.match(str(item.get("sha256", ""))):
@@ -451,7 +638,13 @@ def _creative(raw: Any) -> Creative:
         )
     if not 1 <= len(images) <= MAX_IMAGES:
         raise PermanentError(f"an ad shows 1 to {MAX_IMAGES} images")
-    return Creative(_text(raw, "adaptation_id", 64), _text(raw, "text", 5000), link, tuple(images))
+    return Creative(
+        _text(raw, "adaptation_id", 64),
+        _text(raw, "text", 5000),
+        link,
+        tuple(images),
+        destination,
+    )
 
 
 def read_ad_group(raw: Any) -> AdGroupIn:
@@ -470,6 +663,23 @@ def read_ad(raw: Any) -> AdIn:
     return AdIn(
         _text(raw, "key", 160), _text(raw, "name", MAX_NAME - 20), _creative(raw.get("creative"))
     )
+
+
+def check_destination(ads: Ads, objective: str, group: AdGroupIn | None, ad: AdIn | None) -> None:
+    """Refuse an ad group or ad the platform's ads do not make for the objective and where
+    the ad sends people (what a connector checks before it makes anything)."""
+    if group is None:
+        return
+    destination = ad.creative.destination.kind if ad is not None else WEBSITE
+    if destination == WEBSITE:
+        if objective not in ads.ad_group_objectives:
+            raise PermanentError(f"{ads.name} makes no ad groups for {objective} here")
+        if ad is not None and objective not in ads.ad_objectives:
+            raise PermanentError(f"{ads.name} makes no ads for {objective} here")
+        return
+    if objective not in ads.objectives_for(destination):
+        words = "chat" if destination == CHAT else "form"
+        raise PermanentError(f"{ads.name} makes no {words} ads for {objective} here")
 
 
 def read_groups(payload: Mapping[str, Any]) -> tuple[AdGroupIn | None, AdIn | None]:

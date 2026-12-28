@@ -39,9 +39,10 @@ CONSENT_METHODS = (
     "resubscribe",
     "whatsapp_start",
 )
-# How a contact came to be: entered, imported, from a sign-up form, or a WhatsApp message
-# the customer sent (messaging the brand is not consent to marketing).
-CONTACT_SOURCES = ("manual", "import", "form", "whatsapp")
+# How a contact came to be: entered, imported, from a sign-up form, a WhatsApp message
+# the customer sent (messaging the brand is not consent to marketing), or the form in an
+# ad (``ad_form``: sending it is consent only where its consent box was ticked).
+CONTACT_SOURCES = ("manual", "import", "form", "whatsapp", "ad_form")
 SUPPRESSION_REASONS = ("unsubscribe", "hard_bounce", "complaint", "whatsapp_opt_out", "manual")
 MAX_TAGS = 20
 MAX_TAG = 40

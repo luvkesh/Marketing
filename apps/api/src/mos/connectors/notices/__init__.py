@@ -1,5 +1,6 @@
 """Notices from the platform itself to a customer's team (backlog I.1.3): the daily
-approval digest by email.
+approval digest by email, and The Daily Grow (the brand's morning page) by email to a member
+of the team who asked for it.
 
 The owner decided (2026-12-19) that the product sends these from its own sender, not from
 each business's accounts, so a business with no email provider connected still gets its
@@ -8,7 +9,8 @@ deployment, set by the operator (``MOS_NOTICE_EMAIL_FROM`` and its region), and 
 credential in the vault (Amazon SES is called with the process's own AWS role).
 
 It is reached only through the Action Gateway: the connector worker (``send_notice``)
-redeems an execution token for an allowed ``email.approval_digest`` and gives the notice
+redeems an execution token for an allowed ``email.approval_digest`` or
+``email.daily_grow`` and gives the notice
 here once. The words come from the approved action's own payload, so what goes out is what
 the gateway decided on. The person's address is given for the one call and is never part of
 the request or the audit log.
@@ -49,7 +51,10 @@ from mos.connectors.sdk import (
 ACTION: Final = "email.approval_digest"
 # The same digest as one WhatsApp template message (backlog I.1.4).
 WHATSAPP_ACTION: Final = "whatsapp.approval_digest"
-ACTIONS: Final = frozenset({ACTION, WHATSAPP_ACTION})
+# The Daily Grow, the brand's morning page, by email to a member of the team who asked for it.
+DAILY_ACTION: Final = "email.daily_grow"
+EMAIL_ACTIONS: Final = frozenset({ACTION, DAILY_ACTION})
+ACTIONS: Final = frozenset({*EMAIL_ACTIONS, WHATSAPP_ACTION})
 # A phone number with its country code: "+" and 8 to 15 digits (E.164).
 PHONE: Final = re.compile(r"^\+[1-9]\d{7,14}$")
 # What the template's button adds to the web address: "<organization id>.<brand id>".
@@ -75,8 +80,8 @@ class Notice:
 
 def notice_of(action: ApprovedAction) -> Notice:
     """The notice an approved action is, or ``PermanentError`` when it is not one."""
-    if action.action_type != ACTION or action.batch:
-        raise PermanentError(f"only an allowed {ACTION} is sent as a notice")
+    if action.action_type not in EMAIL_ACTIONS or action.batch:
+        raise PermanentError("only an allowed notice action is sent as a notice")
     to = action.recipient or ""
     if "@" not in to or any(c.isspace() for c in to) or len(to) > 320:
         raise PermanentError("a notice needs the person's email address")

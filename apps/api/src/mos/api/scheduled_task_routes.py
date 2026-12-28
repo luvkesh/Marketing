@@ -28,6 +28,7 @@ KindKey = Literal[
     "weekly_review",
     "ai_search_check",
     "approval_digest",
+    "daily_grow",
 ]
 Cadence = Literal["daily", "weekly", "monthly"]
 TaskStatus = Literal["active", "paused"]

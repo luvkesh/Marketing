@@ -5,6 +5,7 @@ finding is never made, and a made video is cut to every size from one set of cli
 import asyncio
 import io
 import os
+from pathlib import Path
 from collections.abc import AsyncIterator
 from typing import Any
 from uuid import UUID
@@ -24,8 +25,8 @@ from mos.core.ids import uuid7
 from mos.core.storage import S3ObjectStore
 from mos.creative import assets, generations, video_cut, video_inspect
 from mos.creative.models import AssetVersion
-from mos.creative.video_maker import cut_failure
-from mos.creative.video_maker_models import VideoCut, VideoProject
+from mos.creative.video_maker import ERASED_REASON, cut_failure
+from mos.creative.video_maker_models import Presenter, VideoCut, VideoProject
 from mos.creative.video_models import VideoJob
 from mos.creative.video_plan import Storyboard, check, shots
 from mos.model_gateway.media import (
@@ -831,3 +832,171 @@ async def test_a_voice_that_does_not_answer_stops_the_video_before_pictures_or_c
             await s.scalars(select(ModelUsage).where(ModelUsage.task_type == "media.image"))
         )
     assert pictures == []
+
+
+# --- Starring You (ADR-045) -----------------------------------------------------------------
+
+
+async def kept_recording(
+    t: Team, test_db: DbHandles, store: S3ObjectStore, *, seconds: int = 45
+) -> str:
+    """A stored WAV of the brand, as the checks leave a recording made in the browser."""
+    data = fake_media.speech_wav(SpeechRequest(("I am the person in these photos.",), "x", "en"))
+    r = await t.call(
+        "marketer",
+        "POST",
+        "/starring-you/recording",
+        {"filename": "me.wav", "size_bytes": len(data)},
+    )
+    assert r.status_code == 201, r.text
+    version_id: str = r.json()["version"]["id"]
+    asset_id: str = r.json()["asset"]["id"]
+    await store.put_once(
+        assets.storage_key(UUID(t.org), UUID(t.brand), UUID(asset_id), UUID(version_id)),
+        data,
+        "audio/wav",
+    )
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        await s.execute(
+            text(
+                "UPDATE asset_version SET status = 'stored', scan_status = 'clean',"
+                " sha256 = :sha, detected_type = 'audio/wav', size_bytes = :size,"
+                " duration_ms = :ms WHERE id = :id"
+            ),
+            {"sha": uuid7().hex * 2, "size": len(data), "ms": seconds * 1000, "id": version_id},
+        )
+    return version_id
+
+
+@pytest.mark.integration
+async def test_you_star_only_as_yourself_with_spoken_consent_and_can_erase_it(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    face = await kept_picture(t, test_db, s3_store, _png((190, 150, 130)))
+    voice = await kept_recording(t, test_db, s3_store)
+    short = await kept_recording(t, test_db, s3_store, seconds=10)
+    setup = await t.call("marketer", "GET", "/starring-you")
+    assert setup.status_code == 200, setup.text
+    page = setup.json()
+    assert (page["turned_on"], page["talking"], page["mine"]) == (True, True, None)
+    # Audio is uploaded only as one's own recording, never through the media library.
+    library = await t.call(
+        "marketer", "POST", "/assets",
+        {"title": "Song", "kind": "audio", "filename": "s.wav", "content_type": "audio/wav",
+         "size_bytes": 10},
+    )  # fmt: skip
+    assert library.status_code == 422
+    assert "I can delete them at any time" in page["consent_script"]
+    body = {"name": "Asha", "photo_version_ids": [face], "recording_version_id": voice,
+            "consent": False}  # fmt: skip
+    assert problem(await t.call("marketer", "POST", "/starring-you", body)) == (
+        422,
+        "consent_required",
+    )
+    assert problem(
+        await t.call(
+            "marketer", "POST", "/starring-you",
+            {**body, "consent": True, "recording_version_id": short},
+        )  # fmt: skip
+    ) == (422, "recording_unusable")
+    assert problem(await t.call("viewer", "POST", "/starring-you", {**body, "consent": True}))[
+        0
+    ] == 403
+    made = await t.call("marketer", "POST", "/starring-you", {**body, "consent": True})
+    assert made.status_code == 201, made.text
+    me = made.json()
+    assert (me["kind"], me["own_voice"], me["person_user_id"] is not None) == (
+        "own_photos",
+        True,
+        True,
+    )
+    # One twin per member and brand; it is the marketer's own, not the owner's.
+    again = await t.call("marketer", "POST", "/starring-you", {**body, "consent": True})
+    assert problem(again) == (409, "already_starring")
+    assert (await t.call("marketer", "GET", "/starring-you")).json()["mine"]["id"] == me["id"]
+    assert (await t.call("owner", "GET", "/starring-you")).json()["mine"] is None
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        cloned = list(
+            await s.scalars(select(ModelUsage).where(ModelUsage.task_type == "media.voice_clone"))
+        )
+        row = await s.get(Presenter, UUID(me["id"]))
+        assert row is not None
+        assert row.voice_ref and row.voice_consent_text == page["consent_script"]
+        sample = await s.get(AssetVersion, UUID(voice))
+        assert sample is not None
+        sample_key = sample.storage_key
+    assert [(u.status, u.cost_nanos) for u in cloned] == [("succeeded", 0)]
+    # Erasing deletes the files and the clone, and keeps only the row.
+    erased = await t.call("marketer", "POST", f"/presenters/{me['id']}/erase")
+    assert erased.status_code == 200, erased.text
+    gone = erased.json()
+    assert (gone["status"], gone["own_voice"], gone["photo_version_ids"]) == ("erased", False, [])
+    for vid in (face, voice):
+        version = (await t.call("viewer", "GET", f"/asset-versions/{vid}")).json()
+        assert (version["status"], version["status_reason"]) == ("rejected", ERASED_REASON)
+    with pytest.raises(Exception):  # noqa: B017 (the store says the object is gone its own way)
+        await s3_store.read(sample_key, 10)
+    assert me["id"] not in {p["id"] for p in (await t.call("viewer", "GET", "/presenters")).json()}
+    # Once erased, the member may star again with a new recording.
+    assert (await t.call("marketer", "GET", "/starring-you")).json()["mine"] is None
+
+
+@pytest.mark.integration
+@pytest.mark.temporal
+@pytest.mark.usefixtures("workers")
+async def test_a_video_starring_you_speaks_in_your_voice_with_your_lips_in_time(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, temporal_client: Client,
+    settings: Settings,
+) -> None:  # fmt: skip
+    face = await kept_picture(t, test_db, s3_store, _png((190, 150, 130), (720, 1280)))
+    voice = await kept_recording(t, test_db, s3_store)
+    me = (
+        await t.call(
+            "marketer", "POST", "/starring-you",
+            {"name": "Asha", "photo_version_ids": [face], "recording_version_id": voice,
+             "consent": True},
+        )  # fmt: skip
+    ).json()
+    board = {
+        **SHORT,
+        "hook": {**SHORT["hook"], "voice": "Silence, made by hand."},
+        "scenes": [{**SHORT["scenes"][0], "presenter": True, "voice": "Every piece takes time."}],
+    }
+    created = await t.call(
+        "marketer",
+        "POST",
+        "/video-projects",
+        {"title": "Atelier", "target_seconds": 7, "formats": ["reel"], "storyboard": board,
+         "presenter_id": me["id"]},
+    )  # fmt: skip
+    assert created.status_code == 201, created.text
+    assert created.json()["voice"] == "own"
+    project = created.json()["id"]
+    assert (
+        await t.call("marketer", "POST", f"/video-projects/{project}/make", {})
+    ).status_code == 202
+    assert await run(temporal_client, settings, t, test_db.app_maker, project, 1) == "ready"
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        row = await s.get(VideoProject, UUID(project))
+        assert row is not None
+        jobs = {j.model: j for j in await s.scalars(select(VideoJob))}
+        speech = list(
+            await s.scalars(select(ModelUsage).where(ModelUsage.task_type == "media.speech"))
+        )
+    assert row.shots["_voice"] == "own"
+    # Every line is read in the person's own voice, never a stock one.
+    assert {(u.provider, u.model) for u in speech} == {("fake", "fake-own-voice-1")}
+    # The shot where they appear and speak is a talking clip of their line, lips in time.
+    assert row.shots["scene:1"]["talking"] is True and row.shots["hook"]["talking"] is False
+    talking = jobs["fake-talk-1"]
+    assert talking.request["speech_version_id"] == row.shots["scene:1"]["voice_version_id"]
+    assert talking.request["seconds"] == 5
+    assert "fake-video-1" in jobs
+    # The cut starts a talking shot's voice on its first frame, where the lips start.
+    job = video_cut.job_for(
+        Storyboard.model_validate(board), "reel", {}, None, Path("o.mp4"), None, {},
+        frozenset({"scene:1"}),
+    )  # fmt: skip
+    assert [s["lead"] for s in job["shots"]] == [video_cut.VOICE_LEAD, 0.0, video_cut.VOICE_LEAD]
+    erased = await t.call("marketer", "POST", f"/presenters/{me['id']}/erase")
+    assert erased.json()["status"] == "erased"

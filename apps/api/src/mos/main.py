@@ -25,6 +25,8 @@ from mos.api.alert_routes import router as alert_router
 from mos.api.anomaly_routes import router as anomaly_router
 from mos.api.assistant_routes import router as assistant_router
 from mos.api.bi_routes import router as bi_router
+from mos.api.booking_routes import public_router as booking_page_router
+from mos.api.booking_routes import router as booking_router
 from mos.api.brand_safety_routes import router as brand_safety_router
 from mos.api.brand_scan_routes import router as brand_scan_router
 from mos.api.brief_routes import router as brief_router
@@ -48,8 +50,11 @@ from mos.api.draft_note_routes import router as draft_note_router
 from mos.api.email_routes import router as email_router
 from mos.api.experiment_routes import router as experiment_router
 from mos.api.fatigue_routes import router as fatigue_router
+from mos.api.first_hello_routes import router as first_hello_router
 from mos.api.format_routes import router as format_router
 from mos.api.generated_video_routes import router as generated_video_router
+from mos.api.giveaway_routes import public_router as giveaway_record_router
+from mos.api.giveaway_routes import router as giveaway_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from mos.api.inbox_routes import router as inbox_router
@@ -81,15 +86,21 @@ from mos.api.payment_link_routes import router as payment_link_router
 from mos.api.photo_post_routes import router as photo_post_router
 from mos.api.photoshoot_routes import router as photoshoot_router
 from mos.api.plan_routes import router as plan_router
+from mos.api.praise_routes import public_router as praise_wall_router
+from mos.api.praise_routes import router as praise_router
 from mos.api.production_routes import router as production_router
 from mos.api.prompt_refinement_routes import router as prompt_refinement_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
 from mos.api.query_page_routes import router as query_page_router
+from mos.api.quiz_routes import public_router as quiz_page_router
+from mos.api.quiz_routes import router as quiz_router
+from mos.api.radar_routes import router as radar_router
 from mos.api.recovery_routes import router as recovery_router
 from mos.api.referral_routes import router as referral_router
 from mos.api.report_routes import router as report_router
 from mos.api.research_routes import router as research_router
+from mos.api.review_ask_routes import router as review_ask_router
 from mos.api.review_routes import router as review_router
 from mos.api.role_routes import router as role_router
 from mos.api.routes import router as api_router
@@ -306,8 +317,10 @@ def create_app(
     app.include_router(conversation_router)
     app.include_router(mention_router)
     app.include_router(sales_assistant_router)
+    app.include_router(first_hello_router)
     app.include_router(contacts_router)
     app.include_router(lead_router)
+    app.include_router(booking_router)
     app.include_router(season_router)
     app.include_router(alert_router)
     app.include_router(email_router)
@@ -332,15 +345,24 @@ def create_app(
     app.include_router(experiment_router)
     app.include_router(page_test_router)
     app.include_router(creator_router)
+    app.include_router(radar_router)
     app.include_router(learning_router)
     app.include_router(customer_group_router)
     app.include_router(referral_router)
     app.include_router(payment_link_router)
     app.include_router(payment_page_router)
+    app.include_router(booking_page_router)
     app.include_router(tracked_link_router)
     app.include_router(tracked_link_page_router)
+    app.include_router(quiz_router)
+    app.include_router(quiz_page_router)
+    app.include_router(giveaway_router)
+    app.include_router(giveaway_record_router)
     app.include_router(loyalty_router)
     app.include_router(recovery_router)
+    app.include_router(review_ask_router)
+    app.include_router(praise_router)
+    app.include_router(praise_wall_router)
     app.include_router(budget_planner_router)
     app.include_router(marketing_review_router)
     app.include_router(language_router)

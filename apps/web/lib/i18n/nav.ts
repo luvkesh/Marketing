@@ -20,6 +20,7 @@ export const HI_GROUPS: Record<string, string> = {
 
 export const HI_PAGES: Record<string, string> = {
   home: "होम",
+  daily: "द डेली ग्रो",
   approvals: "मंज़ूरियाँ",
   ask: "पूछें",
   academy: "अकादमी",
@@ -33,6 +34,8 @@ export const HI_PAGES: Record<string, string> = {
   "ai-search": "AI सर्च",
   "page-tests": "पेज टेस्ट",
   reviews: "समीक्षाएँ",
+  "review-magnet": "रिव्यू मैग्नेट",
+  "praise-posts": "तारीफ़ पोस्ट",
   listing: "Google लिस्टिंग",
   "map-grid": "मैप ग्रिड",
   "how-it-works": "यह कैसे काम करता है",
@@ -44,6 +47,7 @@ export const HI_PAGES: Record<string, string> = {
   studio: "स्टूडियो",
   videos: "वीडियो मेकर",
   trends: "ट्रेंड",
+  radar: "स्पार्क रडार",
   assets: "मीडिया लाइब्रेरी",
   research: "रिसर्च",
   knowledge: "जानकारी",
@@ -61,6 +65,8 @@ export const HI_PAGES: Record<string, string> = {
   money: "पैसा",
   "payment-links": "पेमेंट लिंक",
   "tracked-links": "लिंक और बायो पेज",
+  quizzes: "क्विज़",
+  giveaways: "लकी ड्रॉ",
   budgets: "बजट",
   costs: "लागत",
   company: "कंपनी प्रोफ़ाइल",

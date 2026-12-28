@@ -1,4 +1,6 @@
-"""The ``ApprovalDigest`` workflow (backlog I.1.3): sends one queued approval digest.
+"""The ``ApprovalDigest`` workflow (backlog I.1.3): sends one queued approval digest; and
+``DailyGrowNotice``, which sends one queued morning email of The Daily Grow the same way
+(``notices.daily_grow.queued``, ``mos.notices.sending.send_daily``).
 
 Started by the outbox relay from ``notices.digest.queued``, once per digest. One activity
 on the connectors pool does it all in one transaction (``mos.notices.sending.send``): it
@@ -50,6 +52,16 @@ class ApprovalDigestReport(BaseModel):
     reason: str | None = None
 
 
+class DailyGrowNoticeRequest(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    org_id: UUID
+    notice_id: UUID
+
+    @property
+    def workflow_id(self) -> str:
+        return f"daily-grow-notice:{self.notice_id}"
+
+
 @dataclass
 class ApprovalDigestActivities:
     """Sending a digest (connectors pool: the only place with execution tokens)."""
@@ -77,6 +89,17 @@ class ApprovalDigestActivities:
             )
         return ApprovalDigestReport(status=done.status, reason=done.reason)
 
+    @activity.defn(name="daily_grow_notice_send")
+    async def send_daily(self, request: DailyGrowNoticeRequest) -> ApprovalDigestReport:
+        if self.tokens is None:
+            raise ApplicationError("execution tokens are not configured", type="publish_setup")
+        ctx = OrgContext(org_id=request.org_id, actor_type="system", actor_id=None)
+        async with tenant_session(ctx, self.maker) as session:
+            done = await sending.send_daily(
+                session, ctx, self.store, self.tokens, self.sender, request.notice_id
+            )
+        return ApprovalDigestReport(status=done.status, reason=done.reason)
+
 
 @workflow.defn(name="ApprovalDigest")
 class ApprovalDigestWorkflow:
@@ -84,6 +107,20 @@ class ApprovalDigestWorkflow:
     async def run(self, request: ApprovalDigestRequest) -> ApprovalDigestReport:
         report: ApprovalDigestReport = await workflow.execute_activity_method(
             ApprovalDigestActivities.send,
+            request,
+            task_queue=sibling(workflow.info().task_queue, "connectors"),
+            start_to_close_timeout=SEND_TIMEOUT,
+            retry_policy=_RETRY,
+        )
+        return report
+
+
+@workflow.defn(name="DailyGrowNotice")
+class DailyGrowNoticeWorkflow:
+    @workflow.run
+    async def run(self, request: DailyGrowNoticeRequest) -> ApprovalDigestReport:
+        report: ApprovalDigestReport = await workflow.execute_activity_method(
+            ApprovalDigestActivities.send_daily,
             request,
             task_queue=sibling(workflow.info().task_queue, "connectors"),
             start_to_close_timeout=SEND_TIMEOUT,

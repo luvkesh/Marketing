@@ -821,6 +821,11 @@ class ApprovalOut(BaseModel):
         description="Waiting, but what it would do can no longer go ahead as asked (a"
         " WhatsApp reply to a customer who has since opted out or been suppressed).",
     )
+    picture_version_id: UUID | None = Field(
+        default=None,
+        description="The first picture of what it would post (an asset version, shown as a"
+        " thumbnail through its download link). Null when it posts no picture.",
+    )
 
 
 def _approval_out(
@@ -851,6 +856,7 @@ def _approval_out(
         created_at=row.created_at,
         low_risk=approvals.low_risk(request),
         action_request=ApprovedActionOut.model_validate(request),
+        picture_version_id=approvals.picture_of(request.payload),
     )
 
 

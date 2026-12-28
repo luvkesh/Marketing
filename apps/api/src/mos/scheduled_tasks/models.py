@@ -41,6 +41,7 @@ KINDS = (
     "weekly_review",
     "ai_search_check",
     "approval_digest",
+    "daily_grow",
 )
 CADENCES = ("daily", "weekly", "monthly")
 TASK_STATUSES = ("active", "paused")

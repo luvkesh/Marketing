@@ -1,0 +1,54 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "knowing, a little teasing"
+open:
+  - ["bright, good news coming", "proud, a perfect score"]
+catch:
+  - ["dropping the voice, a secret", "amazed, it cannot be true"]
+  - ["asking, serious now", "plain, no use", "confident, a promise"]
+google-score:
+  - ["firm, setting it straight", "steady, the proof", "quoting, clear and even"]
+score-says:
+  - "measured, reading the small print"
+  - "quiet, the real worry"
+four-questions:
+  - ["calm, here is the plan", "counting, crisp", "curious, the first check"]
+  - ["counting, crisp", "asking, keen"]
+  - ["counting, crisp", "careful, two kinds", "firm, a rule to keep"]
+  - ["counting, crisp", "sharp, watching the money"]
+first-week:
+  - ["explaining, warm", "a little worried, a high price"]
+  - "relieved, it settled"
+  - "wry, a near miss"
+vague:
+  - ["brisk, let's try", "a lazy boss, vague", "shrugging, unhelpful"]
+directed:
+  - ["firm, the director", "precise, ticking each part"]
+  - "demanding, no hiding"
+ask-page:
+  - ["clear and helpful", "reassuring, nothing to fear", "calm, safe by design"]
+answer:
+  - ["bright, look at this", "clear and helpful"]
+  - "honest, a fair warning"
+  - ["careful, nothing to compare", "firm, a rule to keep", "warm, satisfied"]
+settling-in:
+  - ["inviting, your turn", "clear and helpful", "light, just practice"]
+  - ["counting, crisp", "clear, a small lift", "steady, protective"]
+yardstick:
+  - ["counting, crisp", "clear and helpful", "exact, the promise"]
+  - ["clear and helpful", "dry, no guessing"]
+spend-days:
+  - ["counting, crisp", "clear and helpful"]
+  - ["inviting, come and see", "explaining, patient", "a friendly warning"]
+spend-checks:
+  - ["counting, crisp", "clear and helpful", "pleased, all is well"]
+  - ["careful, an exception", "alert, caught it"]
+routine:
+  - ["easy, a simple habit", "rhythmic, a short list"]
+  - ["decisive, choose now", "plain choice", "clear, the finish line"]
+your-call:
+  - "honest, plain"
+  - "steady, the help you get"
+  - "warm, it is yours"
+next:
+  - ["dry, a small truth", "confident, the lesson"]
+  - ["lively, moving on", "intriguing, a hint", "wry warning, too efficient"]

@@ -1,0 +1,60 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "puzzled, then sharp"
+hook:
+  - ["proud, a good report", "also proud, a rival", "brisk, do the sum", "triumphant, a big number"]
+  - ["flat, the truth", "aside, but serious", "outraged, caught out"]
+view-window:
+  - ["puzzled, asking", "leaning in, a detective", "slow, reading the name"]
+  - ["pointed, that word", "amazed, a reveal"]
+twice:
+  - "storytelling, gentle"
+  - "warm, a happy ending"
+  - ["explaining, careful", "a little faster", "wry, there it is"]
+priya:
+  - ["amused, she is excited", "an excited colleague", "aside, quick"]
+  - ["calm, steady", "the director, pointed"]
+  - ["practical, busy owner", "decisive, three options"]
+ladder:
+  - ["clear, a simple model", "counting, the first step", "plain, no fuss", "matter of fact", "firm, that is all"]
+  - ["counting, the next step", "explaining, useful", "satisfied, a real clue"]
+  - ["counting, the top step", "firm, your own count", "strict, never"]
+disagree:
+  - "calm, it makes sense now"
+  - "wry, both want credit"
+own-rules:
+  - ["reassuring, kept apart", "quoting, clear and even", "firm, a rule"]
+applause:
+  - ["teasing, a trap", "flat, of course"]
+directed:
+  - ["firm, the director", "precise, one more part"]
+  - ["firm, two rules", "strict, a clear no", "demanding honesty"]
+ask-page:
+  - ["clear and helpful", "reassuring, nothing to fear"]
+answer:
+  - ["bright, look at this", "clear and helpful"]
+  - ["careful, nothing to compare", "approving, it is honest", "plain, the limit"]
+  - "helpful, pointing the way"
+checks:
+  - ["careful, five fingers up", "asking, the first check"]
+  - "asking, the second check"
+  - "asking, the third check"
+  - "firm, push back"
+  - "alarmed, put it down"
+campaign:
+  - ["inviting, your turn", "clear and helpful", "light, just practice", "calm, patience"]
+  - ["clear and helpful", "exact, the promise"]
+  - ["honest, an aside", "clear and helpful", "plain, the limit", "helpful, where to look"]
+money:
+  - ["bright, the real thing", "clear and helpful", "light, just practice"]
+  - ["firm, here is the rule", "clear, steady", "strict, never"]
+sales:
+  - ["clear and helpful", "light, practice again"]
+  - ["curious, watch this", "surprised, a twist", "firm, a habit"]
+  - ["clear and helpful", "steady, kept apart", "strict, never"]
+decide:
+  - ["easy, a short job", "asking, checking two things", "pleased, carry on"]
+  - ["puzzled, a half win", "fair, credit where due", "practical, fix this"]
+  - ["stern, too costly", "decisive, start again", "aside, quick"]
+next:
+  - ["proud of you", "warm, well judged"]
+  - ["ominous, a surprise", "worried, who guards the money"]

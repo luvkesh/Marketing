@@ -1,0 +1,53 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "firm, with a wink"
+hook:
+  - ["simple, a normal setting", "a shock, double", "plain, it is allowed", "exact, quoting the rule"]
+average:
+  - ["explaining, patient", "realising, slowly", "firm, a big reveal"]
+priya:
+  - ["clear, the budget", "cheerful, a plan", "breezy, too easy"]
+lock:
+  - ["gentle, but firm", "warning, a soft risk", "solid, a click"]
+  - ["announcing, the rule", "light, the easy part", "firm, your job"]
+three:
+  - ["clear, a simple test", "counting, the first", "exact, the number"]
+  - ["counting, the second", "exact, the dates"]
+  - ["counting, the third", "knowing, the trap"]
+hard-soft:
+  - ["clear and helpful", "solid, no way past", "softer, a door that asks"]
+promise:
+  - ["steady, a serious promise", "reassuring, safe by design"]
+  - ["firm, every time", "strict, never"]
+split:
+  - "brisk, let's divide"
+  - ["rhythmic, three parts", "aside, just our example"]
+every-budget:
+  - ["building it up", "curious, a test"]
+  - "approving, so far so good"
+  - ["the catch", "triumphant, blocked"]
+  - "firm, the rule"
+ask-page:
+  - ["teasing, try your luck", "inviting, come and see"]
+answer:
+  - ["bright, look at this", "clear and helpful", "listing, crisp"]
+  - ["firm, it cannot", "reading, calm"]
+  - "steady, protective"
+budgets-page:
+  - ["clear and helpful", "pleased, all locked"]
+  - ["surprised, already", "calm, no panic", "explaining, patient", "clear, the worst case"]
+  - ["clear and helpful", "satisfied, closed"]
+  - ["clear and helpful", "pleased, room left"]
+most:
+  - ["curious, asking", "clear and helpful", "listing, exact", "plain, the sum"]
+  - ["a twist, reading", "reassuring, prepared"]
+runaway:
+  - ["mischievous, a test", "playful, explaining the trick", "dramatic, a runaway"]
+  - ["alert, look", "sharp, caught", "pointed, the word"]
+  - ["clear and helpful", "reading, steady", "slow, building", "slow, building", "triumphant, the machine did it"]
+reached:
+  - ["clear and helpful", "explaining, steady", "firm, nothing by itself", "clear, the steps"]
+  - ["honest, an aside", "explaining, patient", "candid, it happened here"]
+  - ["honest, a limit", "relieved, it stops there"]
+next:
+  - ["warm, the lesson", "relaxed, safe now"]
+  - ["lively, moving on", "intriguing, two meters", "warning, a twist"]

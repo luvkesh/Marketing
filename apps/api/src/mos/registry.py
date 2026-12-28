@@ -29,6 +29,7 @@ from mos.customers import models as customers_models
 from mos.data_rights import models as data_rights_models
 from mos.email import models as email_models
 from mos.experiments import models as experiments_models
+from mos.giveaways import models as giveaways_models
 from mos.governance import models as governance_models
 from mos.iam import models as iam_models
 from mos.integrations import models as integrations_models
@@ -53,6 +54,7 @@ from mos.planning import models as planning_models
 from mos.plans import models as plans_models
 from mos.praise import models as praise_models
 from mos.publishing import models as publishing_models
+from mos.quizzes import models as quizzes_models
 from mos.radar import models as radar_models
 from mos.recovery import models as recovery_models
 from mos.reports import models as reports_models
@@ -99,6 +101,7 @@ __all__ = [
     "data_rights_models",
     "email_models",
     "experiments_models",
+    "giveaways_models",
     "governance_models",
     "iam_models",
     "integrations_models",
@@ -123,6 +126,7 @@ __all__ = [
     "plans_models",
     "praise_models",
     "publishing_models",
+    "quizzes_models",
     "radar_models",
     "recovery_models",
     "reports_models",

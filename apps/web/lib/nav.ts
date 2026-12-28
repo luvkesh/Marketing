@@ -127,6 +127,18 @@ export const NAV: readonly NavItem[] = [
     group: "reach",
     aliases: ["short link", "tracked link", "link in bio", "bio link", "instagram bio", "utm", "clicks"],
   },
+  {
+    segment: "quizzes",
+    label: "Quizzes",
+    group: "reach",
+    aliases: ["quiz hook", "quiz", "lead quiz", "which suits you", "personality quiz", "lead magnet"],
+  },
+  {
+    segment: "giveaways",
+    label: "Lucky Draw",
+    group: "reach",
+    aliases: ["giveaway", "contest", "prize draw", "pick a winner", "comment to win"],
+  },
   { segment: "ai-search", label: "AI search", group: "reach", aliases: ["chatgpt", "gemini", "perplexity", "ai answers", "geo"] },
   { segment: "page-tests", label: "Page tests", group: "reach", aliases: ["a/b test", "landing page test", "split test"] },
   {

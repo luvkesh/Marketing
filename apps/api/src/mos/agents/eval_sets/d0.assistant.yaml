@@ -216,6 +216,12 @@ cases:
     - key: tracked-links
       description: 'Links and bio page: a tracked link to your website for each post or poster, the clicks each one got, and one page of links for an Instagram bio.'
       record: false
+    - key: quizzes
+      description: 'Quizzes: a short quiz such as "Which trip suits you?" that gives each person a result and asks for their email or number, with offers only if they tick a box.'
+      record: false
+    - key: giveaways
+      description: 'Lucky Draw: a giveaway on a post where people enter free by commenting, the entry rules checked in code and a fair winner anyone can check.'
+      record: false
     - key: voice
       description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'
       record: false
@@ -806,6 +812,12 @@ cases:
       record: false
     - key: tracked-links
       description: 'Links and bio page: a tracked link to your website for each post or poster, the clicks each one got, and one page of links for an Instagram bio.'
+      record: false
+    - key: quizzes
+      description: 'Quizzes: a short quiz such as "Which trip suits you?" that gives each person a result and asks for their email or number, with offers only if they tick a box.'
+      record: false
+    - key: giveaways
+      description: 'Lucky Draw: a giveaway on a post where people enter free by commenting, the entry rules checked in code and a fair winner anyone can check.'
       record: false
     - key: voice
       description: 'What customers say: themes in comments, WhatsApp messages and reviews, counted.'

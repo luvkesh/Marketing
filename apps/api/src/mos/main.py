@@ -53,6 +53,8 @@ from mos.api.fatigue_routes import router as fatigue_router
 from mos.api.first_hello_routes import router as first_hello_router
 from mos.api.format_routes import router as format_router
 from mos.api.generated_video_routes import router as generated_video_router
+from mos.api.giveaway_routes import public_router as giveaway_record_router
+from mos.api.giveaway_routes import router as giveaway_router
 from mos.api.governance_routes import router as governance_router
 from mos.api.http_security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from mos.api.inbox_routes import router as inbox_router
@@ -90,6 +92,8 @@ from mos.api.prompt_refinement_routes import router as prompt_refinement_router
 from mos.api.publishing_routes import router as publishing_router
 from mos.api.qa_routes import router as qa_router
 from mos.api.query_page_routes import router as query_page_router
+from mos.api.quiz_routes import public_router as quiz_page_router
+from mos.api.quiz_routes import router as quiz_router
 from mos.api.radar_routes import router as radar_router
 from mos.api.recovery_routes import router as recovery_router
 from mos.api.referral_routes import router as referral_router
@@ -345,6 +349,10 @@ def create_app(
     app.include_router(booking_page_router)
     app.include_router(tracked_link_router)
     app.include_router(tracked_link_page_router)
+    app.include_router(quiz_router)
+    app.include_router(quiz_page_router)
+    app.include_router(giveaway_router)
+    app.include_router(giveaway_record_router)
     app.include_router(loyalty_router)
     app.include_router(recovery_router)
     app.include_router(review_ask_router)

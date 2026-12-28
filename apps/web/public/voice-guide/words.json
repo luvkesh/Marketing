@@ -64,5 +64,7 @@
   "ai-search": "This is AI search. See if ChatGPT, Gemini, Perplexity, Claude and DeepSeek name your business when customers ask, and what to fix so they do. Each answer is a sample.",
   "how-it-works": "This is How it works. Every channel runs the same eight steps, from connecting an account to seeing results. Green means it works with your real account, blue a practice account, orange a step you do yourself. Tap a channel to see its journey.",
   "academy": "This is the Academy. A short video course in digital marketing, one channel at a time, and videos on using AutoGrow X. Pick a lesson, choose your language, and mark it finished when you are done.",
-  "daily": "This is The Daily Grow, your business on one page each morning. Start with today's first thing, approve what waits, then see how yesterday went: numbers, sales, posts, trends and today's plan."
+  "daily": "This is The Daily Grow, your business on one page each morning. Start with today's first thing, approve what waits, then see how yesterday went: numbers, sales, posts, trends and today's plan.",
+  "quizzes": "This is Quizzes. A short quiz, such as which trip suits you, gives each person a result and asks for their email or number. Offers go only to people who tick a box.",
+  "giveaways": "This is Lucky Draw. Run a giveaway on one of your posts. People enter free by commenting, the rules are checked for you, and the winner is picked in a way anyone can check."
 }

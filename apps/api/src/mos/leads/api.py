@@ -6,10 +6,12 @@ call this; a Temporal activity in ``mos.orchestration``, ``mos.inbox`` or a rout
 from datetime import datetime
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.core.config import Settings, get_settings
 from mos.core.db import OrgContext
-from mos.leads import hunter
+from mos.leads import booking, hunter
 from mos.leads.hunter_models import Lead
 
 
@@ -55,3 +57,28 @@ async def note_contact_signal(
         now=now,
         publication_id=publication_id,
     )
+
+
+async def booking_link_for(
+    session: AsyncSession,
+    brand_id: UUID,
+    *,
+    channel: str,
+    author_ref: str,
+    settings: Settings | None = None,
+) -> str | None:
+    """The booking page to offer in a reply to the author of a comment or message, or None.
+
+    Only while the brand takes calls, for a lead the stage rule or a person put in
+    "checking" or "ready to buy" (not one just watching, already booked, won or lost).
+    Reads only. ``author_ref`` and ``channel`` are the comment's own."""
+    person_ref, _ = hunter.person_ref_of(channel, author_ref)
+    lead = await session.scalar(
+        select(Lead).where(Lead.brand_id == brand_id, Lead.person_ref == person_ref)
+    )
+    if lead is None or lead.stage not in booking.OFFER_STAGES:
+        return None
+    _, times = await booking.times_of(session, brand_id)
+    if not times.taking:
+        return None
+    return booking.url_for(settings or get_settings(), lead)

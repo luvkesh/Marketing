@@ -5,7 +5,7 @@ import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { ActionForm } from "@/components/action-form";
 import { api, data } from "@/lib/api";
-import { usablePhotos } from "@/lib/photo-shoot";
+import { PHOTO_SIDES, personPhotos } from "@/lib/video-maker";
 
 import { addAiPerson, addOwnPerson, archivePerson, erasePerson } from "../actions";
 
@@ -23,7 +23,7 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
       .then((r) => data(r)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/video-maker/options", { params: { path } }).then((r) => data(r)),
   ]);
-  const photos = usablePhotos(assets);
+  const photos = personPhotos(assets);
   const files = `/o/${org}/b/${brand}/assets/versions`;
   return (
     <>
@@ -105,7 +105,7 @@ export default async function VideoPeople({ params }: { params: Promise<{ org: s
               <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/assets`}>
                 Media library
               </Link>{" "}
-              first, with the right to use them.
+              first, with the right to use them: JPEG or PNG photos at least {PHOTO_SIDES.min} pixels on the short side.
             </p>
           ) : (
             <ActionForm action={addOwnPerson.bind(null, org, brand)} submitLabel="Add this person" resetOnSuccess>

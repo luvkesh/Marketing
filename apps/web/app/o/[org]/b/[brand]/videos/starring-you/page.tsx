@@ -6,7 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { BackLink } from "@/components/back-link";
 import { VoiceRecorder } from "@/components/voice-recorder";
 import { api, data } from "@/lib/api";
-import { usablePhotos } from "@/lib/photo-shoot";
+import { PHOTO_SIDES, personPhotos } from "@/lib/video-maker";
 
 import { assetVersionStatus, cancelAssetUpload, completeAssetUpload } from "../../assets/actions";
 import { addStarringYou, erasePerson, startRecordingUpload } from "../actions";
@@ -25,7 +25,7 @@ export default async function StarringYou({ params }: { params: Promise<{ org: s
       })
       .then((r) => data(r)),
   ]);
-  const photos = usablePhotos(assets);
+  const photos = personPhotos(assets);
   const files = `/o/${org}/b/${brand}/assets/versions`;
   const mine = setup.mine;
   return (
@@ -121,7 +121,7 @@ export default async function StarringYou({ params }: { params: Promise<{ org: s
                     <Link className="text-accent hover:underline" href={`/o/${org}/b/${brand}/assets`}>
                       Media library
                     </Link>{" "}
-                    first.
+                    first, as JPEG or PNG photos at least {PHOTO_SIDES.min} pixels on the short side, and record that you own them.
                   </p>
                 ) : (
                   <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">

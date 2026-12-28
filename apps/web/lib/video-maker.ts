@@ -1,5 +1,6 @@
 import type { components } from "@mos/api-client";
 
+import { usablePhotos } from "./photo-shoot";
 import { dateOnly } from "./when";
 
 export type Storyboard = components["schemas"]["Storyboard"];
@@ -15,6 +16,22 @@ type HookKind = Hook["kind"];
 type Pace = NonNullable<Storyboard["pace"]>;
 type Look = NonNullable<NonNullable<Storyboard["cues"]>["look"]>;
 type FontId = NonNullable<NonNullable<Storyboard["cues"]>["font"]>;
+
+/** The smallest and largest side of a person's photo, as the video maker checks it (media.KEYFRAME_*). */
+export const PHOTO_SIDES = { min: 512, max: 4096 } as const;
+const PHOTO_TYPES = new Set(["image/jpeg", "image/png"]);
+
+/**
+ * Photos a person in a video can be made from: usable photos (stored, uploaded, with a right
+ * to use) that are also a JPEG or PNG of 512 to 4096 pixels a side, so the API takes them.
+ */
+export function personPhotos(assets: Parameters<typeof usablePhotos>[0]): ReturnType<typeof usablePhotos> {
+  return usablePhotos(assets).filter((a) => {
+    const v = a.current_version;
+    if (!v?.width || !v.height || !v.detected_type || !PHOTO_TYPES.has(v.detected_type)) return false;
+    return Math.min(v.width, v.height) >= PHOTO_SIDES.min && Math.max(v.width, v.height) <= PHOTO_SIDES.max;
+  });
+}
 
 /** Scene rows the plan form offers; empty rows are left out. */
 export const SCENE_ROWS = 6;

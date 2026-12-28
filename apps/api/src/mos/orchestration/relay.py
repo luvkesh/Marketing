@@ -51,6 +51,8 @@ turned into Temporal calls:
   make the requested video and keeps it as an asset version once (or records why not);
 - ``creative.video_project_make_requested`` starts ``VideoMaker`` once per run of a planned
   video, which makes its clips and cuts it to every size;
+- ``creative.clip_source_uploaded`` starts ``ClipMine`` once per run of a long video, which
+  checks it, hears its words, picks its moments and cuts each into a short vertical clip;
 - ``research.question_asked`` starts ``ResearchQuestion``, which has the research agent
   answer the question once (its findings then wait for people, or the question fails);
 - ``assistant.turn_requested`` starts ``AssistantTurn``, which has the assistant answer one
@@ -148,6 +150,7 @@ from mos.orchestration import client as temporal
 from mos.orchestration import task_graph
 from mos.orchestration.ai_search import AiSearchCheckRequest, AiSearchCheckWorkflow
 from mos.orchestration.approval_digest import ApprovalDigestRequest, ApprovalDigestWorkflow
+from mos.orchestration.clip_mine import ClipMineRequest, ClipMineWorkflow
 from mos.orchestration.queues import task_queue
 from mos.orchestration.site_media import BrandScanMediaRequest, BrandScanMediaWorkflow
 from mos.orchestration.types import (
@@ -314,6 +317,7 @@ class Relay:
             "creative.adaptation_production_requested": self._start_adaptation_production,
             "creative.video_requested": self._start_video_generation,
             "creative.video_project_make_requested": self._start_video_maker,
+            "creative.clip_source_uploaded": self._start_clip_mine,
             "notices.digest.queued": self._start_approval_digest,
             "research.brand_scan_media_requested": self._start_brand_scan_media,
             "ai_search.check_requested": self._start_ai_search_check,
@@ -627,6 +631,22 @@ class Relay:
         with suppress(WorkflowAlreadyStartedError):  # this run started already
             await self._client.start_workflow(
                 VideoMakerWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_clip_mine(self, event: OutboxEvent) -> None:
+        request = ClipMineRequest(
+            org_id=event.organization_id,
+            source_id=event.entity_id,
+            run=int((event.data or {}).get("run") or 1),
+        )
+        with suppress(WorkflowAlreadyStartedError):  # this run started already
+            await self._client.start_workflow(
+                ClipMineWorkflow.run,
                 request,
                 id=request.workflow_id,
                 task_queue=self._queue,

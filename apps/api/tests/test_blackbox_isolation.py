@@ -108,6 +108,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "video-jobs/": "video_job",
     "video-projects/": "video_project",
     "presenters/": "presenter",
+    "clip-sources/": "clip_source",
+    "clips/": "mined_clip",
     "photo-posts/": "photo_post",
     "prompt-refinements/": "prompt_refinement",
     "auto-posts/": "auto_post",
@@ -231,6 +233,7 @@ UNSEEDED: dict[str, str] = {
     "community_comment": "comments arrive from a platform sync",
     "community_reply": "drafted by the community agent for a synced comment",
     "community_triage": "the community agent sorts synced comments",
+    "mined_clip": "cut from an uploaded long video by the ClipMine workflow",
     "integration_sign_in": "an OAuth sign-in with the provider's authorization server",
     "research_profile_draft": "written once a site read has finished (workflow)",
     "search_query_report": "needs Search Console query rows from a sync",
@@ -630,6 +633,12 @@ SEED: dict[str, dict[str, Any]] = {
     "POST /creators": {"platform": "instagram", "handle": "b_creator", "realm": "demo"},
     "POST /presenters": {"kind": "ai_made", "name": "B", "description": "a calm woman, thirties"},
     "POST /suppressions": {"address": "b-suppressed@example.test"},
+    "POST /clip-sources": {
+        "filename": "b-talk.mp4",
+        "size_bytes": 1_000_000,
+        "rights": True,
+        "language": "auto",
+    },
 }
 
 

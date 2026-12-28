@@ -32,6 +32,7 @@ from mos.api.budget_planner_routes import router as budget_planner_router
 from mos.api.budget_routes import router as budget_router
 from mos.api.calendar_routes import router as calendar_router
 from mos.api.campaign_routes import router as campaign_router
+from mos.api.clip_mine_routes import router as clip_mine_router
 from mos.api.commerce_routes import router as commerce_router
 from mos.api.community_routes import router as community_router
 from mos.api.company_sign_in_routes import router as company_sign_in_router
@@ -280,6 +281,7 @@ def create_app(
     app.include_router(stock_router)
     app.include_router(generated_video_router)
     app.include_router(video_maker_router)
+    app.include_router(clip_mine_router)
     app.include_router(photoshoot_router)
     app.include_router(photo_post_router)
     app.include_router(inspiration_router)

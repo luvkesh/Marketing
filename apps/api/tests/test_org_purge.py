@@ -317,6 +317,7 @@ async def test_the_plan_deletes_children_before_parents(purge_maker: Maker) -> N
     assert keyed == {
         "action_execution": ("raw_storage_key",),
         "brand_scan_picture": ("storage_key",),
+        "clip_source": ("source_storage_key",),
         "asset_version": ("storage_key", "editable_source_storage_key"),
         "data_export": ("storage_key",),
         "knowledge_document": ("storage_key",),

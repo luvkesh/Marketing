@@ -18,15 +18,20 @@ trending) for the music Instagram offers its Reels; it gives no numbers, and the
 reads the sounds from the stored payload (``sounds``). A sound is never copied into our own
 file: Instagram's licence covers it inside Instagram only, so its download link is not kept.
 When the sign-in lacks the permission, the payload says so and the insights still sync.
+``discover`` reads another professional account's recent videos and their public counts
+(Business Discovery, through the brand's own account) for Spark Radar, in the connector
+worker only; nothing of it is a sync or an observation.
 Official documentation and the date it was read are on the profile
 and in README.md.
 """
 
 import asyncio
 import json
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from typing import Any
 
 import httpx
 from pydantic import SecretStr
@@ -35,6 +40,7 @@ from mos.connectors.meta_api import DOCS as GRAPH_DOCS
 from mos.connectors.meta_api import MAX_PAGES, GraphApi, insights_count, insights_day
 from mos.connectors.meta_publish import UNCHECKABLE, MediaFile, media_of, recent, text_of, unknown
 from mos.connectors.meta_publish import result as sent
+from mos.connectors.radar import AccountVideos, VideoReading
 from mos.connectors.ratelimit import BucketSpec
 from mos.connectors.sdk import (
     Account,
@@ -116,6 +122,20 @@ AUDIO_FIELDS = (
     "audio_type",
 )
 MAX_SOUNDS = 50
+DISCOVERY_DOCS = (
+    "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/business-discovery",
+    "https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/",
+)
+# What is asked of another professional account's media (Business Discovery). view_count is
+# "paid and organic"; thumbnail_url is given for VIDEO media only; like_count can be hidden.
+DISCOVERY_MEDIA = (
+    "id,caption,media_type,media_product_type,timestamp,permalink,thumbnail_url,"
+    "like_count,comments_count,view_count"
+)
+# Media asked per read: enough videos for an account's usual views (spark-lift needs 5).
+DISCOVERY_LIMIT = 50
+# Instagram usernames: letters, numbers, periods and underscores, at most 30.
+_USERNAME = re.compile(r"^[A-Za-z0-9._]{1,30}$")
 DOCS = (
     "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login",
     "https://developers.facebook.com/docs/instagram-platform/insights",
@@ -126,6 +146,7 @@ DOCS = (
     "https://developers.facebook.com/docs/graph-api/guides/field-expansion",
     "https://developers.facebook.com/docs/permissions",
     AUDIO_DOCS,
+    *DISCOVERY_DOCS,
     *PUBLISH_DOCS,
     *GRAPH_DOCS,
 )
@@ -285,6 +306,27 @@ class Instagram:
         if token.get_secret_value() in raw.decode():
             raise PermanentError("the answer contained the access token; nothing was kept")
         return SyncResult(raw, "application/json", ())
+
+    async def discover(self, account: Account, handle: str, n: int) -> AccountVideos | None:
+        """Another professional account's recent videos with their public counts (Business
+        Discovery, asked through the brand's own account with its token, for Spark Radar).
+        None when Instagram returns nothing for the account (age-gated, for one). ``n`` is
+        unused: every read asks for the newest media."""
+        del n
+        if not _USERNAME.fullmatch(handle):
+            raise PermanentError(f"not an Instagram username: {handle!r}")
+        token = self._token(account)
+        fields = (
+            f"business_discovery.username({handle})"
+            f"{{username,name,followers_count,media.limit({DISCOVERY_LIMIT}){{{DISCOVERY_MEDIA}}}}}"
+        )
+        answer = await self._api.get(
+            account.account_ref, token, {"fields": fields}, "business discovery", account.prove
+        )
+        found = answer.get("business_discovery") if isinstance(answer, dict) else None
+        if not isinstance(found, dict):
+            return None
+        return discovered(handle, found)
 
     # Publishing (worker only, with an execution token).
 
@@ -521,6 +563,46 @@ def sounds(raw: bytes) -> tuple[str | None, list[TrendingSound]]:
             )
         )
     return payload.get("unavailable"), found
+
+
+def _count(value: object) -> int | None:
+    """A count Instagram returned, or None when it left it out (a hidden like count is
+    missing, never 0)."""
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+def discovered(handle: str, found: dict[str, Any]) -> AccountVideos:
+    """The videos of a Business Discovery answer: Reels and other videos (pictures and
+    carousels are left out). Instagram gives no video length here, so it is None."""
+    media = found.get("media")
+    entries = media.get("data") if isinstance(media, dict) else None
+    videos: list[VideoReading] = []
+    for e in entries if isinstance(entries, list) else []:
+        if not isinstance(e, dict) or e.get("media_type") != "VIDEO":
+            continue
+        media_id, stamp = str(e.get("id") or ""), e.get("timestamp")
+        if not media_id.isdigit() or not isinstance(stamp, str):
+            continue
+        try:
+            posted = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%S%z")
+        except ValueError:
+            continue
+        videos.append(
+            VideoReading(
+                external_id=media_id,
+                permalink=_https(e.get("permalink")),
+                thumbnail_url=_https(e.get("thumbnail_url")),
+                caption=str(e.get("caption") or ""),
+                kind="reel" if e.get("media_product_type") == "REELS" else "video",
+                duration_seconds=None,
+                posted_at=posted.astimezone(UTC),
+                views=_count(e.get("view_count")),
+                likes=_count(e.get("like_count")),
+                comments=_count(e.get("comments_count")),
+            )
+        )
+    name = str(found.get("name") or found.get("username") or handle).strip()
+    return AccountVideos(handle, name[:200], _count(found.get("followers_count")), tuple(videos))
 
 
 def _https(value: object) -> str | None:

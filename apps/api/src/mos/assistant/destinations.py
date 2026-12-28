@@ -212,6 +212,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d("trends", "Trends: searches rising on your site and the pages made from them."),
         _d(
+            "radar",
+            "Spark Radar: what is taking off in your field, and why, with opening lines to "
+            "build your next videos on.",
+        ),
+        _d(
             "competitors",
             "Competitors: their prices, pages, posts and ads you watch, and what changed.",
         ),
@@ -227,6 +232,16 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         _d(
             "reviews",
             "Reviews: what customers say on Google and the app stores, and your replies.",
+        ),
+        _d(
+            "review-magnet",
+            "Review Magnet: after every order, each customer is asked for a Google review "
+            "with a one-tap link, the same way for everyone.",
+        ),
+        _d(
+            "praise-posts",
+            "Praise Posts: happy customers' reviews, with their yes, as post pictures and a "
+            "wall of love for your website.",
         ),
         _d(
             "listing",
@@ -267,7 +282,8 @@ DESTINATIONS: Final[dict[str, Destination]] = {
         ),
         _d(
             "leads",
-            "Leads: the contacts most likely to buy, from what they did, with the reasons.",
+            "Lead Hunter: finds people who may buy among those already talking to you, sorts "
+            "them from just watching to ready to buy, with scores and reasons.",
             permission=_PEOPLE_DATA,
         ),
         _d(
@@ -315,6 +331,16 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "tracked-links",
             "Links and bio page: a tracked link to your website for each post or poster, the "
             "clicks each one got, and one page of links for an Instagram bio.",
+        ),
+        _d(
+            "quizzes",
+            'Quizzes: a short quiz such as "Which trip suits you?" that gives each person a '
+            "result and asks for their email or number, with offers only if they tick a box.",
+        ),
+        _d(
+            "giveaways",
+            "Lucky Draw: a giveaway on a post where people enter free by commenting, the entry "
+            "rules checked in code and a fair winner anyone can check.",
         ),
         _d(
             "voice",

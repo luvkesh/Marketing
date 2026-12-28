@@ -18,6 +18,7 @@ from typing import Any
 from PIL import Image, ImageDraw
 
 from mos.model_gateway.media import (
+    ClonedVoice,
     EditRequest,
     GeneratedImage,
     GeneratedSpeech,
@@ -27,6 +28,7 @@ from mos.model_gateway.media import (
     SpeechRequest,
     VideoJobState,
     VideoRequest,
+    VoiceSample,
 )
 from mos.model_gateway.types import ProviderRejectedError, ProviderUnavailableError
 
@@ -130,9 +132,26 @@ class FakeMediaProvider:
             raise ProviderRejectedError("invalid_request", "the fake voice refused it")
         return GeneratedSpeech(speech_wav(request), "audio/wav", f"fake-{request.sha256[:12]}")
 
+    # Own voices: the clone's id is a digest of the recordings. A name with ``[rejected]``
+    # or ``[unavailable]`` fails the clone that way.
+    async def clone_voice(
+        self, route: MediaRoute, name: str, samples: list[VoiceSample]
+    ) -> ClonedVoice:
+        if "[unavailable]" in name:
+            raise ProviderUnavailableError("overloaded", "the fake voice lab is busy")
+        if "[rejected]" in name:
+            raise ProviderRejectedError("invalid_request", "the fake voice lab refused it")
+        digest = hashlib.sha256(b"".join(s.content for s in samples)).hexdigest()
+        return ClonedVoice(f"fakevoice{digest[:20]}")
+
+    async def delete_voice(self, route: MediaRoute, ref: str) -> None:
+        return None
+
     # Video: each job ends at its first check. A prompt with ``[unavailable]`` or
     # ``[rejected]`` fails the start that way; ``[fails]`` makes the job fail.
     async def start_video(self, route: MediaRoute, request: VideoRequest, token: str) -> str:
+        if (route.model == "fake-talk-1") != (request.speech is not None):
+            raise ProviderRejectedError("unsupported_model", "talking clips go to fake-talk-1")
         if "[unavailable]" in request.prompt:
             raise ProviderUnavailableError("overloaded", "the fake provider is busy")
         if "[rejected]" in request.prompt:

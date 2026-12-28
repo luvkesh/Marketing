@@ -26,6 +26,8 @@ turned into Temporal calls:
   big events and viral trends ahead, with no source read.
 - ``creative.video_plan_requested`` starts ``VideoDirector``, which has the AI director plan
   a video's hook, scenes and ending from a person's idea.
+- ``radar.read_requested`` starts ``RadarRead``, which reads one live Spark Radar account in
+  the connector worker with the brand's own Instagram account (a running read is joined);
 - ``research.profile_draft_requested`` starts ``ProfileDraft``, which has the brand profiler
   propose guideline sections from a site read once (they then wait for people);
 - ``research.site_read_requested`` starts ``SiteRead``, which reads the brand's own website
@@ -199,6 +201,7 @@ from mos.orchestration.types import (
     PublicationChangeRequest,
     PublishRequest,
     QaTeamRunRequest,
+    RadarReadRequest,
     ReplyRequest,
     ResearchQuestionRunRequest,
     ReviewReplyRequest,
@@ -250,6 +253,7 @@ from mos.orchestration.workflows import (
     PublicationChangeWorkflow,
     PublishWorkflow,
     QaTeamWorkflow,
+    RadarReadWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
     ReviewReplyWorkflow,
@@ -314,6 +318,7 @@ class Relay:
             "research.business_draft_requested": self._start_business_draft,
             "research.trend_scout_requested": self._start_trend_scout,
             "creative.video_plan_requested": self._start_video_director,
+            "radar.read_requested": self._start_radar_read,
             "creative.prompt_refinement_requested": self._start_prompt_refinement,
             "planning.monthly_plan_requested": self._start_monthly_plan,
             "planning.month_kit_requested": self._start_month_kit,
@@ -535,6 +540,19 @@ class Relay:
                 id=request.workflow_id,
                 task_queue=self._queue,
                 id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            )
+
+    async def _start_radar_read(self, event: OutboxEvent) -> None:
+        request = RadarReadRequest(org_id=event.organization_id, account_id=event.entity_id)
+        # A running read is joined; a finished one may run again (each person's Read again).
+        with suppress(WorkflowAlreadyStartedError):
+            await self._client.start_workflow(
+                RadarReadWorkflow.run,
+                request,
+                id=request.workflow_id,
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.ALLOW_DUPLICATE,
                 id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
             )
 

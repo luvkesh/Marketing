@@ -11,6 +11,7 @@ import sys
 import warnings
 from typing import Any, Final
 
+from mos.creative import fonts
 from mos.creative.inspect import MAX_PIXELS, MAX_SIDE, _limit_resources
 from mos.creative.templates import (
     LARGE_CONTRAST,
@@ -245,7 +246,14 @@ def run(payload: dict[str, Any]) -> dict[str, Any]:
             value = (texts.get(slot.name) or "").strip()
             if not value:
                 continue
-            font = ImageFont.load_default(slot.size)
+            mixed = slot.font == "hind"
+            if mixed and not fonts.shaping():
+                return {
+                    "ok": False,
+                    "error": "shaping_unavailable",
+                    "detail": [{"slot": slot.name, "rule": "Devanagari cannot be shaped here"}],
+                }
+            font: Any = fonts.MixedFont(slot.size) if mixed else ImageFont.load_default(slot.size)
             lines = wrap(value, font, slot.w)
             step = round(slot.size * slot.line_height)
             if lines is None:
@@ -276,7 +284,10 @@ def run(payload: dict[str, Any]) -> dict[str, Any]:
                         "right": slot.w - width,
                     }[slot.align]
                 )
-                draw.text((x, slot.y + i * step), line, font=font, fill=_rgb(slot.colour))
+                if mixed:
+                    font.draw(draw, (x, slot.y + i * step), line, _rgb(slot.colour))
+                else:
+                    draw.text((x, slot.y + i * step), line, font=font, fill=_rgb(slot.colour))
     if overflow:
         return {"ok": False, "error": "text_overflow", "detail": overflow}
     out = io.BytesIO()

@@ -73,6 +73,7 @@ from mos.orchestration.activities import (
     ExportActivities,
     GaveUpActivities,
     GraphActivities,
+    LeadHuntActivities,
     ListingUpdateActivities,
     ListingUpdateCheckActivities,
     MonthKitActivities,
@@ -84,6 +85,7 @@ from mos.orchestration.activities import (
     PublishActivities,
     PublishCheckActivities,
     QaTeamActivities,
+    RadarReadActivities,
     RecoveryActivities,
     ReleaseActivities,
     ReplyActivities,
@@ -144,6 +146,7 @@ from mos.orchestration.workflows import (
     EmailCampaignWorkflow,
     EmailTestSendWorkflow,
     IntegrationSyncWorkflow,
+    LeadHuntsWorkflow,
     ListingUpdateWorkflow,
     MonthKitWorkflow,
     MonthlyPlanWorkflow,
@@ -155,6 +158,7 @@ from mos.orchestration.workflows import (
     PublicationChangeWorkflow,
     PublishWorkflow,
     QaTeamWorkflow,
+    RadarReadWorkflow,
     RecoveryWorkflow,
     ReplyWorkflow,
     ResearchQuestionWorkflow,
@@ -273,6 +277,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         recovery = RecoveryActivities(deps.maker)
         gave_up = GaveUpActivities(deps.maker)
         order_readings = OrderReadingActivities(deps.maker, deps.store)
+        lead_hunts = LeadHuntActivities(deps.maker)
         workflows: list[type] = [
             AccountSyncWorkflow,
             IntegrationSyncWorkflow,
@@ -303,6 +308,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             BusinessDraftWorkflow,
             TrendScoutWorkflow,
             VideoDirectorWorkflow,
+            RadarReadWorkflow,
             PromptRefinementWorkflow,
             PublishWorkflow,
             ReplyWorkflow,
@@ -328,6 +334,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             ScheduledTasksWorkflow,
             RecoveryWorkflow,
             OrderReadingsWorkflow,
+            LeadHuntsWorkflow,
             VideoGenerationWorkflow,
             VideoMakerWorkflow,
             ApprovalDigestWorkflow,
@@ -439,6 +446,8 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
             gave_up.record,
             order_readings.due,
             order_readings.round,
+            lead_hunts.due,
+            lead_hunts.round,
         ]
     if pool == "agents":
         agent_activities: list[Any] = []
@@ -526,6 +535,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
     campaign_pauses = CampaignPauseActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     budget_stops = BudgetStopActivities(deps.maker, deps.store, deps.limiter, deps.tokens)
     recovery = RecoveryActivities(deps.maker, deps.credentials)
+    radar_reads = RadarReadActivities(deps.maker, deps.limiter, deps.credentials)
     decided = AdDecisionActivities(
         deps.maker, deps.store, deps.limiter, deps.tokens, deps.credentials
     )
@@ -557,6 +567,7 @@ def registrations(pool: Pool, deps: Dependencies) -> tuple[list[type], list[Any]
         budget_stops.round,
         decided.attempt,
         recovery.round,
+        radar_reads.read,
     ]
 
 

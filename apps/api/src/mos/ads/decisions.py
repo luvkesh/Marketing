@@ -529,7 +529,7 @@ async def _group_change(
             raise ProblemError(422, "audience_unchanged", "that is the audience it reaches now")
         return out | {"audience": audience, "previous": dict(group.audience)}
     assert body.adaptation_id is not None  # noqa: S101 (_can)
-    if c.objective not in rules.ad_objectives:
+    if not groups.makes_ad(c, rules):
         raise ProblemError(
             409, "ads_not_built", f"{rules.name} ads for {c.objective} are not made here yet"
         )

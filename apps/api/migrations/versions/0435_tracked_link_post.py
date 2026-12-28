@@ -4,14 +4,14 @@ belongs to. Orders whose visit came through the link are then the post's. Expand
 a nullable column with its foreign key and index; the downgrade drops them.
 
 Revision ID: 0435
-Revises: 0445
+Revises: 0481
 """
 
 import sqlalchemy as sa
 from alembic import op
 
 revision = "0435"
-down_revision = "0445"
+down_revision = "0481"
 branch_labels = None
 depends_on = None
 

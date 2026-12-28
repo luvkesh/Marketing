@@ -62,8 +62,10 @@ async def test_a_voice_is_cloned_from_the_recording_with_the_key_in_its_header()
     assert sent.headers["xi-api-key"] == "xi-secret"
     assert sent.headers["content-type"].startswith("multipart/form-data")
     body = sent.content
-    assert b'name="name"' in body and b"Asha (own voice)" in body
-    assert b'name="files"; filename="asha.wav"' in body and WAV in body
+    assert b'name="name"' in body
+    assert b"Asha (own voice)" in body
+    assert b'name="files"; filename="asha.wav"' in body
+    assert WAV in body
     assert b'name="remove_background_noise"' in body
 
 
@@ -117,5 +119,5 @@ async def test_only_own_voices_are_read_and_a_gone_voice_is_not_retried() -> Non
     assert gone.value.kind == "voice_gone"
     # Deleting a voice ElevenLabs no longer has is not an error.
     await fake.provider().delete_voice(ROUTE, VOICE)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="not a provider voice id"):
         SpeechRequest(("Hi.",), "own", "en-IN", own_voice="../voices")

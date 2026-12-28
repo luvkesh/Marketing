@@ -4,8 +4,8 @@ import { hydrated, onboard, openPage } from "./helpers";
 
 const CONTACTS = ["email,phone,name,tags", "asha.rao@example.test,+919876543210,Asha Rao,goa"].join("\n");
 
-test("lead hunter: a contact added by hand is checked, staged ready to buy, and the stage tiles count it", async ({ browser }) => {
-  test.setTimeout(90_000);
+test("lead hunter: a contact added by hand is checked, staged ready to buy, books a call on their page, and the tiles count it", async ({ browser }) => {
+  test.setTimeout(150_000);
   const owner = await onboard(browser, `hunter-${Date.now()}@example.test`, "Hunter Co", "Main");
 
   await openPage(owner, "Lead Hunter");
@@ -45,6 +45,41 @@ test("lead hunter: a contact added by hand is checked, staged ready to buy, and 
   await expect(owner.getByTestId("hunted-leads")).toContainText("Ready to buy");
   await expect(owner.getByTestId("hunted-leads")).toContainText("Added by your team");
   await expect(owner.getByTestId("hunted-leads")).toContainText("Needs: Goa trip for two in January.");
+
+  // Call booking: turn it on, send the lead's link, the lead books on their own page.
+  await owner.getByText("Set when you take calls").click();
+  await hydrated(owner.getByRole("button", { name: "Save call booking" }));
+  await owner.getByLabel("Leads can book calls").check();
+  for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) {
+    await owner.getByLabel(`${day} from`).fill("00:00");
+    await owner.getByLabel(`${day} to`).fill("23:55");
+  }
+  await owner.getByLabel("Hours' notice").fill("0");
+  await owner.getByRole("button", { name: "Save call booking" }).click();
+  await expect(owner.getByText("Saved. Leads can book calls now.")).toBeVisible();
+  await owner.reload();
+  await expect(owner.getByTestId("booking-state")).toHaveText("Taking calls");
+  const booked = owner.getByTestId("hunted-leads").getByRole("listitem").filter({ hasText: "Asha Rao" });
+  await booked.getByText("Send a booking link").click();
+  const url = await booked.getByTestId("booking-link").getByRole("textbox").inputValue();
+  expect(url).toMatch(/\/book\/[A-Za-z0-9_-]{64}$/);
+
+  const visitor = await browser.newPage();
+  await visitor.goto(new URL(url).pathname);
+  await expect(visitor.getByText("Hello Asha Rao, pick a time that suits you.")).toBeVisible();
+  await hydrated(visitor.getByRole("button", { name: "Book my call" }));
+  const first = await visitor.getByLabel("Time").locator("option:not([disabled])").first().getAttribute("value");
+  await visitor.getByLabel("Time").selectOption(first ?? "");
+  await visitor.getByLabel("Phone").fill("+91 98765 43210");
+  await visitor.getByRole("button", { name: "Book my call" }).click();
+  await expect(visitor.getByText("Your call is booked.")).toBeVisible();
+  await visitor.reload();
+  await expect(visitor.getByTestId("booked-call")).toBeVisible();
+  await visitor.close();
+
+  await owner.reload();
+  await expect(owner.getByTestId("stage-booked")).toContainText("1");
+  await expect(owner.getByTestId("lead-call")).toBeVisible();
   if (process.env.LEAD_HUNTER_SHOT) {
     await owner.setViewportSize({ width: 1280, height: 900 });
     await owner.getByTestId("hunted-leads").getByText("Check this lead").click();

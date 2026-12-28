@@ -2,6 +2,7 @@
 hours, a lead's booking page with no sign-in, one call per start time, the lead moved to
 "Call booked" and back when the call is cancelled, kept apart by organization."""
 
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
@@ -15,10 +16,24 @@ from mos.alerts.models import Alert
 from mos.audit.models import AuditEvent
 from mos.core.db import tenant_session
 from mos.core.errors import ProblemError
+from mos.core.storage import S3ObjectStore
 from mos.leads import booking
 from tests.conftest import DbHandles
+from tests.helpers import make_client
 from tests.test_calendar import Team, problem, team
-from tests.test_lead_hunter import client, system, t  # noqa: F401 (fixtures)
+from tests.test_lead_hunter import system
+
+
+@pytest.fixture
+async def client(test_db: DbHandles, s3_store: S3ObjectStore) -> AsyncIterator[AsyncClient]:
+    async for c in make_client(test_db, store=s3_store):
+        yield c
+
+
+@pytest.fixture
+async def t(client: AsyncClient, test_db: DbHandles) -> Team:
+    return await team(client, test_db)
+
 
 KOLKATA = ZoneInfo("Asia/Kolkata")
 LONDON = ZoneInfo("Europe/London")
@@ -73,8 +88,10 @@ def test_a_local_time_the_clock_skips_is_not_offered() -> None:
         times(hours=hours, call_minutes=30, gap_minutes=0, days_ahead=2), LONDON, [], now
     )
     clocks = [f.astimezone(LONDON).strftime("%H:%M") for f in free]
-    assert "01:00" not in clocks and "01:30" not in clocks
-    assert clocks[0] == "00:30" and "02:00" in clocks
+    assert "01:00" not in clocks
+    assert "01:30" not in clocks
+    assert clocks[0] == "00:30"
+    assert "02:00" in clocks
 
 
 @pytest.mark.parametrize(
@@ -106,7 +123,8 @@ async def test_a_lead_books_a_call_on_their_page(
     t: Team, client: AsyncClient, test_db: DbHandles
 ) -> None:
     start = await t.made("owner", "GET", "/lead-hunter/booking-times", None)
-    assert start["saved"] is False and start["taking"] is False
+    assert start["saved"] is False
+    assert start["taking"] is False
     lead = await a_lead(t)
     link = await t.made("marketer", "GET", f"/lead-hunter/leads/{lead['id']}/booking", None)
     page = "/api/v1/book/" + link["url"].rsplit("/", 1)[1]
@@ -120,24 +138,32 @@ async def test_a_lead_books_a_call_on_their_page(
         "/lead-hunter/booking-times",
         {"taking": True, "hours": EVERY_DAY, "notice_hours": 0, "days_ahead": 2},
     )
-    assert saved["saved"] is True and saved["call_minutes"] == 30
+    assert saved["saved"] is True
+    assert saved["call_minutes"] == 30
     # A viewer cannot change the hours.
     assert (await t.call("viewer", "PUT", "/lead-hunter/booking-times", {})).status_code == 403
 
+    listed = await t.made("marketer", "GET", "/lead-hunter/leads", None)
+    assert [x["booking_url"] for x in listed["leads"]] == [link["url"]]
     shown = (await client.get(page)).json()
-    assert shown["name"] == lead["display_name"] and shown["booked"] is None
+    assert shown["name"] == lead["display_name"]
+    assert shown["booked"] is None
     first, second = shown["free"][0], shown["free"][1]
     body = {"starts_at": first, "name": "Meera", "phone": "+91 98100 00000", "note": "Goa"}
     r = await client.post(page, json={**body, "phone": None})
-    assert r.status_code == 422 and r.json()["code"] == "reach_required"
+    assert r.status_code == 422
+    assert r.json()["code"] == "reach_required"
     r = await client.post(page, json={**body, "starts_at": "2020-01-01T10:00:00+00:00"})
-    assert r.status_code == 409 and r.json()["code"] == "time_taken"
+    assert r.status_code == 409
+    assert r.json()["code"] == "time_taken"
     booked = (await client.post(page, json=body)).json()
     assert booked["booked"]["starts_at"] == first
     assert first not in booked["free"]
 
     detail = await t.made("marketer", "GET", f"/lead-hunter/leads/{lead['id']}", None)
-    assert detail["stage"] == "booked" and "Booked a call" in detail["stage_reason"]
+    assert detail["stage"] == "booked"
+    assert "Booked a call" in detail["stage_reason"]
+    assert detail["next_call_at"] is not None
     calls = (await t.made("marketer", "GET", f"/lead-hunter/leads/{lead['id']}/booking", None))[
         "bookings"
     ]
@@ -147,7 +173,8 @@ async def test_a_lead_books_a_call_on_their_page(
 
     # Booking again moves the call; the first time is free once more.
     moved = (await client.post(page, json={**body, "starts_at": second})).json()
-    assert moved["booked"]["starts_at"] == second and first in moved["free"]
+    assert moved["booked"]["starts_at"] == second
+    assert first in moved["free"]
 
     # Another lead cannot take a booked time.
     other = await t.made("marketer", "POST", "/contacts", {"email": "ravi@example.com"})
@@ -187,7 +214,8 @@ async def test_a_lead_books_a_call_on_their_page(
                 Alert.organization_id == UUID(t.org), Alert.kind == "lead_call_booked"
             )
         )
-    assert actions.count("lead_booking.booked") == 2 and "lead_booking.cancelled" in actions
+    assert actions.count("lead_booking.booked") == 2
+    assert "lead_booking.cancelled" in actions
     assert told is not None
 
 

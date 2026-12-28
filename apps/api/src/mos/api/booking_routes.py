@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, Path, Request
 from pydantic import BaseModel, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.lead_routes import booking_url
 from mos.api.tracked_link_routes import public_limit
 from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
@@ -166,12 +167,9 @@ async def get_booking_link(s: Manage, maker: Maker, request: Request, lead_id: U
     async with tenant_session(s.ctx, maker) as session:
         lead = await hunter.get(session, s.brand_id, lead_id)
         _, times = await booking.times_of(session, s.brand_id)
-        token = tokens.token(
-            settings.payment_link_token_key, lead.organization_id, lead.id, tokens.BOOK_PURPOSE
-        )
         rows = await booking.of_lead(session, lead.id)
         return BookingLinkOut(
-            url=f"{settings.web_base}/book/{token}",
+            url=booking_url(settings, lead),
             taking=times.taking,
             bookings=[booking_out(r) for r in rows],
         )

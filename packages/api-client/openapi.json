@@ -7319,6 +7319,426 @@
         "title": "BioPageOut",
         "type": "object"
       },
+      "BookIn": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "starts_at": {
+            "description": "One of the free times, with its time zone.",
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts_at",
+          "name"
+        ],
+        "title": "BookIn",
+        "type": "object"
+      },
+      "BookingLinkOut": {
+        "properties": {
+          "bookings": {
+            "items": {
+              "$ref": "#/components/schemas/BookingOut"
+            },
+            "title": "Bookings",
+            "type": "array"
+          },
+          "taking": {
+            "description": "False: the page answers 404 until calls are turned on.",
+            "title": "Taking",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "The lead's booking page. Send it in a reply to them.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "taking",
+          "bookings"
+        ],
+        "title": "BookingLinkOut",
+        "type": "object"
+      },
+      "BookingOut": {
+        "properties": {
+          "booked_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booked By"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lead_id": {
+            "format": "uuid",
+            "title": "Lead Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "booked",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "via": {
+            "enum": [
+              "page",
+              "team"
+            ],
+            "title": "Via",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lead_id",
+          "starts_at",
+          "ends_at",
+          "status",
+          "via",
+          "booked_by",
+          "name",
+          "email",
+          "phone",
+          "note",
+          "cancelled_at",
+          "cancel_reason",
+          "created_at"
+        ],
+        "title": "BookingOut",
+        "type": "object"
+      },
+      "BookingTimesIn": {
+        "properties": {
+          "call_minutes": {
+            "anyOf": [
+              {
+                "enum": [
+                  15,
+                  20,
+                  30,
+                  45,
+                  60
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Minutes"
+          },
+          "days_ahead": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Ahead"
+          },
+          "gap_minutes": {
+            "anyOf": [
+              {
+                "enum": [
+                  0,
+                  5,
+                  10,
+                  15,
+                  30
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap Minutes"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "items": {
+                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                      "type": "string"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "maxItems": 4,
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "notice_hours": {
+            "anyOf": [
+              {
+                "maximum": 72.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Hours"
+          },
+          "taking": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taking"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Where"
+          }
+        },
+        "title": "BookingTimesIn",
+        "type": "object"
+      },
+      "BookingTimesOut": {
+        "properties": {
+          "call_minutes": {
+            "title": "Call Minutes",
+            "type": "integer"
+          },
+          "days_ahead": {
+            "title": "Days Ahead",
+            "type": "integer"
+          },
+          "gap_minutes": {
+            "title": "Gap Minutes",
+            "type": "integer"
+          },
+          "hours": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "description": "ISO weekday (\"1\" Monday to \"7\" Sunday) to [\"HH:MM\", \"HH:MM\"] spans.",
+            "title": "Hours",
+            "type": "object"
+          },
+          "notice_hours": {
+            "title": "Notice Hours",
+            "type": "integer"
+          },
+          "saved": {
+            "description": "False: nothing saved yet; these are the starting values.",
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "taking": {
+            "description": "Whether leads can book calls on their booking page.",
+            "title": "Taking",
+            "type": "boolean"
+          },
+          "time_zone": {
+            "description": "The brand's time zone, which the hours are in.",
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "where": {
+            "description": "How the call happens, as the lead reads it.",
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taking",
+          "title",
+          "where",
+          "call_minutes",
+          "gap_minutes",
+          "days_ahead",
+          "notice_hours",
+          "hours",
+          "time_zone",
+          "saved"
+        ],
+        "title": "BookingTimesOut",
+        "type": "object"
+      },
       "BrandCreate": {
         "properties": {
           "default_language": {
@@ -12761,6 +13181,24 @@
           "last_read_at"
         ],
         "title": "CampaignSpendOut",
+        "type": "object"
+      },
+      "CancelIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "CancelIn",
         "type": "object"
       },
       "Candidate": {
@@ -25657,6 +26095,18 @@
       },
       "HuntedLeadDetailOut": {
         "properties": {
+          "booking_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their booking page, while the brand takes calls; send it in a reply.",
+            "title": "Booking Url"
+          },
           "budget": {
             "enum": [
               "fits",
@@ -25764,6 +26214,19 @@
               }
             ],
             "title": "Need"
+          },
+          "next_call_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their next booked call that has not ended.",
+            "title": "Next Call At"
           },
           "note": {
             "anyOf": [
@@ -25899,6 +26362,18 @@
       },
       "HuntedLeadOut": {
         "properties": {
+          "booking_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their booking page, while the brand takes calls; send it in a reply.",
+            "title": "Booking Url"
+          },
           "budget": {
             "enum": [
               "fits",
@@ -26006,6 +26481,19 @@
               }
             ],
             "title": "Need"
+          },
+          "next_call_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their next booked call that has not ended.",
+            "title": "Next Call At"
           },
           "note": {
             "anyOf": [
@@ -40671,6 +41159,89 @@
           "links"
         ],
         "title": "PublicBioOut",
+        "type": "object"
+      },
+      "PublicBookedOut": {
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "PublicBookedOut",
+        "type": "object"
+      },
+      "PublicBookingOut": {
+        "properties": {
+          "booked": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicBookedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their call already booked, if any. Booking again moves it."
+          },
+          "brand": {
+            "description": "The business's public name.",
+            "title": "Brand",
+            "type": "string"
+          },
+          "call_minutes": {
+            "title": "Call Minutes",
+            "type": "integer"
+          },
+          "free": {
+            "description": "Start times that are free, soonest first.",
+            "items": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "title": "Free",
+            "type": "array"
+          },
+          "name": {
+            "description": "The lead's name as the brand knows it, to greet them.",
+            "title": "Name",
+            "type": "string"
+          },
+          "time_zone": {
+            "description": "The brand's time zone; the page shows both zones.",
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "where": {
+            "title": "Where",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand",
+          "name",
+          "title",
+          "where",
+          "call_minutes",
+          "time_zone",
+          "free",
+          "booked"
+        ],
+        "title": "PublicBookingOut",
         "type": "object"
       },
       "PublicLinkOut": {
@@ -66096,6 +66667,106 @@
         "summary": "Get Tenant Usage",
         "tags": [
           "platform admin"
+        ]
+      }
+    },
+    "/api/v1/book/{token}": {
+      "get": {
+        "description": "What a lead's booking page shows. Changes nothing.",
+        "operationId": "read_booking_page_api_v1_book__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Booking Page",
+        "tags": [
+          "leads"
+        ]
+      },
+      "post": {
+        "description": "The lead books one of the free times (a call already booked moves to it). 409\n``time_taken`` when someone took it first; 429 past the request limit.",
+        "operationId": "book_on_page_api_v1_book__token__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Book On Page",
+        "tags": [
+          "leads"
         ]
       }
     },
@@ -91600,6 +92271,211 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/booking-times": {
+      "get": {
+        "description": "When the brand takes calls (or the starting values when nothing is saved).",
+        "operationId": "get_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingTimesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Booking Times",
+        "tags": [
+          "leads"
+        ]
+      },
+      "put": {
+        "description": "Saves what is sent over what is kept. Turning calls on needs some hours.",
+        "operationId": "save_booking_times_api_v1_orgs__org_id__brands__brand_id__lead_hunter_booking_times_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingTimesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingTimesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Booking Times",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/bookings/{booking_id}/cancel": {
+      "post": {
+        "description": "Cancels a booked call; the lead's stage is worked out again.",
+        "operationId": "cancel_booking_api_v1_orgs__org_id__brands__brand_id__lead_hunter_bookings__booking_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Booking",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/hunts": {
       "post": {
         "description": "Read the comments, messages and sign-ups stored since the last hunt and keep the\npeople who showed a buying signal as leads. Reads only; nothing is sent.",
@@ -91986,6 +92862,154 @@
           }
         ],
         "summary": "Update Hunted Lead",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}/booking": {
+      "get": {
+        "description": "The lead's booking page address and their calls, newest first.",
+        "operationId": "get_booking_link_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__booking_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lead_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lead Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Booking Link",
+        "tags": [
+          "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/leads/{lead_id}/bookings": {
+      "post": {
+        "description": "A team member books a free time for the lead (after a call or a chat). 409\n``time_taken`` when the time is no longer free.",
+        "operationId": "book_for_lead_api_v1_orgs__org_id__brands__brand_id__lead_hunter_leads__lead_id__bookings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lead_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lead Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Book For Lead",
         "tags": [
           "leads"
         ]

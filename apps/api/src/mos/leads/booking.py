@@ -17,7 +17,7 @@ from typing import Any, Final
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -494,3 +494,21 @@ async def of_lead(session: AsyncSession, lead_id: UUID, limit: int = 10) -> list
             .limit(limit)
         )
     )
+
+
+async def next_calls(
+    session: AsyncSession, lead_ids: Sequence[UUID], now: datetime
+) -> dict[UUID, datetime]:
+    """Each lead's next booked call that has not ended, by lead."""
+    if not lead_ids:
+        return {}
+    rows = await session.execute(
+        select(LeadBooking.lead_id, func.min(LeadBooking.starts_at))
+        .where(
+            LeadBooking.lead_id.in_(lead_ids),
+            LeadBooking.status == "booked",
+            LeadBooking.ends_at > now,
+        )
+        .group_by(LeadBooking.lead_id)
+    )
+    return {lead_id: at for lead_id, at in rows}

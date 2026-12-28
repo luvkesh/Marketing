@@ -25,8 +25,8 @@ describe("navigation", () => {
     }
   });
 
-  it("keeps Home, Approvals, Ask and the Academy at the top and everything else in a group", () => {
-    expect(NAV.filter((i) => !i.group).map((i) => i.segment)).toEqual(["home", "approvals", "ask", "academy"]);
+  it("keeps Home, The Daily Grow, Approvals, Ask and the Academy at the top and everything else in a group", () => {
+    expect(NAV.filter((i) => !i.group).map((i) => i.segment)).toEqual(["home", "daily", "approvals", "ask", "academy"]);
   });
 
   it("uses plain words, keeping the earlier names for search", () => {

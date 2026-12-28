@@ -4363,6 +4363,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/daily-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Daily Page
+         * @description Today's morning page. Read-only: nothing is stored or audited.
+         */
+        get: operations["daily_page_api_v1_orgs__org_id__brands__brand_id__daily_page_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/draft-notes": {
         parameters: {
             query?: never;
@@ -20717,6 +20737,71 @@ export interface components {
             orders_without_customer: number;
             /** Returning */
             returning: number;
+        };
+        /** DailyPageOut */
+        DailyPageOut: {
+            /**
+             * Actions
+             * @description At most three things to do today.
+             */
+            actions: components["schemas"]["ReviewActionOut"][];
+            /** Data Realm */
+            data_realm: string;
+            /**
+             * Day
+             * Format: date
+             * @description Yesterday: the day the numbers are for.
+             */
+            day: string;
+            /**
+             * Day Before
+             * Format: date
+             * @description The day each number is set against.
+             */
+            day_before: string;
+            /**
+             * Made At
+             * Format: date-time
+             */
+            made_at: string;
+            /** Method */
+            method: string;
+            /**
+             * Numbers
+             * @description KPIs, ad spend and orders: each with key, kind, label and its numbers for yesterday and day_before (and the change) as MetricValue envelopes.
+             */
+            numbers: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Posts
+             * @description Yesterday's published posts, most seen first, each with its impressions as a MetricValue (unavailable until the platform sends them).
+             */
+            posts: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Sales By Channel
+             * @description Yesterday's orders by where the customer came from (last visit), with status, reason and limitations; sales as MetricValue envelopes.
+             */
+            sales_by_channel: {
+                [key: string]: unknown;
+            };
+            /** Timezone */
+            timezone: string;
+            /**
+             * Today
+             * Format: date
+             * @description Today, in the brand's time zone.
+             */
+            today: string;
+            /**
+             * Waiting
+             * @description Counted now: approvals waiting, unfinished bookings, new ideas.
+             */
+            waiting: {
+                [key: string]: unknown;
+            }[];
         };
         /** DataExportOut */
         DataExportOut: {
@@ -47656,6 +47741,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerGroupMembersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    daily_page_api_v1_orgs__org_id__brands__brand_id__daily_page_get: {
+        parameters: {
+            query?: {
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyPageOut"];
                 };
             };
             /** @description Validation Error */

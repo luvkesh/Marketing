@@ -723,6 +723,11 @@
   .mos-quiet-row + .mos-quiet-row {
     border-top: 1px solid var(--mos-border);
   }
+  /* A tag that leads a row keeps one width, so the words of every row line up. */
+  .mos-quiet-row > .mos-tag:first-child {
+    min-width: 6.75rem;
+    text-align: center;
+  }
   .mos-quiet-row-head {
     font-size: 0.875rem;
     font-weight: 600;

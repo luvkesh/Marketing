@@ -33,7 +33,8 @@ test("praise posts: a good review becomes a picture only after its writer's yes"
   await openPage(page, "Praise Posts");
   const candidate = page.getByTestId("praise-candidate").first();
   await expect(candidate).toBeVisible();
-  await expect(candidate.getByText("Demo data")).toBeVisible();
+  // Every candidate is a sample review here, so one label on the panel says so.
+  await expect(page.getByTestId("praise-to-ask").getByText("Sample reviews")).toBeVisible();
   // First the ask, then their yes.
   await candidate.getByText("Ask for their yes", { exact: true }).click();
   await expect(candidate.getByLabel("Reply with this under the review")).toHaveValue(/^Thank you so much/);

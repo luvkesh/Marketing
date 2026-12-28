@@ -383,7 +383,7 @@ chapters:
               - { x: 72, y: 52, zoom: 1.4 }
               - { line: 0, word: { en: So your, hi: इसलिए }, after: -0.6, x: 50, y: 50, zoom: 1.0, dur: 1.1 }
             cast:
-              - { art: hero-search, x: 78, y: 96, h: 80, enter: right, front: true, shadow: false, acts: [{ do: tilt, line: 0, word: { en: AI can, hi: AI }, rot: -5 }, { do: tilt, line: 1, rot: 4 }, { do: hop, line: 1, word: { en: Where, hi: कहाँ }, amt: 6 }],
+              - { art: hero-search, x: 82, y: 96, h: 80, enter: right, front: true, shadow: false, acts: [{ do: tilt, line: 0, word: { en: AI can, hi: AI }, rot: -5 }, { do: tilt, line: 1, rot: 4 }, { do: hop, line: 1, word: { en: Where, hi: कहाँ }, amt: 6 }],
                   tall: { x: 62, y: 85, h: 66 }, square: { x: 78, y: 98, h: 60 } }
             words:
               - { kind: bubble, line: 0, word: { en: AI can, hi: AI }, after: -0.3, side: side, text: { en: "Families love us! 98% come back!", hi: "परिवार हमें बहुत पसंद करते हैं! 98% लौटकर आते हैं!" }, x: 33, y: 33, w: 84, size: 6, dur: 1.4,

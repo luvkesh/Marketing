@@ -98,7 +98,7 @@ film shows the pointer moving to the target, the click ripple and the typing.
 | `scroll` | `target` or `y` | bring a part of the page into view |
 | `press` | `key` | a key such as `Enter` or `Escape` |
 | `wait` | `ms` or `target` | wait (not shown as time in the film) |
-| `ring` | `target` | draw a soft ring around something for a moment |
+| `ring` | `target` | draw a soft ring around something for a moment; it goes early when the page scrolls, or when a click puts something else under it; each side stands clear of the words next to it |
 | `zoom` | `target`, `scale` (default 1.6) | move the camera close to something; `{ do: zoom, scale: 1 }` goes back to the whole window. `middle: true` for a form in a side column whose neighbour is empty: it stands in the middle, and the page's background goes on past the window's edge |
 | `upload` | `target`, `file` | choose a file (path under `tools/video/fixtures/`, e.g. `assets/beach.jpg`) for a file field or the button that opens one |
 | `py` | `script`, `args` | run (not photographed; in `setup` or mid-scene) a `tests/e2e_<name>.py` helper in `apps/api` with uv, as the e2e specs do (for example a scripted AI team that fills a month plan); `{base}`, `{org}`, `{brand}` and `{id}` (the last part of the current page's address) in an arg are filled in; it runs as `python -m tests.e2e_<name>` |
@@ -119,6 +119,10 @@ Use it where the app needs two people, such as a creator and a different approve
 second match. Names are the English words on the screen.
 
 Timing: `line: N` makes the step happen as line N of the scene starts (0 is the first).
+With `word: { en: never asks, hi: कभी नहीं माँगता }` too, it happens as those words of the line
+are said. Use it in a long line that names a second thing: the ring comes with its name, and
+the picture does not stand still through the rest of the line. Such a ring takes over from the
+one before it, so four choices named one after another are ringed one at a time.
 Steps without `line` are spread evenly over the scene. A scene lasts as long as its lines
 plus a short breath; give a scene at least one line.
 
@@ -155,6 +159,10 @@ Words and pictures in sync (owner, 2026-12-21):
 - A card's points appear with the words: give a point `line: N` (`- { en: ..., hi: ..., line: 1 }`)
   and it comes in as that line starts. A card with as many points as lines needs none (point
   i comes with line i); any other card with two or more lines needs `line` on every point.
+- An app scene's caption sits at the picture's foot and gives way to a step that works there. It
+  is on screen for 2 s or more at a time or not at all, and in a scene that opens another page
+  with its first step it is about that page, and waits for it.
+- An app scene has a step at least every 8 s, so the picture never stands still under the voice.
 - A zoom frames its target together with its label and the card it sits in (edges and
   heading included), never a slice of the page; `scale` is the most it zooms. While zoomed,
   the camera moves to keep each later step's target in view, and comes back to the whole
@@ -301,13 +309,16 @@ the middle of its story and shows the title card after that scene of the first c
 **Room.** Cards one under another keep one space between them, whatever each one holds, and cards
 side by side (the same `y`) are equally high. Words that would stand on somebody's face, on the
 tag or on other words move, all that stand together at once, to the nearest place that is free for
-as long as they are there. `over: true` on words leaves them where they are written.
+as long as they are there. `over: true` on words leaves them where they are written. The scene's
+label stands at the top left, or at the top right when somebody's head is under it.
 
 **Checks.** `stills` and the build look at the words just before each one goes, and at the end:
 text on other text, on a face, unevenly spaced, off the screen, or (tall film) where the apps put
 their own buttons stops the build; `stills` keeps a picture of each fault. `rehearse` also names
 words that come more than 0.7 s after they are said, or go before they can be read
-(`mosvideo/reading.py`). New pictures go in `assets/story/` with a line in its README; no real person's likeness.
+(`mosvideo/reading.py`). `stills --laid` lists what to look at, worst first: words that lie on a
+picture or a painted sign, and faces and icons partly outside the frame. A word may belong on its box and a figure
+may walk in, so none of it stops a build; look at each at the second it names. New pictures go in `assets/story/` with a line in its README; no real person's likeness.
 
 ## More shapes: the 4K master and the social films
 

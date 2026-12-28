@@ -1,13 +1,14 @@
 """Acted scenes (motion/story.js): moments tied to spoken words, sounds that come with the
 picture and stay soft, and a film that opens in the middle of its story."""
 
+import json
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
 
-from mosvideo import motion, sfx
+from mosvideo import build, motion, sfx
 from mosvideo.audio import RATE, VOICE_RMS_DB, _db, vtt
 from mosvideo.pace import rests, said_at
 from mosvideo.plan import INTRO_MIN, plan
@@ -101,6 +102,10 @@ def test_a_scene_that_could_not_be_acted_is_refused() -> None:
     # A word the voice does not say would leave the picture waiting for ever.
     goal["word"] = {"en": "goal", "hi": "मक़सद"}
     assert "'मक़सद' is not said in line 0 (hi)" in wrong(_story(fx=[goal]))
+    # `out` is what `until` becomes: written by hand with a moment in it, nothing reads it, and
+    # a beam meant to go stayed for the whole scene.
+    beam = {"fx": "beam", "at": [50, 50], "line": 0, "tall": {"out": {"line": 0, "after": 1}}}
+    assert wrong(_story(fx=[beam])) == "fx[0].tall: write until, not out, for the moment it goes"
 
 
 def test_the_small_things_may_be_the_apps_own_objects() -> None:
@@ -199,3 +204,20 @@ def test_a_title_comes_after_a_motion_scene_of_the_first_chapter(tmp_path: Path)
     path.write_text(src.replace("title_after: verdict", "title_after: home-page"), encoding="utf-8")
     with pytest.raises(ValueError, match="motion scene of the first chapter"):
         load(path)
+
+
+def test_what_lies_on_what_is_listed_worst_first(tmp_path: Path) -> None:
+    def at(words: str, who: str, part: int, *times: float) -> list[dict[str, Any]]:
+        return [{"words": words, "who": who, "part": part, "t": t} for t in times]
+
+    found = [
+        *at("Local", "family", 20, 13.0, 13.5),
+        *at("", "hero-data", 30, 2.0, 2.5, 3.0),
+        *at("", "judge", 100, 2.0, 2.5),  # the camera is elsewhere
+        *at("Sent", "judge", 60, 4.0),  # half a second: passing by
+    ]
+    (tmp_path / "counter.mp4.json").write_text(json.dumps({"problems": [], "laid": found}))
+    assert build.laid(tmp_path) == [
+        "counter at 3.0 s: hero-data outside the frame, 30%, 1.5 s",
+        'counter at 13.5 s: "Local" on family, 20%, 1.0 s',
+    ]

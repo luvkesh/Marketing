@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 import pytest
 
+from mosvideo import film
 from mosvideo.build import (
     DSF,
     DSF_MASTER,
@@ -25,7 +26,20 @@ from mosvideo.build import (
     stills_dir,
     wanted_formats,
 )
-from mosvideo.film import FPS, FULL, LATE, RING, SHAPES, VH, VW, AppScene, MotionScene, _inside
+from mosvideo.film import (
+    CAPTION_LEAST,
+    FPS,
+    FULL,
+    LATE,
+    RING,
+    SHAPES,
+    VH,
+    VW,
+    AppScene,
+    MotionScene,
+    _inside,
+    _on,
+)
 from mosvideo.plan import plan
 from mosvideo.script import check, load
 
@@ -224,6 +238,42 @@ def test_a_caption_comes_back_after_the_ring_and_not_for_a_moment(tmp_path: Path
     assert max(seen) == 0
 
 
+def test_a_caption_never_blinks_between_two_steps(tmp_path: Path) -> None:
+    """Two fields at the foot of a form, one after the other: the caption came for a fifth of a
+    second between them."""
+    low = [320, 820, 300, 40]
+    steps = [{"step": n, "do": "click", "line": n, "box": low} for n in range(2)]
+    app = _app(steps, "wide", tmp_path)
+    for since, until in _shown(app):
+        assert until - since >= CAPTION_LEAST
+
+
+def test_a_caption_waits_for_the_page_a_scene_opens(tmp_path: Path) -> None:
+    """A scene that opens another page with its first step never showed its caption at all."""
+    high = [320, 200, 300, 40]
+    opens = {"step": 0, "do": "click", "line": 0, "box": high, "after": "s1.png", "navigated": True}
+    app = _app([opens], "wide", tmp_path)
+    assert app.leave is not None and app.leave - app.sp.start < CAPTION_LEAST
+    (since, _), *_ = _shown(app)
+    assert since >= app.leave
+    # One that leaves its page later: the caption is about that page, and goes with it.
+    app = _app([{**opens, "line": 1}], "wide", tmp_path)
+    assert app.leave is not None and app.leave - app.sp.start > CAPTION_LEAST + 1
+    assert all(until <= app.leave + 0.1 for _, until in _shown(app))
+
+
+def _shown(app: AppScene) -> list[tuple[float, float]]:
+    """When the scene's caption is on screen, to a twentieth of a second."""
+    times = [app.sp.start + n / 20 for n in range(int((app.sp.end - app.sp.start) * 20))]
+    spans: list[tuple[float, float]] = []
+    for t in times:
+        if app.caption_room(t) > 0.5:
+            spans = (
+                [*spans[:-1], (spans[-1][0], t)] if spans and t - spans[-1][1] < 0.06 else [*spans, (t, t)]
+            )
+    return spans
+
+
 def _clip(path: Path, levels: list[int], kept: list[int] | None) -> None:
     out = cv2.VideoWriter(str(path), cv2.VideoWriter.fourcc(*"mp4v"), FPS, (64, 36))
     for level in levels:
@@ -277,6 +327,19 @@ def test_a_ring_goes_when_the_page_moves_under_it(tmp_path: Path) -> None:
     # A picture of the same page (a box ticked) leaves the ring alone.
     ticked = {"step": 1, "do": "click", "line": 0, "box": [300, 500, 200, 40], "after": "s2.png"}
     assert _app([events[0], ticked], "wide", tmp_path).ring_end(t) == pytest.approx(t + RING)
+
+
+def test_a_ring_that_waits_for_a_word_takes_over_from_the_one_before(tmp_path: Path) -> None:
+    """Four choices named one after another: one ring at a time, on the one being named."""
+    line = next(s for s in load(HERE / "examples/smoke.yaml").scenes() if s.id == "home").say[0]
+    word = {"en": line.texts()["en"].split()[2]}
+    first = {"step": 0, "do": "ring", "line": 0, "box": [300, 300, 120, 40]}
+    named = {"step": 1, "do": "ring", "line": 0, "word": word, "box": [300, 500, 200, 40]}
+    app = _app([first, named], "wide", tmp_path, seconds=4.0)
+    (one, _), (two, _) = app.rings
+    assert one < two < one + RING
+    assert app.ring_end(one) == two
+    assert app.ring_end(two) == pytest.approx(two + RING)
 
 
 def test_a_ring_around_words_kept_for_screen_readers_is_refused(tmp_path: Path) -> None:
@@ -374,3 +437,64 @@ def test_a_build_adds_the_missing_shapes_to_a_film_that_stands(tmp_path: Path) -
     assert not _kept(script, _args(tmp_path, force=True), last, "abc", [])
     assert not _kept(script, _args(tmp_path, remote=False), last, "abc", [])
     assert _kept(script, _args(tmp_path, languages="en"), {**last, "languages": ["en"]}, "abc", [])
+
+
+def test_a_ring_ends_when_a_click_puts_something_else_under_it(tmp_path: Path) -> None:
+    """The pause page: a ring on the tick box, then "Pause brand" a second later. The form
+    closed, and the ring went on marking the line of words that had taken its place."""
+    tick, button = [300, 400, 20, 20], [300, 500, 120, 40]
+    page = np.full((VH * 2, VW * 2, 3), 255, np.uint8)
+    cv2.imwrite(str(tmp_path / "s1.png"), page)
+    events = [
+        {"step": 0, "do": "ring", "line": 0, "box": tick},
+        {"step": 1, "do": "click", "line": 0, "box": button, "after": "s2.png"},
+    ]
+    # Something new under the button only: the ring keeps its time.
+    beside = page.copy()
+    beside[1000:1080, 600:840] = 0
+    cv2.imwrite(str(tmp_path / "s2.png"), beside)
+    app = _app(events, "wide", tmp_path)
+    ring, click = app.sp.events
+    assert click.t < ring.t + RING
+    assert app.ring_end(ring.t) == ring.t + RING
+    # Something new where the tick box was: it goes with the page it was drawn on.
+    under = beside.copy()
+    under[800:840, 600:640] = 0
+    cv2.imwrite(str(tmp_path / "s2.png"), under)
+    film._read.cache_clear()
+    app = _app(events, "wide", tmp_path)
+    assert app.ring_end(ring.t) == app.pictures[-1][0] < ring.t + RING
+    # A click on the ringed thing itself changes how it looks, not what it is.
+    app = _app([events[0], {**events[1], "box": tick}], "wide", tmp_path)
+    assert app.ring_end(ring.t) == ring.t + RING
+
+
+def test_a_ring_keeps_off_the_words_beside_its_target() -> None:
+    """A ring round "Also pause the ad campaigns" ran through the line of words under it."""
+    page = np.full((VH * 2, VW * 2, 3), 255, np.uint8)
+    box = [300.0, 400.0, 200.0, 20.0]
+    five = float(film.RING_GAP)
+    assert film.ring_gaps(page, box, 2.0) == (five, five, five, five)
+    # Letters from 4 to 14 below the target: the bottom side alone comes closer.
+    for x in range(600, 1000, 16):
+        page[848:868, x : x + 6] = 0
+    top, right, bottom, left = film.ring_gaps(page, box, 2.0)
+    assert (top, right, left) == (five, five, five) and bottom < 4 - film.RING_HALF + 0.5
+    # A card's edge under it is a straight line, not words.
+    page[:] = 255
+    page[848:852, 400:1400] = 120
+    assert film.ring_gaps(page, box, 2.0)[2] == five
+
+
+def test_the_pointer_steps_off_the_words_a_ring_goes_around(tmp_path: Path) -> None:
+    """It pointed at "Ask first", the ring came, and the arrow lay across the words."""
+    small, card = [600, 400, 110, 20], [500, 300, 400, 300]
+    for box, stays in ((small, False), (card, True)):
+        steps = [
+            {"step": 0, "do": "hover", "line": 0, "box": box},
+            {"step": 1, "do": "ring", "line": 0, "box": box},
+        ]
+        app = _app(steps, "wide", tmp_path)
+        ring = app.sp.events[1]
+        assert _on(app.pointer(ring.t - 0.01), box)
+        assert _on(app.pointer(ring.t + 0.6), box) is stays

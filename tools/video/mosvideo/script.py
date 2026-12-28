@@ -84,6 +84,8 @@ class Step(Strict):
     script: str | None = None
     args: list[str] = Field(default_factory=list)
     line: int | None = Field(default=None, ge=0)
+    # The words of that line the step waits for, as they are said in each language.
+    word: dict[str, str] | None = None
 
     @model_validator(mode="after")
     def _fields(self) -> Step:
@@ -107,6 +109,8 @@ class Step(Strict):
             raise ValueError("zoom closer needs a target")
         if self.middle is not None and self.do != "zoom":
             raise ValueError("middle is for a zoom")
+        if self.word is not None and self.line is None:
+            raise ValueError("word needs the line it is said in")
         return self
 
 
@@ -373,6 +377,15 @@ def check(path: Path, fixtures: Path | None = None) -> list[str]:
                 shown = step.do in SHOWN or (step.do == "zoom" and step.scale not in (None, 1))
                 if shown and step.line is None:
                     problems.append(f"{path.name}: scene {scene.id} step {i} ({step.do}) needs line: N")
+            for i, step in enumerate(scene.steps or []):
+                if step.word is None or step.line is None or step.line >= len(scene.say):
+                    continue
+                for lang, spoken in scene.say[step.line].texts().items():
+                    heard = step.word.get(lang, "")
+                    if not heard or heard.lower() not in spoken.lower():
+                        problems.append(
+                            f"{path.name}: scene {scene.id} step {i}: {heard!r} is not said in line {step.line} ({lang})"
+                        )
             if scene.type == "card" and scene.card and len(scene.say) >= 2:
                 c = scene.card
                 if len(c.points) != len(scene.say) and None in c.point_lines:

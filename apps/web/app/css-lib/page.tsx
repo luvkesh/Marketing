@@ -1858,6 +1858,21 @@ export default function CssLibrary() {
               </span>
               <span className="mos-figure-value">12</span>
             </div>
+            <span className="mos-figure-label">mos-quiz-preview · mos-quiz-phone · mos-quiz-step · mos-quiz-answers · mos-quiz-answer (data-chosen)</span>
+            <div className="mos-quiz-preview">
+              <div className="mos-quiz-phone">
+                <span className="mos-quiz-step">Question 1 of 3</span>
+                <p className="font-semibold">Which trip suits you?</p>
+                <ul className="mos-quiz-answers">
+                  {["Beaches", "Hills", "Old towns"].map((a, i) => (
+                    <li key={a} className="mos-quiz-answer" data-chosen={i === 0 ? "" : undefined}>
+                      {a}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
             <span className="mos-figure-label">mos-script (words to read out loud)</span>
             <blockquote className="mos-script">“I am the person in these photos and this recording.”</blockquote>
             <span className="mos-figure-label">mos-photo-picks · mos-photo-pick · mos-photo-pick-face (lights up when ticked)</span>

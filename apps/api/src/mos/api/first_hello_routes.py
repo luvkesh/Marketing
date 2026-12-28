@@ -1,4 +1,5 @@
-"""First Hello: whether a brand has it on, and what it did with each comment. Reading needs
+"""First Hello: whether a brand has it on for comments or reviews, and what it did with each
+one (reviews: ``mos.reputation.first_hello``). Reading needs
 ``brand.read``; turning it on or off needs ``actions.execute``, like sending a reply. Nothing
 here sends anything: what First Hello may send without a person is the brand's autonomy level
 for comment replies on each channel."""
@@ -15,6 +16,7 @@ from mos.community import first_hello
 from mos.community.first_hello_models import ANSWER_STATUSES, HANDOFF_CODES, KINDS
 from mos.core.db import tenant_session
 from mos.measurement.values import MetricValue
+from mos.reputation import first_hello as review_hello
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["conversations"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
@@ -68,20 +70,25 @@ class FirstHelloIn(BaseModel):
 class FirstHelloAnswerOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
-    comment_id: UUID
+    comment_id: UUID | None = Field(description="The comment it answered (comments).")
+    review_id: UUID | None = Field(description="The review it answered (reviews).")
     channel: str
     status: AnswerStatus
     category: str
     confidence: str
-    text: str = Field(description="The comment's words.")
+    text: str = Field(description="The comment's words, or the review's stars and words.")
     post_text: str | None = Field(
-        description="The copy of the brand's post the comment is on, when we published it."
+        description="The copy of the brand's post the comment is on, when we published it "
+        "(none for a review)."
     )
     answer: str | None = Field(description="The reply's words, sent or not.")
     handoff_code: HandoffCode | None
     reason: str | None = Field(description="Why a person answers, or why nothing was sent.")
     agent_ref: str
-    reply_id: UUID | None = Field(description="The reply asked of the Action Gateway, if any.")
+    reply_id: UUID | None = Field(description="The comment reply asked of the gateway, if any.")
+    review_reply_id: UUID | None = Field(
+        description="The review reply asked of the Action Gateway, if any."
+    )
     replied_in_seconds: int | None = Field(
         description="Seconds from the comment to the reply confirmed by the platform (with "
         "the wait for the next read of the comments); null until it was sent."
@@ -122,7 +129,8 @@ def _speed(speed: first_hello.Speed) -> MetricValue:
 
 
 async def _out(session: Any, brand_id: UUID, state: first_hello.State) -> FirstHelloOut:
-    today = await first_hello.today(session, brand_id)
+    speed = await review_hello.speed(session, brand_id) if state.kind == review_hello.KIND else None
+    today = await first_hello.today(session, brand_id, state.kind, speed=speed)
     return FirstHelloOut(
         kind=state.kind,
         enabled=state.enabled,
@@ -146,28 +154,45 @@ async def _out(session: Any, brand_id: UUID, state: first_hello.State) -> FirstH
 @router.get("/brands/{brand_id}/first-hello/{kind}", response_model=FirstHelloOut)
 async def get_first_hello(kind: Kind, s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
-        return await _out(session, s.brand_id, await first_hello.state(session, s.brand_id, kind))
+        state = (
+            await review_hello.state(session, s.brand_id)
+            if kind == review_hello.KIND
+            else await first_hello.state(session, s.brand_id, kind)
+        )
+        return await _out(session, s.brand_id, state)
 
 
 @router.put("/brands/{brand_id}/first-hello/{kind}", response_model=FirstHelloOut)
 async def set_first_hello(kind: Kind, body: FirstHelloIn, s: Manage, maker: Maker) -> Any:
     """Turn First Hello on or off. Refused while the community manager has not passed its
     evaluation for sending replies (``assistant_not_ready``). Turning it on starts it on the
-    comments nobody has looked at yet; turning it off stops its replies that have not gone."""
+    comments nobody has looked at yet (or the 4 and 5 star reviews waiting for a reply);
+    turning it off stops its replies that have not gone."""
     async with tenant_session(s.ctx, maker) as session:
-        state = await first_hello.set_enabled(session, s.ctx, s.brand_id, kind, body.enabled)
+        state = (
+            await review_hello.set_enabled(session, s.ctx, s.brand_id, body.enabled)
+            if kind == review_hello.KIND
+            else await first_hello.set_enabled(session, s.ctx, s.brand_id, kind, body.enabled)
+        )
         return await _out(session, s.brand_id, state)
 
 
 @router.get("/brands/{brand_id}/first-hello-answers", response_model=list[FirstHelloAnswerOut])
 async def list_first_hello_answers(
-    s: Read, maker: Maker, comment_id: Annotated[UUID | None, Query()] = None
+    s: Read,
+    maker: Maker,
+    comment_id: Annotated[UUID | None, Query()] = None,
+    kind: Annotated[Kind, Query()] = "comments",
 ) -> Any:
-    """What First Hello did with each comment, newest first (at most 200), with the
-    comment's words and how long the reply took."""
+    """What First Hello did with each comment (or, ``kind=reviews``, each review), newest
+    first (at most 200), with its words and how long the reply took."""
     async with tenant_session(s.ctx, maker) as session:
-        answers = await first_hello.listed(session, s.brand_id, comment_id=comment_id)
-        found = await first_hello.details(session, answers)
+        answers = await first_hello.listed(session, s.brand_id, comment_id=comment_id, kind=kind)
+        found = (
+            await review_hello.details(session, answers)
+            if kind == review_hello.KIND
+            else await first_hello.details(session, answers)
+        )
         out: list[FirstHelloAnswerOut] = []
         for answer in answers:
             detail = found.get(answer.id)
@@ -189,6 +214,7 @@ async def list_first_hello_answers(
 _ANSWER_FIELDS = (
     "id",
     "comment_id",
+    "review_id",
     "channel",
     "status",
     "category",
@@ -198,6 +224,7 @@ _ANSWER_FIELDS = (
     "reason",
     "agent_ref",
     "reply_id",
+    "review_reply_id",
     "data_realm",
     "created_at",
 )

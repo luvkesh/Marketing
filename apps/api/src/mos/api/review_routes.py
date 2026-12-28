@@ -76,6 +76,9 @@ class ReviewReplyOut(BaseModel):
     reason: str | None
     data_realm: str
     requested_by: UUID
+    requested_by_agent: str | None = Field(
+        description="The agent that wrote it (First Hello on reviews), asked in its own name."
+    )
     created_at: datetime
 
 

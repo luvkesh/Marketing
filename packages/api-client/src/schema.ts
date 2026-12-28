@@ -5488,8 +5488,8 @@ export interface paths {
         };
         /**
          * List First Hello Answers
-         * @description What First Hello did with each comment, newest first (at most 200), with the
-         *     comment's words and how long the reply took.
+         * @description What First Hello did with each comment (or, ``kind=reviews``, each review), newest
+         *     first (at most 200), with its words and how long the reply took.
          */
         get: operations["list_first_hello_answers_api_v1_orgs__org_id__brands__brand_id__first_hello_answers_get"];
         put?: never;
@@ -5513,7 +5513,8 @@ export interface paths {
          * Set First Hello
          * @description Turn First Hello on or off. Refused while the community manager has not passed its
          *     evaluation for sending replies (``assistant_not_ready``). Turning it on starts it on the
-         *     comments nobody has looked at yet; turning it off stops its replies that have not gone.
+         *     comments nobody has looked at yet (or the 4 and 5 star reviews waiting for a reply);
+         *     turning it off stops its replies that have not gone.
          */
         put: operations["set_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__put"];
         post?: never;
@@ -25142,9 +25143,9 @@ export interface components {
             channel: string;
             /**
              * Comment Id
-             * Format: uuid
+             * @description The comment it answered (comments).
              */
-            comment_id: string;
+            comment_id: string | null;
             /** Confidence */
             confidence: string;
             /**
@@ -25163,7 +25164,7 @@ export interface components {
             id: string;
             /**
              * Post Text
-             * @description The copy of the brand's post the comment is on, when we published it.
+             * @description The copy of the brand's post the comment is on, when we published it (none for a review).
              */
             post_text: string | null;
             /**
@@ -25178,9 +25179,19 @@ export interface components {
             replied_in_seconds: number | null;
             /**
              * Reply Id
-             * @description The reply asked of the Action Gateway, if any.
+             * @description The comment reply asked of the gateway, if any.
              */
             reply_id: string | null;
+            /**
+             * Review Id
+             * @description The review it answered (reviews).
+             */
+            review_id: string | null;
+            /**
+             * Review Reply Id
+             * @description The review reply asked of the Action Gateway, if any.
+             */
+            review_reply_id: string | null;
             /**
              * Status
              * @enum {string}
@@ -25188,7 +25199,7 @@ export interface components {
             status: "replied" | "suggested" | "handed_off" | "skipped";
             /**
              * Text
-             * @description The comment's words.
+             * @description The comment's words, or the review's stars and words.
              */
             text: string;
         };
@@ -25227,9 +25238,9 @@ export interface components {
             enabled: boolean;
             /**
              * Kind
-             * @constant
+             * @enum {string}
              */
-            kind: "comments";
+            kind: "comments" | "reviews";
             /**
              * Ready
              * @description The community manager passed its evaluation for sending replies; First Hello cannot be turned on before.
@@ -35848,6 +35859,11 @@ export interface components {
              * Format: uuid
              */
             requested_by: string;
+            /**
+             * Requested By Agent
+             * @description The agent that wrote it (First Hello on reviews), asked in its own name.
+             */
+            requested_by_agent: string | null;
             /**
              * Review Id
              * Format: uuid
@@ -54805,6 +54821,7 @@ export interface operations {
         parameters: {
             query?: {
                 comment_id?: string | null;
+                kind?: "comments" | "reviews";
             };
             header?: never;
             path: {
@@ -54840,7 +54857,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "comments";
+                kind: "comments" | "reviews";
                 org_id: string;
                 brand_id: string;
             };
@@ -54873,7 +54890,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "comments";
+                kind: "comments" | "reviews";
                 org_id: string;
                 brand_id: string;
             };

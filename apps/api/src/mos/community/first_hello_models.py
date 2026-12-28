@@ -18,9 +18,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
-# What First Hello answers. Only comments on the brand's posts for now; reviews and direct
-# messages come next (WhatsApp messages are the sales assistant's).
-KINDS = ("comments",)
+# What First Hello answers: comments on the brand's posts, and 4 and 5 star reviews of its
+# listing and apps (``mos.reputation.first_hello``). Direct messages come next (WhatsApp
+# messages are the sales assistant's).
+KINDS = ("comments", "reviews")
 # replied: its reply was asked of the Action Gateway (``reply_id``; the reply's own status
 # says whether it was sent, waits for an approval or failed). suggested: the reply waits on
 # the comment for a person, because the brand's level keeps the AI's work as advice.
@@ -65,12 +66,15 @@ class FirstHelloSetting(IdMixin, TimestampMixin, Base):
 
 
 class FirstHelloAnswer(IdMixin, TimestampMixin, Base):
-    """What First Hello did with one comment, kept once per comment."""
+    """What First Hello did with one comment or one review, kept once for each: exactly one
+    of ``comment_id`` and ``review_id`` is set, and its reply is a ``community_reply``
+    (``reply_id``) or a ``review_reply`` (``review_reply_id``) to match."""
 
     __tablename__ = "first_hello_answer"
     __table_args__ = (
         brand_fk(),
         UniqueConstraint("comment_id"),
+        UniqueConstraint("review_id"),
         ForeignKeyConstraint(
             ["organization_id", "brand_id", "comment_id"],
             [
@@ -78,6 +82,10 @@ class FirstHelloAnswer(IdMixin, TimestampMixin, Base):
                 "community_comment.brand_id",
                 "community_comment.id",
             ],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "review_id"],
+            ["review.organization_id", "review.brand_id", "review.id"],
         ),
         ForeignKeyConstraint(
             ["organization_id", "brand_id", "triage_id"],
@@ -94,14 +102,23 @@ class FirstHelloAnswer(IdMixin, TimestampMixin, Base):
             name="handoff_says_why",
         ),
         CheckConstraint("status = 'replied' OR reason IS NOT NULL", name="says_why"),
-        CheckConstraint("status <> 'replied' OR reply_id IS NOT NULL", name="replied_has_reply"),
+        CheckConstraint(
+            "status <> 'replied' OR reply_id IS NOT NULL OR review_reply_id IS NOT NULL",
+            name="replied_has_reply",
+        ),
+        CheckConstraint("(comment_id IS NULL) <> (review_id IS NULL)", name="one_subject"),
+        CheckConstraint("reply_id IS NULL OR comment_id IS NOT NULL", name="reply_on_comment"),
+        CheckConstraint(
+            "review_reply_id IS NULL OR review_id IS NOT NULL", name="review_reply_on_review"
+        ),
         CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
         Index("ix_first_hello_answer_brand_time", "brand_id", "created_at"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
     brand_id: Mapped[UUID]
-    comment_id: Mapped[UUID]
+    comment_id: Mapped[UUID | None]
+    review_id: Mapped[UUID | None]
     triage_id: Mapped[UUID]
     channel: Mapped[str] = mapped_column(String(40))
     status: Mapped[str] = mapped_column(String(12))
@@ -114,4 +131,5 @@ class FirstHelloAnswer(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(MAX_REASON))
     agent_ref: Mapped[str] = mapped_column(String(80))
     reply_id: Mapped[UUID | None] = mapped_column(ForeignKey("community_reply.id"))
+    review_reply_id: Mapped[UUID | None] = mapped_column(ForeignKey("review_reply.id"))
     data_realm: Mapped[str] = mapped_column(String(10))

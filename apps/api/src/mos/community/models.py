@@ -144,6 +144,9 @@ class CommunityComment(IdMixin, TimestampMixin, Base):
 TRIAGE_STATUSES = ("requested", "analysing", "answered", "failed")
 OPEN_TRIAGE = ("requested", "analysing")
 MAX_TRIAGE_COMMENTS = 50
+# What a sorting covers: comments (and messages) on the brand's channels, or reviews of its
+# listing and apps (First Hello on reviews, ``mos.reputation.first_hello``).
+TRIAGE_KINDS = ("comments", "reviews")
 
 
 class CommunityTriage(IdMixin, TimestampMixin, Base):
@@ -166,6 +169,7 @@ class CommunityTriage(IdMixin, TimestampMixin, Base):
             ["workflow_instance.organization_id", "workflow_instance.id"],
         ),
         CheckConstraint(_in("status", TRIAGE_STATUSES), name="status_valid"),
+        CheckConstraint(_in("kind", TRIAGE_KINDS), name="kind_valid"),
         CheckConstraint("data_realm IN ('live', 'demo', 'test')", name="realm_valid"),
         CheckConstraint(
             "status <> 'answered' OR agent_execution_id IS NOT NULL", name="answered_has_run"
@@ -185,6 +189,9 @@ class CommunityTriage(IdMixin, TimestampMixin, Base):
     # Started by First Hello (``mos.community.first_hello``) when new comments came in, not
     # by a person pressing the button; ``requested_by`` is then the person who turned it on.
     auto: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # ``reviews``: First Hello asked about reviews, and ``comment_ids`` holds the reviews'
+    # ids (``review.id``); its answer is applied by ``mos.reputation.first_hello``.
+    kind: Mapped[str] = mapped_column(String(10), default="comments", server_default="comments")
     comment_ids: Mapped[list[UUID]] = mapped_column(ARRAY(Uuid()))
     workflow_instance_id: Mapped[UUID | None]
     agent_execution_id: Mapped[UUID | None]

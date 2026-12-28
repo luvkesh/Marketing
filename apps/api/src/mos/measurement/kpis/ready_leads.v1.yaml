@@ -1,0 +1,15 @@
+key: ready_leads
+version: 1
+name: Leads ready to buy
+category: leads
+unit: count
+direction: higher_is_better
+formula: ready_leads
+inputs:
+  ready_leads: count
+aggregation: not_additive
+cross_channel_sum_allowed: false
+classification: measured
+decimals: 0
+notes: >-
+  How many leads Lead Hunter had at "ready to buy" on a day, as of that day's last round: a count at a moment, never added across days. Read it for one day.

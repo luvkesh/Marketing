@@ -8,11 +8,14 @@ was cancelled, drops out of the day it was counted for at the next round:
 - calls booked: ``lead_booking.created_at`` of calls still booked;
 - leads won: ``lead.staged_at`` of leads whose stage is ``won``.
 
-Each is per the lead's channel and the post that first brought them.
+Each is per the lead's channel and the post that first brought them. Also the number of
+leads ready to buy now (``ready_now``), and the posts that bring leads (``posts``), read
+back from those readings.
 """
 
 from collections import defaultdict
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Literal
 from uuid import UUID
@@ -25,7 +28,9 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from mos.leads.booking_models import LeadBooking
 from mos.leads.hunter_models import Lead
+from mos.measurement import lead_readings
 from mos.measurement.lead_readings import BOOKED, HUNTED, WON, Count
+from mos.publishing.models import Publication
 
 
 def _day(col: InstrumentedAttribute[datetime], zone: str) -> ColumnElement[date]:
@@ -99,3 +104,58 @@ async def funnel_brands(session: AsyncSession) -> list[tuple[UUID, str]]:
     counts all fell away still gets its readings withdrawn."""
     rows = await session.execute(select(Lead.brand_id, Lead.data_realm).distinct())
     return sorted(((b, r) for b, r in rows), key=lambda p: (str(p[0]), p[1]))
+
+
+async def ready_now(session: AsyncSession, brand_id: UUID, realm: Literal["live", "demo"]) -> int:
+    """How many of the brand's leads are "ready to buy" now."""
+    found = await session.scalar(
+        select(func.count()).where(
+            Lead.brand_id == brand_id, Lead.data_realm == realm, Lead.stage == "ready"
+        )
+    )
+    return int(found or 0)
+
+
+@dataclass(frozen=True)
+class PostLeads:
+    publication_id: UUID
+    channel: str
+    url: str | None
+    published_at: datetime | None
+    counts: dict[str, int]
+
+
+async def posts(
+    session: AsyncSession,
+    brand_id: UUID,
+    first: date,
+    last: date,
+    realm: Literal["live", "demo"],
+) -> list[PostLeads]:
+    """The posts that first brought leads in ``first``..``last``, most leads first, from
+    measurement's readings (``lead_readings.by_post``), with where each went out. A post
+    since deleted keeps its numbers with no link."""
+    counts = await lead_readings.by_post(session, brand_id, first, last, realm)
+    if not counts:
+        return []
+    found = {
+        p.id: p
+        for p in await session.scalars(
+            select(Publication).where(
+                Publication.brand_id == brand_id, Publication.id.in_(list(counts))
+            )
+        )
+    }
+    out = []
+    for post_id, by_metric in counts.items():
+        post = found.get(post_id)
+        out.append(
+            PostLeads(
+                publication_id=post_id,
+                channel=post.channel if post is not None else "",
+                url=post.url if post is not None else None,
+                published_at=post.published_at if post is not None else None,
+                counts=by_metric,
+            )
+        )
+    return out

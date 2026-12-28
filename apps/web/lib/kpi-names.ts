@@ -184,6 +184,7 @@ export const KPI_WORDS: Record<string, KpiWords> = {
     plain: "Place in Google, one page for one search",
     explanation: "Where one page appears on average for one search phrase; 1 is the top.",
   },
+  ready_leads: { plain: "Leads ready to buy", explanation: "How many leads Lead Hunter had at ready to buy that day, counted once a day." },
   repeat_purchase_rate: { plain: "Customers who buy again", explanation: "The share of customers who bought more than once." },
   review_rating: { plain: "Average review rating", explanation: "The average star rating in your reviews." },
   roas: { plain: "Sales for each unit spent on ads", explanation: "Revenue the platforms credit to ads divided by what the ads cost." },

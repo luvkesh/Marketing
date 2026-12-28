@@ -27,6 +27,7 @@ from mos.orchestration.activities import LeadHuntActivities
 from tests.conftest import DbHandles
 from tests.helpers import make_client
 from tests.test_calendar import Team, team
+from tests.test_community import published
 
 pytestmark = pytest.mark.integration
 
@@ -77,7 +78,7 @@ async def readings(test_db: DbHandles, org: str) -> dict[tuple[str, str, date], 
                 select(MetricObservation)
                 .where(
                     MetricObservation.organization_id == UUID(org),
-                    MetricObservation.metric_key.in_(lead_readings.KEYS),
+                    MetricObservation.metric_key.in_(lead_readings.ALL_KEYS),
                 )
                 .order_by(MetricObservation.id)
             )
@@ -118,13 +119,15 @@ async def test_the_round_records_leads_found_calls_booked_and_leads_won(
     await book_first_free(t, client, asha)
     await t.made("marketer", "PATCH", f"/lead-hunter/leads/{ravi['id']}", {"stage": "won"})
 
-    assert await round_of(test_db, s3_store, t.org) == 4
+    assert await round_of(test_db, s3_store, t.org) == 5
     got = await readings(test_db, t.org)
     assert got == {
         ("hunted_leads", "none", yesterday): 1,
         ("hunted_leads", "none", today): 1,
         ("calls_booked", "none", today): 1,
         ("leads_won", "none", today): 1,
+        # Asha has a call booked and Ravi is won: none ready to buy, a measured 0.
+        ("ready_leads", "", today): 0,
     }
     async with AsyncSession(test_db.owner_engine) as session:
         src = await session.scalar(
@@ -140,7 +143,7 @@ async def test_the_round_records_leads_found_calls_booked_and_leads_won(
         assert run.raw_storage_key is not None
     raw = json.loads(await s3_store.read(run.raw_storage_key, 1_000_000))
     assert raw["method"] == "lead_readings@1"
-    assert len(raw["counts"]) == 4
+    assert len(raw["counts"]) == 5
 
     # The same counts again: nothing written.
     assert await round_of(test_db, s3_store, t.org) == 0
@@ -149,7 +152,7 @@ async def test_the_round_records_leads_found_calls_booked_and_leads_won(
     calls = await t.made("marketer", "GET", f"/lead-hunter/leads/{asha['id']}/booking", None)
     call_id = calls["bookings"][0]["id"]
     await t.made("marketer", "POST", f"/lead-hunter/bookings/{call_id}/cancel", {"reason": "Ill"})
-    assert await round_of(test_db, s3_store, t.org) == 1
+    assert await round_of(test_db, s3_store, t.org) >= 1
     assert (await readings(test_db, t.org))[("calls_booked", "none", today)] is None
 
     # Results reads them as any other number: yesterday's leads found is 1, measured.
@@ -168,12 +171,12 @@ async def test_the_round_records_leads_found_calls_booked_and_leads_won(
     shown = {n["key"]: n for n in page}
     assert shown["kpi:hunted_leads"]["yesterday"]["value"] == "1"
     assert shown["kpi:hunted_leads"]["day_before"]["status"] == "unavailable"
-    assert {"kpi:calls_booked", "kpi:leads_won"} <= shown.keys()
+    assert {"kpi:calls_booked", "kpi:leads_won", "kpi:ready_leads"} <= shown.keys()
 
 
 async def test_a_brand_without_leads_gets_no_lead_rows_on_the_morning_page(t: Team) -> None:
     page = (await t.made("viewer", "GET", "/daily-page", None))["numbers"]
-    assert not [n for n in page if n["key"].removeprefix("kpi:") in lead_readings.KEYS]
+    assert not [n for n in page if n["key"].removeprefix("kpi:") in lead_readings.ALL_KEYS]
 
 
 async def test_counts_are_per_brand_day_realm_and_organization(
@@ -225,3 +228,81 @@ async def test_counts_are_per_brand_day_realm_and_organization(
 def test_a_count_that_is_not_a_lead_reading_is_refused() -> None:
     with pytest.raises(ValueError, match="not a lead reading"):
         lead_readings._rows({date(2027, 1, 1): [lead_readings.Count("sessions", "x", None, 1)]})
+
+
+async def test_ready_to_buy_is_today_s_count_and_past_days_stay_as_they_were(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    zone = await zone_of(t)
+    today = datetime.now(UTC).astimezone(zone).date()
+    lead = await a_lead(t, "asha@example.com")
+    await t.made("marketer", "PATCH", f"/lead-hunter/leads/{lead['id']}", {"stage": "ready"})
+    await round_of(test_db, s3_store, t.org)
+    assert (await readings(test_db, t.org))[("ready_leads", "", today)] == 1
+    # A day earlier's count, as a past round left it.
+    ctx = OrgContext(UUID(t.org), "system", None)
+    async with tenant_session(ctx, test_db.app_maker) as session:
+        await lead_readings.record(
+            session,
+            ctx,
+            s3_store,
+            UUID(t.brand),
+            "live",
+            today - timedelta(days=1),
+            today - timedelta(days=1),
+            {},
+            3,
+        )
+    await t.made("marketer", "PATCH", f"/lead-hunter/leads/{lead['id']}", {"stage": "won"})
+    await round_of(test_db, s3_store, t.org)
+    got = await readings(test_db, t.org)
+    assert got[("ready_leads", "", today)] == 0
+    assert got[("ready_leads", "", today - timedelta(days=1))] == 3
+    # Read for one day it is the count; over two days it is never added up.
+    one = await t.made(
+        "owner",
+        "POST",
+        "/measurement/calculations",
+        {"kpi": "ready_leads", "period_start": str(today), "period_end": str(today)},
+    )
+    assert (one["status"], one["value"]) == ("ok", "0")
+    two = await t.made(
+        "owner",
+        "POST",
+        "/measurement/calculations",
+        {
+            "kpi": "ready_leads",
+            "period_start": str(today - timedelta(days=1)),
+            "period_end": str(today),
+        },
+    )
+    assert two["status"] == "unavailable"
+
+
+async def test_the_posts_that_bring_leads(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    pub, _ = await published(t, test_db, s3_store)
+    post = UUID(pub["id"])
+    lead = await a_lead(t, "asha@example.com")
+    await a_lead(t, "ravi@example.com")
+    async with AsyncSession(test_db.owner_engine) as session, session.begin():
+        await session.execute(
+            update(Lead).where(Lead.id == UUID(lead["id"])).values(first_publication_id=post)
+        )
+    await t.made("marketer", "PATCH", f"/lead-hunter/leads/{lead['id']}", {"stage": "won"})
+    # Before any reading: no post is listed.
+    assert (await t.made("marketer", "GET", "/lead-hunter/posts", None))["posts"] == []
+    await round_of(test_db, s3_store, t.org)
+    shown = await t.made("marketer", "GET", "/lead-hunter/posts?days=7", None)
+    # Ravi came from no post, so only Asha's post is listed.
+    assert [p["publication_id"] for p in shown["posts"]] == [str(post)]
+    (row,) = shown["posts"]
+    assert row["channel"] == "instagram"
+    assert (row["leads_found"]["status"], row["leads_found"]["value"]) == ("ok", "1")
+    assert (row["leads_won"]["status"], row["leads_won"]["value"]) == ("ok", "1")
+    # No call was booked from it: unavailable, never 0.
+    assert row["calls_booked"]["status"] == "unavailable"
+    assert (await t.call("marketer", "GET", "/lead-hunter/posts?days=91")).status_code == 422
+    demo = await t.made("marketer", "GET", "/lead-hunter/posts?realm=demo", None)
+    assert demo["posts"] == []

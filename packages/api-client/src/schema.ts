@@ -6399,6 +6399,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Posts That Bring Leads
+         * @description The posts that first brought leads in the last ``days`` days (the brand's days, today
+         *     included), most leads first, each with its leads found, calls booked and leads won from
+         *     Results' readings (``mos.measurement.lead_readings``).
+         */
+        get: operations["posts_that_bring_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_posts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/leads": {
         parameters: {
             query?: never;
@@ -31710,6 +31732,26 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** PostLeadsOut */
+        PostLeadsOut: {
+            calls_booked: components["schemas"]["MetricValue"];
+            /**
+             * Channel
+             * @description Empty when the post is no longer known.
+             */
+            channel: string;
+            leads_found: components["schemas"]["MetricValue"];
+            leads_won: components["schemas"]["MetricValue"];
+            /**
+             * Publication Id
+             * Format: uuid
+             */
+            publication_id: string;
+            /** Published At */
+            published_at: string | null;
+            /** Url */
+            url: string | null;
+        };
         /**
          * PostMetricsOut
          * @description A published post's numbers (backlog 5.5.1): each a ``MetricValue`` computed in code
@@ -31976,6 +32018,23 @@ export interface components {
             message: components["schemas"]["MessageOut"];
             /** @description Pending; poll the conversation for the answer. */
             reply: components["schemas"]["MessageOut"];
+        };
+        /** PostsLeadsOut */
+        PostsLeadsOut: {
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /** Posts */
+            posts: components["schemas"]["PostLeadsOut"][];
+            /** Time Zone */
+            time_zone: string;
         };
         /** PraiseCandidateOut */
         PraiseCandidateOut: {
@@ -56923,6 +56982,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    posts_that_bring_leads_api_v1_orgs__org_id__brands__brand_id__lead_hunter_posts_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                realm?: "live" | "demo";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostsLeadsOut"];
                 };
             };
             /** @description Validation Error */

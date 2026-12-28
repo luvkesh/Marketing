@@ -2,7 +2,7 @@
 read from what they did. Reading needs ``contacts.read``, as contacts do."""
 
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -13,9 +13,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.config import Settings
 from mos.core.db import tenant_session
-from mos.leads import booking, crm, hunter, hunter_models, scoring, service, signals, stages
+from mos.core.errors import not_found
+from mos.customers.groups import brand_zone
+from mos.leads import booking, crm, funnel, hunter, hunter_models, scoring, service, signals, stages
 from mos.leads.models import CrmSync
+from mos.measurement import lead_readings
 from mos.measurement.values import MetricValue
+from mos.tenancy.models import Brand
 from mos.vault.secrets import Keyring, opened
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["leads"])
@@ -365,6 +369,94 @@ async def _detail(
         **shown.model_dump(),
         recent_signals=[LeadSignalOut.model_validate(s, from_attributes=True) for s in recent],
     )
+
+
+POST_DAYS_MAX = 90
+
+
+class PostLeadsOut(BaseModel):
+    publication_id: UUID
+    channel: str = Field(description="Empty when the post is no longer known.")
+    url: str | None
+    published_at: datetime | None
+    leads_found: MetricValue
+    calls_booked: MetricValue
+    leads_won: MetricValue
+
+
+class PostsLeadsOut(BaseModel):
+    first_day: date
+    last_day: date
+    time_zone: str
+    posts: list[PostLeadsOut]
+
+
+def _count(kpi: str, value: int | None, first: date, last: date, realm: str) -> MetricValue:
+    if value is None:
+        return MetricValue(
+            kpi=kpi,
+            version=1,
+            status="unavailable",
+            value=None,
+            unit="count",
+            classification="unavailable",
+            reason="none recorded for this post in these days",
+            period=(first, last),
+            data_realm=realm,
+        )
+    return MetricValue(
+        kpi=kpi,
+        version=1,
+        status="ok",
+        value=str(value),
+        unit="count",
+        classification="measured",
+        period=(first, last),
+        data_realm=realm,
+    )
+
+
+@router.get("/lead-hunter/posts", response_model=PostsLeadsOut)
+async def posts_that_bring_leads(
+    s: Read,
+    maker: Maker,
+    days: Annotated[int, Query(ge=1, le=POST_DAYS_MAX)] = 30,
+    realm: Literal["live", "demo"] = "live",
+) -> Any:
+    """The posts that first brought leads in the last ``days`` days (the brand's days, today
+    included), most leads first, each with its leads found, calls booked and leads won from
+    Results' readings (``mos.measurement.lead_readings``)."""
+    async with tenant_session(s.ctx, maker) as session:
+        brand = await session.get(Brand, s.brand_id)
+        if brand is None:
+            raise not_found("brand")
+        zone = brand_zone(brand)
+        last = datetime.now(UTC).astimezone(zone).date()
+        first = last - timedelta(days=days - 1)
+        found = await funnel.posts(session, s.brand_id, first, last, realm)
+        return PostsLeadsOut(
+            first_day=first,
+            last_day=last,
+            time_zone=zone.key,
+            posts=[
+                PostLeadsOut(
+                    publication_id=p.publication_id,
+                    channel=p.channel,
+                    url=p.url,
+                    published_at=p.published_at,
+                    leads_found=_count(
+                        lead_readings.HUNTED, p.counts.get(lead_readings.HUNTED), first, last, realm
+                    ),
+                    calls_booked=_count(
+                        lead_readings.BOOKED, p.counts.get(lead_readings.BOOKED), first, last, realm
+                    ),
+                    leads_won=_count(
+                        lead_readings.WON, p.counts.get(lead_readings.WON), first, last, realm
+                    ),
+                )
+                for p in found
+            ],
+        )
 
 
 @router.get("/lead-hunter/leads", response_model=HuntedLeadsOut)

@@ -8,7 +8,8 @@ when both days have a value and the day before is not zero.
 
 - the KPIs the brand's goals target (else the review's defaults), read-only
   (``measurement.kpi_total``: nothing is stored or audited, the page is read every morning),
-  and Lead Hunter's leads found, calls booked and leads won once the brand has leads;
+  and Lead Hunter's leads found, calls booked, leads won and ready to buy once the brand has
+  leads;
 - ad spend, and orders and their value after refunds, per currency;
 - the posts that went out yesterday, each with its impressions when the platform has sent
   them (most seen first);
@@ -80,9 +81,10 @@ def yesterday(today: date) -> Week:
 async def _lead_kpis(
     session: AsyncSession, brand_id: UUID, realm: str, shown: list[str]
 ) -> list[str]:
-    """Lead Hunter's funnel (found, calls booked, won), for a brand that has it: its source
-    is made by the first round that finds a lead, so a brand without Lead Hunter's leads
-    gets no three unavailable rows. Numbers its goals already show are not shown twice."""
+    """Lead Hunter's funnel (found, calls booked, won, ready to buy), for a brand that has
+    it: its source is made by the first round that finds a lead, so a brand without Lead
+    Hunter's leads gets no rows of unavailable numbers. Numbers its goals already show are
+    not shown twice."""
     has = await session.scalar(
         select(DataSource.id).where(
             DataSource.brand_id == brand_id,
@@ -90,7 +92,7 @@ async def _lead_kpis(
             DataSource.data_realm == realm,
         )
     )
-    return [] if has is None else [k for k in lead_readings.KEYS if k not in shown]
+    return [] if has is None else [k for k in lead_readings.ALL_KEYS if k not in shown]
 
 
 async def _kpi_facts(

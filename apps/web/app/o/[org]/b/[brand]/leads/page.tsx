@@ -20,6 +20,7 @@ import { sendToCrm } from "./actions";
 import { BookingHours, type BookingTimes } from "./booking";
 import { CallWeek, type BookedCalls } from "./call-week";
 import { HunterLeads, type HuntedList } from "./hunter";
+import { PostLeads } from "./post-leads";
 
 type LeadOut = components["schemas"]["LeadOut"];
 type MetricLike = Pick<
@@ -70,6 +71,10 @@ export default async function Leads({
   const realm = query.data === "demo" ? "demo" : "live";
   const due = query.due === "1";
   const now = new Date();
+  // Started first and awaited after the others.
+  const postsCall = client
+    .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/lead-hunter/posts", { params: { path, query: { days: 30, realm } } })
+    .then(data);
   const [leads, accounts, syncs, hunted, bookingTimes, bookedCalls]: [
     Lead[],
     Awaited<ReturnType<typeof accountsOf>>,
@@ -91,6 +96,7 @@ export default async function Leads({
       })
       .then(data),
   ]);
+  const postLeads = await postsCall;
   const canManage = can(rights, "contacts.manage");
   const crms = accounts.filter((a) => CRM_PLATFORMS.includes(a.platform) && a.status === "connected");
   // Sample (demo) contacts are ranked apart, never among live leads.
@@ -157,6 +163,7 @@ export default async function Leads({
         picked={query.lead}
       />
       <CallWeek calls={bookedCalls} now={now} />
+      <PostLeads posts={postLeads} zone={zone} />
       <BookingHours org={org} brand={brand} times={bookingTimes} canManage={canManage} />
       <h2 className="mb-1 mt-8 text-lg font-semibold">Scores from what they did</h2>
       <p className="mb-3 max-w-2xl text-[0.8125rem] text-fg-muted">

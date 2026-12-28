@@ -224,6 +224,11 @@ DESTINATIONS: Final[dict[str, Destination]] = {
             "Reviews: what customers say on Google and the app stores, and your replies.",
         ),
         _d(
+            "review-magnet",
+            "Review Magnet: after every order, each customer is asked for a Google review "
+            "with a one-tap link, the same way for everyone.",
+        ),
+        _d(
             "listing",
             "Google listing: offers, opening hours and photos on your Google Business Profile.",
         ),

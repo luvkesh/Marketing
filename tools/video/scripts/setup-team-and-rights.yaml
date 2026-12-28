@@ -275,6 +275,7 @@ chapters:
           - { do: scroll, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" } }
           - { do: zoom, target: { role: group, name: AI controls, exact: true }, scale: 1.5, middle: true, line: 1 }
           - { do: ring, target: { css: "[aria-label='Make a role'] :text('Ads manager can do')" }, line: 1 }
+          - { do: zoom, scale: 1, line: 1 }
           - { do: click, target: { role: button, name: Make role }, line: 2 }
           - { do: ring, target: { text: "Role made. You can give it to people on the Team page." }, line: 2 }
 

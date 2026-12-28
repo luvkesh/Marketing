@@ -68,7 +68,8 @@ def test_the_grid_is_centred_on_the_business() -> None:
     lat, lng = grid.at(28.6, 77.2, grid.Cell(3, 6), 7, 1000)
     assert lat == 28.6
     assert 77.230 < lng < 77.231  # 3 km east is more degrees than 3 km north
-    assert grid.radius_m(1000) == 500 and grid.radius_m(200) == 250
+    assert grid.radius_m(1000) == 500
+    assert grid.radius_m(200) == 250
 
 
 def test_numbers_count_only_points_google_answered() -> None:
@@ -106,14 +107,16 @@ async def test_the_twin_ranks_well_near_the_shop_and_worse_far_away() -> None:
 async def test_a_demo_check_ranks_every_point_at_once(t: Team, test_db: DbHandles) -> None:
     setup = (await t.call("viewer", "GET", "/map-grid/setup")).json()
     assert (setup["place_id"], setup["size"], setup["spacing_m"]) == (None, 7, 1000)
-    assert setup["live"] is False and "Places API" in setup["needs"]
+    assert setup["live"] is False
+    assert "Places API" in setup["needs"]
     body = {"keywords": ["Travel  agent", "travel agent", "visa help"], "size": 5, "spacing_m": 800}
     made = await t.made("marketer", "PUT", "/map-grid/setup", body)
     assert made["keywords"] == ["Travel agent", "visa help"]  # the same word is kept once
     found = (
         await t.call("marketer", "POST", "/map-grid/find", {"query": "Hillside", "realm": "demo"})
     ).json()
-    assert found["stored"] is False and found["attribution"] == "Google Maps"
+    assert found["stored"] is False
+    assert found["attribution"] == "Google Maps"
     assert found["candidates"][0]["place_id"] == gp.DEMO_SELF
 
     check = await t.made(
@@ -127,18 +130,21 @@ async def test_a_demo_check_ranks_every_point_at_once(t: Team, test_db: DbHandle
     assert len(check["cells"]) == 25
     assert all(c["status"] == "ranked" for c in check["cells"])
     middle = next(c for c in check["cells"] if (c["row"], c["col"]) == (2, 2))
-    assert (middle["north_m"], middle["east_m"]) == (0, 0) and middle["position"] <= 3
+    assert (middle["north_m"], middle["east_m"]) == (0, 0)
+    assert middle["position"] <= 3
     corner = next(c for c in check["cells"] if (c["row"], c["col"]) == (0, 4))
     assert (corner["north_m"], corner["east_m"]) == (1600, 1600)
     summary = check["summary"]
-    assert summary["points"] == 25 and summary["ranked"]["value"] == "25"
+    assert summary["points"] == 25
+    assert summary["ranked"]["value"] == "25"
     assert summary["top3_share"]["classification"] == "proxy"
     assert "Maps app" in summary["top3_share"]["notes"][0]
 
     again = await t.call(
         "marketer", "POST", "/map-grid-checks", {"keyword": "travel agent", "realm": "demo"}
     )
-    assert again.status_code == 409 and again.json()["code"] == "checked_today"
+    assert again.status_code == 409
+    assert again.json()["code"] == "checked_today"
     other = await t.made(
         "marketer", "POST", "/map-grid-checks", {"keyword": "visa help", "realm": "demo"}
     )
@@ -153,7 +159,8 @@ async def test_a_demo_check_ranks_every_point_at_once(t: Team, test_db: DbHandle
     ).json()
     assert [c["id"] for c in listed] == [check["id"]]
     ahead = (await t.call("viewer", "GET", f"/map-grid-points/{middle['id']}/ahead")).json()
-    assert ahead["stored"] is False and len(ahead["places"]) == 3
+    assert ahead["stored"] is False
+    assert len(ahead["places"]) == 3
     assert any(p["own"] and p["name"] == "Main" for p in ahead["places"])
 
     async with tenant_session(OrgContext(UUID(t.org), "system", None), test_db.app_maker) as s:
@@ -286,7 +293,8 @@ async def test_a_live_check_waits_for_the_worker_and_stores_only_ids(
 ) -> None:
     t = await team(keyed, test_db)
     setup = (await t.call("viewer", "GET", "/map-grid/setup")).json()
-    assert setup["live"] is True and setup["needs"] is None
+    assert setup["live"] is True
+    assert setup["needs"] is None
     found = (await t.call("marketer", "POST", "/map-grid/find", {"query": "Hillside Delhi"})).json()
     assert found["candidates"] == [{"place_id": OWN, "name": "Hillside", "address": "Delhi"}]
     check = await live_check(t)
@@ -296,7 +304,8 @@ async def test_a_live_check_waits_for_the_worker_and_stores_only_ids(
         event = await s.scalar(
             select(OutboxEvent).where(OutboxEvent.event_type == service.CHECK_REQUESTED)
         )
-    assert event is not None and str(event.entity_id) == check["id"]
+    assert event is not None
+    assert str(event.entity_id) == check["id"]
 
     # Second row is 1 km south of the shop: there the business is not in the 60 places.
     handler, calls = google(position=lambda lat, lng: None if lat < 28.63 else 4)
@@ -309,8 +318,10 @@ async def test_a_live_check_waits_for_the_worker_and_stores_only_ids(
     done = (await t.call("viewer", "GET", f"/map-grid-checks/{check['id']}")).json()
     assert done["status"] == "done"
     rows = {(c["row"], c["col"]): c for c in done["cells"]}
-    assert rows[(1, 1)]["position"] == 4 and rows[(1, 1)]["seen"] == 20
-    assert rows[(2, 0)]["position"] is None and rows[(2, 0)]["seen"] == 60
+    assert rows[(1, 1)]["position"] == 4
+    assert rows[(1, 1)]["seen"] == 20
+    assert rows[(2, 0)]["position"] is None
+    assert rows[(2, 0)]["seen"] == 60
     assert rows[(1, 1)]["top_place_ids"] == RIVALS[:3]
     summary = done["summary"]
     assert (
@@ -325,7 +336,8 @@ async def test_a_live_check_waits_for_the_worker_and_stores_only_ids(
     assert summary["average_position"]["value"] == "4.0"
     # One centre read, then one page where found and three pages where not.
     masks = [c.headers["X-Goog-FieldMask"] for c in calls]
-    assert masks.count("location") == 1 and len(calls) == 1 + 6 + 3 * 3
+    assert masks.count("location") == 1
+    assert len(calls) == 1 + 6 + 3 * 3
     assert all(c.headers["X-Goog-Api-Key"] == KEY.get_secret_value() for c in calls)
     # Nothing from Google but place IDs is kept: no names, no coordinates.
     async with test_db.owner_engine.connect() as conn:
@@ -334,7 +346,8 @@ async def test_a_live_check_waits_for_the_worker_and_stores_only_ids(
             {"c": check["id"]},
         )
         dump = list(found_rows.scalars())
-    assert dump and not any("Hillside" in d or "28.6" in d or "77.2" in d for d in dump)
+    assert dump
+    assert not any("Hillside" in d or "28.6" in d or "77.2" in d for d in dump)
     ahead = (await t.call("viewer", "GET", f"/map-grid-points/{rows[(1, 1)]['id']}/ahead")).json()
     assert [p["name"] for p in ahead["places"]] == [f"Name of {r[-4:]}" for r in RIVALS[:3]]
 
@@ -440,4 +453,5 @@ async def test_the_worker_ranks_a_live_check(
     ctx = OrgContext(UUID(t.org), "system", None)
     async with tenant_session(ctx, test_db.app_maker) as s:
         row = await s.get(MapGridCheck, UUID(check["id"]))
-        assert row is not None and row.finished_at is not None
+        assert row is not None
+        assert row.finished_at is not None

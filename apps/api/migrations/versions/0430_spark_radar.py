@@ -5,7 +5,7 @@ watches, their videos with the lift worked out in code, and opening lines a pers
 Videos are deleted when their text is older than the platform allows; hooks can be deleted.
 
 Revision ID: 0430
-Revises: 0426
+Revises: 0445
 """
 
 import sqlalchemy as sa
@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from mos.core.rls import enable_tenant_rls, grant_dml, grant_purge
 
 revision = "0430"
-down_revision = "0426"
+down_revision = "0445"
 branch_labels = None
 depends_on = None
 

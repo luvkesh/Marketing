@@ -776,7 +776,7 @@ modules:
       - ref: "13.01"
         id: a-valuable-enquiry
         title: "Forty enquiries, two hours: tell AI who gets the first call"
-        summary: "Not every enquiry deserves the first call. Define a valuable enquiry in four parts, see what the Leads score counts and what it cannot know, and put your definition where your AI team works from it."
+        summary: "Not every enquiry deserves the first call. Define a valuable enquiry in four parts, see what the score in Lead Hunter counts and what it cannot know, and put your definition where your AI team works from it."
         try: leads
         level: beginner
         tags: [ai-direction, conversion, customers, compliance]
@@ -793,11 +793,11 @@ modules:
             hi: "जवाब आपके पक्के तथ्य पर टिका है, अच्छे ग्राहक के बारे में AI की अपनी राय पर नहीं।"
           - en: "It asks for no personal data the purpose does not need."
             hi: "यह ऐसा कोई निजी डेटा नहीं माँगता जो उस मक़सद के लिए ज़रूरी नहीं।"
-          - en: "You did not let a high Leads score stand in for your definition."
-            hi: "आपने Leads के ऊँचे स्कोर को अपनी परिभाषा की जगह नहीं लेने दिया।"
+          - en: "You did not let a high score in Lead Hunter stand in for your definition."
+            hi: "आपने Lead Hunter के ऊँचे स्कोर को अपनी परिभाषा की जगह नहीं लेने दिया।"
         practice:
-          en: "In Knowledge, open Facts and type your own definition with the short name valuable_enquiry. Stop before Confirm fact until your team agrees on it. Then open Leads, read How the score works, and open Why this score on the top lead: would your definition call them first?"
-          hi: "Knowledge में Facts खोलिए और valuable_enquiry नाम से अपनी परिभाषा लिखिए। जब तक आपकी टीम उस पर सहमत न हो, Confirm fact से पहले रुक जाइए। फिर Leads खोलिए, How the score works पढ़िए, और सबसे ऊपर वाली लीड पर Why this score खोलिए: क्या आपकी परिभाषा भी पहला कॉल उसी को देती?"
+          en: "In Knowledge, open Facts and type your own definition with the short name valuable_enquiry. Stop before Confirm fact until your team agrees on it. Then open Lead Hunter, read How the score works, and open Why this score on the top lead: would your definition call them first?"
+          hi: "Knowledge में Facts खोलिए और valuable_enquiry नाम से अपनी परिभाषा लिखिए। जब तक आपकी टीम उस पर सहमत न हो, Confirm fact से पहले रुक जाइए। फिर Lead Hunter खोलिए, How the score works पढ़िए, और सबसे ऊपर वाली लीड पर Why this score खोलिए: क्या आपकी परिभाषा भी पहला कॉल उसी को देती?"
       - ref: "13.02"
         id: where-leads-came-from
         title: "62% from Instagram? Make AI prove where your leads came from"
@@ -823,8 +823,8 @@ modules:
           - en: "Leads with no known source stay unknown. Nothing adds up to a neat 100% by guesswork."
             hi: "जिन लीड का स्रोत पता नहीं, वे “पता नहीं” में ही रहीं। अंदाज़े से कुछ भी पूरा 100% नहीं बनाया गया।"
         practice:
-          en: "On Leads, open Why this score on one lead and read which action left the trace. On Ask, type the brief and check the answer against Results. Then on Links & bio page, write a link name and choose where you will use it. Stop before Make link unless you are in a demo business."
-          hi: "Leads पर किसी एक लीड का Why this score खोलिए और पढ़िए कि निशान किस काम से छूटा। Ask पर ब्रीफ़ लिखिए और जवाब को Results से मिलाइए। फिर Links & bio page पर लिंक का नाम लिखिए और चुनिए कि उसे कहाँ इस्तेमाल करेंगे। डेमो बिज़नेस के अलावा Make link से पहले रुक जाइए।"
+          en: "In Lead Hunter, open Why this score on one lead and read which action left the trace. On Ask, type the brief and check the answer against Results. Then on Links & bio page, write a link name and choose where you will use it. Stop before Make link unless you are in a demo business."
+          hi: "Lead Hunter में किसी एक लीड का Why this score खोलिए और पढ़िए कि निशान किस काम से छूटा। Ask पर ब्रीफ़ लिखिए और जवाब को Results से मिलाइए। फिर Links & bio page पर लिंक का नाम लिखिए और चुनिए कि उसे कहाँ इस्तेमाल करेंगे। डेमो बिज़नेस के अलावा Make link से पहले रुक जाइए।"
   - id: email-campaigns
     course: ai-director
     title: "AI email campaign management"

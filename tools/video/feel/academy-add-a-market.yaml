@@ -1,0 +1,73 @@
+# How each line is said (mosvideo/spoken.py): one entry a line, or a list with one a sentence.
+title: "bright, a door to somewhere new"
+hook:
+  - ["a sleepy morning", "pleased, good news"]
+  - "leaning in, wait"
+from-dubai:
+  - ["surprised, delighted", "warm, going home"]
+  - ["intrigued", "a polite customer asking"]
+  - ["easy", "a small sinking feeling"]
+cant-read:
+  - "a real question"
+  - "impressed, slowing on the number"
+  - "respectful"
+  - "shocked, never"
+  - ["amused", "blunt, a slammed door"]
+home-market:
+  - ["clear and helpful", "clear"]
+  - ["easy", "clear, three parts"]
+  - ["pleased, already there", "clear"]
+  - "light"
+three-facts:
+  - ["inviting, a better way", "waving away a long story"]
+  - ["crisp", "one, two, three"]
+  - "smooth, every time"
+  - ["brisk", "protective"]
+  - "firm, trustworthy"
+add-dubai:
+  - ["energetic, let's go", "clear", "a clever tip"]
+  - "easy, it knows"
+  - ["light", "clear"]
+  - ["clear", "pleased, done already", "warm, knowing them"]
+  - "satisfied"
+two-markets:
+  - ["proud, look at that", "clear"]
+  - "impressed, by itself"
+  - ["leaning in", "firm"]
+  - "protective, safe for good"
+in-a-blink:
+  - ["a warning, darker", "low", "easy, setting the trap"]
+  - "a snap of the fingers"
+  - "cold, alarmed"
+price-rule:
+  - "dry, a sharp truth"
+  - ["firm, a door shut", "clear, careful"]
+  - ["respectful, it asks you", "proud and firm, big finish"]
+statements-page:
+  - ["decisive", "clear and helpful"]
+  - "easy"
+  - ["clear", "careful, exact"]
+  - "practical"
+  - "satisfied, a promise kept"
+ask-check:
+  - "wise, one more look"
+  - ["clear, as if typing it", "clear, precise"]
+  - "curious"
+  - ["interested", "the gap appears, plain"]
+  - ["honest", "relieved, now you know"]
+checks:
+  - ["brisk, a checklist", "the first"]
+  - "the second, warm"
+  - "the third, firm"
+  - ["the fourth, sharp", "serious, they never forget"]
+small-test:
+  - ["careful, a small step", "protective of the money"]
+  - "clear"
+  - "easy, clever"
+  - "honest"
+  - "practical, a neat way round"
+answered:
+  - "moved, warm, a happy ending"
+next:
+  - ["pleased", "a sudden catch"]
+  - "teasing, building to a shock at the end"

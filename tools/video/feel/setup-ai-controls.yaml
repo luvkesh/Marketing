@@ -48,7 +48,8 @@ add-rule:
   - ["clear", "four choices, one after another"]
   - ["protective", "clear"]
 rule-words:
-  - ["clear", "imitating a pushy salesman"]
+  - "clear"
+  - "imitating a pushy salesman"
   - "firm, with a fair second way"
   - ["careful, clever", "reassuring"]
 rule-review:

@@ -140,8 +140,15 @@ variable "vpc_cidr" {
 }
 
 variable "db_instance_class" {
-  type    = string
-  default = "db.t4g.medium"
+  description = "db.t4g.small (2 GiB) before launch (owner, 2026-12-28). A change applies at once, with 5-10 minutes of downtime: take a snapshot first (infra workflow input snapshot)."
+  type        = string
+  default     = "db.t4g.small"
+}
+
+variable "nat_instance_type" {
+  description = "The NAT instance's size (network.tf). t4g.micro: about USD 6 a month; ECR layers and S3 skip it through the S3 endpoint."
+  type        = string
+  default     = "t4g.micro"
 }
 
 variable "redis_node_type" {

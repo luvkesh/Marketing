@@ -41,6 +41,7 @@ resource "aws_db_instance" "main" {
   engine                              = "postgres"
   engine_version                      = "16"
   instance_class                      = var.db_instance_class
+  apply_immediately                   = true
   allocated_storage                   = 20
   max_allocated_storage               = 100
   storage_type                        = "gp3"

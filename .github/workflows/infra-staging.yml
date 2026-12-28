@@ -17,6 +17,11 @@ on:
         default: plan
         type: choice
         options: [certificate, plan, apply, errors]
+      snapshot:
+        description: "apply only: take a manual database snapshot first (before a resize)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -153,6 +158,14 @@ jobs:
       - name: Plan
         if: inputs.step == 'plan'
         run: terraform plan
+      - name: Snapshot the database
+        if: inputs.step == 'apply' && inputs.snapshot
+        working-directory: .
+        run: |
+          id="mos-staging-before-apply-${{ github.run_id }}"
+          aws rds create-db-snapshot --db-instance-identifier mos-staging --db-snapshot-identifier "$id" > /dev/null
+          aws rds wait db-snapshot-available --db-snapshot-identifier "$id"
+          echo "Database snapshot $id taken." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Apply
         if: inputs.step == 'apply'
         run: |

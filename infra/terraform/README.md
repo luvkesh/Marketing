@@ -78,6 +78,8 @@ The web app's address is one setting, `DOMAIN_NAME`. Everything that names the a
 - Worker pools and the relay on Fargate Spot (`workers_on_spot`); Temporal retries work when AWS takes a task back.
 - All app secrets are keys of one Secrets Manager secret, `mos-staging/app`.
 - Container Insights off (`container_insights`).
+- Database `db.t4g.small` (changes apply at once, 5-10 minutes down; run the apply with `snapshot` ticked first).
+- A `t4g.micro` NAT instance instead of a NAT gateway (`nat_instance_type`, network.tf). If it fails, EC2 recovers it; outgoing calls pause until then.
 - **Changing any of these: run `step=apply`, then Deploy staging straight away.** Services keep the task definitions the last deploy registered (`ignore_changes`); a worker service that Terraform re-creates, or a task started from an older definition after the secrets moved, fails until the deploy registers new ones.
 
 ## What runs

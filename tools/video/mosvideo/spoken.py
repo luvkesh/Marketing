@@ -44,7 +44,9 @@ from mosvideo.series import COURSE, PREFIX
 
 Audio = np.ndarray[Any, Any]
 
-VERSION = 1  # raise it when takes are cut or finished differently: the films are then drawn again
+# Raise it when takes are cut or finished differently: what is kept is then cut and heard again
+# (`mosvideo speak`), and the films are drawn again.
+VERSION = 2
 HERE = Path(__file__).resolve().parents[1]
 FEEL = HERE / "feel"
 KEPT = HERE / ".cache/spoken"
@@ -52,9 +54,9 @@ RATE = 24_000
 MODEL = gemini.MODELS[0]
 LISTENER = "gemini-3.8-flash"
 WOMAN, MAN = "Sulafat", "Puck"
-# The films change voice together, once every passage of theirs is in the bucket. Until then
-# they keep the voices they have.
-READY = False
+# The films that have changed to these voices: every passage of theirs, in each language, is in
+# the bucket. The others keep the voice they have. A film is added here when it is complete.
+READY: frozenset[str] = frozenset()
 PASSAGE = 1000  # letters, about 75 seconds: a longer take can drift from its voice
 MEN = {"michael", "fenrir"}
 WORKERS = 4  # passages asked for at once
@@ -143,7 +145,7 @@ def directed(script_id: str) -> bool:
 
 def told(script_id: str) -> bool:
     """Whether a film is drawn with these voices already (READY)."""
-    return READY and directed(script_id)
+    return script_id in READY and directed(script_id)
 
 
 def feelings(script_id: str) -> dict[str, Any]:
@@ -217,33 +219,44 @@ def problems(script: Script) -> list[str]:
 def cut(texts: list[str], x: Audio, rate: int) -> list[tuple[float, float]] | None:
     """When each line starts and ends in a take of them all; None when it rests too seldom.
 
-    The rests the lines end at are the choice that has every line said at about the same pace,
-    a long rest rather than a short one."""
+    Every sentence is laid on the speech between two rests, not only every line: "It sounds so
+    sure. And it is wrong." rests as long in its middle as at its end, and a line laid whole was
+    cut there. The choice is the one that has every sentence said at about the same pace and
+    ends at long rests rather than short ones; two sentences of a line may be said in one go."""
     total = len(x) / rate
     gaps = rests(x, rate)
-    sizes = [weight(t) for t in texts]
+    said = [(n, weight(s)) for n, text in enumerate(texts) for s in sentences(text)]
     ends = [(0.0, 0.0), *gaps, (total, total)]
     # Speech before each rest: the rests themselves say nothing of the pace.
     quiet = [0.0]
     for a, b in ends[1:]:
         quiet.append(quiet[-1] + b - a)
     speech = [ends[j][0] - (quiet[j - 1] if j else 0.0) for j in range(len(ends))]
-    pace = speech[-1] / max(1.0, sum(sizes))
+    pace = speech[-1] / max(1.0, sum(size for _, size in said))
     last = len(ends) - 1
-    best: dict[int, tuple[float, list[int]]] = {0: (0.0, [0])}
-    for i, size in enumerate(sizes):
+    # After so many sentences, ending at rest j: what that costs, and the rests lines ended at.
+    best: list[dict[int, tuple[float, list[int]]]] = [{0: (0.0, [0])}]
+    for i in range(1, len(said) + 1):
+        line = said[i - 1][0]
+        closes = i == len(said) or said[i][0] != line
         now: dict[int, tuple[float, list[int]]] = {}
-        for j in [last] if i == len(sizes) - 1 else range(1, last):
-            for k, (cost, path) in best.items():
-                if k < j:
+        for first in range(i - 1, -1, -1):
+            if said[first][0] != line:
+                break
+            size = sum(s for _, s in said[first:i])
+            for j in [last] if i == len(said) else range(1, last):
+                for k, (cost, path) in best[first].items():
+                    if k >= j:
+                        continue
                     off = speech[j] - speech[k] - pace * size
-                    here = cost + off * off / (pace * size + 0.3) - 2.0 * min(1.2, ends[j][1] - ends[j][0])
+                    here = cost + off * off / (pace * size + 0.3) + 0.3 * (i - 1 - first)
+                    here -= 2.0 * min(1.2, ends[j][1] - ends[j][0])
                     if j not in now or here < now[j][0]:
-                        now[j] = (here, [*path, j])
-        if not now:
-            return None
-        best = now
-    path = min(best.values())[1]
+                        now[j] = (here, [*path, j] if closes else path)
+        best.append(now)
+    if not best[-1]:
+        return None
+    path = min(best[-1].values())[1]
     return [(ends[j][1], ends[k][0]) for j, k in pairwise(path)]
 
 
@@ -394,9 +407,27 @@ def wrong(p: Passage, heard: list[str]) -> list[str]:
     return out
 
 
+def listened(p: Passage, x: Audio) -> dict[str, Any] | None:
+    """A take cut into its lines, and what is heard in each; None when it cannot be cut."""
+    cuts = cut([s.text for s in p.lines], x, RATE)
+    if cuts is None:
+        return None
+    cutout = pieces(x, cuts)
+    heard = [hear.transcribe(t, RATE) for t in cutout] if p.lang == "en" else write_down(cutout)
+    return {
+        "film": p.film,
+        "seconds": round(len(x) / RATE, 2),
+        "cut": VERSION,
+        "cuts": [[round(a, 3), round(b, 3)] for a, b in cuts],
+        "rests": [[round(a, 2), round(b, 2)] for a, b in rests(x, RATE)],
+        "heard": heard,
+        "wrong": wrong(p, heard),
+    }
+
+
 def ask(p: Passage) -> dict[str, Any]:
     """Has a passage spoken, cut and listened to, up to TRIES times, and keeps the best take."""
-    best: tuple[int, Audio, dict[str, Any]] | None = None
+    best: tuple[Audio, dict[str, Any]] | None = None
     tokens = 0
     for turn in range(TRIES):
         answer = patient(lambda: gemini.post(MODEL, gemini.request(MODEL, p.voice, p.parts())))
@@ -404,32 +435,38 @@ def ask(p: Passage) -> dict[str, Any]:
         x, rate = gemini.heard(answer)
         if rate != RATE:
             raise RuntimeError(f"a take at {rate} Hz, not {RATE}")
-        cuts = cut([s.text for s in p.lines], x, RATE)
-        if cuts is None:
+        note = listened(p, x)
+        if note is None:
             continue
-        cutout = pieces(x, cuts)
-        heard = [hear.transcribe(t, RATE) for t in cutout] if p.lang == "en" else write_down(cutout)
-        bad = wrong(p, heard)
-        note = {
-            "film": p.film,
-            "seconds": round(len(x) / RATE, 2),
-            "cuts": [[round(a, 3), round(b, 3)] for a, b in cuts],
-            "rests": [[round(a, 2), round(b, 2)] for a, b in rests(x, RATE)],
-            "heard": heard,
-            "wrong": bad,
-            "takes": turn + 1,
-        }
-        if best is None or len(bad) < best[0]:
-            best = (len(bad), x, note)
-        if not bad:
+        note["takes"] = turn + 1
+        if best is None or len(note["wrong"]) < len(best[1]["wrong"]):
+            best = (x, note)
+        if not note["wrong"]:
             break
     if best is None:
         raise RuntimeError("the voice did not rest between the lines")
     p.file.parent.mkdir(parents=True, exist_ok=True)
-    sf.write(p.file, best[1], RATE)
-    best[2]["tokens"] = tokens
-    p.note.write_text(json.dumps(best[2], ensure_ascii=False), encoding="utf-8")
-    return best[2]
+    sf.write(p.file, best[0], RATE)
+    note = {**best[1], "tokens": tokens}
+    p.note.write_text(json.dumps(note, ensure_ascii=False), encoding="utf-8")
+    return note
+
+
+def cut_again(p: Passage) -> dict[str, Any] | None:
+    """A kept take whose lines were found the way they were before VERSION: found and heard again,
+    without asking the voice for anything. None when there is nothing to do."""
+    if not (p.file.exists() and p.note.exists()):
+        return None
+    before = json.loads(p.note.read_text(encoding="utf-8"))
+    if before.get("cut", 1) == VERSION:
+        return None
+    x, _ = sf.read(p.file, dtype="float32")
+    now = listened(p, np.asarray(x, np.float32))
+    if now is None:
+        return None
+    note = {**before, **now}
+    p.note.write_text(json.dumps(note, ensure_ascii=False), encoding="utf-8")
+    return note
 
 
 def missing(scripts: list[Script], langs: list[str]) -> Iterator[Passage]:
@@ -455,6 +492,9 @@ def _show(p: Passage) -> None:
 def speak(scripts: list[Script], langs: list[str], limit: int = 0, show: bool = False) -> int:
     """Asks for every passage that is not there yet; stops, keeping what it has, when the day's
     allowance is used up."""
+    for p in (p for s in scripts for lang in langs if lang in s.languages for p in passages(s, lang)):
+        if note := cut_again(p):
+            print(f"CUT AGAIN {p.lang} {p.key} {json.dumps(note, ensure_ascii=False)}", flush=True)
     todo = list(missing(scripts, langs))
     letters = sum(len(s.text) for p in todo for s in p.lines)
     print(f"{len(todo)} passages to speak, {letters} letters", flush=True)

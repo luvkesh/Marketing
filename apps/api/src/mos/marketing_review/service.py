@@ -70,12 +70,21 @@ RECOVERY_PAGE: Final = "sales"
 
 @dataclass(frozen=True)
 class Week:
+    """A run of whole days, ``start`` to ``end`` included: a week here, one day for the
+    morning page (``mos.marketing_review.daily``)."""
+
     start: date
     end: date
 
     @property
+    def days(self) -> int:
+        return (self.end - self.start).days + 1
+
+    @property
     def before(self) -> "Week":
-        return Week(self.start - timedelta(days=7), self.end - timedelta(days=7))
+        """The run of the same length just before it."""
+        shift = timedelta(days=self.days)
+        return Week(self.start - shift, self.end - shift)
 
 
 def last_week(today: date) -> Week:
@@ -86,7 +95,7 @@ def last_week(today: date) -> Week:
 
 def _bounds(week: Week, zone: ZoneInfo) -> tuple[datetime, datetime]:
     start = datetime.combine(week.start, time(0), zone)
-    return start, start + timedelta(days=7)
+    return start, datetime.combine(week.end + timedelta(days=1), time(0), zone)
 
 
 def _mv(
@@ -135,14 +144,17 @@ def _mv(
     return out.model_dump(mode="json")
 
 
-def change_pct(now: dict[str, Any], before: dict[str, Any]) -> tuple[Decimal | None, str | None]:
+def change_pct(
+    now: dict[str, Any], before: dict[str, Any], span: str = "week"
+) -> tuple[Decimal | None, str | None]:
     """The change in percent, one decimal, or why there is none. A KPI's change is worked
-    out from its values before rounding (``comparison.unrounded``)."""
+    out from its values before rounding (``comparison.unrounded``). ``span`` names the
+    period in the reason ("a week has no value")."""
     if now["status"] != "ok" or before["status"] != "ok":
-        return None, "a week has no value"
+        return None, f"a {span} has no value"
     old, new = _exact(before), _exact(now)
     if old == 0:
-        return None, "the week before was zero"
+        return None, f"the {span} before was zero"
     pct = ((new - old) * 100 / old).quantize(Decimal("0.1"), ROUND_HALF_EVEN)
     return pct, None
 
@@ -215,13 +227,23 @@ ESTIMATE_NOTE: Final = "Some days are still the platform's estimate, so this may
 
 
 async def _money_facts(
-    session: AsyncSession, brand_id: UUID, week: Week, zone: ZoneInfo, realm: str, currency: str
+    session: AsyncSession,
+    brand_id: UUID,
+    week: Week,
+    zone: ZoneInfo,
+    realm: str,
+    currency: str,
+    *,
+    labels: tuple[str, str] = ("this_week", "week_before"),
+    span: str = "week",
 ) -> list[dict[str, Any]]:
     """``currency`` is the organization's: the one shown, unavailable, when neither week
-    has rows."""
+    has rows. ``labels`` name the period and the one before in each fact, ``span`` says
+    what the period is in a reason ("no spend was reported for this week")."""
     out = []
+    periods = tuple(zip(labels, (week, week.before), strict=True))
     spend: dict[str, dict[str, tuple[int, int]]] = {}
-    for label, w in (("this_week", week), ("week_before", week.before)):
+    for label, w in periods:
         rows = await session.execute(
             select(
                 SpendRecord.currency,
@@ -240,7 +262,7 @@ async def _money_facts(
             spend.setdefault(str(cur), {})[label] = (int(amount), int(estimated))
     for cur in sorted(spend) or [currency]:
         parts = {}
-        for label, w in (("this_week", week), ("week_before", week.before)):
+        for label, w in periods:
             found = spend.get(cur, {}).get(label)
             parts[label] = _mv(
                 "ad_spend",
@@ -249,11 +271,11 @@ async def _money_facts(
                 w,
                 realm,
                 currency=cur,
-                reason="no spend was reported for this week",
+                reason=f"no spend was reported for this {span}",
                 provisional=found is not None and found[1] > 0,
                 notes=[ESTIMATE_NOTE] if found is not None and found[1] > 0 else None,
             )
-        pct, why = change_pct(parts["this_week"], parts["week_before"])
+        pct, why = change_pct(parts[labels[0]], parts[labels[1]], span)
         provisional = any(p["provisional"] for p in parts.values())
         out.append(
             {
@@ -275,7 +297,7 @@ async def _money_facts(
             }
         )
     orders: dict[str, dict[str, tuple[int, int]]] = {}
-    for label, w in (("this_week", week), ("week_before", week.before)):
+    for label, w in periods:
         start, end = _bounds(w, zone)
         order_rows = await session.execute(
             select(
@@ -296,9 +318,9 @@ async def _money_facts(
             orders.setdefault(str(cur), {})[label] = (int(n), int(value))
     for cur in sorted(orders) or [currency]:
         counts, values = {}, {}
-        for label, w in (("this_week", week), ("week_before", week.before)):
+        for label, w in periods:
             sold = orders.get(cur, {}).get(label)
-            why = "no order was received for this week"
+            why = f"no order was received for this {span}"
             counts[label] = _mv(
                 "orders", None if sold is None else sold[0], "count", w, realm, reason=why
             )
@@ -311,15 +333,15 @@ async def _money_facts(
                 currency=cur,
                 reason=why,
             )
-        pct, why_pct = change_pct(values["this_week"], values["week_before"])
+        pct, why_pct = change_pct(values[labels[0]], values[labels[1]], span)
         fact: dict[str, Any] = {
             "key": f"orders:{cur}",
             "kind": "orders",
             "label": f"Orders ({cur})",
             "higher_is_better": True,
             **counts,
-            "value_this_week": values["this_week"],
-            "value_week_before": values["week_before"],
+            f"value_{labels[0]}": values[labels[0]],
+            f"value_{labels[1]}": values[labels[1]],
             "change": _mv(
                 "order_value_change",
                 pct,

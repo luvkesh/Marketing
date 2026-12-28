@@ -21,6 +21,7 @@ import { actionName } from "@/lib/names";
 import { digestPayload } from "@/lib/scheduled-tasks";
 
 const base = (org: string, brand: string) => `/o/${org}/b/${brand}/approvals`;
+const daily = (org: string, brand: string) => `/o/${org}/b/${brand}/daily`;
 
 export async function decideApproval(
   org: string,
@@ -47,7 +48,12 @@ export async function decideApproval(
     // decided it (t4-7).
     if (isProblem(result.error) && CLOSED_CODES.includes(result.error.code)) {
       revalidatePath(base(org, brand));
-      const back = optional(form, "from") === "request" ? `${base(org, brand)}/${approval}` : base(org, brand);
+      const back =
+        optional(form, "from") === "request"
+          ? `${base(org, brand)}/${approval}`
+          : optional(form, "from") === "daily"
+            ? daily(org, brand)
+            : base(org, brand);
       redirect(`${back}?closed=${result.error.code}`);
     }
     return problemState(result.error);
@@ -56,6 +62,11 @@ export async function decideApproval(
   // The decided request leaves the waiting list, taking its form along, so the page itself
   // confirms the decision.
   const done = { approve: "approved", reject: "rejected", withdraw: "withdrawn" }[decision];
+  // From the morning page (The Daily Grow), back to it, which says so above its list.
+  if (optional(form, "from") === "daily") {
+    revalidatePath(daily(org, brand));
+    redirect(`${daily(org, brand)}?decided=${done}#decided`);
+  }
   redirect(`${base(org, brand)}?decided=${done}#decided`);
 }
 

@@ -82,3 +82,14 @@ async def booking_link_for(
     if not times.taking:
         return None
     return booking.url_for(settings or get_settings(), lead)
+
+
+async def erase_person(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, *, channel: str, author_ref: str
+) -> int:
+    """Erase what Lead Hunter keeps about the person who wrote as ``author_ref`` on
+    ``channel`` (a comment row's channel: instagram, facebook, instagram_dm, messenger, or
+    whatsapp). Call it before the comment rows are erased, while ``author_ref`` still names
+    them. Runs in your transaction, never commits, raises on failure; returns the number of
+    leads erased. The caller checks who may erase."""
+    return await hunter.erase_person(session, ctx, brand_id, channel=channel, author_ref=author_ref)

@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { AskConversation } from "@/components/assistant-chat";
 import { api, data } from "@/lib/api";
+import { ASSISTANT_NAME, ASSISTANT_ROLE } from "@/lib/assistant";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateOnly } from "@/lib/when";
 
@@ -55,8 +56,8 @@ export default async function AskPage({
   return (
     <>
       <PageHeader
-        title="Ask"
-        description="Ask anything, find any page, or hand your AI team a job. Nothing happens until you confirm. Only you see your conversations."
+        title={`${ASSISTANT_NAME}, ${ASSISTANT_ROLE}`}
+        description="Say anything: find any page, get a report, change a setting or hand your AI team a job. Nothing happens until you confirm. Only you see your conversations."
         actions={
           <>
             {organization.data_realm === "demo" ? <Badge tone="warning">Demo data</Badge> : null}

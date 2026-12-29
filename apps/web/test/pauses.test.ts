@@ -92,6 +92,6 @@ describe("the top bar's pause status in the person's language", () => {
     expect(two).toEqual({ tone: "warning", key: "pause.partly.many", n: 2 });
     expect(hi(two.key, { n: two.n })).toBe("कुछ हिस्सा रुका: 2 रोक");
     expect(hi("shell.search")).toBe("खोजें…");
-    expect(hi("shell.ask")).toBe("पूछें");
+    expect(hi("shell.ask")).toBe("चीफ़ मो");
   });
 });

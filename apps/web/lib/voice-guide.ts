@@ -27,7 +27,7 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
   approvals:
     "This is Approvals. Anything your AI team wants to publish, send or spend waits here for your yes. Open a request, read it, then approve or reject it.",
   ask:
-    "This is Ask. Type a question or a request in your own words, such as, show me last week's results. You see what will happen first, and nothing happens until you press Confirm.",
+    "This is Chief Mo, your CMO. Say anything in your own words, such as, show me last week's results, or make a post for Friday. You see what will happen first, and nothing happens until you press Confirm.",
   setup:
     "This is guided setup. A few short questions about your business, your goals and your accounts. Skip any step and come back to it later.",
   objectives:
@@ -166,7 +166,7 @@ export const VOICE_GUIDE: Readonly<Record<string, string>> = {
 
 /** Said where a page has no guide of its own yet. */
 export const FALLBACK_GUIDE =
-  "Use the menu to move between pages, or press Ask at the top and say what you need in your own words.";
+  "Use the menu to move between pages, or press Chief Mo at the bottom right and say what you need in your own words.";
 
 /** The guide's key for a path such as `/o/1/b/2/studio/briefs/9`: its first segment under `base`, or "fallback". */
 export function guideKeyFor(pathname: string, base: string): string {

@@ -23,6 +23,14 @@ export type Destination = Schemas["DestinationOut"];
 export type Dropped = Schemas["DroppedOut"];
 export type ProposalResult = Schemas["ResultOut"];
 
+/**
+ * The assistant's name and role, shown on its floating button, its panel and its page. A
+ * name the owner chose (2026-12-29: "“Chief Mo” it’s a name and title in 1"); change
+ * it here and in lib/i18n (shell.ask, shell.ask.role, shell.ask.close).
+ */
+export const ASSISTANT_NAME = "Chief Mo";
+export const ASSISTANT_ROLE = "your CMO";
+
 /** A message's length, as the API allows (mos.assistant.api.MAX_TEXT). */
 export const MAX_TEXT = 2_000;
 /** The page path sent with a message, as the API allows (MAX_PAGE and its pattern). */

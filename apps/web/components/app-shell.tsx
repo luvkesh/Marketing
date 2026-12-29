@@ -178,7 +178,7 @@ export function waitingLabel(count: number | null): string | null {
 /**
  * The app's frame (docs/UI_UX_DESIGN_SYSTEM.md §3): a sidebar with the brand and its
  * pages, which narrows to icons on request and becomes a slide-in panel on small
- * screens, and a top bar with search, the assistant ("Ask"), the pause status, what waits for
+ * screens, and a top bar with search, the assistant ("Chief Mo", floating at the bottom right), the pause status, what waits for
  * approval, the voice guide switch and the person's account menu (with the light, dark or auto
  * theme). Pause status and approvals stay visible on every page.
  */
@@ -236,6 +236,7 @@ export function AppShell({
     preferences: string;
     search: string;
     ask: string;
+    askRole: string;
     askClose: string;
     pauseStatus: string;
     palette: PaletteLabels;
@@ -448,7 +449,6 @@ export function AppShell({
               <CommandPalette base={base} items={items} label={labels.search} labels={labels.palette} />
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-              <AssistantDrawer base={base} demo={demo} label={labels.ask} closeLabel={labels.askClose} />
               <VoiceGuide base={base} labels={frame.voice} />
               <Link
                 href={`${base}/pauses`}
@@ -678,6 +678,8 @@ export function AppShell({
           </main>
         </div>
       </div>
+      {/* Outside the top bar: its frosted glass would hold a fixed button inside it. */}
+      <AssistantDrawer base={base} demo={demo} label={labels.ask} role={labels.askRole} closeLabel={labels.askClose} />
     </MotionProvider>
   );
 }

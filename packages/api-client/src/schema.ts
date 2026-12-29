@@ -5528,6 +5528,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-assistant-name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Name First Hello Assistant
+         * @description Name the brand's assistant (at most 40 characters, no numbers or links).
+         */
+        put: operations["name_first_hello_assistant_api_v1_orgs__org_id__brands__brand_id__first_hello_assistant_name_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/switches/{platform}/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set First Hello Switch
+         * @description Turn First Hello on or off for one platform's comments or private messages. A
+         *     platform's comment switch wins over the switch for all comments; private messages are
+         *     off until a person turns them on. Refused while the community manager has not passed its
+         *     evaluation for these replies (``assistant_not_ready``). Turning one off stops its
+         *     replies that have not gone.
+         */
+        put: operations["set_first_hello_switch_api_v1_orgs__org_id__brands__brand_id__first_hello_switches__platform___kind__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/{kind}": {
         parameters: {
             query?: never;
@@ -17164,6 +17208,19 @@ export interface components {
             /** Set By */
             set_by: string;
         };
+        /** AssistantNameIn */
+        AssistantNameIn: {
+            /**
+             * Name
+             * @description Empty or null: "the automated assistant".
+             */
+            name?: string | null;
+        };
+        /** AssistantNameOut */
+        AssistantNameOut: {
+            /** Assistant Name */
+            assistant_name: string | null;
+        };
         /** AttributionOut */
         AttributionOut: {
             /** By Campaign */
@@ -25443,6 +25500,11 @@ export interface components {
         };
         /** FirstHelloOut */
         FirstHelloOut: {
+            /**
+             * Assistant Name
+             * @description The name the brand gives its assistant, said when it tells a customer they are talking to an automated assistant (none: "the automated assistant").
+             */
+            assistant_name?: string | null;
             /** Changed At */
             changed_at: string | null;
             /** Changed By */
@@ -25464,7 +25526,44 @@ export interface components {
              * @description The community manager passed its evaluation for sending replies; First Hello cannot be turned on before.
              */
             ready: boolean;
+            /**
+             * Switches
+             * @description Comments only: Instagram and Facebook, comments and private messages.
+             */
+            switches?: components["schemas"]["FirstHelloSwitchOut"][];
             today: components["schemas"]["FirstHelloTodayOut"];
+        };
+        /** FirstHelloSwitchOut */
+        FirstHelloSwitchOut: {
+            /** Changed At */
+            changed_at: string | null;
+            /** Changed By */
+            changed_by: string | null;
+            /**
+             * Enabled
+             * @description First Hello answers this platform's comments or messages.
+             */
+            enabled: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "comments" | "messages";
+            /**
+             * Own
+             * @description The platform has its own switch. Without one, its comments follow the switch for all comments, and its private messages are off.
+             */
+            own: boolean;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "instagram" | "facebook";
+            /**
+             * Ready
+             * @description The community manager passed its evaluation for these replies; the switch cannot be turned on before.
+             */
+            ready: boolean;
         };
         /** FirstHelloTodayOut */
         FirstHelloTodayOut: {
@@ -55289,6 +55388,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FirstHelloAnswerOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    name_first_hello_assistant_api_v1_orgs__org_id__brands__brand_id__first_hello_assistant_name_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantNameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantNameOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_first_hello_switch_api_v1_orgs__org_id__brands__brand_id__first_hello_switches__platform___kind__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                platform: "instagram" | "facebook";
+                kind: "comments" | "messages";
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirstHelloIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstHelloOut"];
                 };
             };
             /** @description Validation Error */

@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.community import first_hello
-from mos.community.first_hello_models import ANSWER_STATUSES, HANDOFF_CODES, KINDS
+from mos.community.first_hello_models import ANSWER_STATUSES, HANDOFF_CODES
 from mos.core.db import tenant_session
 from mos.measurement.values import MetricValue
 from mos.reputation import first_hello as review_hello
@@ -21,7 +21,9 @@ from mos.reputation import first_hello as review_hello
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["conversations"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
 Manage = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
-Kind = Literal[KINDS]  # type: ignore[valid-type]
+# Private messages are switched per platform (``/first-hello/switches/...``) and their
+# answers are listed with the comments'.
+Kind = Literal["comments", "reviews"]
 AnswerStatus = Literal[ANSWER_STATUSES]  # type: ignore[valid-type]
 HandoffCode = Literal[HANDOFF_CODES]  # type: ignore[valid-type]
 
@@ -47,6 +49,22 @@ class FirstHelloTodayOut(BaseModel):
     )
 
 
+class FirstHelloSwitchOut(BaseModel):
+    platform: Literal["instagram", "facebook"]
+    kind: Literal["comments", "messages"]
+    enabled: bool = Field(description="First Hello answers this platform's comments or messages.")
+    own: bool = Field(
+        description="The platform has its own switch. Without one, its comments follow the "
+        "switch for all comments, and its private messages are off."
+    )
+    ready: bool = Field(
+        description="The community manager passed its evaluation for these replies; the "
+        "switch cannot be turned on before."
+    )
+    changed_by: UUID | None
+    changed_at: datetime | None
+
+
 class FirstHelloOut(BaseModel):
     kind: Kind
     enabled: bool
@@ -60,6 +78,15 @@ class FirstHelloOut(BaseModel):
     today: FirstHelloTodayOut
     changed_by: UUID | None
     changed_at: datetime | None
+    switches: list[FirstHelloSwitchOut] = Field(
+        default_factory=list,
+        description="Comments only: Instagram and Facebook, comments and private messages.",
+    )
+    assistant_name: str | None = Field(
+        default=None,
+        description="The name the brand gives its assistant, said when it tells a customer "
+        'they are talking to an automated assistant (none: "the automated assistant").',
+    )
 
 
 class FirstHelloIn(BaseModel):
@@ -148,7 +175,61 @@ async def _out(session: Any, brand_id: UUID, state: first_hello.State) -> FirstH
         ),
         changed_by=state.changed_by,
         changed_at=state.changed_at,
+        switches=[
+            FirstHelloSwitchOut(
+                platform=w.platform,
+                kind=w.kind,
+                enabled=w.enabled,
+                own=w.own,
+                ready=w.ready,
+                changed_by=w.changed_by,
+                changed_at=w.changed_at,
+            )
+            for w in state.switches
+        ],
+        assistant_name=state.assistant_name,
     )
+
+
+class AssistantNameIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str | None = Field(
+        default=None, max_length=200, description='Empty or null: "the automated assistant".'
+    )
+
+
+class AssistantNameOut(BaseModel):
+    assistant_name: str | None
+
+
+@router.put(
+    "/brands/{brand_id}/first-hello/switches/{platform}/{kind}", response_model=FirstHelloOut
+)
+async def set_first_hello_switch(
+    platform: Literal["instagram", "facebook"],
+    kind: Literal["comments", "messages"],
+    body: FirstHelloIn,
+    s: Manage,
+    maker: Maker,
+) -> Any:
+    """Turn First Hello on or off for one platform's comments or private messages. A
+    platform's comment switch wins over the switch for all comments; private messages are
+    off until a person turns them on. Refused while the community manager has not passed its
+    evaluation for these replies (``assistant_not_ready``). Turning one off stops its
+    replies that have not gone."""
+    async with tenant_session(s.ctx, maker) as session:
+        state = await first_hello.set_switch(
+            session, s.ctx, s.brand_id, platform, kind, body.enabled
+        )
+        return await _out(session, s.brand_id, state)
+
+
+@router.put("/brands/{brand_id}/first-hello-assistant-name", response_model=AssistantNameOut)
+async def name_first_hello_assistant(body: AssistantNameIn, s: Manage, maker: Maker) -> Any:
+    """Name the brand's assistant (at most 40 characters, no numbers or links)."""
+    async with tenant_session(s.ctx, maker) as session:
+        name = await first_hello.name_assistant(session, s.ctx, s.brand_id, body.name)
+        return AssistantNameOut(assistant_name=name)
 
 
 @router.get("/brands/{brand_id}/first-hello/{kind}", response_model=FirstHelloOut)

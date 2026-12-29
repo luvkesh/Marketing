@@ -54,3 +54,20 @@ describe("private messages in the inbox", () => {
     expect(replyLimit("message", "whatsapp")).toBe(4096);
   });
 });
+
+describe("First Hello's four switches", () => {
+  it("says what each switch does now", async () => {
+    const { SWITCH_LABEL, switchState } = await import("@/lib/community");
+    expect(SWITCH_LABEL.messages).toBe("Private messages");
+    expect(switchState({ kind: "comments", enabled: true, own: false, ready: true })).toEqual({
+      text: "On, with First Hello",
+      tone: "good",
+    });
+    expect(switchState({ kind: "comments", enabled: true, own: true, ready: true }).text).toBe("On");
+    expect(switchState({ kind: "messages", enabled: false, own: false, ready: false }).tone).toBe("warning");
+    expect(switchState({ kind: "messages", enabled: false, own: false, ready: true })).toEqual({
+      text: "Off",
+      tone: undefined,
+    });
+  });
+});

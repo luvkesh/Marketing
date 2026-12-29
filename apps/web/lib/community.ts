@@ -601,3 +601,20 @@ export function communityHref(base: string, filters: { status?: string; kind?: s
   const q = query.toString();
   return `${base}/community${q ? `?${q}` : ""}`;
 }
+
+/** First Hello's four switches, in plain words (``first-hello/switches``). */
+export const SWITCH_LABEL: Readonly<Record<"comments" | "messages", string>> = {
+  comments: "Comments",
+  messages: "Private messages",
+};
+
+/** What one switch does now: a platform's comments without their own switch follow First
+ * Hello's; private messages wait until the AI passed its check for them. */
+export function switchState(w: { kind: string; enabled: boolean; own: boolean; ready: boolean }): {
+  text: string;
+  tone: "good" | "warning" | undefined;
+} {
+  if (!w.ready && !w.enabled) return { text: "Not ready yet: the AI is still being checked for these", tone: "warning" };
+  if (w.enabled) return { text: w.own || w.kind === "messages" ? "On" : "On, with First Hello", tone: "good" };
+  return { text: "Off", tone: undefined };
+}

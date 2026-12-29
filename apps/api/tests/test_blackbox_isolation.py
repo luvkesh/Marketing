@@ -277,6 +277,7 @@ NATURAL_KEYS: dict[str, str] = {
     "kpi": "impressions",
     "format_id": "reel",
     "kind": "comments",
+    "platform": "instagram",
 }
 
 # Routes outside any organization: nothing in the path names a tenant.

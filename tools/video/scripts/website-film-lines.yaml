@@ -1,0 +1,38 @@
+format: 1
+id: website-film-lines
+kind: explainer
+title: { en: "One month, done for you" }
+summary: { en: "The website film's lines the owner changed on 29 Dec 2026, to be joined with the rest." }
+languages: [en]
+fixture: none
+music: upbeat
+icon: rocket
+chapters:
+  - id: film
+    title: { en: "The film" }
+    scenes:
+      - id: problem
+        type: card
+        card: { title: { en: "Every channel" }, points: [{ en: "Every day", line: 1 }] }
+        say:
+          - en: Marketing never stops. Your customers are on Instagram, YouTube, Google, Facebook, and a dozen more platforms.
+          - en: So your business has to be there too, every single day.
+          - en: Posts to write, pictures to make, rivals to watch, ads to plan.
+          - en: Big companies have a whole team for that. You have… YOU.
+      - id: team
+        type: card
+        card: { title: { en: "Your team" }, points: [{ en: "One goal", line: 2 }] }
+        say:
+          - en: "So here's your team. Meet AutoGrow X: an AI marketing team that does the daily work for you."
+          - en: It's easy to start. Give it your website and Instagram handle, and it learns what you sell and how you talk.
+          - en: "Also, you can give it a goal. Sayyy, thirty holiday bookings in a month. Now watch what it does."
+      - id: month
+        type: card
+        card: { title: { en: "Every language" }, points: [{ en: "Tamil too", line: 0 }] }
+        say:
+          - en: And for your customer in Chennai? There's a Tamil version too.
+      - id: morning
+        type: card
+        card: { title: { en: "AutoGrow X" }, points: [{ en: "Start growing today", line: 0 }] }
+        say:
+          - en: AutoGrow X! Marketing that runs itself. Start growing today.

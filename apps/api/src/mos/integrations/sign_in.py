@@ -136,7 +136,11 @@ async def start(
         {"platform": platform, "provider": provider.key},
     )
     url = oauth.authorization_url(
-        provider, app, profile.oauth_scopes, state=state, code_verifier=verifier
+        provider,
+        app,
+        (*profile.oauth_scopes, *profile.oauth_optional_scopes),
+        state=state,
+        code_verifier=verifier,
     )
     return row, url
 

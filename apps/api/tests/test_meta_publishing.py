@@ -181,7 +181,9 @@ async def test_instagram_passes_the_conformance_kit() -> None:
     check_profile(ig)
     await check_publish(ig, ig_account(), media=(JPEG,))
     for request in twin.requests:
-        if request.method != "GET":
+        # A reply to a comment goes with the person's token, as its reference shows
+        # ("A User access token from the user who created the comment"); posts with the Page's.
+        if request.method != "GET" and not request.url.path.endswith("/replies"):
             assert PAGE_TOKEN in str(request.url)
 
 

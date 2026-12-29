@@ -324,7 +324,18 @@ def test_profile_conforms() -> None:
     check_profile(fb)
     assert (fb.profile.oauth_provider, fb.profile.oauth_scopes) == ("meta", SCOPES)
     assert (fb.profile.source_kind, fb.profile.channel) == ("meta_insights", "facebook")
-    assert fb.profile.actions == ("content.publish", "content.edit_published", "content.delete")
+    assert fb.profile.actions == (
+        "content.publish",
+        "content.edit_published",
+        "content.delete",
+        "community.reply",
+    )
+    # Comments need more than the sign-in requires: asked for, not required.
+    assert fb.profile.oauth_optional_scopes == (
+        "pages_read_user_content",
+        "pages_manage_engagement",
+    )
+    assert fb.profile.fast_resources == ("post_comments",)
 
 
 async def test_lists_every_page_following_cursors() -> None:

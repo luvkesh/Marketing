@@ -23,6 +23,7 @@ from datetime import UTC, date, datetime, timedelta
 import httpx
 from pydantic import SecretStr
 
+from mos.connectors import meta_comments
 from mos.connectors.meta_api import DOCS as GRAPH_DOCS
 from mos.connectors.meta_api import MAX_PAGES, GraphApi, insights_count, insights_day
 from mos.connectors.meta_publish import (
@@ -60,7 +61,11 @@ from mos.connectors.sdk import (
 # pages_show_list" (Page videos reference; the same for photos, feed posts and reels).
 PUBLISH_SCOPES = ("pages_manage_posts", "pages_read_engagement", "pages_show_list")
 SCOPES = ("pages_show_list", "pages_read_engagement", "read_insights", "pages_manage_posts")
-ACTIONS = ("content.publish", "content.edit_published", "content.delete")
+# Comments (read 2026-12-29): reading names the commenter with pages_read_user_content;
+# replying as the Page needs pages_manage_engagement. Optional: before App Review only
+# people with a role on the app can grant them.
+COMMENT_SCOPES = ("pages_read_user_content", "pages_manage_engagement")
+ACTIONS = ("content.publish", "content.edit_published", "content.delete", meta_comments.REPLY)
 PUBLISHING = Publishing(
     formats=(
         PublishFormat("post", "api"),
@@ -117,7 +122,8 @@ class FacebookPages:
         version="1",
         channel="facebook",
         simulated=False,
-        sync_resources=("daily_page",),
+        sync_resources=("daily_page", meta_comments.POST_COMMENTS),
+        fast_resources=(meta_comments.POST_COMMENTS,),
         metrics=tuple(METRICS.values()),
         actions=ACTIONS,
         docs=DOCS,
@@ -128,6 +134,7 @@ class FacebookPages:
         settlement_days=3,
         oauth_provider="meta",
         oauth_scopes=SCOPES,
+        oauth_optional_scopes=COMMENT_SCOPES,
         source_kind="meta_insights",
         publishing=PUBLISHING,
     )
@@ -190,6 +197,10 @@ class FacebookPages:
         if window.days > MAX_WINDOW_DAYS:
             raise PermanentError(f"at most {MAX_WINDOW_DAYS} days per sync")
         page_token = await self._page_token(account)
+        if resource == meta_comments.POST_COMMENTS:
+            return await meta_comments.read_facebook(
+                self._api, account, page_token, window, self.profile.platform
+            )
         # "the first end_time value will be the date specified by since plus 1 so that it
         # includes the since date data": until is the day after the window.
         request = {
@@ -223,6 +234,8 @@ class FacebookPages:
         if action.action_type not in ACTIONS:
             raise PermanentError(f"Facebook does not support {action.action_type} here")
         page = await self._page_token(account)
+        if action.action_type == meta_comments.REPLY:
+            return await meta_comments.reply_facebook(self._api, account, page, action)
         if action.action_type == "content.delete":
             ref = _ref(action)
             await self._api.send("DELETE", ref, page, {}, "delete the post", account.prove)
@@ -375,6 +388,9 @@ class FacebookPages:
     async def verify_execution(
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification:
+        if action.action_type == meta_comments.REPLY:
+            page = await self._page_token(account)
+            return await meta_comments.check_facebook(self._api, account, page, action, result)
         if result.status != "succeeded" or result.platform_ref is None:
             return Verification(False, f"execution {result.status}")
         read = await self.read_post(account, result.platform_ref)
@@ -401,6 +417,9 @@ class FacebookPages:
     ) -> ExecutionResult | None:
         """The post a lost send made: one of the Page's recent posts (videos and reels on
         its videos edge) with the same text. A post without text can't be told apart."""
+        if action.action_type == meta_comments.REPLY:
+            page = await self._page_token(account)
+            return await meta_comments.find_facebook(self._api, account, page, action)
         text = text_of(action)
         if not text:
             return unknown(UNCHECKABLE)

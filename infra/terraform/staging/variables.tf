@@ -311,6 +311,13 @@ variable "meta_app_secret" {
   default     = ""
 }
 
+variable "meta_webhook_verify_token" {
+  description = "A random string you choose (openssl rand -hex 24) and also type into the Meta app's Webhooks settings as the Verify token: Meta sends it once when the callback URL is added. Stored in Secrets Manager."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "meta_login_config_id" {
   description = "Optional Facebook Login for Business configuration ID; sent in place of the list of permissions, as Meta recommends for business apps."
   type        = string

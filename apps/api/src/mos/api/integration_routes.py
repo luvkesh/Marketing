@@ -23,7 +23,7 @@ from mos.core.config import Settings
 from mos.core.db import OrgContext, tenant_session
 from mos.core.errors import ProblemError
 from mos.email import events as email_events
-from mos.integrations import service, token_sign_in
+from mos.integrations import inbox_reads, service, token_sign_in
 from mos.integrations import sign_in as sign_ins
 from mos.integrations.models import IntegrationSignIn
 from mos.integrations.service import Outcome, TokenConfig
@@ -399,6 +399,8 @@ async def sync(
             comments = await community.ingest(
                 session, s.ctx, row, outcome.ingest.run.id, outcome.comments
             )
+        if outcome.ingest is not None:
+            await inbox_reads.note(session, s.ctx, row, body.resource, None)
         # What customers sent (a STOP's opt-out and suppression) and what Meta reported is
         # recorded as the system, as the scheduled sync does: the person only pressed Sync.
         platform = OrgContext(org_id=s.ctx.org_id, actor_type="system", actor_id=None)

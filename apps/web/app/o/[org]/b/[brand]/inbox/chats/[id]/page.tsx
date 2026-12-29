@@ -1,0 +1,90 @@
+import { Badge, Card, PageHeader } from "@mos/ui";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import type { components } from "@mos/api-client";
+
+import { ChannelLogo } from "@/components/channel-logo";
+import { api, data } from "@/lib/api";
+import { channelName, logoKey } from "@/lib/inbox";
+import { inZone } from "@/lib/publishing";
+import { zoneLabel } from "@/lib/when";
+
+type Line = components["schemas"]["ChatLineOut"];
+
+const SENT_BY: Readonly<Record<Line["sent_by"], string | null>> = {
+  customer: null,
+  person: "Teammate",
+  first_hello: "AI",
+  assistant: "AI",
+};
+
+/** One private chat (Instagram, Messenger or WhatsApp), oldest first: the customer's messages
+ * and the brand's replies, each with who sent it, and the time left to answer. Read only:
+ * replies go from the Inbox or Comments & messages, through the Action Gateway. */
+export default async function Chat({ params }: { params: Promise<{ org: string; brand: string; id: string }> }) {
+  const { org, brand, id } = await params;
+  const base = `/o/${org}/b/${brand}`;
+  const client = await api(`${base}/inbox/chats/${id}`);
+  const path = { org_id: org, brand_id: brand };
+  const [brandRow, found] = await Promise.all([
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
+    client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/chats/{comment_id}", {
+      params: { path: { ...path, comment_id: id } },
+    }),
+  ]);
+  if (!found.data) notFound();
+  const chat = found.data;
+  const zone = brandRow.timezone;
+  const open = chat.window_closes_at ? Date.parse(chat.window_closes_at) > new Date().getTime() : null;
+  return (
+    <>
+      <PageHeader
+        title={`Chat with ${chat.author || "a customer"}`}
+        description={`${channelName(chat.channel)} · ${chat.account_name}. Times are in ${zoneLabel(zone)}.`}
+      />
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-[0.8125rem]">
+        <ChannelLogo channel={logoKey(chat.channel)} size={18} />
+        {chat.data_realm === "demo" ? <Badge tone="warning">Practice data</Badge> : null}
+        {open === null || !chat.window_closes_at ? null : (
+          <span data-testid="chat-window">
+            {open ? (
+              <Badge tone="info">Meta allows an answer until {inZone(chat.window_closes_at, zone)}</Badge>
+            ) : (
+              <Badge tone="neutral">Meta&apos;s 24-hour window to answer has closed</Badge>
+            )}
+          </span>
+        )}
+        <Link className="text-accent hover:underline" href={`${base}/inbox`}>
+          Back to the Inbox
+        </Link>
+      </div>
+      <Card>
+        <ol className="flex flex-col gap-3" data-testid="chat-lines">
+          {chat.lines.map((line) => (
+            <li
+              key={line.id}
+              data-side={line.side}
+              className={line.side === "brand" ? "flex flex-col items-end" : "flex flex-col items-start"}
+            >
+              <span className="flex items-center gap-1.5 text-[0.75rem] text-fg-muted">
+                {line.who}
+                {SENT_BY[line.sent_by] ? <Badge tone="neutral">{SENT_BY[line.sent_by]}</Badge> : null}
+                <span>· {inZone(line.at, zone)}</span>
+              </span>
+              <p
+                className={
+                  line.side === "brand"
+                    ? "max-w-prose rounded-2xl bg-accent-soft px-3.5 py-2 text-[0.9375rem] text-pretty"
+                    : "max-w-prose rounded-2xl bg-surface-muted px-3.5 py-2 text-[0.9375rem] text-pretty"
+                }
+              >
+                {line.unsent ? <em className="text-fg-muted">The customer unsent this message.</em> : line.text}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </Card>
+    </>
+  );
+}

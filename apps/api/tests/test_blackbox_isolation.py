@@ -101,6 +101,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "tenants/": "organization",
     "orgs/": "organization",
     "brands/": "brand",
+    # One private chat, named by any message in it (mos.community.messages.chat).
+    "inbox/chats/": "community_comment",
     "ad-campaigns/": "ad_campaign",
     "ad-decisions/": "ad_decision",
     "alerts/": "alert",

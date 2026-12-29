@@ -5822,6 +5822,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/chats/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inbox Chat
+         * @description The whole private chat a message is in, oldest first, with who sent each reply.
+         */
+        get: operations["get_inbox_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/reads": {
         parameters: {
             query?: never;
@@ -20406,6 +20426,66 @@ export interface components {
             ice_breakers?: string[];
             /** Prefill */
             prefill?: string | null;
+        };
+        /** ChatLineOut */
+        ChatLineOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description The customer's message (a comment id) or the brand's reply.
+             */
+            id: string;
+            /**
+             * Sent By
+             * @description person: a teammate. first_hello / assistant: an AI, in its own name.
+             * @enum {string}
+             */
+            sent_by: "customer" | "person" | "first_hello" | "assistant";
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "customer" | "brand";
+            /**
+             * Status
+             * @description The message's or the reply's status.
+             */
+            status: string;
+            /** Text */
+            text: string;
+            /**
+             * Unsent
+             * @description The customer unsent it: its words were deleted.
+             */
+            unsent: boolean;
+            /**
+             * Who
+             * @description The customer's name, or who sent the brand's reply.
+             */
+            who: string;
+        };
+        /** ChatOut */
+        ChatOut: {
+            /** Account Name */
+            account_name: string;
+            /** Author */
+            author: string;
+            /** Channel */
+            channel: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Lines */
+            lines: components["schemas"]["ChatLineOut"][];
+            /**
+             * Window Closes At
+             * @description Instagram and Messenger: when Meta's 24-hour window to answer closes (24 hours after the customer's newest message).
+             */
+            window_closes_at: string | null;
         };
         /** CheckDay */
         CheckDay: {
@@ -50864,6 +50944,10 @@ export interface operations {
             query?: {
                 status?: ("new" | "escalated" | "handled" | "dismissed") | null;
                 publication_id?: string | null;
+                /** @description comments, or private messages (WhatsApp, Instagram, Messenger). */
+                kind?: ("comments" | "messages") | null;
+                /** @description That platform's comments and private messages only. */
+                platform?: ("instagram" | "facebook") | null;
                 limit?: number;
                 offset?: number;
             };
@@ -55774,6 +55858,8 @@ export interface operations {
             query?: {
                 kind?: ("comment" | "message" | "review" | "thread") | null;
                 urgency?: ("needs_person" | "complaint" | "question" | "other") | null;
+                /** @description That platform's comments and private messages only. */
+                platform?: ("instagram" | "facebook") | null;
                 limit?: number;
             };
             header?: never;
@@ -55792,6 +55878,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InboxOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inbox_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
                 };
             };
             /** @description Validation Error */

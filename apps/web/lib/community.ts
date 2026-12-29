@@ -582,3 +582,22 @@ export function firstHelloDraft(
     ? a.answer
     : undefined;
 }
+
+/** Comments & messages: everything, comments only, or private messages only. */
+export const COMMENT_KINDS: readonly { value: "" | "comments" | "messages"; label: string }[] = [
+  { value: "", label: "All" },
+  { value: "comments", label: "Comments" },
+  { value: "messages", label: "Private messages" },
+];
+
+export function commentKind(value: string | undefined): "" | "comments" | "messages" {
+  return COMMENT_KINDS.find((k) => k.value === value)?.value ?? "";
+}
+
+/** A link to Comments & messages keeping every filter (status, kind, platform). */
+export function communityHref(base: string, filters: { status?: string; kind?: string; platform?: string }): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  const q = query.toString();
+  return `${base}/community${q ? `?${q}` : ""}`;
+}

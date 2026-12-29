@@ -31,11 +31,26 @@ def test_every_definition_loads_and_is_locked() -> None:
     }
 
 
+# Action types added after these versions were evaluated and locked: a locked version
+# cannot change (its eval record names its hash), so it states nothing about them, and it is
+# never delegated them (only ``actions_requested`` is). Keep this list short: every version
+# written after an action type exists states it.
+NEWER_THAN_VERSION: dict[str, frozenset[str]] = {
+    # First Hello part 4 (2026-12-29): replies to Instagram and Messenger private messages.
+    "community.message_reply": frozenset(
+        {"d9.community_manager@2", "d9.community_manager@3", "d9.community_manager@4"}
+    ),
+}
+
+
 def test_agents_hold_no_actions_and_their_contracts_are_valid_schemas() -> None:
     for d in registry.load().versions():
         # Every action type is either prohibited or one the agent's workflow may submit to
         # the gateway for it (its delegation); nothing is left unstated.
         for action in ACTION_TYPES:
+            if d.ref in NEWER_THAN_VERSION.get(action, frozenset()):
+                assert action not in registry.load().delegated(d.ref), (d.ref, action)
+                continue
             assert d.prohibits(action) or action in d.actions_requested, (d.ref, action)
         for contract in (d.input_contract, d.output_contract):
             schema = CONTRACTS[contract].model_json_schema()

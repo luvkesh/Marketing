@@ -140,5 +140,7 @@ export async function eraseCustomer(org: string, brand: string, id: string, _pre
   revalidatePath(`${base}/inbox`);
   revalidatePath(`${base}/inbox/chats/${id}`);
   revalidatePath(`${base}/community`);
-  return { ok: `Erased: ${result.data.messages} messages and ${result.data.replies} replies. Replies that had not gone were stopped.` };
+  return {
+    ok: `Erased: ${result.data.messages} messages, ${result.data.replies} replies and ${result.data.leads} leads. Replies that had not gone were stopped.`,
+  };
 }

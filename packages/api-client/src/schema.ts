@@ -3553,8 +3553,8 @@ export interface paths {
         /**
          * Erase Customer
          * @description Erase the words and name of the person who wrote this comment or message, on its
-         *     account, from every row the Inbox, First Hello and the sales assistant keep, and stop any
-         *     reply to them that has not gone. The rows stay, empty, so reading the same messages again
+         *     account, from every row the Inbox, First Hello, the sales assistant and Lead Hunter keep,
+         *     and stop any reply to them that has not gone. The rows stay, empty, so reading the same messages again
          *     brings nothing back. Audited (``community.customer.erased``, counts only).
          */
         post: operations["erase_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_erase_post"];
@@ -24560,6 +24560,11 @@ export interface components {
         };
         /** ErasedOut */
         ErasedOut: {
+            /**
+             * Leads
+             * @description Their leads in Lead Hunter whose details were erased.
+             */
+            leads: number;
             /**
              * Messages
              * @description Their comments and messages whose words were deleted.

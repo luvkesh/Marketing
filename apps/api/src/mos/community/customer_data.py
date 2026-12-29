@@ -142,9 +142,26 @@ class Erased:
     messages: int
     replies: int
     stopped: int
+    leads: int
 
 
-async def erase(session: AsyncSession, ctx: OrgContext, brand_id: UUID, comment_id: UUID) -> Erased:
+@dataclass(frozen=True)
+class Person:
+    author_ref: str
+    channels: list[str]
+
+
+async def person(session: AsyncSession, brand_id: UUID, comment_id: UUID) -> Person:
+    """Who wrote ``comment_id`` and on which channels they wrote on that account, so a layer
+    above can erase other modules' copies of them (Lead Hunter's leads) before ``erase``
+    overwrites ``author_ref``."""
+    found, rows = await _theirs(session, brand_id, comment_id)
+    return Person(found.author_ref, sorted({row.channel for row in rows}))
+
+
+async def erase(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, comment_id: UUID, *, leads: int = 0
+) -> Erased:
     """Deletes the words and name of the customer who wrote ``comment_id`` from every row
     kept for them on that account, and stops any reply to them that has not gone."""
     if ctx.user_id is None:
@@ -188,7 +205,7 @@ async def erase(session: AsyncSession, ctx: OrgContext, brand_id: UUID, comment_
         .values(answer=None)
     )
     await session.flush()
-    done = Erased(len(rows), answered.rowcount or 0, len(waiting))  # type: ignore[attr-defined]
+    done = Erased(len(rows), answered.rowcount or 0, len(waiting), leads)  # type: ignore[attr-defined]
     await audit.record(
         session,
         ctx,
@@ -200,6 +217,7 @@ async def erase(session: AsyncSession, ctx: OrgContext, brand_id: UUID, comment_
             "messages": done.messages,
             "replies": done.replies,
             "stopped": done.stopped,
+            "leads": done.leads,
         },
     )
     return done

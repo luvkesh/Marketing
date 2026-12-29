@@ -3,6 +3,7 @@ owners and admins only, erasing with a recent second step; the rows stay, empty,
 of the same messages again brings nothing back; replies to them that have not gone stop;
 audit events carry counts only."""
 
+from typing import Any
 from uuid import UUID
 
 import pytest
@@ -11,8 +12,9 @@ from sqlalchemy import select
 from mos.audit.models import AuditEvent
 from mos.community import customer_data
 from mos.community.models import CommunityComment, CommunityReply
-from mos.core.db import tenant_session
+from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
+from mos.leads import api as leads_api
 from tests.conftest import DbHandles
 from tests.helpers import auth
 from tests.test_calendar import Team
@@ -33,8 +35,23 @@ async def erase(t: Team, comment_id: UUID, who: str = "owner", *, mfa: bool = Tr
 
 
 async def test_a_customer_s_messages_export_and_erase(
-    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # Lead Hunter's copy is erased first, while their platform id still names them (its own
+    # tests cover what it erases).
+    asked: list[tuple[str, str, int]] = []
+    real = leads_api.erase_person
+
+    async def erase_person(session: Any, ctx: OrgContext, brand_id: UUID, **kw: str) -> int:
+        n = await session.scalar(
+            select(CommunityComment.id)
+            .where(CommunityComment.author_ref == kw["author_ref"])
+            .limit(1)
+        )
+        asked.append((kw["channel"], kw["author_ref"], 0 if n is None else 1))
+        return await real(session, ctx, brand_id, **kw)
+
+    monkeypatch.setattr(leads_api, "erase_person", erase_person)
     first, newest = await one_chat(
         t, test_db, s3_store, "ig-erase-1", "My name is Priya, call me on my number", "Hello?"
     )
@@ -63,6 +80,8 @@ async def test_a_customer_s_messages_export_and_erase(
     counts = done.json()  # type: ignore[attr-defined]
     assert (counts["replies"], counts["stopped"]) == (2, 1)
     assert counts["messages"] == len(out["written"])
+    assert counts["leads"] == 0  # no hunt ran, so no lead
+    assert asked == [("instagram_dm", newest.author_ref, 1)]
 
     async with tenant_session(system(t), test_db.app_maker) as s:
         rows = list(

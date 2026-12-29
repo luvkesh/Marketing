@@ -182,6 +182,10 @@ test("landing page video: silent until the visitor turns the sound on, heard onc
   await page.waitForLoadState("load");
   await video(page).scrollIntoViewIfNeeded();
   await expect.poll(() => seconds(page)).toBeGreaterThan(3);
+  // The video and the sound switch under it both on screen, as a visitor reaching for the
+  // switch has them. (With only the video centred, the switch sat below the window, and the
+  // click's own scroll took the video half out of sight, which rightly silences it.)
+  await soundOn(page).evaluate((el) => el.scrollIntoView({ block: "end" }));
 
   // It starts by itself without sound, in a loop.
   expect(await muted(page)).toBe(true);
@@ -214,6 +218,7 @@ test("landing page video: silent until the visitor turns the sound on, heard onc
   await expect(soundOn(page)).toBeVisible();
 
   // When the commentary reaches its end, the page goes back to the silent loop.
+  await soundOn(page).evaluate((el) => el.scrollIntoView({ block: "end" }));
   await soundOn(page).click();
   await expect(soundOff(page)).toBeVisible();
   await video(page).evaluate((el, end) => {

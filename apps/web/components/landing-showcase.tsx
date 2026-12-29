@@ -1,11 +1,10 @@
-import { Carousel } from "@mos/ui";
 import { CalendarX2, KeyRound, MessageCircleMore, MoonStar, Users, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { Icon3D } from "@/components/landing-art";
 import type { Art } from "@/lib/site";
-import { POWERS, TEAM, TEAM_POINTS, VERSUS, stats, type Versus } from "@/lib/site-showcase";
+import { POWERS, TEAM, VERSUS, stats, type Versus } from "@/lib/site-showcase";
 import { JOURNEY, type JourneyStep } from "@/lib/site-story";
 
 /**
@@ -14,97 +13,45 @@ import { JOURNEY, type JourneyStep } from "@/lib/site-story";
  * app/landing.css under "Showcase". Drawn on the server; only the team carousel's two buttons use script.
  */
 
-/** The AI team on a dark, gold-lit band, with the product's own counts underneath. */
+/**
+ * The AI team as one black tile (2026-12-29, Apple-style redo): the headline, one line, and the
+ * whole cast, a picture and a name each. What each one does is in the picture's alt text.
+ */
 export function TeamBand() {
   return (
-    <section id="team" aria-labelledby="team-title" className="sg-night mt-28 px-5 py-24 md:mt-36 md:py-32">
-      <div className="mx-auto max-w-4xl text-center">
-        <p className="sg-eyebrow sg-eyebrow-gold">Your AI team</p>
-        <h2 id="team-title" className="sgm-head sg-title sg-title-light mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
-          An army of experts.
-          <br />
-          <span className="sg-gold">Each one a master of its craft.</span>
-        </h2>
-        <p className="sg-night-sub mx-auto mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">
-          Don&apos;t hire a marketing team. Switch one on: {TEAM.length} AI specialists, each with a job, all working
-          together around the clock.
-        </p>
-      </div>
-
-      {/* Wide screens see the whole team at once, nothing to press (2026-12-27 redo). Phones
-          keep the library's left/right carousel, one 3D superhero per specialist. Lazy pictures
-          in the hidden one are never fetched. */}
-      <ul className="sgs-cast mx-auto mt-14 hidden max-w-6xl md:grid" aria-label="Your AI team">
+    <section id="team" aria-labelledby="team-title" className="sgt sgt-dark">
+      <p className="sgt-eyebrow">Your AI team</p>
+      <h2 id="team-title" className="sgm-head sgt-title">
+        An army of experts.
+      </h2>
+      <p className="sgt-sub">
+        {TEAM.length} AI specialists, each a master of its craft, working together around the clock.
+      </p>
+      <ul className="sgt-cast" aria-label="Your AI team">
         {TEAM.map((t) => (
-          <li key={t.role} className="sgs-cast-member">
+          <li key={t.role}>
             <Image
               src={`/art/heroes/${t.hero}.webp`}
-              alt=""
+              alt={`${t.role}: ${t.does}`}
               width={280}
               height={280}
               unoptimized
               loading="lazy"
-              className="sgs-cast-art"
+              className="sgt-cast-art"
             />
-            <p className="mos-hero-card-name">{t.role}</p>
-            <p className="mos-hero-card-job">{t.does}</p>
+            <span aria-hidden="true">{t.role}</span>
           </li>
         ))}
-        <li className="sgs-cast-member">
-          <span className="sgs-cast-art grid place-items-center">
-            <Icon3D name="badge-check" size={120} />
+        <li>
+          <span className="sgt-cast-art grid place-items-center">
+            <Icon3D name="badge-check" size={96} />
           </span>
-          <p className="mos-hero-card-name">And you</p>
-          <p className="mos-hero-card-job">The boss. Nothing goes out against your rules.</p>
+          And you, the boss
         </li>
       </ul>
-      <Carousel label="Your AI team" previousLabel="Previous specialist" nextLabel="Next specialist" className="mos-carousel-on-dark -mx-5 mt-10 md:hidden">
-        {TEAM.map((t) => (
-          <li key={t.role} className="mos-carousel-slide">
-            <div className="mos-hero-card">
-              <Image
-                src={`/art/heroes/${t.hero}.webp`}
-                alt=""
-                width={560}
-                height={560}
-                unoptimized
-                loading="lazy"
-                className="mos-hero-card-art"
-              />
-              <p className="mos-hero-card-name">{t.role}</p>
-              <p className="mos-hero-card-job">{t.does}</p>
-            </div>
-          </li>
-        ))}
-        <li className="mos-carousel-slide">
-          <div className="mos-hero-card">
-            <span className="grid aspect-square w-full place-items-center">
-              <Icon3D name="badge-check" size={168} />
-            </span>
-            <p className="mos-hero-card-name">And you</p>
-            <p className="mos-hero-card-job">The boss. Nothing goes out against your rules.</p>
-          </div>
-        </li>
-      </Carousel>
-
-      <div className="mx-auto mt-16 max-w-4xl text-center md:mt-20">
-        <h3 className="sgm-head sg-title sg-title-light text-3xl font-semibold md:text-5xl">
-          <span className="sg-gold">{stats()[1]?.value} powerful tools.</span> One connected system.
-        </h3>
-        <ul className="sgm-stagger mt-10 flex flex-wrap justify-center gap-3 md:gap-4">
-          {TEAM_POINTS.map((t, i) => (
-            <li key={t} className="sg-guard sg-rise">
-              <Icon3D name={POINT_ICONS[i] ?? "badge-check"} size={40} />
-              <span>{t}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }
-
-const POINT_ICONS = ["alarm-clock", "shield-check", "circle-pause"];
 
 /** One part of a step: a small label, its line, and a working example of the app's screen. */
 export function Chapter({
@@ -197,33 +144,23 @@ export function ExplainerHead({
   );
 }
 
-/** The wider set of tools, as a moving montage of the app's own pages. */
+/** The wider set of tools: one tile, the names only, each with its picture. */
 export function PowersGrid() {
   return (
-    <section id="more" aria-labelledby="more-title" className="sg-sky sg-sky-b px-5 py-24 md:py-32">
-      <div className="mx-auto max-w-3xl text-center">
-        <h2 id="more-title" className="sgm-zoom sg-title text-4xl font-semibold sm:text-5xl md:text-6xl">
-          And many more.
-          <br />
-          <span className="sg-gradient">Pictures, short videos and ads, all handled.</span>
-        </h2>
-        <p className="sg-muted mx-auto mt-6 max-w-2xl text-lg leading-relaxed md:text-xl">
-          That&apos;s just scratching the surface: {stats()[1]?.value} tools. Everything your marketing department needs, already built in and already
-          talking to each other. From SEO and competitor intelligence to reviews, leads, customer conversations,
-          trends and analytics.
-        </p>
-      </div>
-      <div className="sg-marquee sg-montage mx-auto max-w-6xl">
-        <ul className="sg-marquee-track">
-          {[...POWERS, ...POWERS].map((p, i) => (
-            <li key={`${p.title}-${i}`} aria-hidden={i >= POWERS.length ? true : undefined} className="sg-montage-tile">
-              <Icon3D name={p.icon} size={72} />
-              <span className="sg-montage-title">{p.title}</span>
-              <span className="sg-montage-body">{p.body}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <section id="more" aria-labelledby="more-title" className="sgt sgt-soft">
+      <p className="sgt-eyebrow">And many more</p>
+      <h2 id="more-title" className="sgm-zoom sgt-title">
+        Pictures, short videos and ads. All handled.
+      </h2>
+      <p className="sgt-sub">{stats()[1]?.value} tools, already built in and already talking to each other.</p>
+      <ul className="sgt-tools">
+        {POWERS.map((p) => (
+          <li key={p.title} title={p.body}>
+            <Icon3D name={p.icon} size={28} />
+            {p.title}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

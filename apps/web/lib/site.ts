@@ -501,12 +501,6 @@ export const TOUR: TourStep[] = [
     audio: "/landing/tour/more.mp3",
   },
   {
-    target: "versus-title",
-    label: "Old way",
-    say: "The old way is over. No more juggling agencies, freelancers and endless logins. Just one connected AI team, working around the clock, with you always in control.",
-    audio: "/landing/tour/versus.mp3",
-  },
-  {
     target: "cta-title",
     label: "Get started",
     say: "That's AutoGrow X! You build your business, and we'll take care of the marketing. So go on, press Get started, and let's grow!",

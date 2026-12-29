@@ -4,7 +4,7 @@ import { BrandLogo } from "@/components/brand-mark";
 
 import { ChannelLogo, PlainTile } from "@/components/channel-logo";
 import { SITE_NAME } from "@/lib/site";
-import { HUB, MONDAY, PROOF, monthYear, type StoryChannel } from "@/lib/site-story";
+import { HUB, MONDAY, PROOF, monthYear, type Proof, type StoryChannel } from "@/lib/site-story";
 
 /**
  * The problem told in detail, then the matching fix (owner, 2026-12-20: "Problem and then
@@ -23,100 +23,92 @@ function Mark({ c, size }: { c: StoryChannel; size: number }) {
 }
 
 /**
- * The problem, as one ordinary Monday (2026-12-27 redo): the owner's day fills up channel by
- * channel as the visitor scrolls, beside the words that say it. Readable at a glance, no
- * pressing needed. It also says "your customers are everywhere" without a section of its own.
+ * The problem as one tile (2026-12-29, Apple-style redo): a label, the headline, one line, and
+ * an ordinary Monday filling up channel by channel. The Monday says "your customers are
+ * everywhere" without a paragraph of its own.
  */
 export function ProblemSection() {
   return (
-    <section id="problem" aria-labelledby="pain-title" className="px-5 pt-28 md:pt-36">
-      <div className="sgs-problem mx-auto max-w-6xl">
-        <div className="sgs-problem-words">
-          <p className="sgm-head sg-eyebrow">The problem</p>
-          <h2 id="pain-title" className="sgm-zoom sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-6xl">
-            Marketing <span className="sg-gradient">never stops.</span>
-          </h2>
-          <p className="sgm-head sg-muted mt-6 text-lg leading-relaxed md:text-xl">
-            Your customers are on Instagram, Facebook, Google, WhatsApp, YouTube and your website. Each one wants
-            something different, every single day: a post here, a reply there, an ad to watch, a page to fix.
-          </p>
-          <p className="sgm-head sg-title mt-6 text-xl font-semibold md:text-2xl">
-            And when the month ends, <span className="sg-gradient">what actually worked?</span>
-          </p>
-        </div>
-        <figure className="sgs-monday" aria-labelledby="monday-title">
-          <figcaption className="sgs-monday-head">
-            <span id="monday-title">A normal Monday</span>
-            <span className="sgd-example">Example</span>
-          </figcaption>
-          <ol className="sgm-stagger sgs-monday-list">
-            {MONDAY.map((m) => (
-              <li key={m.time} className="sgs-monday-row sg-rise">
-                <span className="sgs-monday-time">{m.time}</span>
-                <Mark c={m.channel} size={30} />
-                <span className="sgs-monday-task">
-                  <b>{m.channel.name}</b>
-                  {m.task}
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="sgs-monday-end">Tomorrow, it all starts again.</p>
-        </figure>
-      </div>
+    <section id="problem" aria-labelledby="pain-title" className="sgt sgt-soft">
+      <p className="sgm-head sgt-eyebrow">The problem</p>
+      <h2 id="pain-title" className="sgm-zoom sgt-title">
+        Marketing never stops.
+      </h2>
+      <p className="sgm-head sgt-sub">Every channel wants something, every day. And when the month ends, what actually worked?</p>
+      <figure className="sgs-monday sgt-visual" aria-labelledby="monday-title">
+        <figcaption className="sgs-monday-head">
+          <span id="monday-title">A normal Monday</span>
+          <span className="sgd-example">Example</span>
+        </figcaption>
+        <ol className="sgm-stagger sgs-monday-list">
+          {MONDAY.map((m) => (
+            <li key={m.time} className="sgs-monday-row sg-rise">
+              <span className="sgs-monday-time">{m.time}</span>
+              <Mark c={m.channel} size={30} />
+              <span className="sgs-monday-task">
+                <b>{m.channel.name}</b>
+                {m.task}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="sgs-monday-end">Tomorrow, it all starts again.</p>
+      </figure>
     </section>
   );
 }
 
-/** Public research on how stretched marketing is, from the biggest companies to the smallest. */
-export function ProofSection() {
+/** "Adobe, Content demand research · June 2025 · More than 1,600 marketers", linked to the source. */
+function Source({ p }: { p: Proof }) {
   return (
-    <section aria-labelledby="proof-title" className="mx-auto max-w-6xl px-5 pt-20 md:pt-28">
-      <div className="mx-auto max-w-3xl text-center">
-        <h2 id="proof-title" className="sgm-head sg-title text-3xl font-semibold sm:text-4xl md:text-5xl">
+    <p className="sgt-note">
+      {p.who ? `${p.who}. ` : ""}
+      <a href={p.url} target="_blank" rel="noopener noreferrer" className="sg-link">
+        {p.publisher}, {p.title}
+      </a>
+      {" "}
+      · {monthYear(p.date)} · {p.sample}
+    </p>
+  );
+}
+
+/**
+ * Public research on how stretched marketing is, as two dark tiles side by side: one big
+ * figure, one short quote, each with its source in small print.
+ */
+export function ProofSection() {
+  const [figure, quote] = PROOF;
+  const big = figure?.says.match(/\d+%/)?.[0];
+  return (
+    <section aria-labelledby="proof-title">
+      <div className="sgt-lead">
+        <h2 id="proof-title" className="sgm-head sgt-title">
           It&apos;s not just you.
         </h2>
-        <p className="sgm-head sg-muted mx-auto mt-5 max-w-xl text-lg leading-relaxed">
-          Even big marketing teams can&apos;t keep up. Here is what the research says.
-        </p>
+        <p className="sgm-head sgt-sub">Even big marketing teams can&apos;t keep up.</p>
       </div>
-      <ul className="sgm-stagger mx-auto mt-12 grid max-w-4xl gap-4 md:grid-cols-2 md:gap-6">
-        {PROOF.map((p) => (
-          <li key={p.says} className="sgs-proof sg-rise">
-            <div className="sgs-proof-head">
-              <span className="sgs-badge" style={{ background: p.badge.color }} aria-hidden="true">
-                {p.badge.initials}
-              </span>
-              <span>
-                <span className="sgs-badge-name">{p.who ? p.who.split(",")[0] : p.publisher.split(",")[0]}</span>
-                <span className="sgs-badge-role">{p.who ? p.who.split(",").slice(1).join(",").trim() : "Research"}</span>
-              </span>
-            </div>
-            <blockquote cite={p.url}>
-              <p className="sgs-proof-says">
-                {p.says.split(/(\d+%)/).map((part, i) =>
-                  /^\d+%$/.test(part) ? (
-                    <span key={i} className="sgs-fig">
-                      {part}
-                    </span>
-                  ) : (
-                    part
-                  ),
-                )}
-              </p>
-            </blockquote>
-            <p className="sgs-proof-source">
-              <a href={p.url} target="_blank" rel="noopener noreferrer" className="sg-link">
-                {p.publisher}, {p.title}
-              </a>
-              <span>
-                {" "}
-                · {monthYear(p.date)} · {p.sample}
-              </span>
+      <div className="sgt-pair">
+        {figure && big ? (
+          <blockquote cite={figure.url} className="sgt sgt-dark">
+            <p className="sgt-eyebrow">{figure.publisher}</p>
+            <p className="sgt-fig" aria-hidden="true">
+              {big}
             </p>
-          </li>
-        ))}
-      </ul>
+            <p className="sgt-sub">
+              <span className="sr-only">{big} </span>
+              {figure.says.replace(big, "").trim()}
+            </p>
+            <Source p={figure} />
+          </blockquote>
+        ) : null}
+        {quote ? (
+          <blockquote cite={quote.url} className="sgt sgt-dark">
+            <p className="sgt-eyebrow">{quote.publisher}</p>
+            <p className="sgt-quote">{quote.says}</p>
+            <Source p={quote} />
+          </blockquote>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -124,21 +116,13 @@ export function ProofSection() {
 /** The fix: the app in the middle, every channel it reaches around it. */
 export function HubSection() {
   return (
-    <section id="fix" aria-labelledby="hub-title" className="px-5 pt-24 md:pt-32">
-      <div className="mx-auto max-w-4xl text-center">
-        <p className="sg-eyebrow">There&apos;s a calmer way</p>
-        <h2 id="hub-title" className="sgm-reveal sg-title mt-4 text-4xl font-semibold sm:text-5xl md:text-7xl">
-          Meet <span className="sg-gradient">{SITE_NAME}.</span>
-        </h2>
-        <p className="sgm-head sg-title mx-auto mt-6 max-w-3xl text-2xl font-semibold md:text-3xl">
-          An AI marketing team that does the daily work for you.
-        </p>
-        <p className="sgm-head sg-muted mx-auto mt-5 max-w-2xl text-lg leading-relaxed md:text-xl">
-          One place for every channel you use. One goal, one budget, and one team of AI specialists that plans,
-          writes, publishes, advertises and measures, while you get on with the business.
-        </p>
-      </div>
-      <div className="sgs-hub sgm-hub mx-auto mt-14 max-w-5xl">
+    <section id="fix" aria-labelledby="hub-title" className="sgt">
+      <p className="sgt-eyebrow">There&apos;s a calmer way</p>
+      <h2 id="hub-title" className="sgm-reveal sgt-title">
+        Meet {SITE_NAME}.
+      </h2>
+      <p className="sgm-head sgt-sub">One AI team for every channel you use. You run the business. It runs the marketing.</p>
+      <div className="sgs-hub sgm-hub sgt-visual">
         <div className="sgs-hub-ring sgm-ring">
           <ul aria-label="Works today" className="sgs-hub-live">
           {LIVE.map((h, i) => {
@@ -187,22 +171,13 @@ export function HubSection() {
           })}
         </ul>
       </div>
-      <p className="sgs-hub-key sg-muted mx-auto mt-6 text-center">
+      {/* Facebook and Instagram post through Meta's own API (PR 592), which first needs Meta's
+          review of the app for businesses outside its own team: said plainly, not hidden. */}
+      <p className="sgs-hub-key sgt-note">
         <span className="sgs-hub-check sgs-hub-check-key" aria-hidden="true">
           <Check className="size-3" strokeWidth={3.5} />
         </span>
-        Works today. The outer ring is coming soon.
-      </p>
-      {/* Facebook and Instagram post through Meta's own API (PR 592), which first needs Meta's
-          review of the app for businesses outside its own team: said plainly, not hidden. */}
-      <p className="sg-muted mx-auto mt-2 max-w-2xl text-center text-sm">
-        Facebook and Instagram post for you once you sign in with Meta. Posting opens to every business as soon as Meta
-        has reviewed the app.
-      </p>
-      <p className="sgm-head sg-title mx-auto mt-14 max-w-4xl text-center text-3xl font-semibold md:text-5xl">
-        You run the business.
-        <br />
-        <span className="sg-gradient">{SITE_NAME} runs the marketing.</span>
+        Works today. The outer ring is coming soon. Facebook and Instagram post for you once Meta has reviewed the app.
       </p>
     </section>
   );

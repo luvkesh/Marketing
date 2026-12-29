@@ -55,9 +55,9 @@ read the spoken words back from the finished mix.
 
 | File | Picture | Settings | Size |
 | --- | --- | --- | --- |
-| `tour.mp4` | 1920x1080, 60 pictures a second | x264 `-preset slow -crf 26.5 -g 180`, High profile; AAC 128 kbit/s | 8.03 MB |
-| `tour-small.mp4` | 1280x720, 30 a second | x264 `-preset slower -crf 30.8 -g 90`, High profile, level 3.1; AAC 96 kbit/s | 2.75 MB |
-| `tour.webm` | 1280x720, 30 a second | VP9 `-b:v 0 -crf 43 -g 90`; Opus 80 kbit/s | 2.68 MB |
+| `tour.mp4` | 1920x1080, 60 pictures a second | x264 `-preset slow -crf 27.4 -g 180`, High profile; AAC 128 kbit/s | 12.71 MB |
+| `tour-small.mp4` | 1280x720, 30 a second | x264 `-preset slow -crf 31 -g 90`, High profile, level 3.1; AAC 96 kbit/s | 4.79 MB |
+| `tour.webm` | 1280x720, 30 a second | VP9 `-b:v 0 -crf 43 -g 90`; Opus 80 kbit/s | 4.71 MB |
 | `tour-poster.webp` | 1920x1080, the picture at 28.8 seconds ("It plans your month.") | WebP, quality 76 | 97 KB |
 
 The poster must stay that picture: the page describes it to screen readers.

@@ -1,0 +1,78 @@
+format: 1
+id: short-hired
+kind: explainer
+title: { en: "You just hired a marketing team" }
+summary: { en: "Lesson 1 as a Short: an introduction to AutoGrow X (owner, 29 Dec 2026)." }
+languages: [en]
+fixture: none
+music: upbeat
+icon: rocket
+chapters:
+  - id: film
+    title: { en: "You just hired a marketing team" }
+    scenes:
+      - id: hook
+        type: card
+        card: { title: { en: "Hook" }, points: [{ en: "Hook", line: 0 }] }
+        say:
+          - en: "You just hired a marketing team."
+          - en: "It works nights, it works Sundays, and it never asks for leave. And you're the boss."
+          - en: "But there's one job it can never do for you. Skip it, and nothing else works."
+      - id: problem
+        type: card
+        card: { title: { en: "Problem" }, points: [{ en: "Problem", line: 0 }] }
+        say:
+          - en: "Until today, your marketing team was YOU."
+          - en: "You posted when you remembered. Your \"Happy Monday\" went out on Tuesday."
+          - en: "You paid for an ad, and hoped. And when someone asked what worked, you changed the subject."
+            say_as: { subject: noun }
+      - id: map
+        type: card
+        card: { title: { en: "Map" }, points: [{ en: "Map", line: 0 }] }
+        say:
+          - en: "Good marketing isn't luck. It's a loop. Plan, create, approve, measure, and go again."
+          - en: "AutoGrow X runs that loop for you. Here's how."
+      - id: plan
+        type: card
+        card: { title: { en: "Plan" }, points: [{ en: "Plan", line: 0 }] }
+        say:
+          - en: "First, Plan. Give it a goal, and it fills your month: what to post, where, which day, and why."
+          - en: "The why matters. A post without a reason is just decoration."
+      - id: create
+        type: card
+        card: { title: { en: "Create" }, points: [{ en: "Create", line: 0 }] }
+        say:
+          - en: "Next, Create. The AI writes the post and makes the picture."
+          - en: "Then a second AI marks it out of a hundred, and this one is a STRICT teacher."
+          - en: "Weak first line? It shows you a better one."
+      - id: approve
+        type: card
+        card: { title: { en: "Approve" }, points: [{ en: "Approve", line: 0 }] }
+        say:
+          - en: "Then, Approve. Nothing goes out until you say yes."
+          - en: "When you're ready to trust it with more, you decide how much."
+      - id: results
+        type: card
+        card: { title: { en: "Results" }, points: [{ en: "Results", line: 0 }] }
+        say:
+          - en: "And then, Results. Not only likes. Did people ask? Did they buy?"
+          - en: "Keep what worked, drop what didn't, and go again."
+      - id: answer
+        type: card
+        card: { title: { en: "Answer" }, points: [{ en: "Answer", line: 0 }] }
+        say:
+          - en: "So what's the one job it can't do?"
+          - en: "It can't decide what you want."
+          - en: "\"More customers\" is a wish. \"Thirty family bookings by the fifteenth of April\" is a GOAL."
+          - en: "It has a number and a date, so your whole team knows what winning looks like."
+      - id: turn
+        type: card
+        card: { title: { en: "Turn" }, points: [{ en: "Turn", line: 0 }] }
+        say:
+          - en: "So do that job now. Open Plan, then Goals. Write your number and your date."
+          - en: "Then press Plan a month for this goal, and watch your team get to work."
+      - id: next
+        type: card
+        card: { title: { en: "Next" }, points: [{ en: "Next", line: 0 }] }
+        say:
+          - en: "Next lesson: meet the team, and the one rule it never breaks."

@@ -330,7 +330,7 @@ async def test_nothing_is_cut_without_the_rights_tick_and_only_writers_upload(
     options = (await t.call("viewer", "GET", "/clip-mine/options")).json()
     assert options["rights_text"] == clip_mine.RIGHTS_TEXT
     assert {x["id"] for x in options["lengths"]} == {"short", "medium", "long"}
-    assert options["ai_finder"] is False
+    assert options["ai_finder"] is True
     assert options["credits_per_minute"] > 0
     assert options["credits_per_clip"] > 0
     body = {"title": "Talk", "filename": "talk.mp4", "size_bytes": 1000, "rights": False}

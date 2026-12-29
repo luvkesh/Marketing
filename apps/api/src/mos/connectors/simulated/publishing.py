@@ -64,7 +64,15 @@ from mos.connectors.sdk import (
 from mos.connectors.simulated.shared import names_ref, shared_state, tenant_ref
 from mos.core.text_length import length
 
-ACTIONS = ("content.publish", "content.edit_published", "content.delete", "community.reply")
+ACTIONS = (
+    "content.publish",
+    "content.edit_published",
+    "content.delete",
+    "community.reply",
+    "community.message_reply",
+)
+# A reply to a comment, or to a private message (Instagram and Facebook twins only).
+REPLIES = ("community.reply", "community.message_reply")
 # The longest reply each platform takes (X counts a reply as a post).
 REPLY_LIMIT: dict[str, int] = {
     "instagram": 2200,
@@ -242,6 +250,9 @@ class _Reply:
     comment_ref: str
     text: str
     created_at: datetime
+    # A private reply: the customer it went to, and whether it carried Meta's HUMAN_AGENT tag.
+    to: str | None = None
+    human_agent: bool = False
 
 
 @dataclass
@@ -272,6 +283,7 @@ class SimulatedPublisher:
                 a
                 for a in ACTIONS
                 if a in ("content.publish", "community.reply")
+                or (a == "community.message_reply" and channel in DM_CHANNELS)
                 or (a == "content.edit_published" and PUBLISHING[channel].edits)
                 or (a == "content.delete" and PUBLISHING[channel].deletes)
             ),
@@ -310,6 +322,11 @@ class SimulatedPublisher:
 
     def reply_text(self, ref: str) -> str:
         return self._platform.replies[ref].text
+
+    def reply_to(self, ref: str) -> tuple[str | None, bool]:
+        """A private reply's customer and whether it was tagged HUMAN_AGENT."""
+        reply = self._platform.replies[ref]
+        return reply.to, reply.human_agent
 
     def backdate(self, ref: str, days: int) -> None:
         """Make a post older, for tests that read the days after it went out."""
@@ -563,15 +580,30 @@ class SimulatedPublisher:
 
     def _reply(self, account: Account, action: ApprovedAction, n: int) -> _Reply:
         payload = action.payload
-        post = self._own(account, payload.get("post_ref"))
-        if post.deleted:
-            raise PermanentError("the post was deleted")
+        if action.action_type == "community.message_reply":
+            # A private message's reply goes to the customer of its chat, as Meta's Send API.
+            if not action.recipient:
+                raise PermanentError("no customer to answer: the message has no sender id")
+            on = str(payload.get("post_ref") or "")
+            if not on:
+                raise PermanentError("no chat to answer in")
+        else:
+            post = self._own(account, payload.get("post_ref"))
+            if post.deleted:
+                raise PermanentError("the post was deleted")
+            on = post.ref
         comment = payload.get("comment_ref")
         text = payload.get("text")
         if not isinstance(comment, str) or not comment:
             raise PermanentError("no comment to reply to")
         if not isinstance(text, str) or not text.strip():
             raise PermanentError("nothing to say: the reply is empty")
+        if action.action_type == "community.message_reply":
+            # Meta's Send API: Instagram 1,000 bytes of UTF-8, Messenger under 2,000 characters.
+            most = 1000 if self.channel == "instagram" else 1999
+            size = len(text.encode()) if self.channel == "instagram" else len(text)
+            if size > most:
+                raise PermanentError(f"a private reply takes at most {most} characters")
         weighted = length(text, "x_weighted") if self.channel == "x" else len(text)
         if weighted > REPLY_LIMIT[self.channel]:
             raise PermanentError(f"a reply takes at most {REPLY_LIMIT[self.channel]} characters")
@@ -580,10 +612,12 @@ class SimulatedPublisher:
             ref=f"simr_{digest.hexdigest()[:16]}",
             account_ref=tenant_ref(account),
             sent_as=_sent_as(action),
-            post_ref=post.ref,
+            post_ref=on,
             comment_ref=comment,
             text=text,
             created_at=datetime.now(UTC),
+            to=action.recipient if action.action_type == "community.message_reply" else None,
+            human_agent=payload.get("human_agent") is True,
         )
         self._platform.replies[reply.ref] = reply
         return reply
@@ -621,7 +655,7 @@ class SimulatedPublisher:
         if simulate == "transient_once" and n == 1:
             raise TransientError("simulated 503")
 
-        if action.action_type == "community.reply":
+        if action.action_type in REPLIES:
             reply = self._reply(account, action, n)
             if simulate == "unknown":
                 return ExecutionResult("unknown", None, b"", "simulated timeout after send")
@@ -649,13 +683,13 @@ class SimulatedPublisher:
     ) -> Verification:
         if result.status != "succeeded" or result.platform_ref is None:
             return Verification(False, f"execution {result.status}")
-        if action.action_type == "community.reply":
+        if action.action_type in REPLIES:
             reply = self._platform.replies.get(result.platform_ref)
             if reply is None or reply.account_ref != tenant_ref(account):
                 return Verification(False, "the platform does not return this reply")
-            return Verification(
-                True, "read back from the simulated platform", self.reply_url(reply)
-            )
+            # A private reply has no public address.
+            url = None if action.action_type == "community.message_reply" else self.reply_url(reply)
+            return Verification(True, "read back from the simulated platform", url)
         read = await self.read_post(account, result.platform_ref)
         if action.action_type == "content.delete":
             if read.exists:
@@ -669,7 +703,7 @@ class SimulatedPublisher:
         self, account: Account, action: ApprovedAction
     ) -> ExecutionResult | None:
         self._demo_only(account)
-        if action.action_type == "community.reply":
+        if action.action_type in REPLIES:
             made = self.replies(tenant_ref(account), _sent_as(action))
             if not made:
                 return None

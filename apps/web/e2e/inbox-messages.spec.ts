@@ -32,8 +32,6 @@ test("inbox: private messages, the platform filter and the chat", async ({ brows
   await expect(items.first()).toBeVisible();
   await expect(items.first()).toContainText("Instagram");
   await expect(items.first().getByTestId("inbox-chat-window")).toBeVisible();
-  // No reply box yet: answers come with First Hello's message switches.
-  await expect(items.first().getByRole("button", { name: /^Send/ })).toHaveCount(0);
 
   await page.getByTestId("inbox-platforms").getByRole("link", { name: "Facebook" }).click();
   await expect(page).toHaveURL(/platform=facebook/);

@@ -286,6 +286,8 @@ from mos.workflow import state_machine as sm
 
 logger = logging.getLogger("mos.orchestration.relay")
 
+# The reply actions a decided request wakes the reply workflow for (mos.community.replies).
+REPLY_ACTIONS = ("community.reply", "whatsapp.reply", "community.message_reply")
 # Longest pause between attempts while the database, Redis or Temporal is failing.
 MAX_BACKOFF_SECONDS = 60.0
 
@@ -1208,7 +1210,7 @@ def waiting_on_approval(event: OutboxEvent) -> tuple[str, str] | None:
                 publication = UUID(str(refs["publication_id"]))
                 publish = PublishRequest(org_id=org, publication_id=publication)
                 return publish.workflow_id, PUBLICATION_CHANGED
-            if action in ("community.reply", "whatsapp.reply") and "reply_id" in refs:
+            if action in REPLY_ACTIONS and "reply_id" in refs:
                 reply = ReplyRequest(org_id=org, reply_id=UUID(str(refs["reply_id"])))
                 return reply.workflow_id, REPLY_CHANGED
             if action == "community.review_reply" and "reply_id" in refs:

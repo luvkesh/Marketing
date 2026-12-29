@@ -163,21 +163,37 @@ export function shownLine(
   return `Showing the ${count(shown)} most urgent of ${count(total)}.`;
 }
 
-/** The longest reply each kind takes here: WhatsApp 4,096 characters, Google Play 350. */
+/** The longest reply each kind takes here: WhatsApp 4,096 characters, Instagram messages
+ * 1,000 (bytes, checked again by the server), Messenger 1,999, Google Play 350. */
 export function replyLimit(kind: InboxKind, channel: string): number | undefined {
+  if (kind === "message" && channel === "instagram_dm") return 1000;
+  if (kind === "message" && channel === "messenger") return 1999;
   if (kind === "message") return 4096;
   if (kind === "review" && channel === "google_play") return 350;
   return undefined;
 }
 
-/** A WhatsApp message can be answered from here only inside the 24-hour window. */
+/** After Meta's 24-hour window a person may still answer an Instagram or Messenger chat for
+ * 6 more days (7 days from the customer's message), sent with Meta's human agent tag. */
+export const PERSON_EXTRA_MS = 6 * 24 * 60 * 60 * 1000;
+
+/** Where an Instagram or Messenger chat stands: "open" inside 24 hours, "person" while
+ * only a person may answer, "closed" after 7 days. */
+export function metaWindow(closesAt: string | null | undefined, now: number): "open" | "person" | "closed" {
+  if (!closesAt) return "closed";
+  const closes = Date.parse(closesAt);
+  if (closes > now) return "open";
+  return closes + PERSON_EXTRA_MS > now ? "person" : "closed";
+}
+
+/** A WhatsApp message can be answered from here only inside the 24-hour window; an Instagram
+ * or Messenger message by a person within 7 days. */
 export function canReplyNow(
   item: { kind: string; channel?: string; contact_id?: string | null; window_closes_at?: string | null },
   now: number,
 ): boolean {
   if (item.kind !== "message") return item.kind !== "thread";
-  // Instagram and Messenger replies come with First Hello's message switches.
-  if (item.channel && isMetaChat(item.channel)) return false;
+  if (item.channel && isMetaChat(item.channel)) return metaWindow(item.window_closes_at, now) !== "closed";
   if (!item.contact_id || !item.window_closes_at) return false;
   return Date.parse(item.window_closes_at) > now;
 }

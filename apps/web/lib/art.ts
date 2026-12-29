@@ -231,6 +231,7 @@ export const ACTION_ART: Record<string, ArtName> = {
   "content.listing_hours": "alarm-clock",
   "content.listing_photo": "images",
   "community.reply": "message-circle",
+  "community.message_reply": "messages-square",
   "community.hide_comment": "shield-check",
   "community.review_reply": "star",
   "community.external_reply": "messages-square",

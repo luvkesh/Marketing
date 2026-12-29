@@ -329,6 +329,7 @@ def test_profile_conforms() -> None:
         "content.edit_published",
         "content.delete",
         "community.reply",
+        "community.message_reply",
     )
     # Comments need more than the sign-in requires: asked for, not required.
     assert fb.profile.oauth_optional_scopes == (

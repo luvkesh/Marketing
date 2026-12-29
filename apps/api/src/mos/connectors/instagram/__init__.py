@@ -85,7 +85,7 @@ COMMENT_SCOPES = ("instagram_manage_comments",)
 # Private messages: "instagram_basic, instagram_manage_messages, and pages_manage_metadata"
 # (Conversations API, 2026-12-29). Optional for the same reason.
 MESSAGE_SCOPES = ("instagram_manage_messages", "pages_manage_metadata")
-ACTIONS = ("content.publish", "content.delete", meta_comments.REPLY)
+ACTIONS = ("content.publish", "content.delete", meta_comments.REPLY, meta_messages.REPLY)
 FORMATS = ("post", "carousel", "reel", "story")
 PUBLISHING = Publishing(
     formats=tuple(PublishFormat(f, "api") for f in FORMATS),
@@ -386,6 +386,10 @@ class Instagram:
             return await meta_comments.reply_instagram(
                 self._api, account, self._token(account), action
             )
+        if action.action_type == meta_messages.REPLY:
+            # Instagram messages go through the linked Page, with its token.
+            page_id, token = await self._page(account)
+            return await meta_messages.reply(self._api, account, page_id, token, action)
         page = await self._page_token(account)
         if action.action_type == "content.delete":
             ref = str(action.payload.get("platform_ref") or "")
@@ -517,6 +521,9 @@ class Instagram:
             return await meta_comments.check_instagram(
                 self._api, account, self._token(account), action, result
             )
+        if action.action_type == meta_messages.REPLY:
+            token = (await self._page(account))[1]
+            return await meta_messages.check(self._api, account, token, action, result)
         if action.action_type not in ACTIONS:
             return Verification(False, "Instagram insights are read-only here")
         if result.status != "succeeded" or result.platform_ref is None:
@@ -543,6 +550,9 @@ class Instagram:
             return await meta_comments.find_instagram(
                 self._api, account, self._token(account), action
             )
+        if action.action_type == meta_messages.REPLY:
+            token = (await self._page(account))[1]
+            return await meta_messages.find(self._api, account, token, action)
         text = text_of(action)
         fmt = str(action.payload.get("format", ""))
         if fmt == "story" or not text:

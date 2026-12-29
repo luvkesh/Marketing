@@ -297,6 +297,9 @@ export function requestLink(
     return typeof v === "string" ? v : null;
   };
   const comment = ref("comment_id");
+  if (request.action_type === "community.message_reply" && comment) {
+    return { href: `${base}/inbox/chats/${comment}`, label: "Open the chat it answers" };
+  }
   if ((request.action_type === "community.reply" || request.action_type === "whatsapp.reply") && comment) {
     return {
       href: `${base}/community#comment-${comment}`,

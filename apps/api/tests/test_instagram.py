@@ -205,7 +205,12 @@ def test_profile_conforms() -> None:
     assert (ig.profile.oauth_provider, ig.profile.oauth_scopes) == ("meta", SCOPES)
     assert (ig.profile.source_kind, ig.profile.channel) == ("meta_insights", "instagram")
     assert ig.profile.metrics == ("reach",)
-    assert ig.profile.actions == ("content.publish", "content.delete", "community.reply")
+    assert ig.profile.actions == (
+        "content.publish",
+        "content.delete",
+        "community.reply",
+        "community.message_reply",
+    )
     assert ig.profile.oauth_optional_scopes == (
         "instagram_manage_comments",
         "instagram_manage_messages",

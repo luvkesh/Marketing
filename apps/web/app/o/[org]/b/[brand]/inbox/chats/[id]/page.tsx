@@ -6,7 +6,7 @@ import type { components } from "@mos/api-client";
 
 import { ChannelLogo } from "@/components/channel-logo";
 import { api, data } from "@/lib/api";
-import { channelName, logoKey } from "@/lib/inbox";
+import { channelName, logoKey, metaWindow, PERSON_EXTRA_MS } from "@/lib/inbox";
 import { inZone } from "@/lib/publishing";
 import { zoneLabel } from "@/lib/when";
 
@@ -36,7 +36,7 @@ export default async function Chat({ params }: { params: Promise<{ org: string; 
   if (!found.data) notFound();
   const chat = found.data;
   const zone = brandRow.timezone;
-  const open = chat.window_closes_at ? Date.parse(chat.window_closes_at) > new Date().getTime() : null;
+  const state = chat.window_closes_at ? metaWindow(chat.window_closes_at, new Date().getTime()) : null;
   return (
     <>
       <PageHeader
@@ -46,12 +46,17 @@ export default async function Chat({ params }: { params: Promise<{ org: string; 
       <div className="mb-4 flex flex-wrap items-center gap-2 text-[0.8125rem]">
         <ChannelLogo channel={logoKey(chat.channel)} size={18} />
         {chat.data_realm === "demo" ? <Badge tone="warning">Practice data</Badge> : null}
-        {open === null || !chat.window_closes_at ? null : (
+        {state === null || !chat.window_closes_at ? null : (
           <span data-testid="chat-window">
-            {open ? (
+            {state === "open" ? (
               <Badge tone="info">Meta allows an answer until {inZone(chat.window_closes_at, zone)}</Badge>
+            ) : state === "person" ? (
+              <Badge tone="warning">
+                Only a teammate can answer now, until{" "}
+                {inZone(new Date(Date.parse(chat.window_closes_at) + PERSON_EXTRA_MS).toISOString(), zone)}
+              </Badge>
             ) : (
-              <Badge tone="neutral">Meta&apos;s 24-hour window to answer has closed</Badge>
+              <Badge tone="neutral">Meta no longer allows an answer to this chat</Badge>
             )}
           </span>
         )}

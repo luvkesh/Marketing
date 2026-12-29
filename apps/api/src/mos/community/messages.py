@@ -23,14 +23,16 @@ from mos.integrations.models import IntegrationAccount
 INSTAGRAM_DM: Final = "instagram_dm"
 MESSENGER: Final = "messenger"
 CHANNELS: Final = (INSTAGRAM_DM, MESSENGER)
-# Replies to private messages (24-hour window, disclosure, holding message) come with First
-# Hello's message switches; until then no connector offers this action, so none is sent.
+# A reply to a private message, sent with Meta's Send API through the gateway
+# (``mos.community.replies``): inside the 24-hour window, or by a person within 7 days.
 REPLY: Final = "community.message_reply"
 UNSENT: Final = "The customer unsent this message, so its words were deleted."
 # The most lines one chat shows.
 MAX_CHAT: Final = 500
 # The community manager First Hello answers as (``d9.community_manager@<n>``).
 FIRST_HELLO: Final = "d9.community_manager@"
+# The account a chat belongs to: its replies are that channel's actions at the gateway.
+ACCOUNT_CHANNELS: Final = {INSTAGRAM_DM: "instagram", MESSENGER: "facebook"}
 NAMES: Final = {INSTAGRAM_DM: "Instagram messages", MESSENGER: "Messenger"}
 
 
@@ -82,6 +84,9 @@ PLATFORM_CHANNELS: Final = {
 }
 # Meta's standard messaging window: "24 hours to respond to a user" after their message.
 WINDOW: Final = timedelta(hours=24)
+# A person's reply after it goes with the HUMAN_AGENT tag, "within 7 days of the person's
+# message" (Send API reference, read 2026-12-29). An agent's reply never does.
+HUMAN_WINDOW: Final = timedelta(days=7)
 
 
 async def windows(

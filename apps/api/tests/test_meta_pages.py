@@ -331,7 +331,10 @@ def test_profile_conforms() -> None:
         "community.reply",
     )
     # Comments need more than the sign-in requires: asked for, not required.
-    assert fb.profile.oauth_optional_scopes == ("pages_read_user_content", "pages_manage_engagement")
+    assert fb.profile.oauth_optional_scopes == (
+        "pages_read_user_content",
+        "pages_manage_engagement",
+    )
     assert fb.profile.fast_resources == ("post_comments",)
 
 

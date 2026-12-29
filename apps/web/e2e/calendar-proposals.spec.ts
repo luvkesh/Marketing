@@ -83,7 +83,8 @@ test("calendar proposals: an AI agent's changes wait for a person, who accepts o
   await reject.click();
   await expect(early).toContainText("Rejected by a person on");
   await expect(early).toContainText("The crew is booked for March 10");
-  await page.getByRole("button", { name: /^Show every change/ }).click();
+  // The history opened before the reload is still open: a Refresh keeps the place (#open=…).
+  await expect(page.getByRole("button", { name: "Hide the history" })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("listitem", { name: "Version 2" })).toBeVisible();
   await expect(page.getByRole("listitem", { name: "Version 3" })).toHaveCount(0);
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { parsePlace, readPlace, writePlace } from "@mos/ui";
+import { parsePlace, readPlace, SHEET_KEY, togglePlaceItem, writePlace } from "@mos/ui";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
+import { FORM_SAVED_EVENT } from "@/lib/form-fields";
 import { OWN_KEYS, hasPlace, keepable, putChoiceBack, soleGroup } from "@/lib/page-place";
 
 /** How long after a page shows its kept choices are still looked for (parts that show late). */
@@ -31,11 +32,24 @@ export function PagePlace() {
       if (!(form instanceof HTMLFormElement)) return;
       for (const el of [...form.elements]) if (keepable(el)) writePlace(el.name, null);
     };
+    // A form saved: the panels and side panel opened to fill it in are done, so a Refresh
+    // shows the page without them (its choices stay as saved, on the page).
+    const saved = (event: Event) => {
+      const form = event.target;
+      if (!(form instanceof Element)) return;
+      for (let el = form.parentElement; el; el = el.parentElement) {
+        const { placeName, placeList } = el.dataset;
+        if (placeName && (placeList === "open" || placeList === "shut")) togglePlaceItem(placeList, placeName, false);
+        if (el.getAttribute("role") === "dialog") writePlace(SHEET_KEY, null);
+      }
+    };
     document.addEventListener("change", changed, true);
     document.addEventListener("reset", reset, true);
+    document.addEventListener(FORM_SAVED_EVENT, saved);
     return () => {
       document.removeEventListener("change", changed, true);
       document.removeEventListener("reset", reset, true);
+      document.removeEventListener(FORM_SAVED_EVENT, saved);
     };
   }, []);
 

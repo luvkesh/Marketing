@@ -40,6 +40,8 @@ function Chevron() {
  * at first that was closed as `#shut=…`, so a Refresh shows the page as it was left. The name
  * comes from the label, numbered when the page has several with the same label
  * (`more-options-2`); `place` gives it a name of its own, `false` keeps it out of the address.
+ * Once a form inside it saves, the address forgets it (the app's components/page-place.tsx):
+ * what was opened to do something is done, so a Refresh shows the page without it.
  */
 export function Disclosure({
   label = "Show details",
@@ -73,6 +75,9 @@ export function Disclosure({
     const same = [...document.querySelectorAll<HTMLElement>("[data-place-item]")].filter((el) => el.dataset.placeItem === base);
     const n = same.indexOf(root.current);
     item.current = n > 0 ? `${base}-${n + 1}` : base;
+    // Read by the app when a form inside is saved: a finished panel shows closed after a Refresh.
+    root.current.dataset.placeName = item.current;
+    root.current.dataset.placeList = list;
     if (placeList(list).includes(item.current)) setOpenState(!defaultOpen);
   }, [place, label, list, defaultOpen]);
   const setOpen = (value: boolean) => {

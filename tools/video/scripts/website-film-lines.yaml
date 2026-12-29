@@ -21,9 +21,8 @@ chapters:
           - en: Big companies have a whole team for that. You have… YOU.
       - id: team
         type: card
-        card: { title: { en: "Your team" }, points: [{ en: "One goal", line: 2 }] }
+        card: { title: { en: "Your team" }, points: [{ en: "One goal", line: 1 }] }
         say:
-          - en: "So here's your team. Meet AutoGrow X: an AI marketing team that does the daily work for you."
           - en: It's easy to start. Give it your website and Instagram handle, and it learns what you sell and how you talk.
           - en: "Also, you can give it a goal. Sayyy, thirty holiday bookings in a month. Now watch what it does."
       - id: month
@@ -33,6 +32,10 @@ chapters:
           - en: And for your customer in Chennai? There's a Tamil version too.
       - id: morning
         type: card
-        card: { title: { en: "AutoGrow X" }, points: [{ en: "Start growing today", line: 0 }] }
+        card: { title: { en: "AutoGrow X" }, points: [{ en: "Start growing today", line: 4 }] }
         say:
+          - en: All of this may sound a bit overwhelming. But it's all very natural, one step after the other.
+          - en: And our Academy helps you master all of it in just a week! It's a modern take on marketing in the AI era.
+          - en: "Or just talk to ONE AI team member: your CMO. They direct the rest of the team."
+          - en: You choose how much they do on their own. And one button pauses everything.
           - en: AutoGrow X! Marketing that runs itself. Start growing today.

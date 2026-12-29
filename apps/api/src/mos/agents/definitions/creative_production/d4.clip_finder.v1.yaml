@@ -1,9 +1,9 @@
 id: d4.clip_finder
 version: 1
 # Owner's ask 2026-12-28 (Clip Mine): one long video becomes about ten short clips, each
-# with its opening line. Draft until its live evaluation passes; until then Clip Mine picks
-# by its rules in code.
-status: draft
+# with its opening line. Active since its live evaluation on 2026-12-29 (1.0, 6 cases);
+# Clip Mine still falls back to its rules in code when the finder's answer fails a check.
+status: active
 department: creative_production
 role: Picks the moments of a long video (a talk, a podcast, a webinar) that make the best short vertical clips, from its sentences and their times, and writes each clip's opening line for the screen.
 responsibilities:

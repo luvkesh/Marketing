@@ -309,7 +309,17 @@ async def consider(
     comments = list(
         await session.scalars(
             select(CommunityComment)
-            .where(CommunityComment.brand_id == brand_id, _untouched_comments())  # type: ignore[arg-type]
+            .join(
+                IntegrationAccount,
+                IntegrationAccount.id == CommunityComment.integration_account_id,
+            )
+            .where(
+                CommunityComment.brand_id == brand_id,
+                _untouched_comments(),  # type: ignore[arg-type]
+                # History read on first connect (a month of comments) is shown, never
+                # answered on its own: only what was written once the account was connected.
+                CommunityComment.commented_at >= IntegrationAccount.connected_at,
+            )
             .order_by(CommunityComment.commented_at.desc(), CommunityComment.id.desc())
             .limit(MAX_TRIAGE_COMMENTS)
         )

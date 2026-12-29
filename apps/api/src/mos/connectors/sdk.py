@@ -331,6 +331,9 @@ class CapabilityProfile:
     # the scopes it must grant. None for simulated platforms.
     oauth_provider: str | None = None
     oauth_scopes: tuple[str, ...] = ()
+    # Asked for at sign-in too, but a sign-in without them still connects: what needs them
+    # (comments before Meta's App Review) says why it can't be done instead.
+    oauth_optional_scopes: tuple[str, ...] = ()
     # Reached with the deployment's own cloud role, not a person's sign-in (Amazon SES):
     # such an account connects without a sign-in, checked by ``verify_connection``.
     deployment_access: bool = False

@@ -69,6 +69,32 @@ Captions can't be edited by API, so it has no edits.
   trial reels, user tags, collaborators, `audio_configuration` for trending sounds, and a
   run against a real account.
 
+## Comments (read 2026-12-29, Graph API v26.0)
+
+Sources: [IG Media comments](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-media/comments),
+[IG Comment](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-comment),
+[IG Comment replies](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-comment/replies).
+Code: `mos.connectors.meta_comments`.
+
+- **Read** (`post_comments`, also read every couple of minutes while First Hello is on, and
+  at once on a webhook notice): `GET /{ig-user-id}/media?fields=id,timestamp,media_product_type&limit=25`,
+  then for each post of the last 30 days (stories skipped)
+  `GET /{ig-media-id}/comments?fields=id,text,timestamp,from{id,username},username,replies{…}&limit=50`
+  (at most 4 pages). Replies come only through the `replies` expansion. "Comments cannot be
+  filtered by timestamp", so a comment is kept when it was written on the window's days.
+  The account's own comments are left out. Comments on live videos and on ads are not read.
+- **Permissions**: `instagram_basic`, `instagram_manage_comments`, `pages_read_engagement`
+  (`username` needs manage_comments since 2024-08-27). `instagram_manage_comments` is asked
+  for at sign-in but not required (`oauth_optional_scopes`): until Meta's App Review only
+  people with a role on the app can grant it. Without it the read is refused with that
+  reason (code 10 or 200–299) and the account is NOT marked expired.
+- **Reply** (`community.reply`, through the gateway and the connector worker only):
+  `POST /{ig-comment-id}/replies` with `message`, the person's token ("A User access token
+  from the user who created the comment"). "You can only reply to top-level comments", so a
+  reply to a reply goes to its top-level comment (`parent_ref`). Hidden comments and live
+  video comments take no replies. Verified by reading the reply back (same words); a lost
+  answer is found among the comment's replies of the last 48 hours with the same words.
+
 ## Webhooks (read 2026-12-29, Graph API v26.0)
 
 Sources: [Webhooks getting started](https://developers.facebook.com/docs/graph-api/webhooks/getting-started),

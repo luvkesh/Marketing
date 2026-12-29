@@ -67,6 +67,30 @@ token read for the call (`GET /{page-id}?fields=access_token`):
   alt text, Page Publishing Authorization prompts (Meta refuses the post with its code, shown
   as a refusal), and a run against a real Page.
 
+## Comments (read 2026-12-29, Graph API v26.0)
+
+Sources: [Object comments edge](https://developers.facebook.com/docs/graph-api/reference/object/comments),
+[Comment](https://developers.facebook.com/docs/graph-api/reference/comment),
+[Pages API comments](https://developers.facebook.com/docs/pages-api/comments-mentions).
+Code: `mos.connectors.meta_comments`.
+
+- **Read** (`post_comments`, also every couple of minutes while First Hello is on, and at once
+  on a webhook notice), with the Page's own token: `GET /{page-id}/posts?fields=id,created_time&limit=25`,
+  then for each post of the last 30 days
+  `GET /{post-id}/comments?fields=id,message,created_time,from{id,name},parent{id}&filter=stream&limit=50`
+  (`stream` returns replies too, each with its `parent`; at most 4 pages, oldest first, so
+  a post with more than 200 comments is read only in part). `from.id` is the commenter's
+  Page-scoped id; a commenter Meta does not name is kept as `meta:unknown`. The Page's own
+  comments are left out.
+- **Permissions**: `pages_read_engagement`, `pages_read_user_content`; replying as the Page
+  `pages_manage_engagement` (or the MODERATE task). The two comment permissions are asked
+  for at sign-in but not required: without them the read is refused with that reason and
+  the Page is NOT marked expired.
+- **Reply** (`community.reply`, gateway and connector worker only): `POST /{comment-id}/comments`
+  with `message` and the Page's token; Meta answers `{"id": …}`. Verified by reading it back
+  (made by this Page, same words); a lost answer is found among the comment's replies of
+  the last 48 hours.
+
 ## Webhooks (read 2026-12-29, Graph API v26.0)
 
 Sources: [Webhooks getting started](https://developers.facebook.com/docs/graph-api/webhooks/getting-started),

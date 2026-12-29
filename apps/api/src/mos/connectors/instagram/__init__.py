@@ -36,6 +36,7 @@ from typing import Any
 import httpx
 from pydantic import SecretStr
 
+from mos.connectors import meta_comments
 from mos.connectors.meta_api import DOCS as GRAPH_DOCS
 from mos.connectors.meta_api import MAX_PAGES, GraphApi, insights_count, insights_day
 from mos.connectors.meta_publish import UNCHECKABLE, MediaFile, media_of, recent, text_of, unknown
@@ -76,7 +77,11 @@ SCOPES = (
     "pages_show_list",
     "pages_read_engagement",
 )
-ACTIONS = ("content.publish", "content.delete")
+# Comments (read 2026-12-29): reading and replying need instagram_manage_comments
+# ("instagram_basic, instagram_manage_comments, pages_show_list, page_read_engagement").
+# Optional: before App Review only people with a role on the app can grant it.
+COMMENT_SCOPES = ("instagram_manage_comments",)
+ACTIONS = ("content.publish", "content.delete", meta_comments.REPLY)
 FORMATS = ("post", "carousel", "reel", "story")
 PUBLISHING = Publishing(
     formats=tuple(PublishFormat(f, "api") for f in FORMATS),
@@ -167,7 +172,8 @@ class Instagram:
         version="1",
         channel="instagram",
         simulated=False,
-        sync_resources=(DAILY, TRENDING_AUDIO),
+        sync_resources=(DAILY, TRENDING_AUDIO, meta_comments.POST_COMMENTS),
+        fast_resources=(meta_comments.POST_COMMENTS,),
         metrics=tuple(METRICS.values()),
         actions=ACTIONS,
         docs=DOCS,
@@ -179,6 +185,7 @@ class Instagram:
         settlement_days=3,
         oauth_provider="meta",
         oauth_scopes=SCOPES,
+        oauth_optional_scopes=COMMENT_SCOPES,
         source_kind="meta_insights",
         publishing=PUBLISHING,
     )
@@ -244,6 +251,10 @@ class Instagram:
             raise PermanentError(f"unknown resource {resource!r}")
         if resource == TRENDING_AUDIO:
             return await self._trending(account, window)
+        if resource == meta_comments.POST_COMMENTS:
+            return await meta_comments.read_instagram(
+                self._api, account, self._token(account), window, self.profile.platform
+            )
         if window.days > MAX_WINDOW_DAYS:
             raise PermanentError(f"at most {MAX_WINDOW_DAYS} days per sync")
         token = self._token(account)
@@ -352,6 +363,10 @@ class Instagram:
     async def execute(self, account: Account, action: ApprovedAction) -> ExecutionResult:
         if action.action_type not in ACTIONS:
             raise PermanentError(f"Instagram does not support {action.action_type} here")
+        if action.action_type == meta_comments.REPLY:
+            return await meta_comments.reply_instagram(
+                self._api, account, self._token(account), action
+            )
         page = await self._page_token(account)
         if action.action_type == "content.delete":
             ref = str(action.payload.get("platform_ref") or "")
@@ -479,6 +494,10 @@ class Instagram:
     async def verify_execution(
         self, account: Account, action: ApprovedAction, result: ExecutionResult
     ) -> Verification:
+        if action.action_type == meta_comments.REPLY:
+            return await meta_comments.check_instagram(
+                self._api, account, self._token(account), action, result
+            )
         if action.action_type not in ACTIONS:
             return Verification(False, "Instagram insights are read-only here")
         if result.status != "succeeded" or result.platform_ref is None:
@@ -501,6 +520,10 @@ class Instagram:
     ) -> ExecutionResult | None:
         """The post a lost send made: one of the account's recent posts with the same
         caption. A story has no caption to find it by, so a person looks."""
+        if action.action_type == meta_comments.REPLY:
+            return await meta_comments.find_instagram(
+                self._api, account, self._token(account), action
+            )
         text = text_of(action)
         fmt = str(action.payload.get("format", ""))
         if fmt == "story" or not text:

@@ -8,13 +8,14 @@ to a person; turning it off or a person answering first stops a reply that has n
 import json
 import re
 from collections.abc import AsyncIterator, Callable
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
 import pytest
 import yaml
 from httpx import AsyncClient
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from mos.agents import registry
 from mos.agents.definition import AgentDefinition
@@ -24,6 +25,7 @@ from mos.community.models import CommunityTriage
 from mos.core.db import OrgContext, tenant_session
 from mos.core.storage import S3ObjectStore
 from mos.governance.models import ActionRequest, Approval
+from mos.integrations.models import IntegrationAccount
 from mos.knowledge.embeddings import LocalHashingEmbedder
 from mos.leads import api as leads_api
 from mos.leads.hunter_models import LeadSignal
@@ -483,6 +485,24 @@ async def test_while_off_comments_wait_for_a_person_as_before(
     row = await open_triage(t, test_db)
     assert row is not None
     assert row.auto
+
+
+@pytest.mark.integration
+@pytest.mark.usefixtures("active_manager")
+async def test_comments_from_before_the_account_was_connected_are_never_answered_alone(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    pub, _, _ = await commented(t, test_db, s3_store, "ig-fh-history", PRAISE)
+    # As if the account were connected after the comment was written: a month of comments
+    # read on first connect is shown, not answered.
+    async with test_db.owner_engine.begin() as conn:
+        await conn.execute(
+            update(IntegrationAccount)
+            .where(IntegrationAccount.id == UUID(pub["integration_account_id"]))
+            .values(connected_at=datetime.now(UTC) + timedelta(hours=1))
+        )
+    assert (await turn(t, True)).status_code == 200
+    assert await open_triage(t, test_db) is None
 
 
 @pytest.mark.integration

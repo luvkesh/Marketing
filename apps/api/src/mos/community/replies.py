@@ -554,6 +554,8 @@ async def _gateway_request(
                 "post_ref": comment.post_ref,
                 "comment_ref": comment.platform_comment_id,
                 "text": row.text,
+                # Instagram takes replies on top-level comments only.
+                **({"parent_ref": comment.parent_ref} if comment.parent_ref else {}),
             },
             channel=row.channel,
             target_ref={

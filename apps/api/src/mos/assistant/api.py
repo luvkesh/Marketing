@@ -57,8 +57,10 @@ from mos.audit import service as audit
 from mos.core.config import Settings
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
+from mos.governance import service as governance
 from mos.iam import step_up
 from mos.outbox import service as outbox
+from mos.planning import calendar
 from mos.research import service as research
 from mos.scheduled_tasks import api as schedules
 from mos.tenancy.models import Brand, Organization
@@ -522,7 +524,41 @@ async def known_for(
             if s.status == "active"
         },
         sources=sources,
+        entries=await _entries(session, brand_id, today),
+        levels={
+            action_type: await governance.resolve_autonomy(
+                session, brand_id, department, None, action_type
+            )
+            for department, action_type in {
+                a.follows for a in actions.ACTIONS.values() if a.follows is not None
+            }
+        },
     )
+
+
+# How far ahead the AI team may be asked to make a calendar entry (as calendar.read reads).
+ENTRY_DAYS: Final = 60
+
+
+async def _entries(session: AsyncSession, brand_id: UUID, today: date | None) -> dict[UUID, str]:
+    """The calendar entries the AI team may still make (no brief started), named for the
+    card: "“topic” (Friday 2 January, instagram)"."""
+    start = today or datetime.now(UTC).date()
+    found = await calendar.entries(
+        session,
+        brand_id,
+        start=start,
+        end=start + timedelta(days=ENTRY_DAYS),
+        statuses=("idea", "planned"),
+        limit=calendar.ENTRIES_MAX,
+    )
+    named: dict[UUID, str] = {}
+    for e in found:
+        local = calendar.local_of(e)
+        named[e.id] = (
+            f"\u201c{_name(e.topic)}\u201d ({local:%A} {local.day} {local:%B}, {e.channel})"
+        )
+    return named
 
 
 # A research source that cites one Search Console query report (``research.models``).

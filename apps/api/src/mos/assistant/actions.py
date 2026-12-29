@@ -125,6 +125,72 @@ class PauseSetArgs(_Args):
     paused: bool
 
 
+# --- work passed to the AI team -----------------------------------------------------------
+
+VIDEO_FORMATS: Final = ("shorts", "reel", "tiktok", "post", "linkedin", "square")
+VIDEO_WORDS: Final[dict[str, str]] = {
+    "shorts": "YouTube Shorts",
+    "reel": "Instagram Reel",
+    "tiktok": "TikTok",
+    "post": "feed post",
+    "linkedin": "LinkedIn",
+    "square": "square",
+}
+
+
+class MakePostArgs(_Args):
+    # A calendar entry calendar.read showed, with no brief started yet.
+    calendar_entry_id: UUID
+    say: str | None = Field(default=None, min_length=3, max_length=300)
+
+
+class MakeVideoArgs(_Args):
+    idea: str = Field(min_length=3, max_length=200)
+    seconds: int = Field(default=30, ge=6, le=60)
+    format: Literal["shorts", "reel", "tiktok", "post", "linkedin", "square"] = "reel"
+
+    @field_validator("idea")
+    @classmethod
+    def _spaces(cls, value: str) -> str:
+        return " ".join(value.split())
+
+
+def _make_post(named: "Named") -> str:
+    # ``Known.entries`` names it: "“topic” (Friday 2 January, instagram)".
+    return (
+        f"Your AI team makes the post for {named.name}: a brief for you to approve, then the "
+        "writer drafts it and the checkers review it. Every step waits for your team's yes."
+    )
+
+
+def _make_video(args: MakeVideoArgs) -> str:
+    return (
+        f"The AI video director plans a {args.seconds}-second {VIDEO_WORDS[args.format]} video "
+        f"about \u201c{args.idea}\u201d: the hook, the scenes and the ending, for you to adjust "
+        "before it is made."
+    )
+
+
+# What happens once the team's work is approved, by the brand's AI permission level for the
+# step that goes out (``Action.follows``): the level's own name, as the AI permissions page.
+_THEN: Final[dict[int, str]] = {
+    1: "nothing goes out by itself",
+    2: "you start it yourself",
+    3: "someone on your team approves it first",
+    4: "routine ones go out by themselves, anything unusual waits for approval",
+    5: "it goes out by itself, within your rules and budgets",
+}
+FOLLOWS_WORDS: Final[dict[str, str]] = {"content.publish": "Publish content"}
+
+
+def then_text(action_type: str, level: int) -> str:
+    """The card's last sentence: what the AI may do after the team's work, at this level."""
+    return (
+        f"Publishing then follows your AI permission for \u201c{FOLLOWS_WORDS[action_type]}"
+        f"\u201d, \u201c{LEVEL_NAMES[level]}\u201d: {_THEN[level]}."
+    )
+
+
 def _level(args: AutonomySetArgs) -> str:
     what = f"the action {args.action_type}" if args.action_type else f"the {args.department} work"
     return (
@@ -322,6 +388,11 @@ class Known:
     today: date | None = None
     sites: Mapping[UUID, str] = field(default_factory=dict)
     sources: Mapping[UUID, str] = field(default_factory=dict)
+    # Calendar entries the AI team may still make (no brief started), by id, with how the
+    # card names them; and the brand's AI permission level for each step a request's work
+    # leads to (``Action.follows``), as governance resolves it for the brand.
+    entries: Mapping[UUID, str] = field(default_factory=dict)
+    levels: Mapping[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -363,7 +434,10 @@ class Action:
     on_task: frozenset[str] | None = None
     # Names one of the brand's records (``Known.sites`` or ``Known.sources``, by the args'
     # one id): its summary renders from a ``Named``, so the card says which one.
-    names: Literal["sites", "sources"] | None = None
+    names: Literal["sites", "sources", "entries"] | None = None
+    # The step that goes out once the work is approved (department, action type): the card
+    # ends with what the brand's AI permission level for it lets the AI do then.
+    follows: tuple[str, str] | None = None
     # A settings change confirmed in the chat: it runs only after a recent sign-in with the
     # second factor when it gives the AI more room (raising a level, starting it again),
     # exactly as on its page (``executors.SETTINGS``).
@@ -597,6 +671,76 @@ ACTIONS: Final[dict[str, Action]] = {
             on_task=_ACTIVE | _PAUSED,
         ),
         Action(
+            "team.make_post",
+            "Have the AI team make the post for one calendar entry that has no brief yet "
+            "(read calendar.read for its entry_id): a brief for approval, then the writer, "
+            "the checkers and the channel post.",
+            MakePostArgs,
+            {
+                "calendar_entry_id": "the entry_id calendar.read showed (ai_team_can_make_it)",
+                "say": "optional: what the post should say, in the person's words (3 to 300)",
+            },
+            "creative.write",
+            _make_post,
+            names="entries",
+            follows=("organic_social", "content.publish"),
+            since=3,
+        ),
+        Action(
+            "team.make_video",
+            "Have the AI video director plan a short video from an idea: the hook, the "
+            "scenes and the ending, for the person to adjust before it is made.",
+            MakeVideoArgs,
+            {
+                "idea": "what the video is about, in the person's words (3 to 200 characters)",
+                "seconds": "optional: how long, 6 to 60 (30 if not said)",
+                "format": "optional: shorts, reel, tiktok, post, linkedin or square (reel)",
+            },
+            "creative.write",
+            _make_video,
+            follows=("organic_social", "content.publish"),
+            since=3,
+        ),
+        Action(
+            "team.ad_review",
+            "Have the paid media agent look at the brand's running ad campaigns and suggest "
+            "changes (budgets, pausing, audiences), each waiting for a person's yes.",
+            NoArgs,
+            {},
+            "ads.manage",
+            lambda a: (
+                "The paid media agent looks at your running campaigns and suggests changes. "
+                "Each change waits for your yes on Ads; nothing is spent or changed before."
+            ),
+            since=3,
+        ),
+        Action(
+            "team.reply_suggestions",
+            "Have the community manager sort the new comments nobody has looked at and "
+            "suggest replies, each waiting for a person.",
+            NoArgs,
+            {},
+            "actions.execute",
+            lambda a: (
+                "The community manager sorts your new comments and suggests a reply to each. "
+                "The replies wait for you in Comments and messages."
+            ),
+            since=3,
+        ),
+        Action(
+            "team.trend_scout",
+            "Have the trend scout look for the big events and viral trends coming up for the "
+            "brand's countries and industry.",
+            NoArgs,
+            {},
+            "creative.write",
+            lambda a: (
+                "The trend scout looks for big events and viral trends coming up. They will "
+                "show in the Studio under What's coming up."
+            ),
+            since=3,
+        ),
+        Action(
             "autonomy.set",
             "Set the AI permission level for one action or one kind of work in this brand. "
             "Read settings.read first; the person confirms it, with their sign-in code when "
@@ -715,6 +859,7 @@ DROP_REASONS: Final = frozenset(
         "unknown_task",
         "unknown_site",
         "unknown_source",
+        "unknown_entry",
         *(f"task_{s}" for s in ("active", "paused", "removed")),
     }
 )
@@ -770,7 +915,16 @@ def check(
             return _drop(key, "invalid_arguments")
         body["timezone"] = body.get("timezone") or known.timezone
         args = action.args.model_validate(body)
-    return _proposal(action, body, action.permission, action.summary(args))
+    return _proposal(action, body, action.permission, _then(action, action.summary(args), known))
+
+
+def _then(action: Action, summary: str, known: Known | None) -> str:
+    """The summary, and what the AI may do once the work is approved, from the brand's level
+    for the step it leads to (read with the reply; without it the card says nothing more)."""
+    if action.follows is None or known is None:
+        return summary
+    level = known.levels.get(action.follows[1])
+    return summary if level is None else f"{summary} {then_text(action.follows[1], level)}"
 
 
 def _named(action: Action, args: BaseModel, body: dict[str, Any], known: Known | None) -> Checked:
@@ -779,12 +933,17 @@ def _named(action: Action, args: BaseModel, body: dict[str, Any], known: Known |
     assert action.permission is not None  # noqa: S101 (checked in check)
     if isinstance(args, SeoArgs):
         found, reason = (known.sites if known else {}).get(args.site_id), "unknown_site"
+    elif isinstance(args, MakePostArgs):
+        found = (known.entries if known else {}).get(args.calendar_entry_id)
+        reason = "unknown_entry"
     else:
         assert isinstance(args, KeywordQuestionArgs)  # noqa: S101 (the actions that name one)
         found, reason = (known.sources if known else {}).get(args.source_id), "unknown_source"
     if found is None:
         return _drop(action.key, reason)
-    return _proposal(action, body, action.permission, action.summary(Named(args, found)))
+    return _proposal(
+        action, body, action.permission, _then(action, action.summary(Named(args, found)), known)
+    )
 
 
 def _proposal(action: Action, body: dict[str, Any], permission: str, summary: str) -> Checked:

@@ -6347,6 +6347,46 @@
         "title": "AssignedOut",
         "type": "object"
       },
+      "AssistantNameIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty or null: \"the automated assistant\".",
+            "title": "Name"
+          }
+        },
+        "title": "AssistantNameIn",
+        "type": "object"
+      },
+      "AssistantNameOut": {
+        "properties": {
+          "assistant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assistant Name"
+          }
+        },
+        "required": [
+          "assistant_name"
+        ],
+        "title": "AssistantNameOut",
+        "type": "object"
+      },
       "AttributionOut": {
         "properties": {
           "by_campaign": {
@@ -27110,6 +27150,18 @@
       },
       "FirstHelloOut": {
         "properties": {
+          "assistant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name the brand gives its assistant, said when it tells a customer they are talking to an automated assistant (none: \"the automated assistant\").",
+            "title": "Assistant Name"
+          },
           "changed_at": {
             "anyOf": [
               {
@@ -27159,6 +27211,14 @@
             "title": "Ready",
             "type": "boolean"
           },
+          "switches": {
+            "description": "Comments only: Instagram and Facebook, comments and private messages.",
+            "items": {
+              "$ref": "#/components/schemas/FirstHelloSwitchOut"
+            },
+            "title": "Switches",
+            "type": "array"
+          },
           "today": {
             "$ref": "#/components/schemas/FirstHelloTodayOut"
           }
@@ -27173,6 +27233,76 @@
           "changed_at"
         ],
         "title": "FirstHelloOut",
+        "type": "object"
+      },
+      "FirstHelloSwitchOut": {
+        "properties": {
+          "changed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed At"
+          },
+          "changed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By"
+          },
+          "enabled": {
+            "description": "First Hello answers this platform's comments or messages.",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "comments",
+              "messages"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "own": {
+            "description": "The platform has its own switch. Without one, its comments follow the switch for all comments, and its private messages are off.",
+            "title": "Own",
+            "type": "boolean"
+          },
+          "platform": {
+            "enum": [
+              "instagram",
+              "facebook"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "ready": {
+            "description": "The community manager passed its evaluation for these replies; the switch cannot be turned on before.",
+            "title": "Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "platform",
+          "kind",
+          "enabled",
+          "own",
+          "ready",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "FirstHelloSwitchOut",
         "type": "object"
       },
       "FirstHelloTodayOut": {
@@ -97975,6 +98105,170 @@
           }
         ],
         "summary": "List First Hello Answers",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-assistant-name": {
+      "put": {
+        "description": "Name the brand's assistant (at most 40 characters, no numbers or links).",
+        "operationId": "name_first_hello_assistant_api_v1_orgs__org_id__brands__brand_id__first_hello_assistant_name_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantNameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantNameOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Name First Hello Assistant",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/switches/{platform}/{kind}": {
+      "put": {
+        "description": "Turn First Hello on or off for one platform's comments or private messages. A\nplatform's comment switch wins over the switch for all comments; private messages are\noff until a person turns them on. Refused while the community manager has not passed its\nevaluation for these replies (``assistant_not_ready``). Turning one off stops its\nreplies that have not gone.",
+        "operationId": "set_first_hello_switch_api_v1_orgs__org_id__brands__brand_id__first_hello_switches__platform___kind__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "enum": [
+                "instagram",
+                "facebook"
+              ],
+              "title": "Platform",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "comments",
+                "messages"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirstHelloIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstHelloOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set First Hello Switch",
         "tags": [
           "conversations"
         ]

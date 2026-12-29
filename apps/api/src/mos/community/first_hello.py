@@ -36,7 +36,7 @@ brand's guidelines.
 
 import re
 import statistics
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Final
@@ -50,7 +50,14 @@ from mos.agents.registry import registry as agent_registry
 from mos.audit import service as audit
 from mos.community import messages, replies, triage, whatsapp
 from mos.community.escalation import answer_commits, customer_needs_person
-from mos.community.first_hello_models import KINDS, FirstHelloAnswer, FirstHelloSetting
+from mos.community.first_hello_models import (
+    KINDS,
+    MAX_ASSISTANT_NAME,
+    PLATFORMS,
+    FirstHelloAnswer,
+    FirstHelloProfile,
+    FirstHelloSetting,
+)
 from mos.community.models import (
     MAX_TRIAGE_COMMENTS,
     OPEN_TRIAGE,
@@ -71,6 +78,18 @@ AGENT: Final = triage.AGENT
 ACTION: Final = replies.ACTION
 DEPARTMENT: Final = replies.DEPARTMENT
 KIND: Final = "comments"
+MESSAGES: Final = "messages"
+# The switches of each platform (comments, private messages), and the channels they cover.
+PLATFORM_OF: Final = {
+    "instagram": "instagram",
+    messages.INSTAGRAM_DM: "instagram",
+    "facebook": "facebook",
+    messages.MESSENGER: "facebook",
+}
+MESSAGE_CHANNEL: Final = {"instagram": messages.INSTAGRAM_DM, "facebook": messages.MESSENGER}
+# Said when no name was given (owner 2026-12-29: "The brand can have a name for the
+# assistant").
+NO_NAME: Final = "the automated assistant"
 # The brand's autonomy level from which First Hello's replies are asked of the gateway;
 # below it (L1, advisory) they stay on the comment as suggestions.
 ASK_FROM_LEVEL: Final = 2
@@ -129,26 +148,115 @@ class State:
     channels: tuple[ChannelLevel, ...]
     changed_by: UUID | None
     changed_at: datetime | None
+    # Comments: the four switches (Instagram, Facebook; comments, private messages).
+    switches: tuple["SwitchState", ...] = ()
+    assistant_name: str | None = None
+
+
+@dataclass(frozen=True)
+class SwitchState:
+    platform: str
+    kind: str
+    enabled: bool
+    # The platform has its own switch; without one its comments follow the switch for all
+    # comments (private messages are off until turned on).
+    own: bool
+    # The community manager may be turned on for this kind (passed its evaluation).
+    ready: bool
+    changed_by: UUID | None
+    changed_at: datetime | None
 
 
 async def setting_of(
-    session: AsyncSession, brand_id: UUID, kind: str = KIND, *, lock: bool = False
+    session: AsyncSession,
+    brand_id: UUID,
+    kind: str = KIND,
+    *,
+    platform: str | None = None,
+    lock: bool = False,
 ) -> FirstHelloSetting | None:
+    """The brand's switch for ``kind``: for all comments (no ``platform``), or one
+    platform's."""
     query = select(FirstHelloSetting).where(
-        FirstHelloSetting.brand_id == brand_id, FirstHelloSetting.kind == kind
+        FirstHelloSetting.brand_id == brand_id,
+        FirstHelloSetting.kind == kind,
+        FirstHelloSetting.channel.is_(None)
+        if platform is None
+        else FirstHelloSetting.channel == platform,
     )
     return await session.scalar(query.with_for_update() if lock else query)
 
 
 async def is_on(session: AsyncSession, brand_id: UUID, kind: str = KIND) -> bool:
-    """Whether the brand has First Hello on for ``kind`` (its comments are then read every
-    couple of minutes, ``mos.orchestration`` AccountSync)."""
+    """Whether the brand has First Hello on for ``kind`` (for comments: any comment or
+    private message switch; they are then read every couple of minutes,
+    ``mos.orchestration`` AccountSync)."""
+    kinds = (KIND, MESSAGES) if kind == KIND else (kind,)
     on = await session.scalar(
-        select(FirstHelloSetting.enabled).where(
-            FirstHelloSetting.brand_id == brand_id, FirstHelloSetting.kind == kind
+        select(FirstHelloSetting.id)
+        .where(
+            FirstHelloSetting.brand_id == brand_id,
+            FirstHelloSetting.kind.in_(kinds),
+            FirstHelloSetting.enabled.is_(True),
+        )
+        .limit(1)
+    )
+    return on is not None
+
+
+@dataclass(frozen=True)
+class Switches:
+    """The brand's First Hello switches for comments and private messages, decided in code:
+    a platform's own comment switch wins over the switch for all comments; private messages
+    have only their platform's, off until a person turns it on."""
+
+    all_comments: FirstHelloSetting | None
+    own: Mapping[tuple[str, str], FirstHelloSetting]
+
+    @property
+    def comments_on_all(self) -> bool:
+        return self.all_comments is not None and self.all_comments.enabled
+
+    def comments_on(self, platform: str) -> bool:
+        row = self.own.get((KIND, platform))
+        if row is not None:
+            return row.enabled
+        return self.all_comments is not None and self.all_comments.enabled
+
+    def on(self, channel: str) -> bool:
+        """Whether First Hello answers on this comment or message channel now."""
+        platform = PLATFORM_OF.get(channel)
+        if channel in messages.CHANNELS:
+            row = self.own.get((MESSAGES, platform or ""))
+            return row is not None and row.enabled
+        if platform is None:
+            return self.all_comments is not None and self.all_comments.enabled
+        return self.comments_on(platform)
+
+    def starter(self, kind: str) -> UUID | None:
+        """The person who last turned on a switch of ``kind``: what it asks for keeps them
+        as the person who started it."""
+        rows = [r for (k, _), r in self.own.items() if k == kind and r.enabled]
+        if kind == KIND and self.all_comments is not None and self.all_comments.enabled:
+            rows.append(self.all_comments)
+        if not rows:
+            return None
+        return max(rows, key=lambda r: r.changed_at).changed_by
+
+
+async def switches(session: AsyncSession, brand_id: UUID) -> Switches:
+    rows = list(
+        await session.scalars(
+            select(FirstHelloSetting).where(
+                FirstHelloSetting.brand_id == brand_id,
+                FirstHelloSetting.kind.in_((KIND, MESSAGES)),
+            )
         )
     )
-    return bool(on)
+    return Switches(
+        all_comments=next((r for r in rows if r.kind == KIND and r.channel is None), None),
+        own={(r.kind, r.channel): r for r in rows if r.channel is not None},
+    )
 
 
 async def level(session: AsyncSession, brand_id: UUID, channel: str, action: str = ACTION) -> int:
@@ -179,6 +287,32 @@ async def state(session: AsyncSession, brand_id: UUID, kind: str = KIND) -> Stat
             for c in await _channels(session, brand_id)
         ]
     )
+    listed: tuple[SwitchState, ...] = ()
+    name = None
+    if kind == KIND:
+        now = await switches(session, brand_id)
+        ready = {
+            KIND: active_agent() is not None,
+            MESSAGES: active_agent(messages.REPLY) is not None,
+        }
+        found = []
+        for platform in PLATFORMS:
+            for each in (KIND, MESSAGES):
+                own = now.own.get((each, platform))
+                on = now.comments_on(platform) if each == KIND else own is not None and own.enabled
+                found.append(
+                    SwitchState(
+                        platform=platform,
+                        kind=each,
+                        enabled=on,
+                        own=own is not None,
+                        ready=ready[each],
+                        changed_by=own.changed_by if own else None,
+                        changed_at=own.changed_at if own else None,
+                    )
+                )
+        listed = tuple(found)
+        name = await assistant_name(session, brand_id)
     return State(
         kind=kind,
         enabled=row is not None and row.enabled,
@@ -186,6 +320,8 @@ async def state(session: AsyncSession, brand_id: UUID, kind: str = KIND) -> Stat
         channels=channels,
         changed_by=row.changed_by if row else None,
         changed_at=row.changed_at if row else None,
+        switches=listed,
+        assistant_name=name,
     )
 
 
@@ -197,9 +333,11 @@ async def save_setting(
     enabled: bool,
     *,
     action: str = ACTION,
+    platform: str | None = None,
 ) -> bool:
-    """A person turns First Hello on or off for one kind of message; whether it was on
-    before. ``action`` is the reply the community manager must be delegated to turn it on."""
+    """A person turns First Hello on or off for one kind of message (on one platform, if
+    given); whether it was on before. ``action`` is the reply the community manager must be
+    delegated to turn it on."""
     if ctx.actor_type != "user" or ctx.user_id is None:
         raise ProblemError(403, "person_required", "a person turns First Hello on or off")
     if kind not in KINDS:
@@ -210,8 +348,15 @@ async def save_setting(
             "assistant_not_ready",
             "the community manager has not passed its evaluation for sending replies yet",
         )
-    row = await setting_of(session, brand_id, kind, lock=True)
+    if platform is not None and (platform not in PLATFORMS or kind == "reviews"):
+        raise ProblemError(422, "validation_failed", f"a switch is for {' or '.join(PLATFORMS)}")
+    if kind == MESSAGES and platform is None:
+        raise ProblemError(422, "validation_failed", "private messages are switched per platform")
+    row = await setting_of(session, brand_id, kind, platform=platform, lock=True)
     before = row.enabled if row is not None else False
+    # A platform's first own switch is kept and audited even when it says what the switch
+    # for all comments did.
+    changed = before != enabled or row is None
     now = datetime.now(UTC)
     if row is None:
         row = FirstHelloSetting(
@@ -219,6 +364,7 @@ async def save_setting(
             organization_id=ctx.org_id,
             brand_id=brand_id,
             kind=kind,
+            channel=platform,
             enabled=enabled,
             changed_by=ctx.user_id,
             changed_at=now,
@@ -229,7 +375,7 @@ async def save_setting(
         row.changed_by = ctx.user_id
         row.changed_at = now
     await session.flush()
-    if before != enabled:
+    if changed:
         await audit.record(
             session,
             ctx,
@@ -239,6 +385,7 @@ async def save_setting(
             {
                 "brand_id": str(brand_id),
                 "kind": kind,
+                "platform": platform,
                 "before": {"enabled": before},
                 "enabled": enabled,
             },
@@ -255,10 +402,102 @@ async def set_enabled(
         raise ProblemError(422, "validation_failed", f"First Hello here answers {KIND}")
     before = await save_setting(session, ctx, brand_id, kind, enabled)
     if before and not enabled:
-        await stop_waiting_replies(session, ctx, brand_id, TURNED_OFF)
+        await stop_where_off(session, ctx, brand_id)
     if enabled and not before:
         await consider(session, ctx, brand_id)
     return await state(session, brand_id, kind)
+
+
+async def set_switch(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    platform: str,
+    kind: str,
+    enabled: bool,
+) -> State:
+    """A person turns one platform's comments or private messages on or off. A platform's
+    comment switch wins over the switch for all comments; private messages are off until a
+    person turns them on, and need the community manager delegated
+    ``community.message_reply``. Turning one off stops its replies that have not gone."""
+    if kind not in (KIND, MESSAGES):
+        raise ProblemError(
+            422, "validation_failed", "a platform switch is for comments or messages"
+        )
+    action = messages.REPLY if kind == MESSAGES else ACTION
+    channel = MESSAGE_CHANNEL.get(platform, platform) if kind == MESSAGES else platform
+    # What the platform did before: its comments may have followed the switch for all.
+    before = (await switches(session, brand_id)).on(channel)
+    await save_setting(session, ctx, brand_id, kind, enabled, action=action, platform=platform)
+    if before and not enabled:
+        await stop_where_off(session, ctx, brand_id)
+    if enabled and not before:
+        await consider(session, ctx, brand_id)
+    return await state(session, brand_id, KIND)
+
+
+async def stop_where_off(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> int:
+    """Fails First Hello's replies that have not gone on each channel whose switch is off
+    now."""
+    now = await switches(session, brand_id)
+    return await stop_waiting_replies(
+        session, ctx, brand_id, TURNED_OFF, keep=lambda channel: now.on(channel)
+    )
+
+
+# --- the assistant's name --------------------------------------------------------------------
+
+
+async def assistant_name(session: AsyncSession, brand_id: UUID) -> str | None:
+    return await session.scalar(
+        select(FirstHelloProfile.assistant_name).where(FirstHelloProfile.brand_id == brand_id)
+    )
+
+
+async def name_assistant(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, name: str | None
+) -> str | None:
+    """A person names the brand's assistant (said when it tells a customer they are talking
+    to an automated assistant); an empty name goes back to "the automated assistant"."""
+    if ctx.actor_type != "user" or ctx.user_id is None:
+        raise ProblemError(403, "person_required", "a person names the assistant")
+    cleaned = " ".join((name or "").split())
+    if len(cleaned) > MAX_ASSISTANT_NAME:
+        raise ProblemError(
+            422, "validation_failed", f"a name has at most {MAX_ASSISTANT_NAME} characters"
+        )
+    if links(cleaned) or _FIGURE.search(cleaned):
+        raise ProblemError(422, "validation_failed", "a name has no numbers or links")
+    row = await session.scalar(
+        select(FirstHelloProfile).where(FirstHelloProfile.brand_id == brand_id).with_for_update()
+    )
+    before = row.assistant_name if row is not None else None
+    if row is None:
+        row = FirstHelloProfile(
+            id=uuid7(),
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            assistant_name=cleaned or None,
+            changed_by=ctx.user_id,
+            changed_at=datetime.now(UTC),
+        )
+        session.add(row)
+    else:
+        row.assistant_name = cleaned or None
+        row.changed_by = ctx.user_id
+        row.changed_at = datetime.now(UTC)
+    await session.flush()
+    after = cleaned or None
+    if before != after:
+        await audit.record(
+            session,
+            ctx,
+            "first_hello.assistant_named",
+            "brand",
+            brand_id,
+            {"before": {"assistant_name": before}, "assistant_name": after},
+        )
+    return after
 
 
 # --- starting the community manager ----------------------------------------------------------
@@ -280,9 +519,13 @@ async def consider(
     """Starts the community manager on the brand's untouched comments when First Hello is on,
     none is already reading and today's runs are not used up. Decided by code; nothing is
     sent."""
-    setting = await setting_of(session, brand_id)
-    if setting is None or not setting.enabled or active_agent() is None:
+    now = await switches(session, brand_id)
+    starter = now.starter(KIND)
+    if starter is None or active_agent() is None:
         return None
+    # The channels First Hello answers comments on now: a platform's own switch wins.
+    off = [c for c in PLATFORM_OF if c not in messages.CHANNELS and not now.on(c)]
+    only = None if now.comments_on_all else [c for c in PLATFORM_OF if now.on(c)]
     open_now = await session.scalar(
         select(func.count())
         .select_from(CommunityTriage)
@@ -318,6 +561,9 @@ async def consider(
             .where(
                 CommunityComment.brand_id == brand_id,
                 _untouched_comments(),  # type: ignore[arg-type]
+                CommunityComment.channel.notin_(off)
+                if only is None
+                else CommunityComment.channel.in_(only),
                 # History read on first connect (a month of comments) is shown, never
                 # answered on its own: only what was written once the account was connected.
                 CommunityComment.commented_at >= IntegrationAccount.connected_at,
@@ -328,9 +574,7 @@ async def consider(
     )
     if not comments:
         return None
-    return await triage.record_request(
-        session, ctx, brand_id, comments, setting.changed_by, auto=True
-    )
+    return await triage.record_request(session, ctx, brand_id, comments, starter, auto=True)
 
 
 # --- what becomes of each suggestion ---------------------------------------------------------
@@ -450,8 +694,7 @@ async def after_triage(
     is (read again from Lead Hunter when the answer is kept)."""
     if not row.auto:
         return []
-    setting = await setting_of(session, row.brand_id)
-    on = setting is not None and setting.enabled
+    now = await switches(session, row.brand_id)
     made: list[FirstHelloAnswer] = []
     levels: dict[str, int] = {}
     for comment, category, confidence in applied:
@@ -466,7 +709,7 @@ async def after_triage(
                 reply=reply,
                 allowed_links=[link] if (link := (booking_links or {}).get(comment.id)) else (),
             )
-            if on
+            if now.on(comment.channel)
             else Decision("skipped", reason=TURNED_OFF)
         )
         answer = FirstHelloAnswer(
@@ -577,8 +820,7 @@ async def recheck(session: AsyncSession, ctx: OrgContext, reply: CommunityReply)
     if comment.status != "new" or other is not None:
         why = PERSON_FIRST
     else:
-        setting = await setting_of(session, answer.brand_id)
-        if setting is None or not setting.enabled:
+        if not (await switches(session, answer.brand_id)).on(reply.channel):
             why = TURNED_OFF
         elif await level(session, answer.brand_id, reply.channel) < ASK_FROM_LEVEL:
             why = LOWERED
@@ -599,10 +841,15 @@ async def reply_stopped(
 
 
 async def stop_waiting_replies(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, reason: str
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    reason: str,
+    *,
+    keep: Callable[[str], bool] | None = None,
 ) -> int:
     """Fails First Hello's replies that have not gone yet (queued or waiting for an
-    approval) for the brand: it was turned off."""
+    approval) for the brand: it was turned off (``keep``: on the channels it was not)."""
     rows = [
         r
         for r in await session.scalars(
@@ -615,7 +862,7 @@ async def stop_waiting_replies(
             .with_for_update()
             .execution_options(populate_existing=True)
         )
-        if is_ours(r.requested_by_agent)
+        if is_ours(r.requested_by_agent) and (keep is None or not keep(r.channel))
     ]
     for reply in rows:
         await replies.cancel(session, ctx, reply, reason)

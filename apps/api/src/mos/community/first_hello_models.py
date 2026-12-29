@@ -18,10 +18,13 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin, brand_fk
 
-# What First Hello answers: comments on the brand's posts, and 4 and 5 star reviews of its
-# listing and apps (``mos.reputation.first_hello``). Direct messages come next (WhatsApp
-# messages are the sales assistant's).
-KINDS = ("comments", "reviews")
+# What First Hello answers: comments on the brand's posts, 4 and 5 star reviews of its
+# listing and apps (``mos.reputation.first_hello``), and Instagram and Messenger private
+# messages (WhatsApp messages are the sales assistant's).
+KINDS = ("comments", "reviews", "messages")
+# The platforms with a switch of their own for comments and private messages.
+PLATFORMS = ("instagram", "facebook")
+MAX_ASSISTANT_NAME = 40
 # replied: its reply was asked of the Action Gateway (``reply_id``; the reply's own status
 # says whether it was sent, waits for an approval or failed). suggested: the reply waits on
 # the comment for a person, because the brand's level keeps the AI's work as advice.
@@ -51,16 +54,51 @@ class FirstHelloSetting(IdMixin, TimestampMixin, Base):
     __tablename__ = "first_hello_setting"
     __table_args__ = (
         brand_fk(),
-        UniqueConstraint("brand_id", "kind"),
+        # One switch per brand, kind and platform; the brand's switch for all comments has
+        # no platform.
+        Index(
+            "uq_first_hello_setting_switch",
+            "brand_id",
+            "kind",
+            "channel",
+            unique=True,
+            postgresql_nulls_not_distinct=True,
+        ),
         CheckConstraint(_in("kind", KINDS), name="kind_valid"),
+        CheckConstraint(f"channel IS NULL OR {_in('channel', PLATFORMS)}", name="channel_valid"),
+        CheckConstraint("kind <> 'messages' OR channel IS NOT NULL", name="messages_per_platform"),
+        CheckConstraint("kind <> 'reviews' OR channel IS NULL", name="reviews_whole_brand"),
     )
 
     organization_id: Mapped[UUID] = mapped_column(index=True)
     brand_id: Mapped[UUID]
     kind: Mapped[str] = mapped_column(String(20))
+    # instagram or facebook: this platform's switch, which wins over the brand's switch for
+    # all comments (no platform). Private messages are always one platform's.
+    channel: Mapped[str | None] = mapped_column(String(20))
     enabled: Mapped[bool] = mapped_column(Boolean)
     # The person who last turned it on or off: what it asks for keeps them as the person who
     # started it.
+    changed_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class FirstHelloProfile(IdMixin, TimestampMixin, Base):
+    """The name the brand gives its assistant, said when First Hello tells a customer they
+    are talking to an automated assistant. Without one it is "the automated assistant"."""
+
+    __tablename__ = "first_hello_profile"
+    __table_args__ = (
+        brand_fk(),
+        UniqueConstraint("brand_id"),
+        CheckConstraint(
+            "assistant_name IS NULL OR length(btrim(assistant_name)) > 0", name="name_given"
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    assistant_name: Mapped[str | None] = mapped_column(String(MAX_ASSISTANT_NAME))
     changed_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
     changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 

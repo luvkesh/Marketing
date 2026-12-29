@@ -41,6 +41,8 @@ import {
   COMMENT_KINDS,
   commentKind,
   communityHref,
+  SWITCH_LABEL,
+  switchState,
 } from "@/lib/community";
 import { PLATFORM_FILTERS, platformFilter } from "@/lib/inbox";
 import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
@@ -48,7 +50,15 @@ import { inZone } from "@/lib/publishing";
 import { zoneLabel } from "@/lib/when";
 import { can, rightsIn } from "@/lib/roles";
 
-import { askForTriage, decideComment, replyToComment, setFirstHello, setSalesAssistant } from "./actions";
+import {
+  askForTriage,
+  decideComment,
+  nameAssistant,
+  replyToComment,
+  setFirstHello,
+  setFirstHelloSwitch,
+  setSalesAssistant,
+} from "./actions";
 
 type Comment = components["schemas"]["CommentOut"];
 type Reply = components["schemas"]["ReplyOut"];
@@ -273,6 +283,48 @@ export default async function Community({
               </>
             ) : null}
           </InlineAlert>
+          <ul className="mos-quiet-rows" data-testid="first-hello-switches">
+            {(hello.switches ?? []).map((w) => {
+              const now = switchState(w);
+              return (
+                <li key={`${w.platform}-${w.kind}`} className="mos-quiet-row" data-testid="first-hello-switch">
+                  <ChannelLogo channel={w.platform} tile size={28} />
+                  <span className="min-w-0">
+                    <span className="mos-quiet-row-head">
+                      {channelBrand(w.platform)?.name ?? w.platform} · {SWITCH_LABEL[w.kind]}
+                    </span>
+                    <span className="mos-quiet-row-body">
+                      <span className="mos-tag" data-tone={now.tone}>
+                        {now.text}
+                      </span>
+                    </span>
+                  </span>
+                  {canDecide && (w.ready || w.enabled) ? (
+                    <ActionForm
+                      action={setFirstHelloSwitch.bind(null, org, brand, w.platform, w.kind, !w.enabled)}
+                      submitLabel={w.enabled ? "Turn off" : "Turn on"}
+                      submitAriaLabel={`${w.enabled ? "Turn off" : "Turn on"} ${channelBrand(w.platform)?.name ?? w.platform} ${SWITCH_LABEL[w.kind].toLowerCase()}`}
+                      variant={w.enabled ? "secondary" : "primary"}
+                      size="sm"
+                    />
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+          {canDecide ? (
+            <ActionForm action={nameAssistant.bind(null, org, brand)} submitLabel="Save the name" variant="secondary">
+              <Field
+                id="assistant-name"
+                label="Your assistant's name"
+                hint="Said when First Hello tells a customer they are talking to an automated assistant. Leave it empty for “the automated assistant”."
+              >
+                <Input id="assistant-name" name="assistant_name" maxLength={40} defaultValue={hello.assistant_name ?? ""} />
+              </Field>
+            </ActionForm>
+          ) : hello.assistant_name ? (
+            <p className="text-[0.8125rem] text-fg-muted">Your assistant is {hello.assistant_name}.</p>
+          ) : null}
           {hello.enabled ? <FirstHelloToday today={hello.today} testId="first-hello-today" /> : null}
           {helloLatest.length ? (
             <div className="flex flex-col gap-2">

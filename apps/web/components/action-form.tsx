@@ -9,10 +9,9 @@ import { MAYBE_SAVED, type FormState } from "@/lib/form";
 import { FORM_SAVED_EVENT, fieldsOf, ownFields } from "@/lib/form-fields";
 import { putBackAll, type Restorable } from "@/lib/form-put-back";
 import { twinFinder, unsavedGuard, type TwinFinder } from "@/lib/form-twins";
-import { forgetForRefresh, keepForRefresh, keepTyped, onArrival, recoverFrom, somethingKept, takeTyped } from "@/lib/form-recover";
+import { keepTyped, onArrival, recoverFrom, somethingKept, takeTyped, useRefreshKeep } from "@/lib/form-recover";
 import {
   NOT_KEPT,
-  REFRESH_KEEP_MS,
   RESTORE_EVENT,
   brokenSaveMessage,
   formIdentity,
@@ -160,40 +159,25 @@ export function ActionForm({
    * long to keep stays on the page instead of leaving.
    */
   const send = keepTyped;
-  // Unsaved words kept for a Refresh (lib/form-resume.ts `refresh`): a moment after the last
-  // key, and at once when the page is left before that moment.
-  const refreshTimer = useRef<number | null>(null);
-  const keptForRefresh = useRef(false);
-  const stopRefreshKeep = () => {
-    if (refreshTimer.current !== null) window.clearTimeout(refreshTimer.current);
-    refreshTimer.current = null;
-  };
-  const refreshEntry = (): ResumeEntry | null => {
-    const form = ref.current;
-    const entry = entryOf("refresh");
-    if (!form || !entry) return null;
-    // Never a password or a sign-in code, even sealed.
-    const secret = new Set(
-      [...form.querySelectorAll<HTMLInputElement>('input[type="password"], input[autocomplete="one-time-code"]')].map((i) => i.name),
-    );
-    return { ...entry, fields: entry.fields.filter(([n]) => !secret.has(n)), submitter: undefined };
-  };
-  const keepNowForRefresh = (keepalive: boolean) => {
-    stopRefreshKeep();
-    if (leaving.current || !dirty.current) return;
-    keptForRefresh.current = true;
-    void keepForRefresh(refreshEntry(), keepalive);
-  };
-  const forgetRefreshKeep = () => {
-    stopRefreshKeep();
-    const form = ref.current;
-    if (!keptForRefresh.current || !form) return;
-    keptForRefresh.current = false;
-    void forgetForRefresh(pathname, identityOf(form));
-  };
+  // Unsaved words kept for a Refresh (lib/form-resume.ts `refresh`), never a password or a
+  // sign-in code, even sealed.
+  const refreshKeep = useRefreshKeep({
+    unsaved: () => dirty.current,
+    entry: () => {
+      const form = ref.current;
+      const entry = entryOf("refresh");
+      if (!form || !entry) return null;
+      const secret = new Set(
+        [...form.querySelectorAll<HTMLInputElement>('input[type="password"], input[autocomplete="one-time-code"]')].map((i) => i.name),
+      );
+      return { ...entry, fields: entry.fields.filter(([n]) => !secret.has(n)), submitter: undefined };
+    },
+    where: () => (ref.current ? { path: pathname, identity: identityOf(ref.current) } : null),
+    ready: () => ready.current,
+    leaving,
+  });
   const leave = (go: () => void) => {
     leaving.current = true;
-    stopRefreshKeep();
     go();
   };
   // A press before the page was ready: the server answered with this form's result.
@@ -233,10 +217,8 @@ export function ActionForm({
       ref.current.dispatchEvent(new Event(FORM_SAVED_EVENT, { bubbles: true }));
     }
     // Not saved: what is still typed is kept for a Refresh again (a press forgot it).
-    if (state.error && dirty.current) keepNowForRefresh(false);
-    // `keepNowForRefresh` reads refs only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, resetOnSuccess]);
+    if (state.error && dirty.current) refreshKeep.keepNow();
+  }, [state, resetOnSuccess, refreshKeep]);
   // Typed words not yet saved: leaving the page (Refresh, closing it, another address) asks first.
   // One listener for the whole page, however many forms it has (`unsavedGuard`).
   useEffect(() => guardUnsaved()(() => dirty.current && !leaving.current), []);
@@ -244,28 +226,8 @@ export function ActionForm({
     const form = ref.current;
     if (!form || baseline.current === null) return;
     dirty.current = snapshot(form) !== baseline.current;
-    // Not while a kept form may still be on its way back (it would be overwritten).
-    if (!ready.current) return;
-    if (!dirty.current) {
-      forgetRefreshKeep();
-      return;
-    }
-    stopRefreshKeep();
-    refreshTimer.current = window.setTimeout(() => keepNowForRefresh(false), REFRESH_KEEP_MS);
+    refreshKeep.changed();
   };
-  // Refresh pressed right after typing, before the moment passed: keep the words on the way out.
-  useEffect(() => {
-    const out = () => {
-      if (refreshTimer.current !== null) keepNowForRefresh(true);
-    };
-    window.addEventListener("pagehide", out);
-    return () => {
-      window.removeEventListener("pagehide", out);
-      stopRefreshKeep();
-    };
-    // The handlers read refs only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   // The message shows above the fields. After a press at the bottom of a long form (a phone)
   // it was off screen and the press seemed to do nothing: bring it into view when it is not.
   useEffect(() => {
@@ -354,7 +316,7 @@ export function ActionForm({
           return;
         }
         // Kept again, so a second Refresh still finds them.
-        if (entry.reason === "refresh") keepNowForRefresh(false);
+        if (entry.reason === "refresh") refreshKeep.keepNow();
         setRestored({ reason: entry.reason, note: restoredNote(entry.reason, { files, unpicked, lone: bare }) });
       })
       .finally(() => {
@@ -388,7 +350,7 @@ export function ActionForm({
         setSubmitted(true);
         // On its way to be saved: a Refresh after this must not bring the words back, even when
         // the save leaves for another page. Kept again if it fails.
-        forgetRefreshKeep();
+        refreshKeep.forget();
         const data = fieldsOf(event.currentTarget, button);
         startTransition(() => formAction(data));
       }}

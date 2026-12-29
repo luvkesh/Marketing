@@ -11,10 +11,11 @@
  * shoot, a post from a picture) share it, so the two cannot drift apart again (r6-03).
  */
 import { unstable_isUnrecognizedActionError } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import {
   NOT_KEPT,
+  REFRESH_KEEP_MS,
   RESUME_FLAG,
   RESUME_PATH,
   isNavigationError,
@@ -185,4 +186,84 @@ export function useLeaveWarning(unsaved: () => boolean, leaving?: { current: boo
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [leaving]);
+}
+
+export interface RefreshKeep {
+  /** Something in the form changed: keep its unsaved words a moment from now (or forget them). */
+  changed: () => void;
+  /** Keep them now (after a save that failed, or words put back). */
+  keepNow: () => void;
+  /** Forget them (pressed to save, saved, or typed away). */
+  forget: () => void;
+}
+
+/**
+ * Keeps a form's unsaved words with the web server for a Refresh (reason `refresh`,
+ * lib/form-resume.ts): a moment after the last change, and on the way out when Refresh is
+ * pressed sooner. Shared by ActionForm, the Studio box and the photo shoot.
+ *
+ * - `unsaved`: whether the form holds words not saved yet;
+ * - `entry`: what to keep (callers leave out passwords and codes);
+ * - `where`: the page and the form's identity, to forget the right one;
+ * - `ready`: false while a kept form may still be on its way back (it would be overwritten);
+ * - `leaving`: the page is being left on purpose with another reason kept (sign in, update).
+ */
+export function useRefreshKeep(options: {
+  unsaved: () => boolean;
+  entry: () => ResumeEntry | null;
+  where: () => { path: string; identity: string } | null;
+  ready?: () => boolean;
+  leaving?: { current: boolean };
+}): RefreshKeep {
+  const latest = useRef(options);
+  useEffect(() => {
+    latest.current = options;
+  });
+  const timer = useRef<number | null>(null);
+  const kept = useRef(false);
+  const keep = useMemo((): RefreshKeep & { stop: () => void; keepOut: (keepalive: boolean) => void } => {
+    const stop = () => {
+      if (timer.current !== null) window.clearTimeout(timer.current);
+      timer.current = null;
+    };
+    const keepOut = (keepalive: boolean) => {
+      stop();
+      const o = latest.current;
+      if (o.leaving?.current || !o.unsaved()) return;
+      kept.current = true;
+      void keepForRefresh(o.entry(), keepalive);
+    };
+    const forget = () => {
+      stop();
+      const at = latest.current.where();
+      if (!kept.current || !at) return;
+      kept.current = false;
+      void forgetForRefresh(at.path, at.identity);
+    };
+    return {
+      stop,
+      keepOut,
+      forget,
+      keepNow: () => keepOut(false),
+      changed: () => {
+        const o = latest.current;
+        if (o.ready && !o.ready()) return;
+        if (!o.unsaved()) return forget();
+        stop();
+        timer.current = window.setTimeout(() => keepOut(false), REFRESH_KEEP_MS);
+      },
+    };
+  }, []);
+  // Refresh pressed right after typing, before the moment passed: keep the words on the way out.
+  useEffect(() => {
+    const out = () => {
+      if (timer.current !== null) keep.keepOut(true);
+    };
+    window.addEventListener("pagehide", out);
+    return () => {
+      window.removeEventListener("pagehide", out);
+      keep.stop();
+    };
+  }, [keep]);
+  return keep;
 }

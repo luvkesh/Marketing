@@ -19,8 +19,6 @@ import {
   structuredData,
   videoPartAt,
 } from "@/lib/site";
-import { LEVELS } from "@/lib/autonomy";
-import { TEAM } from "@/lib/site-showcase";
 import { JOURNEY } from "@/lib/site-story";
 
 describe("landing page search data", () => {
@@ -92,9 +90,9 @@ describe("landing page search data", () => {
       name: VIDEO_TOUR.title,
       thumbnailUrl: ["https://marketing.example.com/landing/tour-poster.webp"],
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
-      duration: "PT119.375S",
+      duration: "PT50.4S",
       transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
-      uploadDate: "2026-12-21T00:00:00+05:30",
+      uploadDate: "2026-12-29T00:00:00+05:30",
     });
     const software = data["@graph"].find((n) => n["@type"] === "SoftwareApplication");
     expect(software?.image).toBe("https://marketing.example.com/landing/tour-poster.webp");
@@ -111,7 +109,8 @@ describe("landing page search data", () => {
     const size = (file: string) => statSync(path.join(process.cwd(), "public", file)).size;
     const SHARP_BYTES_A_SECOND = 6_000_000 / 36;
     const SMALL_BYTES_A_SECOND = 2_000_000 / 36;
-    expect(VIDEO_TOUR.seconds).toBeLessThan(120);
+    // The owner (2026-12-29) wants every film "to the point. And also simple": the home page's is under a minute.
+    expect(VIDEO_TOUR.seconds).toBeLessThan(60);
     expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SHARP_BYTES_A_SECOND);
     expect(size(VIDEO_TOUR.small)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SMALL_BYTES_A_SECOND);
     expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SMALL_BYTES_A_SECOND);
@@ -149,69 +148,20 @@ describe("landing page search data", () => {
     expect(Math.abs(length(VIDEO_TOUR.mp4) - VIDEO_TOUR.seconds)).toBeLessThan(0.5);
     expect(Math.abs(length(VIDEO_TOUR.small) - VIDEO_TOUR.seconds)).toBeLessThan(0.5);
 
-    // The owner (2026-12-20): "It does not say 'Super Grow OS' after there's a calmer way."
-    expect(VIDEO_TOUR.parts.find((p) => p.title === "There's a calmer way.")?.say).toContain(`Meet ${SITE_NAME}`);
-    // The owner, of the third cut: "show the profiles of all the newly created agents". Then, of the cut
-    // that said "each one solving one problem": that "does not sound positive as it sounds like they are
-    // under-powered. Rather say, You get an 'army of resources'", show three "together on 1 screen", "Then
-    // show all the other agents together". So the voice says an army of experts right after the name.
-    // The owner, of the fifth cut: "You get the idea voiceover is still not having the effect. It's like an
-    // excited rhetorical question." So the line ends as a question; the recording goes up on "right?".
-    expect(VIDEO_TOUR.parts.find((p) => p.title === "And many more.")?.say).toMatch(/You get the idea, right\?$/);
-    // And of their note ten (a number that drops goes "directly from reports to action screen"): the weekly
-    // part shows that step, and promises places to start, not a found cause (the app says the same).
-    expect(VIDEO_TOUR.parts.find((p) => p.title === "A number dropped? Fix it from here.")?.say).toMatch(/where it fell, and what you can do/);
-    // The owner (2026-12-20): "Add an option to create multi lingual and multi currency content and
-    // regional Indian conent and promote in specific geographic locations. On the main app and also add in
-    // the presentation style and video." So a setup part adds a market: its own language and currency.
-    // The scene shows a person's version, not the AI drafts the app switched on after it was filmed, and
-    // the film's words say only what its screens show.
-    const market = VIDEO_TOUR.parts.find((p) => p.title === "Selling in more places? Add a market.");
-    expect(market?.say).toMatch(/own language and currency/);
-    expect(market?.text).toMatch(/approved by a person.*states and cities/);
-    expect(`${market?.text} ${market?.say}`).not.toMatch(/\bAI\b|translat|automatic/i);
-    const team = VIDEO_TOUR.parts.findIndex((p) => p.title === "An army of experts.");
-    expect(team).toBe(VIDEO_TOUR.parts.findIndex((p) => p.title === "There's a calmer way.") + 1);
-    expect(VIDEO_TOUR.parts[team]?.say).toMatch(/an army of experts.*master of its craft/i);
-    const words = VIDEO_TOUR.parts.map((p) => `${p.title} ${p.text} ${p.say}`).join(" ");
-    expect(words).not.toMatch(/one problem|only one|just one/i);
-    // The three that stand together are agents the app really has (the owner chose "Only agents the app
-    // has" when asked): each is a role in TEAM. The film names no role that is not there. Pictures, short
-    // videos and ads are said as work the team does.
-    const few = VIDEO_TOUR.parts[team + 1];
-    expect(few?.title).toBe("Meet a few of them.");
-    const roles = TEAM.map((agent) => agent.role.toLowerCase());
-    for (const role of ["copywriter", "social writer", "data analyst"]) {
-      expect(roles).toContain(role);
-      expect(few?.text.toLowerCase()).toContain(role);
-    }
-    expect(few?.say).toMatch(/copywriter.*social writer.*analyst/i);
-    expect(VIDEO_TOUR.parts[team + 2]?.say).toMatch(/many more.*pictures.*short videos.*ads/i);
-    expect(words).not.toMatch(/designer|ads manager|media buyer|video producer/i);
-    // The owner, of the fourth cut: "Daily Check in - clarity that this is required at the beginning or if
-    // user keeps control with them. Not in level 5." So the step's card says when the check-in is needed,
-    // in the voice and on the picture, and that the top level acts on its own (inside the owner's limits,
-    // which is the app's own name for that level: lib/autonomy.ts).
-    const daily = VIDEO_TOUR.parts.find((p) => p.title === "Step three: your daily check-in.");
-    expect(daily?.say).toMatch(/at the start, or while you keep control/i);
-    expect(daily?.text).toMatch(/top level acts on its own, within your limits/i);
-    expect(LEVELS[Math.max(...Object.keys(LEVELS).map(Number))]?.name).toBe("Act within limits");
-    // These are the agents as they are drawn in the film (the three with their role and line, the others
-    // with their role). When the team or a line changes, this fails: draw the film's team scene again,
-    // then change this list.
-    expect(TEAM.map((agent) => `${agent.role}: ${agent.does}`)).toEqual([
-      "Strategist: Turns your goals into a plan for the month.",
-      "Market researcher: Studies your market, rivals and customers.",
-      "Search analyst: Finds what people search for before they buy.",
-      "Ideas scout: Spots what is worth talking about next.",
-      "Copywriter: Writes pages, emails and ads in your voice.",
-      "Social writer: Shapes each piece for every channel.",
-      "Brand guardian: Checks every word against your rules.",
-      "SEO strategist: Lines up the fixes your website needs.",
-      "Community manager: Sorts every comment and drafts your reply.",
-      "Data analyst: Explains your numbers in plain words.",
-      "Assistant: Answers anything. Takes jobs from you in chat.",
-    ]);
+    // The name is said and shown early (the owner, 2026-12-20, missed it in an earlier cut), and again at the end.
+    const named = VIDEO_TOUR.parts.find((p) => p.title === `This is ${SITE_NAME}.`);
+    expect(named?.start).toBeLessThan(10);
+    expect(named?.say).toContain(`This is ${SITE_NAME}.`);
+    expect(VIDEO_TOUR.parts.at(-1)?.say).toContain(SITE_NAME);
+    // What the film must never leave out while it says the work is done for you: a person says yes, and sets the limits.
+    const said = VIDEO_TOUR.parts.map((p) => p.say).join(" ");
+    expect(said).toMatch(/You just say yes\./);
+    expect(said).toMatch(/inside the limits you set/);
+    // It names no role the app does not have (the owner, 2026-12-20, chose "Only agents the app has").
+    expect(VIDEO_TOUR.parts.map((p) => `${p.title} ${p.text} ${p.say}`).join(" ")).not.toMatch(/designer|ads manager|media buyer|video producer/i);
+    // Simple: a part's title is a few words, and the whole film is told in about seventy.
+    for (const part of VIDEO_TOUR.parts) expect(part.title.split(" ").length).toBeLessThanOrEqual(5);
+    expect(said.split(/\s+/).length).toBeLessThanOrEqual(80);
     const starts = VIDEO_TOUR.parts.map((p) => p.start);
     expect(starts[0]).toBe(0);
     expect([...starts].sort((a, b) => a - b)).toEqual(starts);
@@ -228,23 +178,13 @@ describe("landing page search data", () => {
 
   it("knows which part of the video is on screen", () => {
     expect(videoPartAt(0)?.title).toBe("Marketing never stops.");
-    expect(videoPartAt(1.87)?.title).toBe("Marketing never stops.");
-    expect(videoPartAt(1.875)?.title).toBe("So much to do.");
-    expect(videoPartAt(15)?.title).toBe("There's a calmer way.");
-    expect(videoPartAt(21)?.title).toBe("An army of experts.");
-    expect(videoPartAt(23.75)?.title).toBe("Meet a few of them.");
-    expect(videoPartAt(31)?.title).toBe("And many more.");
-    expect(videoPartAt(37.4)?.title).toBe("And many more.");
-    expect(videoPartAt(38)?.title).toBe("Step one: set it up, once.");
-    expect(videoPartAt(41)?.title).toBe("Give it your website.");
-    expect(videoPartAt(54)?.title).toBe("Selling in more places? Add a market.");
-    expect(videoPartAt(66)?.title).toBe("Start with suggestions only.");
-    expect(videoPartAt(80)?.title).toBe("Step three: your daily check-in.");
-    expect(videoPartAt(89)?.title).toBe("Approve with one click.");
-    expect(videoPartAt(101)?.title).toBe("See what's growing, and what isn't.");
-    expect(videoPartAt(103)?.title).toBe("A number dropped? Fix it from here.");
-    expect(videoPartAt(108)?.title).toBe("A whole month, planned.");
-    expect(videoPartAt(119.3)?.title).toBe("Marketing that runs itself.");
+    expect(videoPartAt(4.19)?.title).toBe("Marketing never stops.");
+    expect(videoPartAt(4.2)?.title).toBe("Now, you can.");
+    expect(videoPartAt(13)?.title).toBe("It learns your business.");
+    expect(videoPartAt(18)?.title).toBe("It plans your month.");
+    expect(videoPartAt(27)?.title).toBe("You just say yes.");
+    expect(videoPartAt(38)?.title).toBe("Always inside your limits.");
+    expect(videoPartAt(50.3)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });
 

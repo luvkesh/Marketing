@@ -1051,7 +1051,7 @@ export default function CssLibrary() {
         <Section id="frame" title="Picture and video frame" intro="One rounded box with a thin ring of colour and a soft glow. The ring is drawn over the picture's own edge, so the two can never drift apart. Keep it flat: never tilt it in 3D while people look at it.">
           <div className="max-w-xl">
             <div className="mos-frame">
-              <Image src="/landing/tour-poster.webp" alt="" width={1920} height={1200} unoptimized className="h-auto w-full" />
+              <Image src="/landing/tour-poster.webp" alt="" width={1920} height={1080} unoptimized className="h-auto w-full" />
             </div>
           </div>
           <p className="mt-3 text-[0.8125rem] text-fg-muted">

@@ -83,7 +83,7 @@ async def ingest(
                 "organization_id": ctx.org_id,
                 "brand_id": account.brand_id,
                 "integration_account_id": account.id,
-                "channel": account.channel,
+                "channel": c.channel or account.channel,
                 "post_ref": c.post_ref,
                 "publication_id": publications.get(c.post_ref),
                 "platform_comment_id": c.platform_comment_id,

@@ -106,6 +106,18 @@ COMMENTS: dict[str, tuple[str, ...]] = {
     ),
 }
 COMMENTERS = ("Asha R", "Vikram S", "Neha P", "Rahul K", "Meera D", "Arjun T")
+# Private messages to the practice Instagram account and Facebook Page (First Hello part 4),
+# read like the real ones (resource ``messages``): none to two new chats a day.
+MESSAGES = "messages"
+DM_CHANNELS = {"instagram": "instagram_dm", "facebook": "messenger"}
+DMS: tuple[str, ...] = (
+    "Hi! Is the Goa monsoon package still on for next month?",
+    "Thank you so much, the trip was perfect!",
+    "Can you tell me the price for two people to Manali?",
+    "I was charged twice for my booking, I want a refund.",
+    "Can I talk to a person please?",
+    "Do you have anything for a family of four in May?",
+)
 # What each platform reports for one post: Instagram's media insights have no link clicks.
 REPORTED: dict[str, tuple[str, ...]] = {
     "instagram": ("impressions", "reach", "engagements"),
@@ -252,8 +264,9 @@ class SimulatedPublisher:
             version="1",
             channel=channel,
             simulated=True,
-            sync_resources=(POST_METRICS, POST_COMMENTS),
-            fast_resources=(POST_COMMENTS,),
+            sync_resources=(POST_METRICS, POST_COMMENTS)
+            + ((MESSAGES,) if channel in DM_CHANNELS else ()),
+            fast_resources=(POST_COMMENTS,) + ((MESSAGES,) if channel in DM_CHANNELS else ()),
             metrics=REPORTED[channel],
             actions=tuple(
                 a
@@ -322,7 +335,7 @@ class SimulatedPublisher:
 
     async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
         self._demo_only(account)
-        if resource not in (POST_METRICS, POST_COMMENTS):
+        if resource not in self.profile.sync_resources:
             raise PermanentError(f"unknown resource {resource!r}")
         suffix = account.account_ref.rpartition(":")[2] if ":" in account.account_ref else ""
         if suffix == "rate_limited":
@@ -331,6 +344,8 @@ class SimulatedPublisher:
             raise AuthExpiredError("simulated sign-in expired")
         if resource == POST_COMMENTS:
             return self._comments(account, window)
+        if resource == MESSAGES:
+            return self._messages(account, window)
         as_of = window.end
         rows = [
             {
@@ -378,6 +393,66 @@ class SimulatedPublisher:
         }
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         return SyncResult(raw, "application/json", (), tuple(self._parse_comments(raw)))
+
+    def _messages(self, account: Account, window: SyncWindow) -> SyncResult:
+        """Private messages on the window's days: none to two chats a day, each with one to
+        two messages, drawn from the account and the day (never after now)."""
+        rows: list[dict[str, Any]] = []
+        now = datetime.now(UTC)
+        ref = tenant_ref(account)
+        for offset in range(window.days):
+            day = window.start + timedelta(days=offset)
+            for chat in range(int(_unit(ref, day.isoformat(), "chats") * 3)):
+                rows.extend(self._chat(ref, day, chat, now))
+        payload = {
+            "platform": self.profile.platform,
+            "account": account.account_ref,
+            "resource": MESSAGES,
+            "channel": DM_CHANNELS[self.channel],
+            "window": [window.start.isoformat(), window.end.isoformat()],
+            "messages": rows,
+        }
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        return SyncResult(raw, "application/json", (), tuple(self._parse_messages(raw)))
+
+    def _chat(self, ref: str, day: date, chat: int, now: datetime) -> list[dict[str, Any]]:
+        key = (ref, day.isoformat(), str(chat))
+        name = COMMENTERS[int(_unit(*key, "who") * len(COMMENTERS))]
+        person = f"simu_{hashlib.sha256(name.encode()).hexdigest()[:10]}"
+        conversation = f"simt_{hashlib.sha256(f'{ref}|{person}'.encode()).hexdigest()[:16]}"
+        rows = []
+        for n in range(1 + int(_unit(*key, "n") * 2)):
+            at = datetime.combine(day, time(9), UTC) + timedelta(
+                minutes=int(_unit(*key, str(n), "at") * 600) + n
+            )
+            if at > now:
+                continue
+            digest = hashlib.sha256(f"{ref}|{day}|{chat}|{n}|m".encode()).hexdigest()
+            rows.append(
+                {
+                    "id": f"simm_{digest[:16]}",
+                    "chat": conversation,
+                    "from": {"id": person, "name": name},
+                    "text": DMS[int(_unit(*key, str(n), "text") * len(DMS))],
+                    "created": at.isoformat(),
+                }
+            )
+        return rows
+
+    def _parse_messages(self, raw: bytes) -> list[CommentDraft]:
+        body = json.loads(raw)
+        return [
+            CommentDraft(
+                platform_comment_id=m["id"],
+                post_ref=m["chat"],
+                author_ref=m["from"]["id"],
+                author_name=m["from"]["name"],
+                text=m["text"],
+                commented_at=datetime.fromisoformat(m["created"]),
+                channel=body["channel"],
+            )
+            for m in body["messages"]
+        ]
 
     def _comment(self, post: _Post, day: date, n: int) -> dict[str, Any]:
         def unit(part: str) -> float:

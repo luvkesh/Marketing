@@ -12,9 +12,12 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.api.deps import Maker
+from mos.community import messages
 from mos.core.config import Settings
+from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
 from mos.integrations import meta_webhooks
 
@@ -51,6 +54,17 @@ async def meta_webhook_check(
     return answer
 
 
+async def _unsent(
+    session: AsyncSession,
+    ctx: OrgContext,
+    target: meta_webhooks.Target,
+    notice: meta_webhooks.Notice,
+) -> None:
+    """A message the customer unsent is deleted from our copy at once."""
+    if notice.kind == "message_deleted":
+        await messages.forget_unsent(session, ctx, target.account_id, [notice.ref])
+
+
 @router.post("/meta", response_model=MetaHookOut)
 async def meta_webhook(request: Request, maker: Maker) -> MetaHookOut:
     """Where Meta sends changes to connected Pages and Instagram accounts. The signature
@@ -67,5 +81,5 @@ async def meta_webhook(request: Request, maker: Maker) -> MetaHookOut:
     ):
         raise ProblemError(401, "bad_signature", "the signature does not match")
     notices = meta_webhooks.parse(body, datetime.now(UTC))
-    done = await meta_webhooks.receive(maker, notices)
+    done = await meta_webhooks.receive(maker, notices, _unsent)
     return MetaHookOut(notices=done.notices, new=done.new, unknown_accounts=done.unknown_accounts)

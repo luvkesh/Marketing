@@ -334,8 +334,10 @@ def test_profile_conforms() -> None:
     assert fb.profile.oauth_optional_scopes == (
         "pages_read_user_content",
         "pages_manage_engagement",
+        "pages_messaging",
+        "pages_manage_metadata",
     )
-    assert fb.profile.fast_resources == ("post_comments",)
+    assert fb.profile.fast_resources == ("post_comments", "messages")
 
 
 async def test_lists_every_page_following_cursors() -> None:

@@ -36,9 +36,10 @@ from typing import Any
 import httpx
 from pydantic import SecretStr
 
-from mos.connectors import meta_comments
+from mos.connectors import meta_comments, meta_messages
 from mos.connectors.meta_api import DOCS as GRAPH_DOCS
 from mos.connectors.meta_api import MAX_PAGES, GraphApi, insights_count, insights_day
+from mos.connectors.meta_messages import MESSAGES
 from mos.connectors.meta_publish import UNCHECKABLE, MediaFile, media_of, recent, text_of, unknown
 from mos.connectors.meta_publish import result as sent
 from mos.connectors.radar import AccountVideos, VideoReading
@@ -81,6 +82,9 @@ SCOPES = (
 # ("instagram_basic, instagram_manage_comments, pages_show_list, page_read_engagement").
 # Optional: before App Review only people with a role on the app can grant it.
 COMMENT_SCOPES = ("instagram_manage_comments",)
+# Private messages: "instagram_basic, instagram_manage_messages, and pages_manage_metadata"
+# (Conversations API, 2026-12-29). Optional for the same reason.
+MESSAGE_SCOPES = ("instagram_manage_messages", "pages_manage_metadata")
 ACTIONS = ("content.publish", "content.delete", meta_comments.REPLY)
 FORMATS = ("post", "carousel", "reel", "story")
 PUBLISHING = Publishing(
@@ -172,8 +176,8 @@ class Instagram:
         version="1",
         channel="instagram",
         simulated=False,
-        sync_resources=(DAILY, TRENDING_AUDIO, meta_comments.POST_COMMENTS),
-        fast_resources=(meta_comments.POST_COMMENTS,),
+        sync_resources=(DAILY, TRENDING_AUDIO, meta_comments.POST_COMMENTS, MESSAGES),
+        fast_resources=(meta_comments.POST_COMMENTS, MESSAGES),
         metrics=tuple(METRICS.values()),
         actions=ACTIONS,
         docs=DOCS,
@@ -185,7 +189,7 @@ class Instagram:
         settlement_days=3,
         oauth_provider="meta",
         oauth_scopes=SCOPES,
-        oauth_optional_scopes=COMMENT_SCOPES,
+        oauth_optional_scopes=(*COMMENT_SCOPES, *MESSAGE_SCOPES),
         source_kind="meta_insights",
         publishing=PUBLISHING,
     )
@@ -254,6 +258,17 @@ class Instagram:
         if resource == meta_comments.POST_COMMENTS:
             return await meta_comments.read_instagram(
                 self._api, account, self._token(account), window, self.profile.platform
+            )
+        if resource == MESSAGES:
+            page_id, page = await self._page(account)
+            return await meta_messages.read(
+                self._api,
+                account,
+                page_id,
+                page,
+                window,
+                platform=self.profile.platform,
+                instagram=True,
             )
         if window.days > MAX_WINDOW_DAYS:
             raise PermanentError(f"at most {MAX_WINDOW_DAYS} days per sync")
@@ -344,8 +359,12 @@ class Instagram:
     async def _page_token(self, account: Account) -> SecretStr:
         """The token of the Page the account is linked to: the Instagram API with Facebook
         Login publishes with a Facebook Page access token."""
+        return (await self._page(account))[1]
+
+    async def _page(self, account: Account) -> tuple[str, SecretStr]:
+        """The id and token of the Page the account is linked to."""
         token = self._token(account)
-        params = {"fields": "access_token,instagram_business_account{id}", "limit": "100"}
+        params = {"fields": "id,access_token,instagram_business_account{id}", "limit": "100"}
         for _ in range(MAX_PAGES):
             page = await self._api.get("me/accounts", token, params, "Page access", account.prove)
             for entry in page.get("data", []):
@@ -353,7 +372,7 @@ class Instagram:
                 if isinstance(linked, dict) and str(linked.get("id")) == account.account_ref:
                     found = entry.get("access_token")
                     if isinstance(found, str) and found:
-                        return SecretStr(found)
+                        return str(entry.get("id") or ""), SecretStr(found)
             after = page.get("paging", {}).get("cursors", {}).get("after")
             if not page.get("paging", {}).get("next") or not after:
                 break

@@ -272,7 +272,7 @@ async def test_a_comment_is_kept_once_and_read_at_once(
 
 
 @pytest.mark.integration
-async def test_a_message_the_account_cannot_read_yet_is_kept_without_a_read(
+async def test_a_message_is_kept_once_and_read_at_once_without_its_words(
     client: AsyncClient, t: Team, test_db: DbHandles
 ) -> None:
     await connect(t, "simulated_facebook", "fb-hook-1")
@@ -287,8 +287,14 @@ async def test_a_message_the_account_cannot_read_yet_is_kept_without_a_read(
     )
     assert r.json() == {"notices": 1, "new": 1, "unknown_accounts": 0}
     (row,) = await notices(test_db, t)
-    assert (row.kind, row.outcome, row.resource, row.parent_ref) == ("message", "kept", None, "c-1")
-    assert await events(test_db, t) == []
+    assert (row.kind, row.outcome, row.resource, row.parent_ref) == (
+        "message",
+        "read",
+        "messages",
+        "c-1",
+    )
+    (event,) = await events(test_db, t)
+    assert event.data["resource"] == "messages"
 
 
 @pytest.mark.integration

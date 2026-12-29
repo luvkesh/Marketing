@@ -69,6 +69,7 @@ export function Explainer({
   children,
   flip = false,
   dark = false,
+  tile = false,
   label,
 }: {
   /** The heading block: eyebrow, title and lead, drawn by the page. */
@@ -79,6 +80,12 @@ export function Explainer({
   flip?: boolean;
   /** Light words, for a dark band. */
   dark?: boolean;
+  /**
+   * Apple-style tile (owner, 2026-12-29: "too content heavy"): the heading on top, the example
+   * under it, and one line under the example that shows only the moment on screen, instead of
+   * the whole numbered list beside it.
+   */
+  tile?: boolean;
   /** What the example is, for screen readers: "Example: setting up a business". */
   label: string;
 }) {
@@ -125,55 +132,78 @@ export function Explainer({
   const takeOver = () => setState((s) => (s === "playing" ? "stopped" : s));
   const lit = state === "playing" ? playback.beat : null;
 
+  const beatList = (
+    <ol className="sgx-beats">
+      {beats.map((b, i) => (
+        <li
+          key={b.say}
+          className="sgx-beat"
+          aria-current={lit === i ? "step" : undefined}
+          data-past={lit !== null && i < lit ? "" : undefined}
+          style={{ "--ms": `${b.ms}ms` } as React.CSSProperties}
+        >
+          <span className="sgx-beat-n" aria-hidden="true">
+            {i + 1}
+          </span>
+          <span className="sgx-beat-say">{b.say}</span>
+        </li>
+      ))}
+    </ol>
+  );
+  const controls = (
+    <div className="sgx-play">
+      {state === "playing" ? (
+        <button type="button" className="sgx-play-btn" onClick={() => setState("stopped")}>
+          <Pause className="size-3.5" aria-hidden="true" /> Pause
+        </button>
+      ) : (
+        <button type="button" className="sgx-play-btn" onClick={play}>
+          {state === "waiting" ? (
+            <Play className="size-3.5" aria-hidden="true" />
+          ) : (
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+          )}
+          {state === "waiting" ? "Play it for me" : "Play it again"}
+        </button>
+      )}
+      <span className="sgx-play-note">{playbackNote(state)}</span>
+    </div>
+  );
+  const demo = (
+    <div
+      className="sgx-demo"
+      role="group"
+      aria-label={label}
+      data-playing={state === "playing" ? "" : undefined}
+      onPointerDownCapture={takeOver}
+      onKeyDownCapture={takeOver}
+      onDragStartCapture={takeOver}
+    >
+      <PlaybackContext.Provider value={playback}>{children}</PlaybackContext.Provider>
+    </div>
+  );
+
+  if (tile) {
+    return (
+      <div ref={root} className={`sgx sgx-tile ${dark ? "sgx-dark" : ""}`}>
+        <div className="sgx-head">{head}</div>
+        {demo}
+        <div className="sgx-caption" data-lit={lit === null ? undefined : ""}>
+          {beatList}
+          {controls}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div ref={root} className={`sgx ${flip ? "sgx-flip" : ""} ${dark ? "sgx-dark" : ""}`}>
       <div className="sgx-words">
         <div className="sgx-head">{head}</div>
-        <ol className="sgx-beats">
-          {beats.map((b, i) => (
-            <li
-              key={b.say}
-              className="sgx-beat"
-              aria-current={lit === i ? "step" : undefined}
-              data-past={lit !== null && i < lit ? "" : undefined}
-              style={{ "--ms": `${b.ms}ms` } as React.CSSProperties}
-            >
-              <span className="sgx-beat-n" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="sgx-beat-say">{b.say}</span>
-            </li>
-          ))}
-        </ol>
-        <div className="sgx-play">
-          {state === "playing" ? (
-            <button type="button" className="sgx-play-btn" onClick={() => setState("stopped")}>
-              <Pause className="size-3.5" aria-hidden="true" /> Pause
-            </button>
-          ) : (
-            <button type="button" className="sgx-play-btn" onClick={play}>
-              {state === "waiting" ? (
-                <Play className="size-3.5" aria-hidden="true" />
-              ) : (
-                <RotateCcw className="size-3.5" aria-hidden="true" />
-              )}
-              {state === "waiting" ? "Play it for me" : "Play it again"}
-            </button>
-          )}
-          <span className="sgx-play-note">{playbackNote(state)}</span>
-        </div>
+        {beatList}
+        {controls}
       </div>
-      <div
-        className="sgx-demo"
-        role="group"
-        aria-label={label}
-        data-playing={state === "playing" ? "" : undefined}
-        onPointerDownCapture={takeOver}
-        onKeyDownCapture={takeOver}
-        onDragStartCapture={takeOver}
-      >
-        <PlaybackContext.Provider value={playback}>{children}</PlaybackContext.Provider>
-      </div>
+      {demo}
     </div>
   );
 }

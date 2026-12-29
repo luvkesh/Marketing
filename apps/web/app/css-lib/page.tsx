@@ -2,6 +2,7 @@ import "../landing.css";
 import "@mos/ui/css/landing-story.css";
 import "@mos/ui/css/landing-motion.css";
 import "@mos/ui/css/landing-explainer.css";
+import "@mos/ui/css/landing-tiles.css";
 
 import {
   AiBadge,
@@ -2209,6 +2210,47 @@ export default function CssLibrary() {
               <Explainer label="Example: setting up a business" beats={EXPLAIN.setup} head={<StoryStepHead step={JOURNEY[0]!} left />}>
                 <StoryDemo which="setup" />
               </Explainer>
+            </div>
+            {/* The Apple-style tiles (2026-12-29): one tile, a pair, and an example drawn as a tile. */}
+            <div className="sgt-stack mt-16">
+              <div className="sgt-lead">
+                <h3 className="sgt-title">A heading over a group of tiles.</h3>
+                <p className="sgt-sub">One short line under it.</p>
+              </div>
+              <div className="sgt-pair">
+                <div className="sgt sgt-art-create">
+                  <p className="sgt-eyebrow">sgt-art-create</p>
+                  <p className="sgt-title">One headline.</p>
+                  <p className="sgt-sub">One line, then one picture.</p>
+                  <div className="sgt-links">
+                    <a className="sgt-link" href="#landing">A text link ›</a>
+                  </div>
+                </div>
+                <div className="sgt sgt-dark">
+                  <p className="sgt-eyebrow">sgt-dark</p>
+                  <p className="sgt-fig">71%</p>
+                  <p className="sgt-quote">A short quote.</p>
+                  <p className="sgt-note">Small print: the source.</p>
+                </div>
+              </div>
+              <div className="sgt sgt-soft">
+                <Explainer tile label="Example: setting up a business, as a tile" beats={EXPLAIN.setup} head={<p className="sgt-title">sgx-tile</p>}>
+                  <StoryDemo which="setup" />
+                </Explainer>
+              </div>
+              <div className="sgt sgt-art-plan sgt-art-publish sgt-art-ads sgt-art-results">
+                <ul className="sgt-cast sgt-cast-art sgt-gets sgt-tools sgt-visual">
+                  <li>sgt-cast · sgt-gets · sgt-tools</li>
+                </ul>
+              </div>
+              <div className="sgt-faq">
+                <details>
+                  <summary>A question in one line (sgt-faq)</summary>
+                  <p>Its answer, open on a press.</p>
+                </details>
+              </div>
+            </div>
+            <div className="mx-auto mt-16 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-8 px-5">
               <FeatureDemo art="plan" />
             </div>
           </div>
@@ -2222,7 +2264,7 @@ export default function CssLibrary() {
             sgx · sgx-flip · sgx-dark · sgx-words · sgx-head · sgx-demo · sgx-beats · sgx-beat · sgx-beat-n · sgx-beat-say ·
             sgx-play · sgx-play-btn · sgx-play-note · sgs-problem · sgs-problem-words · sgs-monday · sgs-monday-head ·
             sgs-monday-list · sgs-monday-row · sgs-monday-time · sgs-monday-task · sgs-monday-end · sgs-cast · sgs-cast-member ·
-            sgs-cast-art · sg-promises · sg-faq · sg-faq-item
+            sgs-cast-art · sg-promises · sg-faq · sg-faq-item · sgx-tile · sgx-caption · sgd-stage (flattened inside a tile)
           </code>
           <p className="mt-3 text-[0.8125rem] font-medium">landing-story.css: the story and the examples</p>
           <code className="block font-mono text-[0.75rem] text-fg-muted">

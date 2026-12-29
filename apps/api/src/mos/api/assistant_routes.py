@@ -12,7 +12,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Path, Query
 from pydantic import BaseModel, ConfigDict, Field
 
-from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
 from mos.assistant import api as assistant
 from mos.assistant.models import AssistantConversation, AssistantMessage
 from mos.core.config import get_settings
@@ -213,20 +213,27 @@ async def post_message(
 @router.post(
     "/messages/{message_id}/proposals/{index}/confirm",
     response_model=MessageOut,
-    responses={403: {"description": "The person lacks the request's permission now."}},
+    responses={
+        401: {"description": "A settings change needs a recent sign-in code (step-up)."},
+        403: {"description": "The person lacks the request's permission now."},
+    },
 )
 async def confirm_proposal(
     message_id: UUID,
     index: Annotated[int, Path(ge=0, le=10)],
     s: Member,
     maker: Maker,
+    sign_in: RecentSignIn,
 ) -> MessageOut:
     """Runs one proposed request of the caller's reply as the caller, once. The reply comes
     back with the result on the proposal (``confirmed`` with where to see it, or ``failed``
-    saying why). 409 ``proposal_used``, 409 ``proposal_expired`` (ask again)."""
+    saying why). 409 ``proposal_used``, 409 ``proposal_expired`` (ask again). A settings
+    change that gives the AI more room answers 401 ``insufficient_user_authentication``
+    until the person has signed in with their second factor recently; it then waits."""
     async with tenant_session(s.ctx, maker) as session:
         row = await assistant.confirm(
-            session, s.ctx, s.brand_id, message_id, index, now=datetime.now(UTC)
-        )
+            session, s.ctx, s.brand_id, message_id, index, now=datetime.now(UTC),
+            sign_in=sign_in.require,
+        )  # fmt: skip
         await session.refresh(row)
         return _message(row)

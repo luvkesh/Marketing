@@ -1,9 +1,10 @@
 import type { Schemas } from "@mos/api-client";
 import type { Tone } from "@mos/ui";
 
+import { LEVELS } from "./autonomy";
 import { problemState } from "./form";
 import { kpiName } from "./kpi-names";
-import { ACTION_NAMES, DEPARTMENTS } from "./names";
+import { ACTION_NAMES, actionName, DEPARTMENTS, departmentName } from "./names";
 import { NAV } from "./nav";
 import { rightLabel } from "./team";
 import { count } from "@/lib/numbers";
@@ -247,6 +248,24 @@ export function timeLeft(proposal: Proposal, now: number | null): string | null 
 }
 
 /**
+ * What a request will do, as the card shows it. A level change reads in the AI permissions
+ * page's own words (the action's or the kind of work's name, the level's name and what it
+ * means); everything else is the API's summary, written from the checked arguments.
+ */
+export function proposalText(proposal: Pick<Proposal, "action" | "args" | "summary">): string {
+  if (proposal.action !== "autonomy.set") return proposal.summary;
+  const level = LEVELS[Number(proposal.args.level)];
+  const action = typeof proposal.args.action_type === "string" ? proposal.args.action_type : null;
+  const department = typeof proposal.args.department === "string" ? proposal.args.department : null;
+  const what = action ? `“${actionName(action)}”` : department ? `all “${departmentName(department)}” work` : null;
+  if (!level || !what) return proposal.summary;
+  return `Set ${what} in this brand to “${level.name}”: ${level.description}`;
+}
+
+/** Whether a request changes a setting that may need the sign-in code (mos.assistant SETTINGS). */
+export const SETTING_ACTIONS: ReadonlySet<string> = new Set(["autonomy.set", "pause.set"]);
+
+/**
  * Why a confirmed request was refused, in the app's plain words for the module's code (the
  * same sentences its own page shows), else the API's sentence.
  */
@@ -271,6 +290,7 @@ const PROBLEMS: Record<string, string> = {
   forbidden: "Your role does not allow this. Ask your Super Admin or an admin.",
   not_found: "This is not available any more. Start a new conversation.",
   person_required: "Only a person can use the assistant.",
+  insufficient_user_authentication: "This gives the AI more room, so confirm it's you with your sign-in code, then press Confirm again. Nothing was changed.",
 };
 
 /** A problem from the assistant routes, in plain words. */
@@ -332,6 +352,8 @@ const ACTION_WORDS: Record<string, string> = {
   "schedule.pause": "pause that scheduled task",
   "schedule.resume": "resume that scheduled task",
   "schedule.remove": "remove that scheduled task",
+  "autonomy.set": "change an AI permission level",
+  "pause.set": "pause the AI or start it again",
   "autonomy.change": "change how much the AI may do alone",
   "budget.change": "change a budget",
   "pause.change": "pause the AI or start it again",

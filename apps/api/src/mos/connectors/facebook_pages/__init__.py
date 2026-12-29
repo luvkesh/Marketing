@@ -69,7 +69,13 @@ COMMENT_SCOPES = ("pages_read_user_content", "pages_manage_engagement")
 # Private messages: "pages_manage_metadata, pages_read_engagement and pages_messaging"
 # (Conversations API, 2026-12-29). Optional for the same reason.
 MESSAGE_SCOPES = ("pages_messaging", "pages_manage_metadata")
-ACTIONS = ("content.publish", "content.edit_published", "content.delete", meta_comments.REPLY)
+ACTIONS = (
+    "content.publish",
+    "content.edit_published",
+    "content.delete",
+    meta_comments.REPLY,
+    meta_messages.REPLY,
+)
 PUBLISHING = Publishing(
     formats=(
         PublishFormat("post", "api"),
@@ -250,6 +256,8 @@ class FacebookPages:
         page = await self._page_token(account)
         if action.action_type == meta_comments.REPLY:
             return await meta_comments.reply_facebook(self._api, account, page, action)
+        if action.action_type == meta_messages.REPLY:
+            return await meta_messages.reply(self._api, account, account.account_ref, page, action)
         if action.action_type == "content.delete":
             ref = _ref(action)
             await self._api.send("DELETE", ref, page, {}, "delete the post", account.prove)
@@ -405,6 +413,9 @@ class FacebookPages:
         if action.action_type == meta_comments.REPLY:
             page = await self._page_token(account)
             return await meta_comments.check_facebook(self._api, account, page, action, result)
+        if action.action_type == meta_messages.REPLY:
+            page = await self._page_token(account)
+            return await meta_messages.check(self._api, account, page, action, result)
         if result.status != "succeeded" or result.platform_ref is None:
             return Verification(False, f"execution {result.status}")
         read = await self.read_post(account, result.platform_ref)
@@ -434,6 +445,9 @@ class FacebookPages:
         if action.action_type == meta_comments.REPLY:
             page = await self._page_token(account)
             return await meta_comments.find_facebook(self._api, account, page, action)
+        if action.action_type == meta_messages.REPLY:
+            page = await self._page_token(account)
+            return await meta_messages.find(self._api, account, page, action)
         text = text_of(action)
         if not text:
             return unknown(UNCHECKABLE)

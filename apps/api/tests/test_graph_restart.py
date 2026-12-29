@@ -316,6 +316,10 @@ def test_a_decided_approval_wakes_the_reply_or_broadcast_that_waits_on_it() -> N
 
     assert told("whatsapp.reply", reply_id=str(reply)) == (f"reply:{reply}", REPLY_CHANGED)
     assert told("community.reply", reply_id=str(reply)) == (f"reply:{reply}", REPLY_CHANGED)
+    assert told("community.message_reply", reply_id=str(reply)) == (
+        f"reply:{reply}",
+        REPLY_CHANGED,
+    )
     assert told("community.review_reply", reply_id=str(reply)) == (
         f"review-reply:{reply}",
         REVIEW_REPLY_CHANGED,

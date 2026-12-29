@@ -108,6 +108,16 @@ ACTION_TYPES: Final[dict[str, ActionType]] = {
             channels=_LISTING,
         ),
         ActionType("community.reply", frozenset({"community"}), _PUBLISH, public_facing=True),
+        # A reply to a private message on Instagram or Messenger (First Hello part 4), asked
+        # on the account's channel (mos.community.replies.gateway_channel). Code allows it
+        # only inside Meta's windows: 24 hours, or 7 days for a person's reply (HUMAN_AGENT).
+        ActionType(
+            "community.message_reply",
+            frozenset({"community"}),
+            _PUBLISH,
+            public_facing=True,
+            channels=frozenset({"instagram", "facebook"}),
+        ),
         # A reply in a community beyond the brand's own accounts (backlog 6.8.4): an agent's
         # runs alone only when routine (the community rule its module checks), at L5 too; the
         # module refuses it where the community allows no AI-written replies.

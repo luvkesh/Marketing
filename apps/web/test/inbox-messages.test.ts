@@ -7,6 +7,8 @@ import {
   channelName,
   inboxHref,
   isMetaChat,
+  metaWindow,
+  replyLimit,
   logoKey,
   platformFilter,
 } from "@/lib/inbox";
@@ -28,7 +30,7 @@ describe("private messages in the inbox", () => {
     expect(COMMENT_KINDS.map((k) => k.label)).toEqual(["All", "Comments", "Private messages"]);
   });
 
-  it("names Instagram and Messenger chats and does not offer a reply from here yet", () => {
+  it("names Instagram and Messenger chats and keeps Meta's windows", () => {
     expect(isMetaChat("instagram_dm")).toBe(true);
     expect(isMetaChat("messenger")).toBe(true);
     expect(isMetaChat("whatsapp")).toBe(false);
@@ -37,7 +39,18 @@ describe("private messages in the inbox", () => {
     expect(logoKey("instagram_dm")).toBe("instagram");
     const now = Date.parse("2026-12-29T10:00:00Z");
     const open = { kind: "message", channel: "instagram_dm", window_closes_at: "2026-12-29T12:00:00Z" };
-    expect(canReplyNow(open, now)).toBe(false);
+    expect(canReplyNow(open, now)).toBe(true);
     expect(canReplyNow({ ...open, channel: "whatsapp", contact_id: "c" }, now)).toBe(true);
+    // After 24 hours only a person answers, for 6 more days; then nobody.
+    const day = 24 * 60 * 60 * 1000;
+    expect(metaWindow(open.window_closes_at, now)).toBe("open");
+    expect(metaWindow(open.window_closes_at, now + day)).toBe("person");
+    expect(canReplyNow(open, now + 5 * day)).toBe(true);
+    expect(metaWindow(open.window_closes_at, now + 7 * day)).toBe("closed");
+    expect(canReplyNow(open, now + 7 * day)).toBe(false);
+    expect(metaWindow(null, now)).toBe("closed");
+    expect(replyLimit("message", "instagram_dm")).toBe(1000);
+    expect(replyLimit("message", "messenger")).toBe(1999);
+    expect(replyLimit("message", "whatsapp")).toBe(4096);
   });
 });

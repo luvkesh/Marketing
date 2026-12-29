@@ -94,8 +94,10 @@ Code: `mos.connectors.meta_comments`.
 ## Private messages (read 2026-12-29, Graph API v26.0)
 
 Source: [Conversations API](https://developers.facebook.com/docs/messenger-platform/conversations).
-Code: `mos.connectors.meta_messages`. Read only; replies come with First Hello's message
-switches (24-hour window, disclosure).
+Code: `mos.connectors.meta_messages`. Replies: [Send API reference](https://developers.facebook.com/docs/messenger-platform/reference/send-api),
+[Instagram send a message](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/features/send-message),
+[Human Agent](https://developers.facebook.com/documentation/development/features-reference/human-agent),
+read 2026-12-29.
 
 - **Read** (`messages`, also every couple of minutes while First Hello is on, and at once on a
   webhook notice): with the token of the Page the account is linked to,
@@ -113,6 +115,16 @@ switches (24-hour window, disclosure).
 - **Unsend**: Instagram's webhook sends `is_deleted`; our copy's words are deleted at once
   (`mos.community.messages.forget_unsent`). Messenger sends no unsend event (accepted by
   the owner, 2026-12-29).
+- **Reply** (`community.message_reply`, worker only): `POST /{page-id}/messages` with the
+  Page's token, `recipient={"id": <PSID or IGSID>}` (given to the worker for the one call,
+  never in the request), `message={"text": ...}` and `messaging_type=RESPONSE` inside the
+  24-hour standard window. A person's reply after it and within 7 days of the customer's
+  message goes with `messaging_type=MESSAGE_TAG` and `tag=HUMAN_AGENT`; the Human Agent
+  feature needs App Review and business verification. `mos.community.replies` decides which
+  in code; an agent's reply never carries the tag. Meta answers `recipient_id` and
+  `message_id`. Verified by `GET /{message-id}?fields=id,message,from` (sent by this
+  account, same words); a lost answer is looked for among the chat's 20 newest messages
+  (same words, from this account, last 48 hours). Longest text: Messenger: "less than 2000 characters".
 
 ## Webhooks (read 2026-12-29, Graph API v26.0)
 

@@ -46,6 +46,7 @@ export const ACTION_NAMES: Record<string, string> = {
   "content.listing_hours": "Change opening hours on Google",
   "content.listing_photo": "Add a photo on Google",
   "community.reply": "Reply to a comment",
+  "community.message_reply": "Reply to a private message",
   "community.hide_comment": "Hide a comment",
   "community.review_reply": "Reply to a review",
   "community.external_reply": "Reply in an outside community",

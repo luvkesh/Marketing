@@ -217,14 +217,7 @@ async def test_practice_messages_are_their_own_channel_and_are_not_answered_yet(
     # Read again: nothing twice.
     again = await read_messages(t, test_db, s3_store, acct["id"], days=20)
     assert len(again) == len(found)
-    # Replies to private messages come with First Hello's message switches.
-    r = await t.call(
-        "owner",
-        "POST",
-        f"/comments/{found[0].id}/replies",
-        {"text": "Hi!", "idempotency_key": "dm-reply-1"},
-    )
-    assert (r.status_code, r.json()["code"]) == (422, "reply_not_supported")
+    # Replies to private messages: tests/test_meta_message_replies.py.
     # The read is noted for Inbox.
     reads = (await t.call("viewer", "GET", "/inbox/reads")).json()
     assert [(x["resource"], x["status"], x["reason"]) for x in reads] == [

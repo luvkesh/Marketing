@@ -81,6 +81,10 @@ REPLY_LIMITS: dict[str, int] = {
     "x": 280,
     "youtube": 10000,
     "whatsapp": parse.MAX_TEXT,
+    # Instagram messages: "1,000 bytes or less, encoded as UTF-8" (counted in bytes below);
+    # Messenger: "less than 2000 characters" (Send API, read 2026-12-29).
+    messages.INSTAGRAM_DM: 1000,
+    messages.MESSENGER: 1999,
 }
 
 
@@ -113,11 +117,20 @@ def action_for(channel: str) -> str:
     return ACTIONS.get(channel, ACTION)
 
 
+def gateway_channel(channel: str) -> str:
+    """The channel a reply is asked of the gateway on: the account's own (a private message
+    on Instagram is an ``instagram`` action, so the account's connection and the brand's
+    AI level for Instagram apply)."""
+    return messages.ACCOUNT_CHANNELS.get(channel, channel)
+
+
 def reply_limit(channel: str) -> int:
     return REPLY_LIMITS.get(channel, MAX_REPLY)
 
 
 def reply_length(channel: str, text: str) -> int:
+    if channel == messages.INSTAGRAM_DM:
+        return len(text.encode())
     return length(text, "x_weighted" if channel == "x" else "characters")
 
 
@@ -212,6 +225,8 @@ async def request(
         )
     if comment.channel == whatsapp.CHANNEL:
         await _whatsapp_ready(session, comment)
+    if comment.channel in messages.CHANNELS:
+        await _chat_ready(session, comment, person=True)
     row = CommunityReply(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -304,6 +319,8 @@ async def request_as_agent(
         )
     if comment.channel == whatsapp.CHANNEL:
         await _whatsapp_ready(session, comment)
+    if comment.channel in messages.CHANNELS:
+        await _chat_ready(session, comment, person=False)
     row = CommunityReply(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -450,6 +467,45 @@ async def _whatsapp_ready(session: AsyncSession, comment: CommunityComment) -> N
         )
 
 
+@dataclass(frozen=True)
+class ChatWindow:
+    """Where an Instagram or Messenger chat stands for a reply now: inside the 24-hour
+    standard window, inside a person's 7 days (``human_agent``: sent with Meta's HUMAN_AGENT
+    tag), or closed for this sender (``closes_at`` None)."""
+
+    human_agent: bool
+    closes_at: datetime | None
+
+
+async def chat_window(
+    session: AsyncSession, comment: CommunityComment, *, person: bool
+) -> ChatWindow:
+    """Decided in code from the customer's newest message in the chat, never by a model:
+    an agent may answer only inside 24 hours, a person inside 7 days."""
+    standard = (await messages.windows(session, [comment])).get(comment.id)
+    now = datetime.now(UTC)
+    if standard is not None and now < standard:
+        return ChatWindow(False, standard)
+    if person and standard is not None:
+        human = standard - messages.WINDOW + messages.HUMAN_WINDOW
+        if now < human:
+            return ChatWindow(True, human)
+    return ChatWindow(False, None)
+
+
+async def _chat_ready(session: AsyncSession, comment: CommunityComment, *, person: bool) -> None:
+    if (await chat_window(session, comment, person=person)).closes_at is None:
+        raise ProblemError(
+            409,
+            "window_closed",
+            f"{channel_name(comment.channel)} takes a reply within 24 hours of the customer's "
+            "last message, or a person's reply within 7 days"
+            if person
+            else f"{channel_name(comment.channel)} takes an automatic reply only within 24 "
+            "hours of the customer's last message",
+        )
+
+
 async def listed(
     session: AsyncSession, brand_id: UUID, *, comment_id: UUID | None = None, limit: int = 500
 ) -> list[CommunityReply]:
@@ -527,7 +583,11 @@ async def _gateway_request(
             # An agent's request decided at a higher level than the brand has now is asked
             # again (AUTONOMY_POLICY.md: a lower level stops it like any request).
             now_level = await gateway.resolve_autonomy(
-                session, row.brand_id, DEPARTMENT, row.channel, action_for(row.channel)
+                session,
+                row.brand_id,
+                DEPARTMENT,
+                gateway_channel(row.channel),
+                action_for(row.channel),
             )
             if now_level >= current.autonomy_level:
                 return current
@@ -545,6 +605,12 @@ async def _gateway_request(
     closes = (
         await whatsapp.window_closes(session, comment) if row.channel == whatsapp.CHANNEL else None
     )
+    # An Instagram or Messenger reply: its approval closes with the window it is sent in, and
+    # a person's reply after 24 hours carries Meta's HUMAN_AGENT tag (decided here).
+    human_agent = False
+    if row.channel in messages.CHANNELS:
+        window = await chat_window(session, comment, person=agent is None)
+        closes, human_agent = window.closes_at, window.human_agent
     submitted = await gateway.submit(
         session,
         asker,
@@ -560,8 +626,9 @@ async def _gateway_request(
                 "text": row.text,
                 # Instagram takes replies on top-level comments only.
                 **({"parent_ref": comment.parent_ref} if comment.parent_ref else {}),
+                **({"human_agent": True} if human_agent else {}),
             },
-            channel=row.channel,
+            channel=gateway_channel(row.channel),
             target_ref={
                 "comment_id": str(comment.id),
                 "integration_account_id": str(account.id),
@@ -717,6 +784,21 @@ async def attempt(
             )
             return _final(row)
         recipient = found
+    if row.channel in messages.CHANNELS:
+        # Meta's id for the customer (PSID or IGSID), given to the worker for the one call.
+        window = await chat_window(session, comment, person=row.requested_by_agent is None)
+        if not reconcile and window.closes_at is None:
+            await _set(
+                session,
+                ctx,
+                row,
+                "failed",
+                "The 24-hour window closed before it was sent, so an automatic reply cannot go."
+                if row.requested_by_agent is not None
+                else "The 7 days Meta allows for a person's reply passed before it was sent.",
+            )
+            return _final(row)
+        recipient = comment.author_ref
     asked_now = await _gateway_request(session, row, comment, account)
     if isinstance(asked_now, ProblemError):
         await _set(session, ctx, row, "failed", asked_now.title)

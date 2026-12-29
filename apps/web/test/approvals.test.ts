@@ -443,6 +443,8 @@ describe("approval cards in plain words", () => {
     const { commentLabel, requestLink } = await import("@/lib/approvals");
     const reply = { action_type: "whatsapp.reply", payload: { reply_id: "r1" }, target_ref: { comment_id: "c1" } };
     expect(requestLink("/b", reply)).toEqual({ href: "/b/community#comment-c1", label: "Open the message it answers" });
+    const chat = { action_type: "community.message_reply", payload: {}, target_ref: { comment_id: "c2" } };
+    expect(requestLink("/b", chat)).toEqual({ href: "/b/inbox/chats/c2", label: "Open the chat it answers" });
     const review = { action_type: "community.review_reply", payload: {}, target_ref: { review_id: "v1" } };
     expect(requestLink("/b", review)?.href).toBe("/b/reviews#review-v1");
     const broadcast = { action_type: "whatsapp.broadcast", payload: { whatsapp_broadcast_id: "w1" }, target_ref: {} };

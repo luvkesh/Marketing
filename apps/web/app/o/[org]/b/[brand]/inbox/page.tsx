@@ -16,6 +16,8 @@ import {
   KIND_LABEL,
   PLATFORM_FILTERS,
   isMetaChat,
+  metaWindow,
+  PERSON_EXTRA_MS,
   platformFilter,
   bodyAfterTitle,
   canReplyNow,
@@ -206,6 +208,17 @@ export default async function Inbox({
   );
 }
 
+/** Meta's windows for an Instagram or Messenger chat, in plain words. */
+function chatWindowText(closesAt: string | null | undefined, now: number, zone: string): string {
+  const state = metaWindow(closesAt, now);
+  if (state === "open" && closesAt) return `Meta allows an answer until ${inZone(closesAt, zone)}.`;
+  if (state === "person" && closesAt) {
+    const last = new Date(Date.parse(closesAt) + PERSON_EXTRA_MS).toISOString();
+    return `Meta's 24-hour window has closed. A teammate can still answer until ${inZone(last, zone)}; automatic replies cannot.`;
+  }
+  return "Meta no longer allows an answer to this chat: it is more than 7 days since the customer wrote.";
+}
+
 function InboxItem({
   i,
   org,
@@ -267,12 +280,7 @@ function InboxItem({
           {blocked !== null ? (
             <span>{blocked}</span>
           ) : metaChat ? (
-            <span data-testid="inbox-chat-window">
-              {i.window_closes_at && Date.parse(i.window_closes_at) > now
-                ? `Meta allows an answer until ${inZone(i.window_closes_at, zone)}.`
-                : "Meta's 24-hour window to answer has closed."}{" "}
-              Answers to {channelName(i.channel)} messages come with First Hello&apos;s message switches.
-            </span>
+            <span data-testid="inbox-chat-window">{chatWindowText(i.window_closes_at, now, zone)}</span>
           ) : i.kind === "message" && !windowOpen ? (
             <span>
               {i.contact_id
@@ -322,7 +330,7 @@ function InboxItem({
             </Link>
           ) : null}
         </div>
-        {canAct && !metaChat ? (
+        {canAct ? (
           <InboxReply
             action={replyFromInbox.bind(null, org, brand, i.kind, i.id, randomUUID())}
             canReply={canReply}

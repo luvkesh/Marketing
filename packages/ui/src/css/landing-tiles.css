@@ -1,0 +1,402 @@
+/*
+ * Landing page tiles (owner, 2026-12-29: the home page is "too content heavy ... too boring",
+ * "inspired by apple.com"). The page is a stack of full-width tiles with small gaps between
+ * them, and pairs of tiles side by side on wide screens. Each tile says one thing: a small
+ * label, one big headline, one line under it, then one picture or example. Nothing else.
+ *
+ * A tile is flat colour: no border, no shadow, no rounded box around it, so the one window
+ * inside it is the only box ("Do not use a double box-in-a-box style"). Colours come from the
+ * landing tokens (--sg-*), so light and dark both follow. Used by apps/web/app/page.tsx; shown
+ * on /css-lib under "Landing page".
+ */
+
+/* ---------- The stack and the pairs ---------- */
+.sgt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.sgt-pair {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 64rem) {
+  .sgt-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- One tile ---------- */
+.sgt {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4rem 1.25rem 3.5rem;
+  background: var(--sg-bg);
+  color: var(--sg-fg);
+}
+@media (min-width: 48rem) {
+  .sgt {
+    padding: 5.5rem 2.5rem 4.5rem;
+  }
+}
+.sgt-soft {
+  background: var(--sg-soft);
+}
+/* A dark tile stays dark in both modes, like the black tiles on apple.com. */
+.sgt-dark {
+  background: #000000;
+  color: #f5f5f7;
+}
+.sgt-dark .sgt-sub,
+.sgt-dark .sgt-note {
+  color: #a1a1a6;
+}
+/* The example's own colour wash becomes the whole tile's background. */
+.sgt-art-plan {
+  background: var(--sg-stage-plan);
+}
+.sgt-art-create {
+  background: var(--sg-stage-create);
+}
+.sgt-art-publish {
+  background: var(--sg-stage-publish);
+}
+.sgt-art-ads {
+  background: var(--sg-stage-ads);
+}
+.sgt-art-results {
+  background: var(--sg-stage-results);
+}
+
+/* ---------- Words ---------- */
+.sgt-eyebrow {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  background: var(--sg-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sgt-title {
+  margin-top: 0.5rem;
+  max-width: 18ch;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+/* A heading that opens a group of tiles, above them on the page's own background. */
+.sgt-lead {
+  padding: 6rem 1.25rem 2.25rem;
+  text-align: center;
+}
+@media (min-width: 48rem) {
+  .sgt-lead {
+    padding: 8rem 2.5rem 3rem;
+  }
+}
+.sgt-lead .sgt-title {
+  margin-inline: auto;
+  max-width: 16ch;
+  font-size: clamp(2.75rem, 7vw, 5rem);
+}
+.sgt-sub {
+  margin-top: 0.875rem;
+  max-width: 34ch;
+  margin-inline: auto;
+  font-size: clamp(1.1875rem, 2.2vw, 1.625rem);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--sg-muted);
+  text-wrap: balance;
+}
+/* Small print a tile must carry to stay honest (a source, a "coming soon"). */
+.sgt-note {
+  margin-top: 1.5rem;
+  max-width: 44rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--sg-dim);
+}
+.sgt-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+}
+.sgt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--sg-blue);
+}
+.sgt-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- The picture under the words ---------- */
+.sgt-visual {
+  width: 100%;
+  max-width: 64rem;
+  margin-top: 3rem;
+  margin-inline: auto;
+}
+.sgt-pair .sgt-visual {
+  max-width: 36rem;
+}
+/* An example inside a tile drops its own wash and padding: the tile is its background. */
+.sgt .sgd-stage {
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 0;
+  min-height: 0;
+  border-radius: 0;
+}
+
+/* ---------- A big figure from research ---------- */
+.sgt-fig {
+  margin-top: 1rem;
+  font-size: clamp(5rem, 14vw, 9.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  background: var(--sg-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sgt-quote {
+  margin-top: 1.5rem;
+  max-width: 20ch;
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ---------- The AI team: pictures and names only ---------- */
+.sgt-cast {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem 1rem;
+  width: 100%;
+  max-width: 64rem;
+  margin-top: 3.5rem;
+}
+@media (min-width: 48rem) {
+  .sgt-cast {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.sgt-cast li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.sgt-cast-art {
+  width: 100%;
+  max-width: 8.5rem;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* ---------- What you get: three short lines with a picture each ---------- */
+.sgt-gets {
+  display: grid;
+  gap: 2.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 4rem;
+  text-align: center;
+}
+@media (min-width: 48rem) {
+  .sgt-gets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.sgt-gets li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.3125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- More tools: one moving line of names ---------- */
+.sgt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  max-width: 56rem;
+  margin-top: 2.5rem;
+}
+.sgt-tools li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem 0.5rem 0.625rem;
+  border-radius: 999px;
+  background: var(--sg-bg);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* ---------- Questions: one line each, open one to read it ---------- */
+.sgt-faq {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+.sgt-faq details {
+  border-bottom: 1px solid var(--sg-line);
+}
+.sgt-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.375rem 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.sgt-faq summary::-webkit-details-marker {
+  display: none;
+}
+.sgt-faq summary::after {
+  content: "+";
+  flex: none;
+  font-size: 1.5rem;
+  font-weight: 300;
+  color: var(--sg-muted);
+}
+.sgt-faq details[open] summary::after {
+  content: "\2212";
+}
+.sgt-faq summary:focus-visible {
+  outline: 2px solid var(--sg-blue);
+  outline-offset: 4px;
+  border-radius: 0.25rem;
+}
+.sgt-faq dd,
+.sgt-faq details p {
+  padding-bottom: 1.5rem;
+  max-width: 42rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--sg-muted);
+}
+
+/* ---------- Examples inside a tile (components/landing-explainer.tsx, tile) ---------- */
+.sgx-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 0;
+}
+.sgx-tile .sgx-head {
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.sgx-tile .sgx-demo {
+  width: 100%;
+  max-width: 64rem;
+  margin-top: 3rem;
+}
+.sgt-pair .sgx-tile .sgx-demo {
+  max-width: 36rem;
+}
+/* One line under the example: only the moment on screen, all of them in the same place. */
+.sgx-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 36rem;
+  margin-top: 2rem;
+}
+.sgx-tile .sgx-beats {
+  display: grid;
+  margin: 0;
+  width: 100%;
+}
+.sgx-tile .sgx-beat {
+  grid-area: 1 / 1;
+  display: block;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--sg-muted);
+  opacity: 0;
+}
+.sgx-tile .sgx-beat[aria-current="step"] {
+  background: none;
+  box-shadow: none;
+  color: var(--sg-fg);
+  opacity: 1;
+}
+.sgx-tile .sgx-beat[aria-current="step"]::after {
+  display: none;
+}
+/* Before it plays, and once it has, the first line says what the example is. */
+.sgx-caption:not([data-lit]) .sgx-beat:first-child {
+  opacity: 1;
+}
+.sgx-tile .sgx-beat-n {
+  display: none;
+}
+.sgx-tile .sgx-play {
+  margin: 0;
+  justify-content: center;
+}
+.sgx-tile.sgx-dark .sgx-beat {
+  color: #a1a1a6;
+}
+.sgx-tile.sgx-dark .sgx-beat[aria-current="step"],
+.sgx-tile.sgx-dark .sgx-caption:not([data-lit]) .sgx-beat:first-child {
+  color: #f5f5f7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sgx-tile .sgx-beat {
+    transition: opacity 0.45s ease;
+  }
+}
+
+/* A list or window under the words reads from the left, like it does in the app. */
+.sgt-visual.sgs-monday {
+  max-width: 36rem;
+  text-align: left;
+}
+.sgt .sgx-demo {
+  text-align: left;
+}
+.sgt-dark .sgt-note a {
+  color: #2997ff;
+}

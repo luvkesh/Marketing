@@ -2731,6 +2731,13 @@ Last updated: 2026-12-20 · Current phase: **P8 Optimization (planned 2026-12-17
 - Verified: web vitest 241 files / 2298 tests, typecheck, lint on changed files, local e2e for daily, radar, lead-hunter, first-hello, review-magnet, praise-posts, map-grid, fan-photos, starring-you, video-week. Pictures: project files feature-redesign/all-15/.
 - Not done: Reviews' "Last 28 days" card and the per-review First Hello line keep their older look.
 
+### Home page redesign in the style of apple.com (2026-12-29, thread "Redesign the home page like Apple", no migration)
+- Owner: "the home page is not looking good. Too content heavy, almost every section. Too boring even ... Inspired by apple.com". The signed-out `/` is now a stack of flat tiles (library file `packages/ui/src/css/landing-tiles.css`, classes `sgt-*`, shown on /css-lib): each part is a label, one headline, one line and one picture or example. Pairs of tiles sit side by side from 1024 px.
+- Examples still play by themselves, but as tiles (`Explainer tile`): the headline on top, the example under it, and only the moment on screen as one line under it, instead of the numbered list beside it. All sentences stay in the page for screen readers.
+- Shorter: hero sub-line is one sentence; floating hero icons, the step bar, the guard-rail pills, the "70+ tools" pills on the team band, the old-way/new-way section and the tool descriptions are gone; research is one big figure and one quote, each with its source; the AI team shows pictures and names (the job is in the alt text); the FAQ opens one answer at a time. The tour's "Old way" part and its recording are removed with the section.
+- Kept: hero headline and closing line (owner's own words), the film's place under the hero (the video thread is cutting a shorter film for it), pricing, the honesty notes (sources, "coming soon", Meta review).
+- Tested: vitest landing/site/css-library tests; all 13 landing e2e tests against `next dev`. One video e2e test now scrolls the sound switch into view before pressing it (it sat just below a 720 px window, and the press's own scroll hid half the film).
+
 ## Outstanding
 - P1 still to build: applying the staging stack (needs AWS access, domain, login provider, and the provider's admin audience for operators; it also wires the relay, purge, platform and auditor role logins and runs `schedules-bootstrap`).
 - P0-05 register developer apps and start business verification with Meta, Google (Google Ads API Explorer or Basic access on the sign-in Cloud project, since developer tokens were sunset on 2026-09-09; OAuth consent), LinkedIn and X. These reviews are the longest external lead time.

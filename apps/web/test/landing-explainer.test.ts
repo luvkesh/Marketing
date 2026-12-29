@@ -70,8 +70,25 @@ describe("landing page examples explain themselves (owner, 2026-12-27: interacti
     expect(outside).not.toMatch(/animation:|@keyframes|transition:\s*transform/);
   });
 
-  it("opens every answer, with nothing to press to read it", () => {
-    expect(PAGE).not.toContain("<details");
-    expect(PAGE).toContain('className="sg-faq');
+  it("asks each question in one line, and opens its answer on a press (owner, 2026-12-29: too content heavy)", () => {
+    expect(PAGE).toContain('className="sgt-faq"');
+    expect(PAGE).toContain("<details");
+    expect(PAGE).toContain("<summary>{f.question}</summary>");
+  });
+
+  it("draws every example as an Apple-style tile: headline on top, one line under it (owner, 2026-12-29)", () => {
+    const explainers = PAGE.match(/<Explainer\b/g)?.length ?? 0;
+    const tiles = PAGE.match(/<Explainer\s+tile\b/g)?.length ?? 0;
+    expect(explainers).toBe(Object.keys(EXPLAIN).length);
+    expect(tiles).toBe(explainers);
+    expect(PAGE).toContain('import "@mos/ui/css/landing-tiles.css";');
+    // Every tile's sentences stay in the page for screen readers; only the lit one shows.
+    expect(EXPLAINER).toContain('className="sgx-caption"');
+  });
+
+  it("moves the tiles only inside prefers-reduced-motion: no-preference", () => {
+    const tiles = readFileSync(join(ROOT, "..", "..", "packages", "ui", "src", "css", "landing-tiles.css"), "utf8");
+    const outside = tiles.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/g, "");
+    expect(outside).not.toMatch(/animation:|@keyframes|transition:/);
   });
 });

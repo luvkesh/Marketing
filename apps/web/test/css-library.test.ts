@@ -103,8 +103,8 @@ describe("design library", () => {
       for (const m of readFileSync(file, "utf8").matchAll(/\.(mos-[a-z0-9-]+)/g)) defined.add(m[1]!);
     }
     // The landing page's library files name their parts sg-, sgm- (motion), sgs- (story) and sgd- (examples).
-    for (const name of ["landing-story.css", "landing-motion.css"]) {
-      for (const m of readFileSync(join(lib, "css", name), "utf8").matchAll(/\.(sg[mds]?-[a-z0-9-]+)/g)) defined.add(m[1]!);
+    for (const name of ["landing-story.css", "landing-motion.css", "landing-tiles.css"]) {
+      for (const m of readFileSync(join(lib, "css", name), "utf8").matchAll(/\.(sg[mdst]?-[a-z0-9-]+)/g)) defined.add(m[1]!);
     }
     const page = readFileSync(join(web, "app/css-lib/page.tsx"), "utf8");
     const missing = [...defined].filter((name) => !page.includes(name));

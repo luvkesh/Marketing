@@ -19,6 +19,7 @@ from typing import Any, Final
 from uuid import UUID
 
 from sqlalchemy import func, select, text
+from sqlalchemy import update as sql_update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -277,6 +278,28 @@ async def restage(
     return changed
 
 
+async def _forget_unsent(session: AsyncSession, brand_id: UUID) -> int:
+    """A message the customer took back (an unsent Instagram message: First Hello keeps its
+    row dismissed with no text) is no longer kept here either: the piece of it a signal kept
+    is cleared. The signal itself stays, so the lead's history and stage do not change."""
+    gone = select(CommunityComment.id).where(
+        CommunityComment.brand_id == brand_id,
+        CommunityComment.status == "dismissed",
+        CommunityComment.text == "",
+    )
+    done = await session.execute(
+        sql_update(LeadSignal)
+        .where(
+            LeadSignal.brand_id == brand_id,
+            LeadSignal.source == "comment",
+            LeadSignal.excerpt.is_not(None),
+            LeadSignal.source_id.in_(gone),
+        )
+        .values(excerpt=None)
+    )
+    return int(getattr(done, "rowcount", 0) or 0)
+
+
 async def hunt(
     session: AsyncSession,
     ctx: OrgContext,
@@ -354,6 +377,7 @@ async def hunt(
 
     touched, new = await _keep(session, ctx, brand_id, seen)
     changed = await restage(session, brand_id, touched, now, order_key=order_key)
+    forgotten = await _forget_unsent(session, brand_id)
     run = LeadHunt(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -383,6 +407,7 @@ async def hunt(
             "found": run.found,
             "updated": run.updated,
             "stages_changed": changed,
+            "excerpts_forgotten": forgotten,
         },
     )
     return run

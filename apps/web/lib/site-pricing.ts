@@ -60,9 +60,9 @@ export const SITE_PLANS: readonly SitePlan[] = [
     line: "Campaigns and ads, on top of everything in Starter.",
     icon: "rocket",
     adds: [
-      { icon: "mail", text: "Email and WhatsApp campaigns" },
-      { icon: "megaphone", text: "Ads on Google and Meta" },
-      { icon: "binoculars", text: "Competitor watch, review replies and a weekly review" },
+      { icon: "mail", text: "Email campaigns, and WhatsApp soon" },
+      { icon: "megaphone", text: "Ads on Google and Meta, coming soon" },
+      { icon: "binoculars", text: "Competitor watch and a weekly review (review replies soon)" },
     ],
     popular: true,
   },

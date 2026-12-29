@@ -129,7 +129,8 @@ describe("a kept form comes back only where the person was typing (r6-01)", () =
   it("ActionForm takes a kept form only on arrival and never over typing done since it showed", () => {
     const form = readFileSync(fileURLToPath(new URL("../components/action-form.tsx", import.meta.url)), "utf8");
     expect(form).toMatch(/if \(!somethingKept\(\) \|\| !onArrival\(\)\)/);
-    expect(form).toMatch(/if \(snapshot\(form\) !== baseline\.current\) return;/);
+    // Typing since it showed wins; a choice the address put back (page-place.tsx) is not typing.
+    expect(form).toMatch(/if \(wordsOf\(form\) !== baselineWords\.current\) return;/);
     expect(form).toContain("() => snapshot(form))");
   });
 });
@@ -143,7 +144,9 @@ describe("the Studio's own forms share ActionForm's handling (r6-02, r6-03)", ()
   it("the Studio box asks before Refresh loses typed words, and keeps them through a sign-in", () => {
     expect(box).toContain("useLeaveWarning(");
     expect(box).toContain("recoverFrom(error");
-    expect(box).toMatch(/takeTyped\(pathname, identity\)/);
+    // Words kept for a Refresh come back on a reload only (lib/form-resume.ts `refresh`).
+    expect(box).toMatch(/takeTyped\(pathname, identity, wasReloaded\(\)\)/);
+    expect(box).toContain("useRefreshKeep(");
     // Never puts the kept words over words typed since the page came back.
     expect(box).toMatch(/if \(now !== \(early\.words \?\? initialWords\)\) return now;/);
   });
@@ -151,6 +154,8 @@ describe("the Studio's own forms share ActionForm's handling (r6-02, r6-03)", ()
   it("the photo shoot and a post from a picture sign in again with the whole page", () => {
     expect(shoot).toContain("recoverFrom(error");
     expect(shoot).toContain("touched.current");
+    expect(shoot).toContain("useRefreshKeep(");
+    expect(shoot).toMatch(/takeTyped\(pathname, PHOTO_SHOOT_IDENTITY, wasReloaded\(\)\)/);
     expect(post).toContain("recoverFrom(error");
   });
 });

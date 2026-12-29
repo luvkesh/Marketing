@@ -10,8 +10,8 @@ import { type ReactNode, useActionState, useEffect, useRef, useState } from "rea
 import { IMAGE_TYPES, IN_PROGRESS, type ImageType, imageType, UPLOAD_UNREACHABLE } from "@/lib/assets";
 import { formatNanos } from "@/lib/costs";
 import { ownFields } from "@/lib/form-fields";
-import { onArrival, recoverFrom, somethingKept, takeTyped } from "@/lib/form-recover";
-import { formIdentity, restoredNote, type ResumeEntry, type ResumeReason } from "@/lib/form-resume";
+import { onArrival, recoverFrom, somethingKept, takeTyped, useRefreshKeep } from "@/lib/form-recover";
+import { formIdentity, restoredNote, type ResumeEntry, type ResumeReason, wasReloaded } from "@/lib/form-resume";
 import { pressedEarly } from "@/lib/pressed-early";
 import {
   type Look,
@@ -210,12 +210,43 @@ export function PhotoShoot({
     };
   }
 
-  // Back after signing in again or an app update: the choices come back, once, and only
-  // when nothing was pressed or typed since the page came back (r6-03, r6-01).
+  // The choices and the name typed come back after a Refresh too (lib/form-resume.ts
+  // `refresh`), until the pictures are made; a new photo's file cannot be kept, so the note
+  // asks for it again.
+  const backYet = useRef(false);
+  const [shotWith, setShotWith] = useState<string | null>(null);
+  const firstChoices = useRef<string | null>(null);
+  const choicesNow = () => {
+    const title = formRef.current ? String(new FormData(formRef.current).get("title") ?? "") : "";
+    const file = formRef.current?.querySelector<HTMLInputElement>('input[type="file"]');
+    return JSON.stringify([picked, shape, colour, [...chosen].sort(), title, file?.files?.length ?? 0]);
+  };
+  const refreshKeep = useRefreshKeep({
+    unsaved: () => {
+      const now = choicesNow();
+      return now !== firstChoices.current && now !== shotWith;
+    },
+    entry: () => entryOf("refresh"),
+    where: () => ({ path: pathname, identity: PHOTO_SHOOT_IDENTITY }),
+    ready: () => backYet.current,
+  });
   useEffect(() => {
-    if (!somethingKept() || !onArrival()) return;
+    firstChoices.current ??= choicesNow();
+    refreshKeep.changed();
+    // `choicesNow` reads the form as it is now.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked, shape, colour, chosen, shotWith, refreshKeep]);
+
+  // Back after signing in again, an app update or a Refresh: the choices come back, once, and
+  // only when nothing was pressed or typed since the page came back (r6-03, r6-01).
+  useEffect(() => {
+    if (!somethingKept() || !onArrival()) {
+      backYet.current = true;
+      return;
+    }
     let live = true;
-    void takeTyped(pathname, PHOTO_SHOOT_IDENTITY).then((entry) => {
+    void takeTyped(pathname, PHOTO_SHOOT_IDENTITY, wasReloaded()).then((entry) => {
+      backYet.current = true;
       const form = formRef.current;
       if (!live || !entry || !form || touched.current || entry.reason === "early") return;
       const value = (name: string) => entry.fields.find(([n]) => n === name)?.[1];
@@ -230,6 +261,7 @@ export function PhotoShoot({
       const title = form.elements.namedItem("title");
       if (title instanceof HTMLInputElement && !title.value) title.value = value("title") ?? "";
       setRestored(restoredNote(entry.reason, { files: entry.files === true }));
+      if (entry.reason === "refresh") window.setTimeout(() => refreshKeep.changed(), 0);
     });
     return () => {
       live = false;
@@ -324,8 +356,10 @@ export function PhotoShoot({
     // The name typed for a new photo names the pictures made from it, also when the same
     // photo was uploaded before under another name (the earlier copy is the one kept).
     const about = picked ? undefined : String(fields.get("title") || "").trim().slice(0, 150) || undefined;
+    // On its way: a Refresh from here on does not bring these choices back.
+    refreshKeep.forget();
     const versionId = await source(fields);
-    if (!versionId) return;
+    if (!versionId) return refreshKeep.changed();
     if (!picked) {
       // The new photo is in the library now: work from it if the person goes again.
       form.reset();
@@ -352,6 +386,8 @@ export function PhotoShoot({
       }
     }
     setStep(null);
+    // Made: these choices are no longer waiting to be used.
+    setShotWith(choicesNow());
   }
 
   return (
@@ -361,6 +397,8 @@ export function PhotoShoot({
         className="flex flex-col gap-6"
         action={earlyAction}
         onPointerDown={() => (touched.current = true)}
+        onInput={() => refreshKeep.changed()}
+        onChange={() => refreshKeep.changed()}
         onKeyDown={() => (touched.current = true)}
         onSubmit={(e) => {
           e.preventDefault();

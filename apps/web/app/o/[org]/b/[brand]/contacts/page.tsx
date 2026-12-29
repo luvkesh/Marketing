@@ -129,7 +129,7 @@ export default async function Contacts({
         description="People you may email or message. Only with their agreement, and a stop is kept until they ask to come back."
         actions={
           <>
-            <Sheet>
+            <Sheet place="add-contact">
               <SheetTrigger asChild>
                 <Button>Add a contact</Button>
               </SheetTrigger>
@@ -179,7 +179,7 @@ export default async function Contacts({
                 </div>
               </SheetContent>
             </Sheet>
-            <Sheet>
+            <Sheet place="import">
               <SheetTrigger asChild>
                 <Button variant="secondary">Import a file</Button>
               </SheetTrigger>

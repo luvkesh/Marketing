@@ -6,12 +6,19 @@ import type { ComponentProps } from "react";
 
 import { cn } from "./cn";
 import { useOpener } from "./opener";
+import { usePlacedOpen } from "./place-open";
 
 /**
  * A side panel on Radix Dialog, after shadcn/ui's Sheet (MIT, see THIRD_PARTY_NOTICES.md):
  * modal, focus kept inside, Escape or the backdrop closes it, and it slides in from its side.
  */
-export const Sheet = SheetPrimitive.Root;
+/**
+ * `place` keeps the panel open across a Refresh (`#sheet=filters`, lib place.ts). Only for a
+ * panel that holds a view or a form, never one that asks to confirm a step.
+ */
+export function Sheet({ place, ...props }: ComponentProps<typeof SheetPrimitive.Root> & { place?: string }) {
+  return <SheetPrimitive.Root {...props} {...usePlacedOpen(place, props)} />;
+}
 export const SheetTrigger = SheetPrimitive.Trigger;
 export const SheetClose = SheetPrimitive.Close;
 

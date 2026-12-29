@@ -113,7 +113,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await writer.getByRole("button", { name: "Launch campaign" }).click();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Launching");
   await expect(writer.getByText("Queued: it is made on the platform next.")).toBeVisible();
-  expect(ads(writer, "launch", writer.url().split("/").at(-1)!)).toBe("active");
+  expect(ads(writer, "launch", new URL(writer.url()).pathname.split("/").at(-1)!)).toBe("active");
   await writer.reload();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Active");
   // Five days, shorter than the platform settles in: it settles in to its last day.
@@ -128,7 +128,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
 
   // Five days read: the platform still revises the newest, so they are estimates. The
   // platform reports ₹3,000 more for the second day than the campaign could spend.
-  expect(ads(writer, "spend", writer.url().split("/").at(-1)!, "5", "300000")).toBe(5);
+  expect(ads(writer, "spend", new URL(writer.url()).pathname.split("/").at(-1)!, "5", "300000")).toBe(5);
   await writer.reload();
   const spend = writer.getByRole("region", { name: "Spend" });
   await expect(spend.getByText("Demo data: simulated ad platform")).toBeVisible();
@@ -165,7 +165,7 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await fillDecision(decide, "Clicks cost more than expected in the first days; stop and rethink.", "Goes down by", "100");
   await decide.getByRole("button", { name: "Decide" }).click();
   await expect(decide.getByText("Asked: the platform's campaign is changed and read back next.")).toBeVisible();
-  expect(ads(writer, "decide", writer.url().split("/").at(-1)!)).toEqual(["executed"]);
+  expect(ads(writer, "decide", new URL(writer.url()).pathname.split("/").at(-1)!)).toEqual(["executed"]);
   await writer.reload();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Paused");
   await expect(decisions).toHaveCount(2);
@@ -178,13 +178,13 @@ test("ads: a campaign is drafted from approved creative, launched within a budge
   await fillDecision(decide, "The landing page is fixed; run it again.", "Is at most", "12.50");
   await decide.getByRole("button", { name: "Decide" }).click();
   await expect(decide.getByText("Asked: the platform's campaign is changed and read back next.")).toBeVisible();
-  expect(ads(writer, "decide", writer.url().split("/").at(-1)!)).toEqual(["executed"]);
+  expect(ads(writer, "decide", new URL(writer.url()).pathname.split("/").at(-1)!)).toEqual(["executed"]);
   await writer.reload();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Active");
 
   // The platform then reports ₹48,000 more for the second day: the spend reaches the
   // ₹50,000 hard budget, which pauses the campaign and keeps it from resuming.
-  expect(ads(writer, "spend", writer.url().split("/").at(-1)!, "5", "4800000")).toBe(5);
+  expect(ads(writer, "spend", new URL(writer.url()).pathname.split("/").at(-1)!, "5", "4800000")).toBe(5);
   await writer.reload();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Paused");
   await expect(writer.getByText(/Paused: the hard budget Paid media is spent until/)).toBeVisible();
@@ -272,7 +272,7 @@ test("ads: a traffic campaign shows its ad group, whom it reaches and its ad wit
   await expect(writer.getByTestId("ad-checks").getByRole("listitem").filter({ hasText: "Fails" })).toHaveCount(0);
   await writer.getByRole("button", { name: "Launch campaign" }).click();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Launching");
-  const id = writer.url().split("/").at(-1)!;
+  const id = new URL(writer.url()).pathname.split("/").at(-1)!;
   expect(ads(writer, "launch", id)).toBe("active");
   await writer.reload();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Active");

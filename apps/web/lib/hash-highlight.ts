@@ -3,6 +3,8 @@
  * `:target` is set only on a full load: Next's client navigation scrolls to the item but leaves
  * `:target` unset, so the pages also style `data-hashed="true"`.
  */
+import { parsePlace } from "@mos/ui";
+
 export const HASHED = "data-hashed";
 
 type Doc = {
@@ -14,12 +16,8 @@ type Doc = {
 export function markHashed(doc: Doc, hash: string): boolean {
   const old = doc.querySelectorAll(`[${HASHED}]`);
   for (let i = 0; i < old.length; i++) old[i]?.removeAttribute(HASHED);
-  let id = hash.replace(/^#/, "");
-  try {
-    id = decodeURIComponent(id);
-  } catch {
-    // A malformed escape: use it as written.
-  }
+  // Only the plain anchor: `#comment-a&open=reply` also keeps the page's place (lib place.ts).
+  const id = parsePlace(hash).anchor;
   if (!id) return false;
   const found = doc.getElementById(id);
   if (!found) return false;

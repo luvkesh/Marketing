@@ -6,12 +6,19 @@ import type { ComponentProps } from "react";
 
 import { cn } from "./cn";
 import { useOpener } from "./opener";
+import { usePlacedOpen } from "./place-open";
 
 /**
  * A centred pop-up on Radix Dialog: modal, focus kept inside, Escape or the backdrop closes
  * it. Styled by mos-dialog and mos-dialog-backdrop (css/sign-in.css).
  */
-export const Dialog = DialogPrimitive.Root;
+/**
+ * `place` keeps the pop-up open across a Refresh (`#sheet=connect-instagram`, lib place.ts).
+ * Only for one that holds a view or a form, never one that asks to confirm a step.
+ */
+export function Dialog({ place, ...props }: ComponentProps<typeof DialogPrimitive.Root> & { place?: string }) {
+  return <DialogPrimitive.Root {...props} {...usePlacedOpen(place, props)} />;
+}
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 export const DialogTitle = DialogPrimitive.Title;

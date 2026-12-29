@@ -91,8 +91,10 @@ test("opportunities: scored in code with a breakdown, reweighted with a preview,
   await expect(preview.getByRole("row", { name: "1 Monsoon hill-station guides 66.8 63.7" })).toBeVisible();
   await expect(preview.getByRole("row", { name: "2 Visa explainers No score No score" })).toBeVisible();
   await page.reload();
-  await weights.getByRole("button", { name: "Change the weights" }).click();
+  // The panel opened before the reload is open again (a Refresh keeps the place, #open=…).
+  await expect(weights.getByRole("button", { name: "Hide the weights" })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("region", { name: "What counts in the score" }).getByText("Using the defaults")).toBeVisible();
+  await hydrated(weights.getByRole("button", { name: "Save weights" }));
 
   await weights.getByLabel("Fits your goals importance").fill("100");
   await weights.getByRole("button", { name: "Save weights" }).click();

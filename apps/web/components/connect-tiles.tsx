@@ -116,7 +116,7 @@ function TokenConnect({
 }) {
   const name = platformLabel(platform);
   return (
-    <Dialog>
+    <Dialog place={`connect-${platform}`}>
       <DialogTrigger asChild>
         <Button variant={again ? "secondary" : "primary"} aria-label={again ? `Connect another ${name}` : `Connect ${name}`}>
           {again ? "Connect another" : "Connect"}

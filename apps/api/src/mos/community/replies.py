@@ -36,7 +36,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.agents.registry import registry as agent_registry
 from mos.audit import service as audit
-from mos.community import whatsapp
+from mos.community import messages, whatsapp
 from mos.community.models import (
     MAX_REPLY,
     MAX_REPLY_ATTEMPTS,
@@ -66,7 +66,10 @@ from mos.outbox import service as outbox
 
 DEPARTMENT = "community"
 ACTION = "community.reply"
-ACTIONS: dict[str, str] = {whatsapp.CHANNEL: "whatsapp.reply"}
+ACTIONS: dict[str, str] = {
+    whatsapp.CHANNEL: "whatsapp.reply",
+    **{channel: messages.REPLY for channel in messages.CHANNELS},
+}
 # Waits when the platform or our limiter says so, and between unknown outcomes.
 RATE_LIMIT_FLOOR = 30.0
 # The longest reply each platform takes (X counts a reply as a post, by its weighting). The
@@ -98,6 +101,7 @@ CHANNEL_NAMES: dict[str, str] = {
     "youtube": "YouTube",
     "threads": "Threads",
     "whatsapp": "WhatsApp",
+    **messages.NAMES,
 }
 
 

@@ -31,7 +31,7 @@ Docs (read 2026-12-29): https://developers.facebook.com/documentation/business-m
 import hashlib
 import hmac
 import json
-from collections.abc import Iterator, Sequence
+from collections.abc import Awaitable, Callable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Final
@@ -289,7 +289,16 @@ async def keep(
     return row
 
 
-async def receive(maker: async_sessionmaker[AsyncSession], notices: Sequence[Notice]) -> Received:
+# What a layer above does with a new notice, in the same session (an unsend deletes our
+# copy of the message: mos.community.messages.forget_unsent).
+OnNew = Callable[[AsyncSession, OrgContext, Target, Notice], Awaitable[None]]
+
+
+async def receive(
+    maker: async_sessionmaker[AsyncSession],
+    notices: Sequence[Notice],
+    on_new: OnNew | None = None,
+) -> Received:
     """Keeps every notice for each account it names, one organization at a time."""
     new = unknown = 0
     found: dict[tuple[str, str], list[Target]] = {}
@@ -309,6 +318,8 @@ async def receive(maker: async_sessionmaker[AsyncSession], notices: Sequence[Not
                     continue
                 if await keep(session, ctx, target, notice) is not None:
                     new += 1
+                    if on_new is not None:
+                        await on_new(session, ctx, target, notice)
     return Received(len(notices), new, unknown)
 
 

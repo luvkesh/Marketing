@@ -30214,6 +30214,75 @@
         "title": "InboxOut",
         "type": "object"
       },
+      "InboxReadOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "checked_at": {
+            "description": "When the newest read was tried.",
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "cant_read: why, in the platform's terms.",
+            "title": "Reason"
+          },
+          "resource": {
+            "description": "post_comments: comments on the account's posts. messages: its private messages.",
+            "enum": [
+              "post_comments",
+              "messages"
+            ],
+            "title": "Resource",
+            "type": "string"
+          },
+          "status": {
+            "description": "reading: the newest read worked. cant_read: the platform refused it, for the reason given (a permission Meta's App Review has not granted yet, for one).",
+            "enum": [
+              "reading",
+              "cant_read"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "integration_account_id",
+          "platform",
+          "channel",
+          "display_name",
+          "resource",
+          "status",
+          "reason",
+          "checked_at"
+        ],
+        "title": "InboxReadOut",
+        "type": "object"
+      },
       "IngestionKeyOut": {
         "properties": {
           "created_at": {
@@ -99013,6 +99082,69 @@
           }
         ],
         "summary": "Get Inbox",
+        "tags": [
+          "inbox"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/reads": {
+      "get": {
+        "description": "Whether each account's comments and private messages can be read, and why not.",
+        "operationId": "get_inbox_reads_api_v1_orgs__org_id__brands__brand_id__inbox_reads_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InboxReadOut"
+                  },
+                  "title": "Response Get Inbox Reads Api V1 Orgs  Org Id  Brands  Brand Id  Inbox Reads Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Inbox Reads",
         "tags": [
           "inbox"
         ]

@@ -441,6 +441,9 @@ class CommentDraft:
     text: str
     commented_at: datetime
     parent_ref: str | None = None
+    # A private message is kept the same way, on its own channel (``instagram_dm`` or
+    # ``messenger``), with ``post_ref`` its conversation; None keeps the account's channel.
+    channel: str | None = None
 
 
 @dataclass(frozen=True)

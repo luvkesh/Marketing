@@ -14,6 +14,7 @@ from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.core.db import tenant_session
 from mos.inbox import service as inbox
 from mos.inbox.service import KINDS, URGENCIES
+from mos.integrations import inbox_reads
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["inbox"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
@@ -95,3 +96,29 @@ async def get_inbox(
         counts=found.counts,
         more=found.more,
     )
+
+
+class InboxReadOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    integration_account_id: UUID
+    platform: str
+    channel: str
+    display_name: str
+    resource: Literal["post_comments", "messages"] = Field(
+        description="post_comments: comments on the account's posts. messages: its private "
+        "messages."
+    )
+    status: Literal["reading", "cant_read"] = Field(
+        description="reading: the newest read worked. cant_read: the platform refused it, "
+        "for the reason given (a permission Meta's App Review has not granted yet, for one)."
+    )
+    reason: str | None = Field(description="cant_read: why, in the platform's terms.")
+    checked_at: datetime = Field(description="When the newest read was tried.")
+
+
+@router.get("/inbox/reads", response_model=list[InboxReadOut])
+async def get_inbox_reads(s: Read, maker: Maker) -> Any:
+    """Whether each account's comments and private messages can be read, and why not."""
+    async with tenant_session(s.ctx, maker) as session:
+        found = await inbox_reads.states(session, s.brand_id)
+    return [InboxReadOut.model_validate(r) for r in found]

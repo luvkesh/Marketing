@@ -48,7 +48,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.agents.definition import AgentDefinition
 from mos.agents.registry import registry as agent_registry
 from mos.audit import service as audit
-from mos.community import replies, triage, whatsapp
+from mos.community import messages, replies, triage, whatsapp
 from mos.community.escalation import answer_commits, customer_needs_person
 from mos.community.first_hello_models import KINDS, FirstHelloAnswer, FirstHelloSetting
 from mos.community.models import (
@@ -269,6 +269,8 @@ def _untouched_comments() -> object:
         (CommunityComment.status == "new")
         & CommunityComment.category.is_(None)
         & (CommunityComment.channel != whatsapp.CHANNEL)
+        # Private messages get their own switches (First Hello part 4).
+        & CommunityComment.channel.notin_(messages.CHANNELS)
     )
 
 

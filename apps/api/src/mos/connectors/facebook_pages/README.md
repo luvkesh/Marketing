@@ -91,6 +91,29 @@ Code: `mos.connectors.meta_comments`.
   (made by this Page, same words); a lost answer is found among the comment's replies of
   the last 48 hours.
 
+## Private messages (read 2026-12-29, Graph API v26.0)
+
+Source: [Conversations API](https://developers.facebook.com/docs/messenger-platform/conversations).
+Code: `mos.connectors.meta_messages`. Read only; replies come with First Hello's message
+switches (24-hour window, disclosure).
+
+- **Read** (`messages`, also every couple of minutes while First Hello is on, and at once on a
+  webhook notice): with the token of the Page the account is linked to,
+  `GET /{page-id}/conversations?platform={instagram|messenger}&fields=id,updated_time,messages.limit(20){id,created_time,from,to,message}&limit=25`,
+  newest chats first, until chats older than the window (at most 4 pages). Meta gives
+  "details about the 20 most recent messages" only, and chats in Requests inactive for 30
+  days are not returned. A message is kept when it was sent on the window's days and not by
+  the account itself, as a `community_comment` of channel `instagram_dm` or `messenger`
+  (`post_ref` the conversation).
+- **Permissions**: Instagram `instagram_basic`, `instagram_manage_messages`,
+  `pages_manage_metadata` and the MESSAGING task on the linked Page; Messenger
+  `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`. The messaging ones are
+  asked for at sign-in but not required: without them the read says why (Inbox's "can't
+  read") and the account stays connected.
+- **Unsend**: Instagram's webhook sends `is_deleted`; our copy's words are deleted at once
+  (`mos.community.messages.forget_unsent`). Messenger sends no unsend event (accepted by
+  the owner, 2026-12-29).
+
 ## Webhooks (read 2026-12-29, Graph API v26.0)
 
 Sources: [Webhooks getting started](https://developers.facebook.com/docs/graph-api/webhooks/getting-started),

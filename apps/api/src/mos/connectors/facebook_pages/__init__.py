@@ -23,9 +23,10 @@ from datetime import UTC, date, datetime, timedelta
 import httpx
 from pydantic import SecretStr
 
-from mos.connectors import meta_comments
+from mos.connectors import meta_comments, meta_messages
 from mos.connectors.meta_api import DOCS as GRAPH_DOCS
 from mos.connectors.meta_api import MAX_PAGES, GraphApi, insights_count, insights_day
+from mos.connectors.meta_messages import MESSAGES
 from mos.connectors.meta_publish import (
     UNCHECKABLE,
     media_of,
@@ -65,6 +66,9 @@ SCOPES = ("pages_show_list", "pages_read_engagement", "read_insights", "pages_ma
 # replying as the Page needs pages_manage_engagement. Optional: before App Review only
 # people with a role on the app can grant them.
 COMMENT_SCOPES = ("pages_read_user_content", "pages_manage_engagement")
+# Private messages: "pages_manage_metadata, pages_read_engagement and pages_messaging"
+# (Conversations API, 2026-12-29). Optional for the same reason.
+MESSAGE_SCOPES = ("pages_messaging", "pages_manage_metadata")
 ACTIONS = ("content.publish", "content.edit_published", "content.delete", meta_comments.REPLY)
 PUBLISHING = Publishing(
     formats=(
@@ -122,8 +126,8 @@ class FacebookPages:
         version="1",
         channel="facebook",
         simulated=False,
-        sync_resources=("daily_page", meta_comments.POST_COMMENTS),
-        fast_resources=(meta_comments.POST_COMMENTS,),
+        sync_resources=("daily_page", meta_comments.POST_COMMENTS, MESSAGES),
+        fast_resources=(meta_comments.POST_COMMENTS, MESSAGES),
         metrics=tuple(METRICS.values()),
         actions=ACTIONS,
         docs=DOCS,
@@ -134,7 +138,7 @@ class FacebookPages:
         settlement_days=3,
         oauth_provider="meta",
         oauth_scopes=SCOPES,
-        oauth_optional_scopes=COMMENT_SCOPES,
+        oauth_optional_scopes=(*COMMENT_SCOPES, *MESSAGE_SCOPES),
         source_kind="meta_insights",
         publishing=PUBLISHING,
     )
@@ -200,6 +204,16 @@ class FacebookPages:
         if resource == meta_comments.POST_COMMENTS:
             return await meta_comments.read_facebook(
                 self._api, account, page_token, window, self.profile.platform
+            )
+        if resource == MESSAGES:
+            return await meta_messages.read(
+                self._api,
+                account,
+                account.account_ref,
+                page_token,
+                window,
+                platform=self.profile.platform,
+                instagram=False,
             )
         # "the first end_time value will be the date specified by since plus 1 so that it
         # includes the since date data": until is the day after the window.

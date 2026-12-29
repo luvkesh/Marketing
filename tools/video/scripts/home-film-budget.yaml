@@ -1,0 +1,19 @@
+format: 1
+id: home-film-budget
+kind: explainer
+title: { en: "You choose the budget" }
+summary: { en: "A corrected line for the home page film, 29 Dec 2026." }
+languages: [en]
+fixture: none
+music: calm
+icon: rocket
+chapters:
+  - id: film
+    title: { en: "The film" }
+    scenes:
+      - id: budget
+        type: card
+        card: { title: { en: "Just the start" }, points: [{ en: "And more", line: 0 }] }
+        say:
+          - en: Always inside the limits you set.
+          - en: And you choose the budget.

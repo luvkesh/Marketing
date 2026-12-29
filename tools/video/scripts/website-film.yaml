@@ -1,0 +1,77 @@
+format: 1
+id: website-film
+kind: explainer
+title: { en: "One month, done for you" }
+summary: { en: "The website film: one month of marketing, then the newer features, 29 Dec 2026." }
+languages: [en]
+fixture: none
+music: upbeat
+icon: rocket
+chapters:
+  - id: film
+    title: { en: "The film" }
+    scenes:
+      - id: problem
+        type: card
+        card: { title: { en: "Every channel" }, points: [{ en: "Every day", line: 1 }] }
+        say:
+          - en: Marketing never stops. Your customers are on Instagram. And Facebook. And YouTube. And Google.
+          - en: So your business has to be there too, every single day.
+          - en: Posts to write, pictures to make, rivals to watch, ads to plan.
+          - en: Big companies have a whole team for that. You have you.
+      - id: team
+        type: card
+        card: { title: { en: "Your team" }, points: [{ en: "One goal", line: 1 }] }
+        say:
+          - en: "So here's your team. Meet AutoGrow X: an AI marketing team that does the daily work for you."
+          - en: Give it your website, and it learns what you sell and how you talk.
+          - en: "Give it one goal: thirty family bookings for May. Now watch what it does with one month."
+      - id: research
+        type: card
+        card: { title: { en: "Research" }, points: [{ en: "Your market", line: 1 }] }
+        say:
+          - en: First, it studies your market.
+          - en: What your rivals charge, what they post, and what they advertise. What people are starting to search for. And which festivals are coming.
+          - en: Spark Radar finds the videos that took off, in your field or outside it, and shows what made them different.
+      - id: month
+        type: card
+        card: { title: { en: "The month" }, points: [{ en: "Planned", line: 1 }] }
+        say:
+          - en: Then it plans your whole month. Every post has a day, a time, a channel and a reason.
+          - en: Like it? One click approves it all.
+          - en: It writes every post in your voice, and reshapes it for each channel. Customers in Chennai? There's a Tamil version too.
+      - id: made
+        type: card
+        card: { title: { en: "Made" }, points: [{ en: "Checked", line: 1 }] }
+        say:
+          - en: Nano Banana makes the pictures. Higgsfield makes the videos.
+          - en: Two of the biggest names in AI, already inside, with nothing extra to sign up for.
+          - en: Then a strict AI critic scores every post out of a hundred.
+          - en: Strong opening? Clear? Sounds like you? If something's weak, it shows you the fix.
+          - en: You say yes, and every post goes out on time.
+          - en: "That's a month of marketing: researched, planned, written, designed and checked."
+      - id: more
+        type: card
+        card: { title: { en: "And more" }, points: [{ en: "Clips", line: 1 }] }
+        say:
+          - en: And that's only the posts.
+          - en: Got one long video? Clip Mine cuts it into short ones, with captions.
+          - en: Don't want to film again? Starring You makes new videos with your face and your voice.
+          - en: Want more reviews? Review Magnet asks every customer after their order. And with their yes, Praise Posts turns their words into pictures you can share.
+          - en: Wondering who finds you on Google Maps? Map Grid shows you, street by street.
+          - en: And who's ready to buy? A quiz brings people in, and Lead Hunter sorts them, so you call the right person first.
+            say_as: { lead: to-lead }
+      - id: ads
+        type: card
+        card: { title: { en: "Ads" }, points: [{ en: "Your budget", line: 1 }] }
+        say:
+          - en: Then, ads. Say what you want and what you can spend.
+          - en: Your AI team plans the campaign inside your budget, and you see the ad before anyone else does.
+      - id: morning
+        type: card
+        card: { title: { en: "Every morning" }, points: [{ en: "One page", line: 1 }] }
+        say:
+          - en: "Every morning, The Daily Grow puts your business on one page: what sold, what worked, and what to do first."
+          - en: And if a number drops, one click shows where, and what to do about it.
+          - en: You choose how much it does on its own. And one button pauses everything.
+          - en: AutoGrow X! Marketing that runs itself. Start growing today.

@@ -121,6 +121,12 @@ class AssistantMessage(IdMixin, TimestampMixin, Base):
     reason: Mapped[str | None] = mapped_column(String(40))
     # The page path the person was on when they wrote (person messages).
     page: Mapped[str | None] = mapped_column(String(200))
+    # Person messages: {"items": [{ref, kind, text}], "recent": [page, ...]}, the outline
+    # of their page and the last pages they opened in that tab (assistant.turn_request@2).
+    screen: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # Replies: {ref, kind, text}, the element of the person's screen the reply points at,
+    # copied from their message's outline (never the model's words).
+    highlight: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     # The person's message a reply answers.
     reply_to_id: Mapped[UUID | None]
     # {key, record_id, path, prefill?}: a page of the catalogue the person's role may open.

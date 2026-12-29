@@ -335,6 +335,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hooks/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meta Webhook Check
+         * @description Meta's set-up check: answers its challenge when the verify token is ours. 403
+         *     ``bad_verify_token`` otherwise.
+         */
+        get: operations["meta_webhook_check_api_v1_hooks_meta_get"];
+        put?: never;
+        /**
+         * Meta Webhook
+         * @description Where Meta sends changes to connected Pages and Instagram accounts. The signature
+         *     (``X-Hub-Signature-256``, over the body as sent) is checked with the app secret before
+         *     anything is read: 401 without a good one. A change sent again changes nothing; one for
+         *     an account nobody connected is answered and dropped, so Meta does not retry it.
+         */
+        post: operations["meta_webhook_api_v1_hooks_meta_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/checkouts": {
         parameters: {
             query?: never;
@@ -28689,6 +28717,24 @@ export interface components {
              */
             text: string | null;
         };
+        /** MetaHookOut */
+        MetaHookOut: {
+            /**
+             * New
+             * @description Of those, the ones not seen before, per account.
+             */
+            new: number;
+            /**
+             * Notices
+             * @description Changes in the body that we use.
+             */
+            notices: number;
+            /**
+             * Unknown Accounts
+             * @description Changes for an account nobody connected.
+             */
+            unknown_accounts: number;
+        };
         /** MethodOut */
         MethodOut: {
             /** Added At */
@@ -44110,6 +44156,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    meta_webhook_check_api_v1_hooks_meta_get: {
+        parameters: {
+            query?: {
+                "hub.mode"?: string;
+                "hub.verify_token"?: string;
+                "hub.challenge"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    meta_webhook_api_v1_hooks_meta_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetaHookOut"];
                 };
             };
         };

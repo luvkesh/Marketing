@@ -74,6 +74,7 @@ from mos.api.marketing_review_routes import router as marketing_review_router
 from mos.api.master_content_routes import router as master_content_router
 from mos.api.measurement_routes import router as measurement_router
 from mos.api.mention_routes import router as mention_router
+from mos.api.meta_webhook_routes import router as meta_webhook_router
 from mos.api.model_routes import router as model_router
 from mos.api.month_kit_routes import router as month_kit_router
 from mos.api.monthly_plan_routes import router as monthly_plan_router
@@ -356,6 +357,7 @@ def create_app(
     app.include_router(referral_router)
     app.include_router(payment_link_router)
     app.include_router(payment_page_router)
+    app.include_router(meta_webhook_router)
     app.include_router(booking_page_router)
     app.include_router(tracked_link_router)
     app.include_router(tracked_link_page_router)

@@ -222,6 +222,10 @@ class Settings(BaseSettings):
     meta_app_id: str | None = None
     meta_app_secret: SecretStr | None = None
     meta_login_config_id: str | None = None
+    # The token we enter as the Verify Token for the app's webhook in Meta's App Dashboard
+    # (Instagram and Page comments and messages). Unset: Meta's set-up GET is refused; its
+    # POSTs are checked with ``meta_app_secret`` either way.
+    meta_webhook_verify_token: SecretStr | None = None
     # Keys the hash that records whose Google or Meta grant each sign-in is, so a grant is
     # revoked at the provider only when no other sign-in of that person uses it. Unset: no
     # sign-in is ever revoked at the provider (only deleted here). Never rotate it: hashes

@@ -13,9 +13,9 @@ from httpx import AsyncClient, Response
 
 from mos.assistant import actions, executors
 from mos.core.storage import S3ObjectStore
+from mos.iam.permissions import permissions_for
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
-from tests.test_assistant import permissions_for
 from tests.test_assistant_actions import proposed
 from tests.test_calendar import Team, team
 

@@ -145,7 +145,9 @@ async def test_the_brand_names_its_assistant(t: Team, test_db: DbHandles) -> Non
     async with tenant_session(system(t), test_db.app_maker) as session:
         named_events = list(
             await session.scalars(
-                select(AuditEvent).where(AuditEvent.action == "first_hello.assistant_named")
+                select(AuditEvent)
+                .where(AuditEvent.action == "first_hello.assistant_named")
+                .order_by(AuditEvent.seq)
             )
         )
     assert [e.data["assistant_name"] for e in named_events] == ["Tara", None]

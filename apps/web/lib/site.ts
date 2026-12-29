@@ -16,8 +16,8 @@ export const SITE_TITLE =
 export const SITE_OPEN_GRAPH = { type: "website", siteName: SITE_NAME, locale: "en_IN" } as const;
 
 export const SITE_DESCRIPTION =
-  "Set a goal and a budget. AutoGrow X plans, creates, publishes, advertises and improves " +
-  "your marketing day and night, on its own, inside the limits you set.";
+  "Set a goal and a budget. AutoGrow X plans, creates, publishes and measures your marketing " +
+  "day and night, inside the limits you set. Ads on your own ad accounts are coming soon.";
 
 export const SITE_KEYWORDS = [
   "AI marketing software",
@@ -95,7 +95,7 @@ export const FEATURES: Feature[] = [
   },
   {
     eyebrow: "Advertise",
-    title: "Your AI team manages campaigns, monitors performance and works within your budget.",
+    title: "Your AI team plans ad campaigns inside your budget. Running them on your own ad accounts is coming soon.",
     art: "ads",
   },
   {
@@ -120,7 +120,7 @@ export const FAQS: Faq[] = [
   {
     question: "What is AutoGrow X?",
     answer:
-      "An AI marketing team in one app. You set the goals, budgets and rules. It plans, creates, publishes, runs ads and measures results inside them.",
+      "An AI marketing team in one app. You set the goals, budgets and rules. It plans, creates, publishes and measures results inside them. Running ads on your own Google and Meta accounts is coming soon.",
   },
   {
     question: "Will it post or spend without asking me?",
@@ -130,7 +130,7 @@ export const FAQS: Faq[] = [
   {
     question: "Where does it work?",
     answer:
-      "Social media, your website and search, email, WhatsApp and paid ads. You connect each account on the platform's own sign-in page and can disconnect any time.",
+      "Today: Discord, Bluesky, Telegram, Mastodon, Viber, LINE, email, and your website and search numbers. Facebook and Instagram post once Meta has reviewed the app. Coming soon: WhatsApp, answering comments and messages, and ads on your own ad accounts. You connect each account on the platform's own sign-in page and can disconnect any time.",
   },
   {
     question: "Do I need a marketing team?",
@@ -493,12 +493,6 @@ export const TOUR: TourStep[] = [
     label: "What you get",
     say: "So, what do you get? A whole month of posts, planned and ready. Every post checked, before it ever goes out. And a quiet Home screen that says: all clear.",
     audio: "/landing/tour/result.mp3",
-  },
-  {
-    target: "more-title",
-    label: "And many more",
-    say: "And many more. Pictures, short videos, ads: all handled. You get the idea!",
-    audio: "/landing/tour/more.mp3",
   },
   {
     target: "cta-title",

@@ -69,12 +69,26 @@ const PROMISES = [
 ];
 
 /** A tile's words: a small label, one headline and, for a step, one short line. */
-function TileHead({ id, eyebrow, title, sub }: { id: string; eyebrow: string; title: string; sub?: string }) {
+function TileHead({
+  id,
+  eyebrow,
+  title,
+  sub,
+  note,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  sub?: string;
+  /** Small print the tile must carry to stay honest, such as "coming soon". */
+  note?: string;
+}) {
   return (
     <header id={id} className="scroll-mt-28">
       <p className="sgm-head sgt-eyebrow">{eyebrow}</p>
       <h3 className="sgm-zoom sgt-title mx-auto">{title}</h3>
       {sub ? <p className="sgt-sub">{sub}</p> : null}
+      {note ? <p className="sgt-note mx-auto">{note}</p> : null}
     </header>
   );
 }
@@ -323,7 +337,14 @@ export default async function Landing({
                     tile
                     label="Example: a month of ad spend against a limit"
                     beats={EXPLAIN.ads}
-                    head={<TileHead id="feature-ads" eyebrow="Your money" title="Ads that never spend past your limit." />}
+                    head={
+                      <TileHead
+                        id="feature-ads"
+                        eyebrow="Your money"
+                        title="Ads that never spend past your limit."
+                        note="Coming soon on your own Google and Meta ad accounts. Today it plans the ads and practises on a test account."
+                      />
+                    }
                   >
                     <FeatureDemo art="ads" />
                   </Explainer>

@@ -178,6 +178,7 @@ export function HubSection() {
           <Check className="size-3" strokeWidth={3.5} />
         </span>
         Works today. The outer ring is coming soon. Facebook and Instagram post for you once Meta has reviewed the app.
+        Answering comments and messages on your real accounts, and running ads on them, are coming soon too.
       </p>
     </section>
   );

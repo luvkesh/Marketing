@@ -150,7 +150,7 @@ export function PowersGrid() {
     <section id="more" aria-labelledby="more-title" className="sgt sgt-soft">
       <p className="sgt-eyebrow">And many more</p>
       <h2 id="more-title" className="sgm-zoom sgt-title">
-        Pictures, short videos and ads. All handled.
+        Pictures, short videos and much more.
       </h2>
       <p className="sgt-sub">{stats()[1]?.value} tools, already built in and already talking to each other.</p>
       <ul className="sgt-tools">

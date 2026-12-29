@@ -28,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.agents.contracts import CommunityTriage as TriageAnswer
 from mos.agents.contracts import TriageComment, TriagedComment, TriageRequest
 from mos.audit import service as audit
+from mos.community import messages
 from mos.community.escalation import escalation
 from mos.community.models import (
     MAX_TRIAGE_COMMENTS,
@@ -213,6 +214,7 @@ async def agent_input(
             select(Publication).where(Publication.id.in_(publication_ids))
         )
     }
+    earlier = {c.id: await messages.earlier(session, c) for c in comments}
     return TriageRequest(
         brand_name=brand.name,
         language=brand.default_language,
@@ -221,6 +223,7 @@ async def agent_input(
                 ref=str(c.id),
                 channel=c.channel,
                 text=c.text,
+                earlier="\n".join(e.text for e in earlier[c.id] if e.text)[-5_000:] or None,
                 post_text=post_text(publications.get(c.publication_id))
                 if c.publication_id is not None
                 else None,

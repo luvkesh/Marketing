@@ -73,6 +73,7 @@ from mos.governance import service as governance
 from mos.integrations.models import IntegrationAccount
 from mos.outbox import service as outbox
 from mos.publishing.models import Publication
+from mos.tenancy.models import Brand
 
 AGENT: Final = triage.AGENT
 ACTION: Final = replies.ACTION
@@ -259,8 +260,18 @@ async def switches(session: AsyncSession, brand_id: UUID) -> Switches:
     )
 
 
-async def level(session: AsyncSession, brand_id: UUID, channel: str, action: str = ACTION) -> int:
-    return await governance.resolve_autonomy(session, brand_id, DEPARTMENT, channel, action)
+async def level(
+    session: AsyncSession, brand_id: UUID, channel: str, action: str | None = None
+) -> int:
+    """The brand's level for First Hello's reply on ``channel``: a private message's reply is
+    ``community.message_reply`` on its account's channel (``replies.gateway_channel``)."""
+    return await governance.resolve_autonomy(
+        session,
+        brand_id,
+        DEPARTMENT,
+        replies.gateway_channel(channel),
+        action or replies.action_for(channel),
+    )
 
 
 async def _channels(session: AsyncSession, brand_id: UUID) -> list[str]:
@@ -520,9 +531,14 @@ async def consider(
     none is already reading and today's runs are not used up. Decided by code; nothing is
     sent."""
     now = await switches(session, brand_id)
-    starter = now.starter(KIND)
+    starter = now.starter(KIND) or now.starter(MESSAGES)
     if starter is None or active_agent() is None:
         return None
+    chats = [
+        c
+        for p in PLATFORMS
+        if now.on(c := MESSAGE_CHANNEL[p]) and active_agent(messages.REPLY) is not None
+    ]
     # The channels First Hello answers comments on now: a platform's own switch wins.
     off = [c for c in PLATFORM_OF if c not in messages.CHANNELS and not now.on(c)]
     only = None if now.comments_on_all else [c for c in PLATFORM_OF if now.on(c)]
@@ -551,27 +567,35 @@ async def consider(
     )
     if (runs or 0) >= MAX_DAILY_RUNS:
         return None
-    comments = list(
-        await session.scalars(
-            select(CommunityComment)
-            .join(
-                IntegrationAccount,
-                IntegrationAccount.id == CommunityComment.integration_account_id,
+    comments = (
+        list(
+            await session.scalars(
+                select(CommunityComment)
+                .join(
+                    IntegrationAccount,
+                    IntegrationAccount.id == CommunityComment.integration_account_id,
+                )
+                .where(
+                    CommunityComment.brand_id == brand_id,
+                    _untouched_comments(),  # type: ignore[arg-type]
+                    CommunityComment.channel.notin_(off)
+                    if only is None
+                    else CommunityComment.channel.in_(only),
+                    # History read on first connect (a month of comments) is shown, never
+                    # answered on its own: only what was written once the account was
+                    # connected.
+                    CommunityComment.commented_at >= IntegrationAccount.connected_at,
+                )
+                .order_by(CommunityComment.commented_at.desc(), CommunityComment.id.desc())
+                .limit(MAX_TRIAGE_COMMENTS)
             )
-            .where(
-                CommunityComment.brand_id == brand_id,
-                _untouched_comments(),  # type: ignore[arg-type]
-                CommunityComment.channel.notin_(off)
-                if only is None
-                else CommunityComment.channel.in_(only),
-                # History read on first connect (a month of comments) is shown, never
-                # answered on its own: only what was written once the account was connected.
-                CommunityComment.commented_at >= IntegrationAccount.connected_at,
-            )
-            .order_by(CommunityComment.commented_at.desc(), CommunityComment.id.desc())
-            .limit(MAX_TRIAGE_COMMENTS)
         )
+        if now.starter(KIND) is not None
+        else []
     )
+    if chats:
+        waiting = await messages.waiting(session, brand_id, chats)
+        comments = (waiting + comments)[:MAX_TRIAGE_COMMENTS]
     if not comments:
         return None
     return await triage.record_request(session, ctx, brand_id, comments, starter, auto=True)
@@ -701,11 +725,15 @@ async def after_triage(
         if comment.channel == whatsapp.CHANNEL:
             continue
         reply = comment.suggested_reply
+        # A private message: the customer's earlier messages waiting in the chat are read
+        # with it, so a refund asked two messages ago still goes to a person.
+        before = await messages.earlier(session, comment)
+        said = "\n".join([*(c.text for c in before), comment.text])
         decision = (
             decide(
                 category=category,
                 confidence=confidence,
-                comment=comment.text,
+                comment=said,
                 reply=reply,
                 allowed_links=[link] if (link := (booking_links or {}).get(comment.id)) else (),
             )
@@ -741,6 +769,13 @@ async def after_triage(
                     "the comment for you to send."
                 )
             else:
+                if comment.channel in messages.CHANNELS and await messages.needs_disclosure(
+                    session, comment
+                ):
+                    # Said in code, never left to the model: the customer learns they are
+                    # talking to an automated assistant, by the name the brand gave it.
+                    reply = f"{await _disclosure(session, row.brand_id)} {reply}"
+                    answer.answer = reply
                 try:
                     async with session.begin_nested():
                         asked = await replies.request_as_agent(
@@ -778,6 +813,12 @@ async def after_triage(
         )
         made.append(answer)
     return made
+
+
+async def _disclosure(session: AsyncSession, brand_id: UUID) -> str:
+    brand = await session.get(Brand, brand_id)
+    assert brand is not None  # noqa: S101 (FK)
+    return messages.disclosure(brand.name, await assistant_name(session, brand_id))
 
 
 # --- before each attempt ---------------------------------------------------------------------

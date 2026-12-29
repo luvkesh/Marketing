@@ -1,0 +1,50 @@
+format: 1
+id: new-lesson-one
+kind: explainer
+title: { en: "You are the marketing director now" }
+summary: { en: "AI does the work. You make the decisions. The four a director keeps, and where they wait for you." }
+languages: [en]
+fixture: none
+music: calm
+icon: compass
+chapters:
+  - id: film
+    title: { en: "The lesson" }
+    scenes:
+      - id: hook
+        type: card
+        card: { title: { en: "The chatbot" }, points: [{ en: "A promise", line: 0 }] }
+        say:
+          - en: This chatbot cost an airline eight hundred and twelve dollars.
+          - en: "It told a customer: buy your ticket now, claim the discount later. It was wrong."
+          - en: The airline blamed the chatbot. The tribunal blamed the airline.
+      - id: rule
+        type: card
+        card: { title: { en: "The rule" }, points: [{ en: "You decide", line: 0 }] }
+        say:
+          - en: So here is the one rule of this course.
+          - en: AI does the work. You make the decisions.
+      - id: four
+        type: card
+        card: { title: { en: "Four decisions" }, points: [{ en: "The goal", line: 0 }] }
+        say:
+          - en: There are only four. The goal. The promise. The money. And the final yes.
+      - id: home
+        type: card
+        card: { title: { en: "Home" }, points: [{ en: "Waiting for you", line: 0 }] }
+        say:
+          - en: In AutoGrow X, they wait for you on one page. Home.
+          - en: Here is a post your AI team wants to publish. One price, no hidden costs. That is a promise. Is it true?
+          - en: If it is, press Approve. If it is not, press Reject, and say why. Your AI team sees the reason.
+      - id: case
+        type: card
+        card: { title: { en: "Sunrise Holidays" }, points: [{ en: "Your business", line: 0 }] }
+        say:
+          - en: Now meet your business for this course. Sunrise Holidays, a family travel agency in Pune.
+          - en: "The goal: thirty family bookings by the fifteenth of April. The money: sixty thousand rupees. Your time: two hours a week."
+          - en: And the marketing director? That is you.
+      - id: turn
+        type: card
+        card: { title: { en: "Your turn" }, points: [{ en: "Open Home", line: 0 }] }
+        say:
+          - en: Your turn. Open Home, and decide one thing that is waiting for you.

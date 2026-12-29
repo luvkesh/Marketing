@@ -1,0 +1,44 @@
+format: 1
+id: home-film
+kind: explainer
+title: { en: "Marketing that runs itself" }
+summary: { en: "What AutoGrow X does, in under a minute: the film at the top of the home page." }
+languages: [en]
+fixture: none
+music: calm
+icon: rocket
+chapters:
+  - id: film
+    title: { en: "The film" }
+    scenes:
+      - id: noise
+        type: card
+        card: { title: { en: "Marketing never stops" }, points: [{ en: "Now you can", line: 0 }] }
+        say:
+          - en: Marketing never stops.
+          - en: Now, you can.
+      - id: meet
+        type: card
+        card: { title: { en: "AutoGrow X" }, points: [{ en: "Your AI marketing team", line: 0 }] }
+        say:
+          - en: This is AutoGrow X. Your AI marketing team.
+      - id: work
+        type: card
+        card: { title: { en: "It learns, plans and makes" }, points: [{ en: "Your month, planned", line: 0 }] }
+        say:
+          - en: Give it your website, and it learns your business.
+          - en: It plans your month.
+          - en: Writes every post. Makes the pictures. Even the videos.
+      - id: approve
+        type: card
+        card: { title: { en: "You say yes" }, points: [{ en: "Then it goes to work", line: 0 }] }
+        say:
+          - en: You just say yes.
+          - en: Then it goes to work. Posting. Replying. Running your ads. Day and night.
+          - en: Always inside the limits you set.
+      - id: end
+        type: card
+        card: { title: { en: "AutoGrow X" }, points: [{ en: "Marketing that runs itself", line: 0 }] }
+        say:
+          - en: And it shows you what's working.
+          - en: AutoGrow X. Marketing that runs itself.

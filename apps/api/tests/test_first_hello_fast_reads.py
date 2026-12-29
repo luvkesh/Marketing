@@ -60,7 +60,7 @@ async def test_comments_are_planned_fast_only_while_first_hello_is_on(
     r = await t.call("owner", "PUT", "/first-hello/comments", {"enabled": True})
     assert r.status_code == 200, r.text
     on = await plan(request_for(t, account))
-    assert on.fast_resources == ["post_comments"]
+    assert on.fast_resources == ["post_comments", "messages"]
     assert on.fast_interval_seconds == get_settings().first_hello_read_seconds == 120
     # A test may read faster; a round still reads its usual resources and days.
     quick = await plan(request_for(t, account, fast_interval_seconds=1))

@@ -35320,6 +35320,32 @@
         "title": "MessageOut",
         "type": "object"
       },
+      "MetaHookOut": {
+        "properties": {
+          "new": {
+            "description": "Of those, the ones not seen before, per account.",
+            "title": "New",
+            "type": "integer"
+          },
+          "notices": {
+            "description": "Changes in the body that we use.",
+            "title": "Notices",
+            "type": "integer"
+          },
+          "unknown_accounts": {
+            "description": "Changes for an account nobody connected.",
+            "title": "Unknown Accounts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "notices",
+          "new",
+          "unknown_accounts"
+        ],
+        "title": "MetaHookOut",
+        "type": "object"
+      },
       "MethodOut": {
         "properties": {
           "added_at": {
@@ -73395,6 +73421,93 @@
         "summary": "Book On Page",
         "tags": [
           "leads"
+        ]
+      }
+    },
+    "/api/v1/hooks/meta": {
+      "get": {
+        "description": "Meta's set-up check: answers its challenge when the verify token is ours. 403\n``bad_verify_token`` otherwise.",
+        "operationId": "meta_webhook_check_api_v1_hooks_meta_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hub.mode",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 40,
+              "title": "Hub.Mode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hub.verify_token",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Hub.Verify Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hub.challenge",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Hub.Challenge",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Meta Webhook Check",
+        "tags": [
+          "meta webhooks"
+        ]
+      },
+      "post": {
+        "description": "Where Meta sends changes to connected Pages and Instagram accounts. The signature\n(``X-Hub-Signature-256``, over the body as sent) is checked with the app secret before\nanything is read: 401 without a good one. A change sent again changes nothing; one for\nan account nobody connected is answered and dropped, so Meta does not retry it.",
+        "operationId": "meta_webhook_api_v1_hooks_meta_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaHookOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Meta Webhook",
+        "tags": [
+          "meta webhooks"
         ]
       }
     },

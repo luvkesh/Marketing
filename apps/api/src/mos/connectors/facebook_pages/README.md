@@ -67,6 +67,34 @@ token read for the call (`GET /{page-id}?fields=access_token`):
   alt text, Page Publishing Authorization prompts (Meta refuses the post with its code, shown
   as a refusal), and a run against a real Page.
 
+## Webhooks (read 2026-12-29, Graph API v26.0)
+
+Sources: [Webhooks getting started](https://developers.facebook.com/docs/graph-api/webhooks/getting-started),
+[Instagram webhooks](https://developers.facebook.com/docs/instagram-platform/webhooks),
+[Messenger webhooks](https://developers.facebook.com/docs/messenger-platform/webhooks),
+[Page feed field](https://developers.facebook.com/docs/graph-api/webhooks/reference/page/#feed).
+
+- One address for every account: `GET/POST /api/v1/hooks/meta` (`mos.api.meta_webhook_routes`).
+  The set-up check answers `hub.challenge` only when `hub.mode` is `subscribe` and
+  `hub.verify_token` equals `MOS_META_WEBHOOK_VERIFY_TOKEN`.
+- Every POST must carry `X-Hub-Signature-256`, an HMAC-SHA256 of the body as sent with the
+  app secret (`MOS_META_APP_SECRET`); anything else is refused (401) and not read.
+- Meta wants a 200 within 5 seconds, retries for about an hour, then turns the subscription
+  off; it may send a change twice or out of order. So the route only notes each change
+  (`meta_notice`, unique per account and change) and a change the account can read starts a
+  read at once through the outbox (`integration.meta_notice`). Nothing a customer wrote is
+  kept from the notice: the read fetches it.
+- Read: Instagram `comments` (value `id`, `media.id`), Page `feed` with item `comment`
+  (`comment_id`, `post_id`, `verb`), and `messaging` entries (`message.mid`; `is_echo` is our
+  own send and skipped; `is_deleted` is an unsend, Instagram only; `message_edit`, Messenger
+  only). Others are ignored.
+- The organization comes from the account the entry names (`mos_meta_accounts`, a narrow
+  lookup over connected accounts). An account nobody connected, or one revoked, is answered
+  and dropped.
+- Not done here: subscribing a Page (`POST /{page-id}/subscribed_apps`, needs
+  `pages_manage_metadata`), reading real comments and messages (next PRs). No Meta setting is
+  changed by this code.
+
 ## Official documentation (read 2026-12-13, Graph API v26.0)
 
 - Graph API versions (v26.0 released 2026-07-29): https://developers.facebook.com/docs/graph-api/changelog/versions

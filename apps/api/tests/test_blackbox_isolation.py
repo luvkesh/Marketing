@@ -314,6 +314,11 @@ UNSCOPED = {
     "POST /api/v1/pay/{token}/opened",
     "GET /api/v1/pay/{token}/qr",
     "POST /api/v1/pay/hooks/razorpay/{token}",
+    # Meta's webhook (mos.api.meta_webhook_routes): one address for every account, signed
+    # by Meta; the organization comes from the account the notice names
+    # (tests/test_meta_webhooks.py checks each gets only its own).
+    "GET /api/v1/hooks/meta",
+    "POST /api/v1/hooks/meta",
     "POST /api/v1/pay/go/{token}",
     "POST /api/v1/pay/short/{code}",
     "GET /api/v1/pay/links/{token}",

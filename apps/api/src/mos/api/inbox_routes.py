@@ -1,7 +1,8 @@
 """One inbox (Reach idea 6): comments, WhatsApp messages, reviews and community threads that
 wait for the brand, most urgent first. Reading needs ``brand.read``. The inbox only reads:
 replies, decisions and dismissals use each item's own routes (comments, reviews, community
-threads), so they still go through the Action Gateway as before."""
+threads), so they still go through the Action Gateway as before. A person may take an
+Instagram or Messenger chat over (``actions.execute``), which keeps First Hello out of it."""
 
 from datetime import datetime
 from typing import Annotated, Any, Literal
@@ -11,14 +12,18 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
-from mos.community import messages
+from mos.community import messages, replies
+from mos.community.models import CommunityComment
 from mos.core.db import tenant_session
+from mos.core.errors import not_found
 from mos.inbox import service as inbox
 from mos.inbox.service import KINDS, URGENCIES
 from mos.integrations import inbox_reads
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["inbox"])
 Read = Annotated[BrandScope, Depends(brand_scope("brand.read"))]
+# Taking a chat over or handing it back decides who answers customers: those who may reply.
+Respond = Annotated[BrandScope, Depends(brand_scope("actions.execute"))]
 Kind = Literal[KINDS]  # type: ignore[valid-type]
 Urgency = Literal[URGENCIES]  # type: ignore[valid-type]
 
@@ -143,6 +148,10 @@ class ChatLineOut(BaseModel):
     at: datetime
     status: str = Field(description="The message's or the reply's status.")
     unsent: bool = Field(description="The customer unsent it: its words were deleted.")
+    holding: bool = Field(
+        description="First Hello's holding message: it told the customer a person will "
+        "reply, and the message still waits for that person."
+    )
 
 
 class ChatOut(BaseModel):
@@ -156,10 +165,35 @@ class ChatOut(BaseModel):
         "(24 hours after the customer's newest message)."
     )
     lines: list[ChatLineOut]
+    taken_over_by: str | None = Field(
+        description="Instagram and Messenger: the teammate who took the chat over. No "
+        "automatic reply goes in it until it is handed back."
+    )
+    taken_over_at: datetime | None
 
 
 @router.get("/inbox/chats/{comment_id}", response_model=ChatOut)
 async def get_inbox_chat(s: Read, maker: Maker, comment_id: UUID) -> Any:
     """The whole private chat a message is in, oldest first, with who sent each reply."""
     async with tenant_session(s.ctx, maker) as session:
+        return ChatOut.model_validate(await messages.chat(session, s.brand_id, comment_id))
+
+
+class TakeOverIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    taken_over: bool = Field(
+        description="true: you answer this chat, and First Hello stays out of it (its "
+        "replies there that have not gone never go). false: hand it back to First Hello."
+    )
+
+
+@router.put("/inbox/chats/{comment_id}/take-over", response_model=ChatOut)
+async def take_over_chat(s: Respond, maker: Maker, comment_id: UUID, body: TakeOverIn) -> Any:
+    """Take an Instagram or Messenger chat over, or hand it back. Replying to a chat takes it
+    over too."""
+    async with tenant_session(s.ctx, maker) as session:
+        comment = await session.get(CommunityComment, comment_id)
+        if comment is None or comment.brand_id != s.brand_id:
+            raise not_found("private message")
+        await replies.take_over(session, s.ctx, comment, on=body.taken_over)
         return ChatOut.model_validate(await messages.chat(session, s.brand_id, comment_id))

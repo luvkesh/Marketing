@@ -14845,6 +14845,11 @@
             "title": "At",
             "type": "string"
           },
+          "holding": {
+            "description": "First Hello's holding message: it told the customer a person will reply, and the message still waits for that person.",
+            "title": "Holding",
+            "type": "boolean"
+          },
           "id": {
             "description": "The customer's message (a comment id) or the brand's reply.",
             "format": "uuid",
@@ -14898,7 +14903,8 @@
           "text",
           "at",
           "status",
-          "unsent"
+          "unsent",
+          "holding"
         ],
         "title": "ChatLineOut",
         "type": "object"
@@ -14928,6 +14934,30 @@
             "title": "Lines",
             "type": "array"
           },
+          "taken_over_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taken Over At"
+          },
+          "taken_over_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Instagram and Messenger: the teammate who took the chat over. No automatic reply goes in it until it is handed back.",
+            "title": "Taken Over By"
+          },
           "window_closes_at": {
             "anyOf": [
               {
@@ -14948,7 +14978,9 @@
           "author",
           "data_realm",
           "window_closes_at",
-          "lines"
+          "lines",
+          "taken_over_by",
+          "taken_over_at"
         ],
         "title": "ChatOut",
         "type": "object"
@@ -61582,6 +61614,21 @@
         "title": "TagOut",
         "type": "object"
       },
+      "TakeOverIn": {
+        "additionalProperties": false,
+        "properties": {
+          "taken_over": {
+            "description": "true: you answer this chat, and First Hello stays out of it (its replies there that have not gone never go). false: hand it back to First Hello.",
+            "title": "Taken Over",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "taken_over"
+        ],
+        "title": "TakeOverIn",
+        "type": "object"
+      },
       "TapIn": {
         "additionalProperties": false,
         "properties": {
@@ -99626,6 +99673,85 @@
           }
         ],
         "summary": "Get Inbox Chat",
+        "tags": [
+          "inbox"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/chats/{comment_id}/take-over": {
+      "put": {
+        "description": "Take an Instagram or Messenger chat over, or hand it back. Replying to a chat takes it\nover too.",
+        "operationId": "take_over_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__take_over_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TakeOverIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take Over Chat",
         "tags": [
           "inbox"
         ]

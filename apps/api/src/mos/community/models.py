@@ -252,6 +252,7 @@ class CommunityReply(IdMixin, TimestampMixin, Base):
             "status NOT IN ('failed', 'unknown') OR reason IS NOT NULL", name="says_why"
         ),
         CheckConstraint(f"attempts BETWEEN 0 AND {MAX_REPLY_ATTEMPTS}", name="attempts_range"),
+        CheckConstraint("NOT holding OR requested_by_agent IS NOT NULL", name="holding_by_agent"),
         Index("ix_community_reply_comment", "comment_id", "created_at"),
     )
 
@@ -276,6 +277,45 @@ class CommunityReply(IdMixin, TimestampMixin, Base):
     # Set when the WhatsApp sales assistant asked for it (``<agent>@<version>``): the gateway
     # is asked in the agent's name, and ``requested_by`` is the person who had it on.
     requested_by_agent: Mapped[str | None] = mapped_column(String(80))
+    # First Hello's holding message in a private chat: it tells the customer a person will
+    # answer, so it never answers the message (the message still waits for that person).
+    holding: Mapped[bool] = mapped_column(Boolean, server_default=sql_text("false"))
+
+
+class CommunityChat(IdMixin, TimestampMixin, Base):
+    """An Instagram or Messenger chat a person took over (``mos.community.messages``): no
+    automatic reply goes into it until a person hands it back. One row per chat, kept when
+    handed back (``taken_over_by`` empty), with who changed it last."""
+
+    __tablename__ = "community_chat"
+    __table_args__ = (
+        brand_fk(),
+        ForeignKeyConstraint(
+            ["organization_id", "brand_id", "integration_account_id"],
+            [
+                "integration_account.organization_id",
+                "integration_account.brand_id",
+                "integration_account.id",
+            ],
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("integration_account_id", "channel", "chat_ref"),
+        CheckConstraint("channel IN ('instagram_dm', 'messenger')", name="channel_valid"),
+        CheckConstraint(
+            "(taken_over_by IS NULL) = (taken_over_at IS NULL)", name="taken_over_whole"
+        ),
+    )
+
+    organization_id: Mapped[UUID] = mapped_column(index=True)
+    brand_id: Mapped[UUID]
+    integration_account_id: Mapped[UUID]
+    channel: Mapped[str] = mapped_column(String(40))
+    # The chat (the messages' ``post_ref``).
+    chat_ref: Mapped[str] = mapped_column(String(200))
+    taken_over_by: Mapped[UUID | None] = mapped_column(ForeignKey("app_user.id"))
+    taken_over_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    changed_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 SOURCE_PLATFORMS = ("reddit", "discord", "stackexchange", "hackernews", "web")

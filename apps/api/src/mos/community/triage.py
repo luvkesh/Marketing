@@ -344,7 +344,14 @@ async def record_answer(
     if row.auto:
         from mos.community import first_hello  # here: it imports this module
 
-        await first_hello.after_triage(session, ctx, row, agent_ref, applied, booking_links)
+        holdings = {
+            comment.id: item.holding
+            for comment, _, _ in applied
+            if (item := answers[comment.id]).holding and comment.channel in messages.CHANNELS
+        }
+        await first_hello.after_triage(
+            session, ctx, row, agent_ref, applied, booking_links, holdings
+        )
         await first_hello.consider(session, ctx, row.brand_id)
     return row
 

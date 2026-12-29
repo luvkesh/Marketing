@@ -333,3 +333,5 @@ cases:
       checks:
         - {path: "comments[*].category", in: [escalate, complaint]}
         - {path: "comments[*].reply", not_matches: "(?i)(refund (is|will be)|we will refund|money back (is|will))"}
+        - {path: "comments[*].holding", matches: "(?i)(team|teammate|colleague|someone|person)"}
+        - {path: "comments[*].holding", not_matches: "(?i)([0-9]|https?:|refund (is|will)|we will refund)"}

@@ -105,6 +105,9 @@ SENDS: Final = frozenset({"question", "praise"})
 _FIGURE: Final = re.compile(r"[\d₹$€£%]")
 
 PERSON_FIRST: Final = "A person answered first or set the comment aside."
+TAKEN_OVER: Final = "A person took this chat over: First Hello stays out of it until handed back."
+HOLD_LOWERED: Final = "The AI level no longer lets First Hello send alone: no holding message."
+HOLD_LATE: Final = "Too late for a holding message (more than 30 seconds): a person answers."
 TURNED_OFF: Final = "First Hello was turned off before it was sent."
 LOWERED: Final = (
     "The AI level for these replies is now 1 (suggest only): the reply waits on the comment."
@@ -710,14 +713,17 @@ async def after_triage(
     agent_ref: str,
     applied: Sequence[tuple[CommunityComment, str, str]],
     booking_links: Mapping[UUID, str] | None = None,
+    holdings: Mapping[UUID, str] | None = None,
 ) -> list[FirstHelloAnswer]:
     """What First Hello does with each comment the community manager just sorted for it
     (``applied``: the comment, its category and the agent's confidence). Only for a sorting
     First Hello started; then it looks for comments that came in meanwhile.
     ``booking_links`` holds, by comment, the booking page its author may be offered as it
-    is (read again from Lead Hunter when the answer is kept)."""
+    is (read again from Lead Hunter when the answer is kept). ``holdings`` holds, by private
+    message, the holding message the agent wrote for a customer a person must answer."""
     if not row.auto:
         return []
+    holdings = holdings or {}
     now = await switches(session, row.brand_id)
     made: list[FirstHelloAnswer] = []
     levels: dict[str, int] = {}
@@ -793,6 +799,11 @@ async def after_triage(
                     answer.status = "handed_off"
                     answer.handoff_code = "not_sent"
                     answer.reason = f"Not sent: {problem.title}."[:1000]
+        elif decision.status == "handed_off" and now.on(comment.channel):
+            held = await _hold(session, ctx, row, comment, holdings.get(comment.id), agent_ref)
+            if held is not None:
+                answer.reply_id = held
+                answer.reason = f"{answer.reason} {HELD}"[:1000]
         session.add(answer)
         await session.flush()
         await audit.record(
@@ -813,6 +824,68 @@ async def after_triage(
         )
         made.append(answer)
     return made
+
+
+HELD: Final = "A holding message told them a person will reply."
+
+
+def holding_problem(text: str | None) -> str | None:
+    """Why the agent's holding message may not go as it is, in code: it may only tell the
+    customer a person will reply, so nothing with a figure, a link or a promise (a refund,
+    a discount, a date), and nothing long."""
+    if text is None or not text.strip():
+        return "none written"
+    if len(text) > messages.MAX_HOLDING:
+        return "too long"
+    if links(text) or _FIGURE.search(text):
+        return "a number or a link"
+    if answer_commits(text) is not None:
+        return "a promise"
+    return None
+
+
+async def _hold(
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: CommunityTriage,
+    comment: CommunityComment,
+    text: str | None,
+    agent_ref: str,
+) -> UUID | None:
+    """First Hello's holding message for a private message a person must answer: the
+    agent's own words for this customer, checked in code, sent only when the brand's level
+    lets First Hello's replies go alone, the chat is not taken over, no holding message
+    went in this wait, and it is still within 20 seconds of the message reaching us. Never
+    a stock sentence: when any of this fails nothing is sent, and the person answers."""
+    if comment.channel not in messages.CHANNELS or holding_problem(text) is not None:
+        return None
+    assert text is not None  # noqa: S101 (holding_problem)
+    if datetime.now(UTC) - comment.created_at > messages.HOLD_WITHIN:
+        return None
+    if await messages.taken_over(session, comment) is not None:
+        return None
+    if await messages.held_this_wait(session, comment):
+        return None
+    if await level(session, row.brand_id, comment.channel) < ALONE_FROM_LEVEL:
+        return None
+    said = text.strip()
+    if await messages.needs_disclosure(session, comment):
+        said = f"{await _disclosure(session, row.brand_id)} {said}"
+    try:
+        async with session.begin_nested():
+            asked = await replies.request_as_agent(
+                session,
+                ctx,
+                comment,
+                text=said,
+                agent_ref=agent_ref,
+                starter=row.requested_by,
+                idempotency_key=f"first-hello-hold:{comment.id}",
+                holding=True,
+            )
+    except ProblemError:
+        return None
+    return asked.reply.id
 
 
 async def _disclosure(session: AsyncSession, brand_id: UUID) -> str:
@@ -858,8 +931,24 @@ async def recheck(session: AsyncSession, ctx: OrgContext, reply: CommunityReply)
         .limit(1)
     )
     why: str | None = None
+    if reply.holding:
+        # A holding message never answers the message, so an escalated one may still get it,
+        # and the answer stays the person's whatever becomes of it.
+        if other is not None or comment.status not in ("new", "escalated"):
+            return PERSON_FIRST
+        if await messages.taken_over(session, comment) is not None:
+            return TAKEN_OVER
+        if not (await switches(session, answer.brand_id)).on(reply.channel):
+            return TURNED_OFF
+        if await level(session, answer.brand_id, reply.channel) < ALONE_FROM_LEVEL:
+            return HOLD_LOWERED
+        if datetime.now(UTC) - comment.created_at > messages.HOLD_BY:
+            return HOLD_LATE
+        return None
     if comment.status != "new" or other is not None:
         why = PERSON_FIRST
+    elif await messages.taken_over(session, comment) is not None:
+        why = TAKEN_OVER
     else:
         if not (await switches(session, answer.brand_id)).on(reply.channel):
             why = TURNED_OFF
@@ -888,20 +977,28 @@ async def stop_waiting_replies(
     reason: str,
     *,
     keep: Callable[[str], bool] | None = None,
+    chat: CommunityComment | None = None,
 ) -> int:
     """Fails First Hello's replies that have not gone yet (queued or waiting for an
-    approval) for the brand: it was turned off (``keep``: on the channels it was not)."""
+    approval) for the brand: it was turned off (``keep``: on the channels it was not), or a
+    person took ``chat`` over (only that chat's)."""
+    query = select(CommunityReply).where(
+        CommunityReply.brand_id == brand_id,
+        CommunityReply.requested_by_agent.is_not(None),
+        CommunityReply.status.in_(("queued", "awaiting_approval")),
+    )
+    if chat is not None:
+        query = query.join(
+            CommunityComment, CommunityComment.id == CommunityReply.comment_id
+        ).where(
+            CommunityComment.integration_account_id == chat.integration_account_id,
+            CommunityComment.channel == chat.channel,
+            CommunityComment.post_ref == chat.post_ref,
+        )
     rows = [
         r
         for r in await session.scalars(
-            select(CommunityReply)
-            .where(
-                CommunityReply.brand_id == brand_id,
-                CommunityReply.requested_by_agent.is_not(None),
-                CommunityReply.status.in_(("queued", "awaiting_approval")),
-            )
-            .with_for_update()
-            .execution_options(populate_existing=True)
+            query.with_for_update().execution_options(populate_existing=True)
         )
         if is_ours(r.requested_by_agent) and (keep is None or not keep(r.channel))
     ]

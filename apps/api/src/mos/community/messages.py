@@ -15,9 +15,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
-from mos.community.models import CommunityComment, CommunityReply
+from mos.community.models import CommunityChat, CommunityComment, CommunityReply
 from mos.core.db import OrgContext
-from mos.core.errors import not_found
+from mos.core.errors import ProblemError, not_found
 from mos.iam.models import AppUser
 from mos.integrations.models import IntegrationAccount
 
@@ -135,6 +135,7 @@ class ChatLine:
     at: datetime
     status: str
     unsent: bool = False
+    holding: bool = False
 
 
 @dataclass(frozen=True)
@@ -145,6 +146,8 @@ class Chat:
     data_realm: str
     window_closes_at: datetime | None
     lines: list[ChatLine]
+    taken_over_by: str | None = None
+    taken_over_at: datetime | None = None
 
 
 async def chat(session: AsyncSession, brand_id: UUID, comment_id: UUID) -> Chat:
@@ -216,10 +219,17 @@ async def chat(session: AsyncSession, brand_id: UUID, comment_id: UUID) -> Chat:
                 reply.text,
                 reply.verified_at or reply.created_at,
                 reply.status,
+                holding=reply.holding,
             )
         )
     lines.sort(key=lambda line: (line.at, str(line.id)))
     closes = (await windows(session, [found])).get(found.id) if found.channel in CHANNELS else None
+    held = await _chat_row(session, found) if found.channel in CHANNELS else None
+    holder = (
+        await session.get(AppUser, held.taken_over_by)
+        if held is not None and held.taken_over_by is not None
+        else None
+    )
     return Chat(
         found.channel,
         account.display_name,
@@ -227,6 +237,8 @@ async def chat(session: AsyncSession, brand_id: UUID, comment_id: UUID) -> Chat:
         found.data_realm,
         closes,
         lines,
+        taken_over_by=(holder.name or "A teammate") if holder is not None else None,
+        taken_over_at=held.taken_over_at if held is not None else None,
     )
 
 
@@ -241,7 +253,7 @@ async def waiting(
 ) -> list[CommunityComment]:
     """For First Hello: the newest message of each chat on ``channels`` that nobody has
     touched, written once the account was connected and inside Meta's 24 hours, in a chat
-    with no message waiting for a person. Decided in code."""
+    no person took over and with no message waiting for a person. Decided in code."""
     later = aliased(CommunityComment)
     since = datetime.now(UTC) - WINDOW
     return list(
@@ -258,6 +270,15 @@ async def waiting(
                 CommunityComment.category.is_(None),
                 CommunityComment.commented_at >= IntegrationAccount.connected_at,
                 CommunityComment.commented_at >= since,
+                ~exists().where(
+                    and_(
+                        CommunityChat.integration_account_id
+                        == CommunityComment.integration_account_id,
+                        CommunityChat.channel == CommunityComment.channel,
+                        CommunityChat.chat_ref == CommunityComment.post_ref,
+                        CommunityChat.taken_over_by.is_not(None),
+                    )
+                ),
                 ~exists().where(
                     and_(
                         later.integration_account_id == CommunityComment.integration_account_id,
@@ -330,3 +351,96 @@ async def needs_disclosure(session: AsyncSession, comment: CommunityComment) -> 
     agent, at = rows[0]
     ours = agent is not None and str(agent).startswith(FIRST_HELLO)
     return not ours or at is None or datetime.now(UTC) - at >= WINDOW
+
+
+# --- a person takes a chat over --------------------------------------------------------------
+
+# A holding message goes only this soon after the customer's message reached us, so it lands
+# well inside Meta's 30 seconds for an automated answer; later, nothing is sent.
+HOLD_WITHIN: Final = timedelta(seconds=20)
+# The latest a holding message may still go out: Meta's 30 seconds.
+HOLD_BY: Final = timedelta(seconds=30)
+MAX_HOLDING: Final = 300
+
+
+async def _chat_row(session: AsyncSession, comment: CommunityComment) -> CommunityChat | None:
+    return await session.scalar(
+        select(CommunityChat).where(
+            CommunityChat.integration_account_id == comment.integration_account_id,
+            CommunityChat.channel == comment.channel,
+            CommunityChat.chat_ref == comment.post_ref,
+        )
+    )
+
+
+async def taken_over(session: AsyncSession, comment: CommunityComment) -> UUID | None:
+    """Who took this message's chat over (no automatic reply goes in it), if anyone."""
+    if comment.channel not in CHANNELS:
+        return None
+    row = await _chat_row(session, comment)
+    return row.taken_over_by if row is not None else None
+
+
+async def set_taken_over(
+    session: AsyncSession, ctx: OrgContext, comment: CommunityComment, *, on: bool
+) -> CommunityChat:
+    """A person takes the chat over (``on``) or hands it back to First Hello. Taking over
+    stops First Hello's replies in it that have not gone (``mos.community.first_hello``)."""
+    if ctx.user_id is None:
+        raise ProblemError(403, "person_required", "a person takes a chat over")
+    if comment.channel not in CHANNELS:
+        raise ProblemError(422, "not_a_chat", "only a private message's chat can be taken over")
+    now = datetime.now(UTC)
+    row = await _chat_row(session, comment)
+    before = row is not None and row.taken_over_by is not None
+    if row is None:
+        row = CommunityChat(
+            organization_id=comment.organization_id,
+            brand_id=comment.brand_id,
+            integration_account_id=comment.integration_account_id,
+            channel=comment.channel,
+            chat_ref=comment.post_ref,
+            changed_by=ctx.user_id,
+            changed_at=now,
+        )
+        session.add(row)
+    if before != on:
+        row.taken_over_by = ctx.user_id if on else None
+        row.taken_over_at = now if on else None
+        row.changed_by = ctx.user_id
+        row.changed_at = now
+    await session.flush()
+    if before != on:
+        # No customer words or ids: the chat row and the message it was changed from.
+        await audit.record(
+            session,
+            ctx,
+            "community.chat.taken_over" if on else "community.chat.handed_back",
+            "community_chat",
+            row.id,
+            {"brand_id": str(comment.brand_id), "comment_id": str(comment.id)},
+        )
+    return row
+
+
+async def held_this_wait(session: AsyncSession, comment: CommunityComment) -> bool:
+    """Whether a holding message already went, or may still go, in this chat since the
+    brand last answered it: one per wait, never two."""
+    chat = and_(
+        CommunityComment.integration_account_id == comment.integration_account_id,
+        CommunityComment.channel == comment.channel,
+        CommunityComment.post_ref == comment.post_ref,
+    )
+    answered = await session.scalar(
+        select(func.max(CommunityReply.verified_at))
+        .join(CommunityComment, CommunityComment.id == CommunityReply.comment_id)
+        .where(chat, CommunityReply.status == "sent", ~CommunityReply.holding)
+    )
+    held = (
+        select(CommunityReply.id)
+        .join(CommunityComment, CommunityComment.id == CommunityReply.comment_id)
+        .where(chat, CommunityReply.holding, CommunityReply.status != "failed")
+    )
+    if answered is not None:
+        held = held.where(CommunityReply.created_at > answered)
+    return await session.scalar(held.limit(1)) is not None

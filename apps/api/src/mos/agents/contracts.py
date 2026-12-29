@@ -912,6 +912,10 @@ class TriagedComment(_Contract):
     # A suggested reply for a person to edit and send; none for spam or escalate.
     reply: str | None = Field(default=None, max_length=10_000)
     rationale: str = Field(min_length=3, max_length=500)
+    # A private message a person must answer: a short message, personal to what the
+    # customer wrote, that tells them a person will reply here. Code checks it and may send
+    # it at once; none for comments or reviews.
+    holding: str | None = Field(default=None, max_length=1_000)
 
 
 class CommunityTriage(_Contract):

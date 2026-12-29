@@ -4,11 +4,14 @@ import { notFound } from "next/navigation";
 
 import type { components } from "@mos/api-client";
 
+import { ActionForm } from "@/components/action-form";
 import { ChannelLogo } from "@/components/channel-logo";
 import { api, data } from "@/lib/api";
 import { channelName, logoKey, metaWindow, PERSON_EXTRA_MS } from "@/lib/inbox";
 import { inZone } from "@/lib/publishing";
 import { zoneLabel } from "@/lib/when";
+
+import { takeOverChat } from "../../actions";
 
 type Line = components["schemas"]["ChatLineOut"];
 
@@ -20,8 +23,9 @@ const SENT_BY: Readonly<Record<Line["sent_by"], string | null>> = {
 };
 
 /** One private chat (Instagram, Messenger or WhatsApp), oldest first: the customer's messages
- * and the brand's replies, each with who sent it, and the time left to answer. Read only:
- * replies go from the Inbox or Comments & messages, through the Action Gateway. */
+ * and the brand's replies, each with who sent it, and the time left to answer. Replies go from
+ * the Inbox or Comments & messages, through the Action Gateway; here a teammate takes an
+ * Instagram or Messenger chat over from First Hello, or hands it back. */
 export default async function Chat({ params }: { params: Promise<{ org: string; brand: string; id: string }> }) {
   const { org, brand, id } = await params;
   const base = `/o/${org}/b/${brand}`;
@@ -60,10 +64,24 @@ export default async function Chat({ params }: { params: Promise<{ org: string; 
             )}
           </span>
         )}
+        {chat.taken_over_by ? (
+          <span data-testid="chat-taken-over">
+            <Badge tone="info">{chat.taken_over_by} has this chat: First Hello stays out of it</Badge>
+          </span>
+        ) : null}
         <Link className="text-accent hover:underline" href={`${base}/inbox`}>
           Back to the Inbox
         </Link>
       </div>
+      {chat.window_closes_at ? (
+        <div className="mb-4">
+          <ActionForm
+            action={takeOverChat.bind(null, org, brand, id, !chat.taken_over_by)}
+            submitLabel={chat.taken_over_by ? "Hand back to First Hello" : "Take over this chat"}
+            variant="secondary"
+          />
+        </div>
+      ) : null}
       <Card>
         <ol className="flex flex-col gap-3" data-testid="chat-lines">
           {chat.lines.map((line) => (
@@ -75,6 +93,7 @@ export default async function Chat({ params }: { params: Promise<{ org: string; 
               <span className="flex items-center gap-1.5 text-[0.75rem] text-fg-muted">
                 {line.who}
                 {SENT_BY[line.sent_by] ? <Badge tone="neutral">{SENT_BY[line.sent_by]}</Badge> : null}
+                {line.holding ? <Badge tone="info">Holding message</Badge> : null}
                 <span>· {inZone(line.at, zone)}</span>
               </span>
               <p

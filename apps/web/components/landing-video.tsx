@@ -19,7 +19,7 @@ function wantsCalm(): boolean {
 }
 
 /**
- * The product video at the top of the landing page (lib/site.ts VIDEO_TOUR): under a minute,
+ * The product video at the top of the landing page (lib/site.ts VIDEO_TOUR): a minute and a half,
  * saying one thing at a time in a few large words, as a warm voice says them over quiet music.
  *
  * It is built to cost the page nothing until it is watched. The first picture is an ordinary
@@ -241,7 +241,7 @@ export function LandingVideo() {
         </p>
         <div className="sr-only">
           <p>
-            {VIDEO_TOUR.title}: a video of under a minute, with a voice and music. It shows what the product does, on
+            {VIDEO_TOUR.title}: a video of a minute and a half, with a voice and music. It shows what the product does, on
             an example travel business. What the voice says:
           </p>
           <ol>

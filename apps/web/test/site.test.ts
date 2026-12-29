@@ -90,7 +90,7 @@ describe("landing page search data", () => {
       name: VIDEO_TOUR.title,
       thumbnailUrl: ["https://marketing.example.com/landing/tour-poster.webp"],
       contentUrl: "https://marketing.example.com/landing/tour.mp4",
-      duration: "PT50.4S",
+      duration: "PT90S",
       transcript: VIDEO_TOUR.parts.map((p) => p.say).join(" "),
       uploadDate: "2026-12-29T00:00:00+05:30",
     });
@@ -109,8 +109,9 @@ describe("landing page search data", () => {
     const size = (file: string) => statSync(path.join(process.cwd(), "public", file)).size;
     const SHARP_BYTES_A_SECOND = 6_000_000 / 36;
     const SMALL_BYTES_A_SECOND = 2_000_000 / 36;
-    // The owner (2026-12-29) wants every film "to the point. And also simple": the home page's is under a minute.
-    expect(VIDEO_TOUR.seconds).toBeLessThan(60);
+    // The owner wants this film "under 2mins" (2026-12-20) and found a 50-second cut "too short" (2026-12-29).
+    expect(VIDEO_TOUR.seconds).toBeGreaterThan(60);
+    expect(VIDEO_TOUR.seconds).toBeLessThan(120);
     expect(size(VIDEO_TOUR.mp4)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SHARP_BYTES_A_SECOND);
     expect(size(VIDEO_TOUR.small)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SMALL_BYTES_A_SECOND);
     expect(size(VIDEO_TOUR.webm)).toBeLessThanOrEqual(VIDEO_TOUR.seconds * SMALL_BYTES_A_SECOND);
@@ -157,11 +158,17 @@ describe("landing page search data", () => {
     const said = VIDEO_TOUR.parts.map((p) => p.say).join(" ");
     expect(said).toMatch(/You just say yes\./);
     expect(said).toMatch(/inside the limits you set/);
+    // And no promise about spending: ad platforms report late and may run a little over (mos/ads/spend_checks.py).
+    expect(said).not.toMatch(/never a rupee|never (go|spend)s? over/i);
+    // What the owner missed in the 50-second cut, or had asked for in an earlier round, and must not go again.
+    expect(said).toMatch(/army of experts/);
+    expect(said).toMatch(/the language your customers speak/);
+    expect(said).toMatch(/if a number drops/);
     // It names no role the app does not have (the owner, 2026-12-20, chose "Only agents the app has").
     expect(VIDEO_TOUR.parts.map((p) => `${p.title} ${p.text} ${p.say}`).join(" ")).not.toMatch(/designer|ads manager|media buyer|video producer/i);
-    // Simple: a part's title is a few words, and the whole film is told in about seventy.
+    // Simple: a part's title is a few words, and the whole film is told in about two words a second at most.
     for (const part of VIDEO_TOUR.parts) expect(part.title.split(" ").length).toBeLessThanOrEqual(5);
-    expect(said.split(/\s+/).length).toBeLessThanOrEqual(80);
+    expect(said.split(/\s+/).length).toBeLessThanOrEqual(VIDEO_TOUR.seconds * 2);
     const starts = VIDEO_TOUR.parts.map((p) => p.start);
     expect(starts[0]).toBe(0);
     expect([...starts].sort((a, b) => a - b)).toEqual(starts);
@@ -180,11 +187,12 @@ describe("landing page search data", () => {
     expect(videoPartAt(0)?.title).toBe("Marketing never stops.");
     expect(videoPartAt(4.19)?.title).toBe("Marketing never stops.");
     expect(videoPartAt(4.2)?.title).toBe("Now, you can.");
-    expect(videoPartAt(13)?.title).toBe("It learns your business.");
-    expect(videoPartAt(18)?.title).toBe("It plans your month.");
-    expect(videoPartAt(27)?.title).toBe("You just say yes.");
-    expect(videoPartAt(38)?.title).toBe("Always inside your limits.");
-    expect(videoPartAt(50.3)?.title).toBe("Marketing that runs itself.");
+    expect(videoPartAt(13)?.title).toBe("An army of experts.");
+    expect(videoPartAt(24)?.title).toBe("It learns your business.");
+    expect(videoPartAt(27)?.title).toBe("It plans your month.");
+    expect(videoPartAt(42)?.title).toBe("You just say yes.");
+    expect(videoPartAt(66)?.title).toBe("Always inside your limits.");
+    expect(videoPartAt(89.9)?.title).toBe("Marketing that runs itself.");
     expect(videoPartAt(-1)).toBeUndefined();
   });
 

@@ -5,7 +5,7 @@ import { count } from "@/lib/numbers";
 import { CHANNEL_LABEL as REVIEW_CHANNEL } from "@/lib/reviews";
 
 /**
- * One inbox (Reach idea 6): comments, WhatsApp messages, reviews and community threads that
+ * One inbox (Reach idea 6): comments, private messages (WhatsApp, Instagram, Messenger), reviews and community threads that
  * wait for the brand, in one queue. The API sets each item's urgency in code; this file only
  * names things in plain words.
  */
@@ -15,7 +15,7 @@ export type InboxUrgency = "needs_person" | "complaint" | "question" | "other";
 
 export const KIND_LABEL: Readonly<Record<InboxKind, string>> = {
   comment: "Comment",
-  message: "WhatsApp message",
+  message: "Private message",
   review: "Review",
   thread: "Community thread",
 };
@@ -60,6 +60,8 @@ const CHANNEL: Readonly<Record<string, string>> = {
   threads: "Threads",
   youtube: "YouTube",
   whatsapp: "WhatsApp",
+  instagram_dm: "Instagram",
+  messenger: "Messenger",
   reddit: "Reddit",
   discord: "Discord",
   stackexchange: "Stack Exchange",
@@ -73,14 +75,31 @@ export function channelName(channel: string): string {
 
 /** The key of the channel's official logo (lib/channel-brands.ts), where it has one. */
 export function logoKey(channel: string): string {
+  if (channel === "instagram_dm") return "instagram";
   return channel === "google_business" ? "google" : channel;
+}
+
+/** An Instagram or Messenger private message (WhatsApp's have their own tools). */
+export function isMetaChat(channel: string): boolean {
+  return channel === "instagram_dm" || channel === "messenger";
+}
+
+/** The platform filter: Instagram's or Facebook's comments and private messages. */
+export const PLATFORM_FILTERS: readonly { value: "" | "instagram" | "facebook"; label: string }[] = [
+  { value: "", label: "All platforms" },
+  { value: "instagram", label: "Instagram" },
+  { value: "facebook", label: "Facebook" },
+];
+
+export function platformFilter(value: string | undefined): "" | "instagram" | "facebook" {
+  return PLATFORM_FILTERS.find((f) => f.value === value)?.value ?? "";
 }
 
 /** The filter tabs: everything, then by kind; `urgency` narrows to what needs a person. */
 export const KIND_FILTERS: readonly { value: "" | InboxKind; label: string }[] = [
   { value: "", label: "Everything" },
   { value: "comment", label: "Comments" },
-  { value: "message", label: "WhatsApp" },
+  { value: "message", label: "Private messages" },
   { value: "review", label: "Reviews" },
   { value: "thread", label: "Community threads" },
 ];
@@ -89,11 +108,12 @@ export function kindFilter(value: string | undefined): "" | InboxKind {
   return KIND_FILTERS.find((f) => f.value === value)?.value ?? "";
 }
 
-/** The link to a filtered inbox, keeping the other filter. */
-export function inboxHref(base: string, kind: string, needsPerson: boolean): string {
+/** The link to a filtered inbox, keeping the other filters. */
+export function inboxHref(base: string, kind: string, needsPerson: boolean, platform = ""): string {
   const query = new URLSearchParams();
   if (kind) query.set("kind", kind);
   if (needsPerson) query.set("urgency", "needs_person");
+  if (platform) query.set("platform", platform);
   const q = query.toString();
   return `${base}/inbox${q ? `?${q}` : ""}`;
 }
@@ -151,8 +171,13 @@ export function replyLimit(kind: InboxKind, channel: string): number | undefined
 }
 
 /** A WhatsApp message can be answered from here only inside the 24-hour window. */
-export function canReplyNow(item: { kind: string; contact_id?: string | null; window_closes_at?: string | null }, now: number): boolean {
+export function canReplyNow(
+  item: { kind: string; channel?: string; contact_id?: string | null; window_closes_at?: string | null },
+  now: number,
+): boolean {
   if (item.kind !== "message") return item.kind !== "thread";
+  // Instagram and Messenger replies come with First Hello's message switches.
+  if (item.channel && isMetaChat(item.channel)) return false;
   if (!item.contact_id || !item.window_closes_at) return false;
   return Date.parse(item.window_closes_at) > now;
 }

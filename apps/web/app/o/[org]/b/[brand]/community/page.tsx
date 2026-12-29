@@ -38,7 +38,11 @@ import {
   repliesByComment,
   replyStatus,
   triageText,
+  COMMENT_KINDS,
+  commentKind,
+  communityHref,
 } from "@/lib/community";
+import { PLATFORM_FILTERS, platformFilter } from "@/lib/inbox";
 import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { inZone } from "@/lib/publishing";
 import { zoneLabel } from "@/lib/when";
@@ -67,11 +71,13 @@ export default async function Community({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ status?: string; page?: string | string[] }>;
+  searchParams: Promise<{ status?: string; kind?: string; platform?: string; page?: string | string[] }>;
 }) {
   const { org, brand } = await params;
   const search = await searchParams;
   const filter = FILTERS.find((f) => f.value === search.status)?.value ?? "";
+  const kind = commentKind(search.kind);
+  const platform = platformFilter(search.platform);
   const page = pageNumber(search.page);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/community`);
@@ -82,7 +88,16 @@ export default async function Community({
     client.GET("/api/v1/me").then(data),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments", {
-        params: { path, query: { status, limit: COMMENTS_PER_PAGE, offset: offsetOf(page, COMMENTS_PER_PAGE) } },
+        params: {
+          path,
+          query: {
+            status,
+            kind: kind || undefined,
+            platform: platform || undefined,
+            limit: COMMENTS_PER_PAGE,
+            offset: offsetOf(page, COMMENTS_PER_PAGE),
+          },
+        },
       })
       .then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/waiting", { params: { path } }).then(data),
@@ -126,13 +141,18 @@ export default async function Community({
   // Needs a person and New are counted; the other tabs are not, so they page on without a total.
   const total = filter === "escalated" ? waiting.escalated : filter === "new" ? waiting.new : null;
   const pages = pageOf(total, page, COMMENTS_PER_PAGE, comments.length, "Comments");
-  const pageLink = (n: number) => pageHref(`${base}/community`, { status: filter || undefined }, n);
+  const pageLink = (n: number) =>
+    pageHref(
+      `${base}/community`,
+      { status: filter || undefined, kind: kind || undefined, platform: platform || undefined },
+      n,
+    );
   return (
     <>
       <HashHighlight />
       <PageHeader
         title="Comments & messages"
-        description={`Comments on your posts and messages to your WhatsApp number, in one place. Replies are written by people and go out as the person who wrote them, unless you turn First Hello or the WhatsApp sales assistant on. Times are in ${zoneLabel(zone)}.`}
+        description={`Comments on your posts and private messages (WhatsApp, Instagram, Messenger), in one place. Replies are written by people and go out as the person who wrote them, unless you turn First Hello or the WhatsApp sales assistant on. Times are in ${zoneLabel(zone)}.`}
       />
       <Disclosure label="How comments are sorted" openLabel="Hide how comments are sorted" className="mb-4">
         <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
@@ -152,13 +172,43 @@ export default async function Community({
           ) : (
             <Link
               key={f.value}
-              href={f.value ? `${base}/community?status=${f.value}` : `${base}/community`}
+              href={communityHref(base, { status: f.value, kind, platform })}
             >
               {label}
             </Link>
           );
         })}
       </nav>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <nav aria-label="Comments or private messages" className="mos-segmented" data-testid="community-kinds">
+          {COMMENT_KINDS.map((k) =>
+            k.value === kind ? (
+              <span key={k.value} aria-current="page">
+                {k.label}
+              </span>
+            ) : (
+              <Link key={k.value} href={communityHref(base, { status: filter, kind: k.value, platform })}>
+                {k.label}
+              </Link>
+            ),
+          )}
+        </nav>
+        <nav aria-label="Filter by platform" className="mos-chips items-center" data-testid="community-platforms">
+          {PLATFORM_FILTERS.map((f) =>
+            f.value === platform ? (
+              <span key={f.value} aria-current="page" className="mos-chip">
+                {f.value ? <ChannelLogo channel={f.value} size={14} /> : null}
+                {f.label}
+              </span>
+            ) : (
+              <Link key={f.value} className="mos-chip" href={communityHref(base, { status: filter, kind, platform: f.value })}>
+                {f.value ? <ChannelLogo channel={f.value} size={14} /> : null}
+                {f.label}
+              </Link>
+            ),
+          )}
+        </nav>
+      </div>
       <Card className="mb-4 flex flex-col gap-2" data-testid="triage">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">Community manager</span>

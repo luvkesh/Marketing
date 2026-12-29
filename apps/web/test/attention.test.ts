@@ -60,8 +60,8 @@ describe("attentionItems", () => {
         tone: "danger",
       },
     ]);
-    // A WhatsApp message handed over by the sales assistant is not called a comment.
-    expect(attentionItems([], [], "/b", { "message:needs_person": 1 })[0]?.text).toBe("1 WhatsApp message needs a person.");
+    // A private message (WhatsApp's, handed over by the sales assistant) is not called a comment.
+    expect(attentionItems([], [], "/b", { "message:needs_person": 1 })[0]?.text).toBe("1 private message needs a person.");
     // An urgent review reaches Home too, and the link opens the Inbox.
     const mixed = attentionItems([], [], "/b", { "comment:needs_person": 3, "review:needs_person": 1 })[0];
     expect(mixed?.text).toBe("3 comments and 1 review need a person.");

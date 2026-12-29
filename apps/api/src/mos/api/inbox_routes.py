@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from mos.api.deps import BrandScope, Maker, brand_scope
+from mos.community import messages
 from mos.core.db import tenant_session
 from mos.inbox import service as inbox
 from mos.inbox.service import KINDS, URGENCIES
@@ -85,12 +86,18 @@ async def get_inbox(
     maker: Maker,
     kind: Kind | None = None,
     urgency: Urgency | None = None,
+    platform: Annotated[
+        Literal["instagram", "facebook"] | None,
+        Query(description="That platform's comments and private messages only."),
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
 ) -> Any:
     """Everything that waits for the brand, most urgent first, then newest: each source is
     read most urgent first, so an older urgent item is listed before newer routine ones."""
     async with tenant_session(s.ctx, maker) as session:
-        found = await inbox.queue(session, s.brand_id, kind=kind, urgency=urgency, limit=limit)
+        found = await inbox.queue(
+            session, s.brand_id, kind=kind, urgency=urgency, platform=platform, limit=limit
+        )
     return InboxOut(
         items=[InboxItemOut.model_validate(i) for i in found.items],
         counts=found.counts,
@@ -122,3 +129,37 @@ async def get_inbox_reads(s: Read, maker: Maker) -> Any:
     async with tenant_session(s.ctx, maker) as session:
         found = await inbox_reads.states(session, s.brand_id)
     return [InboxReadOut.model_validate(r) for r in found]
+
+
+class ChatLineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID = Field(description="The customer's message (a comment id) or the brand's reply.")
+    side: Literal["customer", "brand"]
+    who: str = Field(description="The customer's name, or who sent the brand's reply.")
+    sent_by: Literal["customer", "person", "first_hello", "assistant"] = Field(
+        description="person: a teammate. first_hello / assistant: an AI, in its own name."
+    )
+    text: str
+    at: datetime
+    status: str = Field(description="The message's or the reply's status.")
+    unsent: bool = Field(description="The customer unsent it: its words were deleted.")
+
+
+class ChatOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    channel: str
+    account_name: str
+    author: str
+    data_realm: str
+    window_closes_at: datetime | None = Field(
+        description="Instagram and Messenger: when Meta's 24-hour window to answer closes "
+        "(24 hours after the customer's newest message)."
+    )
+    lines: list[ChatLineOut]
+
+
+@router.get("/inbox/chats/{comment_id}", response_model=ChatOut)
+async def get_inbox_chat(s: Read, maker: Maker, comment_id: UUID) -> Any:
+    """The whole private chat a message is in, oldest first, with who sent each reply."""
+    async with tenant_session(s.ctx, maker) as session:
+        return ChatOut.model_validate(await messages.chat(session, s.brand_id, comment_id))

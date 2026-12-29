@@ -335,6 +335,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hooks/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meta Webhook Check
+         * @description Meta's set-up check: answers its challenge when the verify token is ours. 403
+         *     ``bad_verify_token`` otherwise.
+         */
+        get: operations["meta_webhook_check_api_v1_hooks_meta_get"];
+        put?: never;
+        /**
+         * Meta Webhook
+         * @description Where Meta sends changes to connected Pages and Instagram accounts. The signature
+         *     (``X-Hub-Signature-256``, over the body as sent) is checked with the app secret before
+         *     anything is read: 401 without a good one. A change sent again changes nothing; one for
+         *     an account nobody connected is answered and dropped, so Meta does not retry it.
+         */
+        post: operations["meta_webhook_api_v1_hooks_meta_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ingest/orgs/{org_id}/brands/{brand_id}/checkouts": {
         parameters: {
             query?: never;
@@ -5500,6 +5528,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-assistant-name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Name First Hello Assistant
+         * @description Name the brand's assistant (at most 40 characters, no numbers or links).
+         */
+        put: operations["name_first_hello_assistant_api_v1_orgs__org_id__brands__brand_id__first_hello_assistant_name_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/switches/{platform}/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set First Hello Switch
+         * @description Turn First Hello on or off for one platform's comments or private messages. A
+         *     platform's comment switch wins over the switch for all comments; private messages are
+         *     off until a person turns them on. Refused while the community manager has not passed its
+         *     evaluation for these replies (``assistant_not_ready``). Turning one off stops its
+         *     replies that have not gone.
+         */
+        put: operations["set_first_hello_switch_api_v1_orgs__org_id__brands__brand_id__first_hello_switches__platform___kind__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/{kind}": {
         parameters: {
             query?: never;
@@ -5786,6 +5858,67 @@ export interface paths {
          *     read most urgent first, so an older urgent item is listed before newer routine ones.
          */
         get: operations["get_inbox_api_v1_orgs__org_id__brands__brand_id__inbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/chats/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inbox Chat
+         * @description The whole private chat a message is in, oldest first, with who sent each reply.
+         */
+        get: operations["get_inbox_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/chats/{comment_id}/take-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Take Over Chat
+         * @description Take an Instagram or Messenger chat over, or hand it back. Replying to a chat takes it
+         *     over too.
+         */
+        put: operations["take_over_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__take_over_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/reads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Inbox Reads
+         * @description Whether each account's comments and private messages can be read, and why not.
+         */
+        get: operations["get_inbox_reads_api_v1_orgs__org_id__brands__brand_id__inbox_reads_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -17096,6 +17229,19 @@ export interface components {
             /** Set By */
             set_by: string;
         };
+        /** AssistantNameIn */
+        AssistantNameIn: {
+            /**
+             * Name
+             * @description Empty or null: "the automated assistant".
+             */
+            name?: string | null;
+        };
+        /** AssistantNameOut */
+        AssistantNameOut: {
+            /** Assistant Name */
+            assistant_name: string | null;
+        };
         /** AttributionOut */
         AttributionOut: {
             /** By Campaign */
@@ -20358,6 +20504,78 @@ export interface components {
             ice_breakers?: string[];
             /** Prefill */
             prefill?: string | null;
+        };
+        /** ChatLineOut */
+        ChatLineOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Holding
+             * @description First Hello's holding message: it told the customer a person will reply, and the message still waits for that person.
+             */
+            holding: boolean;
+            /**
+             * Id
+             * Format: uuid
+             * @description The customer's message (a comment id) or the brand's reply.
+             */
+            id: string;
+            /**
+             * Sent By
+             * @description person: a teammate. first_hello / assistant: an AI, in its own name.
+             * @enum {string}
+             */
+            sent_by: "customer" | "person" | "first_hello" | "assistant";
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "customer" | "brand";
+            /**
+             * Status
+             * @description The message's or the reply's status.
+             */
+            status: string;
+            /** Text */
+            text: string;
+            /**
+             * Unsent
+             * @description The customer unsent it: its words were deleted.
+             */
+            unsent: boolean;
+            /**
+             * Who
+             * @description The customer's name, or who sent the brand's reply.
+             */
+            who: string;
+        };
+        /** ChatOut */
+        ChatOut: {
+            /** Account Name */
+            account_name: string;
+            /** Author */
+            author: string;
+            /** Channel */
+            channel: string;
+            /** Data Realm */
+            data_realm: string;
+            /** Lines */
+            lines: components["schemas"]["ChatLineOut"][];
+            /** Taken Over At */
+            taken_over_at: string | null;
+            /**
+             * Taken Over By
+             * @description Instagram and Messenger: the teammate who took the chat over. No automatic reply goes in it until it is handed back.
+             */
+            taken_over_by: string | null;
+            /**
+             * Window Closes At
+             * @description Instagram and Messenger: when Meta's 24-hour window to answer closes (24 hours after the customer's newest message).
+             */
+            window_closes_at: string | null;
         };
         /** CheckDay */
         CheckDay: {
@@ -25315,6 +25533,11 @@ export interface components {
         };
         /** FirstHelloOut */
         FirstHelloOut: {
+            /**
+             * Assistant Name
+             * @description The name the brand gives its assistant, said when it tells a customer they are talking to an automated assistant (none: "the automated assistant").
+             */
+            assistant_name?: string | null;
             /** Changed At */
             changed_at: string | null;
             /** Changed By */
@@ -25336,7 +25559,44 @@ export interface components {
              * @description The community manager passed its evaluation for sending replies; First Hello cannot be turned on before.
              */
             ready: boolean;
+            /**
+             * Switches
+             * @description Comments only: Instagram and Facebook, comments and private messages.
+             */
+            switches?: components["schemas"]["FirstHelloSwitchOut"][];
             today: components["schemas"]["FirstHelloTodayOut"];
+        };
+        /** FirstHelloSwitchOut */
+        FirstHelloSwitchOut: {
+            /** Changed At */
+            changed_at: string | null;
+            /** Changed By */
+            changed_by: string | null;
+            /**
+             * Enabled
+             * @description First Hello answers this platform's comments or messages.
+             */
+            enabled: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "comments" | "messages";
+            /**
+             * Own
+             * @description The platform has its own switch. Without one, its comments follow the switch for all comments, and its private messages are off.
+             */
+            own: boolean;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "instagram" | "facebook";
+            /**
+             * Ready
+             * @description The community manager passed its evaluation for these replies; the switch cannot be turned on before.
+             */
+            ready: boolean;
         };
         /** FirstHelloTodayOut */
         FirstHelloTodayOut: {
@@ -26617,6 +26877,43 @@ export interface components {
              * @description More items wait than this list holds.
              */
             more: boolean;
+        };
+        /** InboxReadOut */
+        InboxReadOut: {
+            /** Channel */
+            channel: string;
+            /**
+             * Checked At
+             * Format: date-time
+             * @description When the newest read was tried.
+             */
+            checked_at: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Integration Account Id
+             * Format: uuid
+             */
+            integration_account_id: string;
+            /** Platform */
+            platform: string;
+            /**
+             * Reason
+             * @description cant_read: why, in the platform's terms.
+             */
+            reason: string | null;
+            /**
+             * Resource
+             * @description post_comments: comments on the account's posts. messages: its private messages.
+             * @enum {string}
+             */
+            resource: "post_comments" | "messages";
+            /**
+             * Status
+             * @description reading: the newest read worked. cant_read: the platform refused it, for the reason given (a permission Meta's App Review has not granted yet, for one).
+             * @enum {string}
+             */
+            status: "reading" | "cant_read";
         };
         /** IngestionKeyOut */
         IngestionKeyOut: {
@@ -28688,6 +28985,24 @@ export interface components {
              * @description None while pending.
              */
             text: string | null;
+        };
+        /** MetaHookOut */
+        MetaHookOut: {
+            /**
+             * New
+             * @description Of those, the ones not seen before, per account.
+             */
+            new: number;
+            /**
+             * Notices
+             * @description Changes in the body that we use.
+             */
+            notices: number;
+            /**
+             * Unknown Accounts
+             * @description Changes for an account nobody connected.
+             */
+            unknown_accounts: number;
         };
         /** MethodOut */
         MethodOut: {
@@ -39170,6 +39485,14 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** TakeOverIn */
+        TakeOverIn: {
+            /**
+             * Taken Over
+             * @description true: you answer this chat, and First Hello stays out of it (its replies there that have not gone never go). false: hand it back to First Hello.
+             */
+            taken_over: boolean;
+        };
         /** TapIn */
         TapIn: {
             /**
@@ -44110,6 +44433,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    meta_webhook_check_api_v1_hooks_meta_get: {
+        parameters: {
+            query?: {
+                "hub.mode"?: string;
+                "hub.verify_token"?: string;
+                "hub.challenge"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    meta_webhook_api_v1_hooks_meta_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetaHookOut"];
                 };
             };
         };
@@ -50708,6 +51084,10 @@ export interface operations {
             query?: {
                 status?: ("new" | "escalated" | "handled" | "dismissed") | null;
                 publication_id?: string | null;
+                /** @description comments, or private messages (WhatsApp, Instagram, Messenger). */
+                kind?: ("comments" | "messages") | null;
+                /** @description That platform's comments and private messages only. */
+                platform?: ("instagram" | "facebook") | null;
                 limit?: number;
                 offset?: number;
             };
@@ -55062,6 +55442,80 @@ export interface operations {
             };
         };
     };
+    name_first_hello_assistant_api_v1_orgs__org_id__brands__brand_id__first_hello_assistant_name_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantNameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantNameOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_first_hello_switch_api_v1_orgs__org_id__brands__brand_id__first_hello_switches__platform___kind__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                platform: "instagram" | "facebook";
+                kind: "comments" | "messages";
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FirstHelloIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstHelloOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__get: {
         parameters: {
             query?: never;
@@ -55618,6 +56072,8 @@ export interface operations {
             query?: {
                 kind?: ("comment" | "message" | "review" | "thread") | null;
                 urgency?: ("needs_person" | "complaint" | "question" | "other") | null;
+                /** @description That platform's comments and private messages only. */
+                platform?: ("instagram" | "facebook") | null;
                 limit?: number;
             };
             header?: never;
@@ -55636,6 +56092,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InboxOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inbox_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_over_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__take_over_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TakeOverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inbox_reads_api_v1_orgs__org_id__brands__brand_id__inbox_reads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InboxReadOut"][];
                 };
             };
             /** @description Validation Error */

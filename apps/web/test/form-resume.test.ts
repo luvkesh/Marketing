@@ -6,11 +6,14 @@ import {
   RESUME_FLAG,
   RESUME_MAX_AGE_MS,
   belongsHere,
+  comesBackOn,
   formIdentity,
   isOldPageError,
   parseEntry,
+  restoredNote,
   resumeChunkName,
   typedFields,
+  wasReloaded,
   type ResumeEntry,
 } from "@/lib/form-resume";
 
@@ -126,5 +129,52 @@ describe("the web server keeps the form in a sealed cookie", () => {
 
     expect((await call({ keep: entry() }, "", "https://elsewhere.test")).status).toBe(403);
     expect((await call({ keep: { ...entry(), reason: "x" } })).status).toBe(422);
+  });
+
+  it("gives words kept for a Refresh back only on a reload, and forgets them when asked", async () => {
+    const kept = await call({ keep: { ...entry({ reason: "refresh" }), at: Date.now() } });
+    expect(await kept.json()).toEqual({ kept: true });
+    const jar = cookieOf(kept);
+    const here = { path: "/o/1/b/2/autonomy", identity };
+
+    const reload = await call({ take: { ...here, reloaded: true } }, jar);
+    expect((await reload.json()).entry).toMatchObject({ reason: "refresh", fields: entry().fields });
+
+    // A later visit (not a reload) starts empty, and forgets them.
+    const visit = await call({ take: here }, cookieOf(await call({ keep: { ...entry({ reason: "refresh" }), at: Date.now() } })));
+    expect(await visit.json()).toEqual({ entry: null });
+    expect(visit.headers.getSetCookie().some((c) => c.startsWith(`${resumeChunkName(0)}=;`))).toBe(true);
+
+    // Saved (or typed away): forgotten.
+    const again = cookieOf(await call({ keep: { ...entry({ reason: "refresh" }), at: Date.now() } }));
+    const forgot = await call({ forget: here }, again);
+    expect(forgot.headers.getSetCookie().some((c) => c.startsWith(`${resumeChunkName(0)}=;`))).toBe(true);
+
+    // A form kept for confirming it's you is not dropped by a forget.
+    const stepUp = cookieOf(await call({ keep: { ...entry(), at: Date.now() } }));
+    const kept2 = await call({ forget: here }, stepUp);
+    expect(kept2.headers.getSetCookie()).toEqual([]);
+  });
+});
+
+describe("keeping unsaved words for a Refresh", () => {
+  it("comes back on a reload only; the other reasons on any arrival", () => {
+    expect(comesBackOn("refresh", true)).toBe(true);
+    expect(comesBackOn("refresh", false)).toBe(false);
+    expect(comesBackOn("step_up", false)).toBe(true);
+    expect(parseEntry(entry({ reason: "refresh" }))?.reason).toBe("refresh");
+  });
+
+  it("tells a reload from other arrivals", () => {
+    const clock = (type: string) => ({ getEntriesByType: () => [{ type }] as unknown as PerformanceEntryList });
+    expect(wasReloaded(clock("reload"))).toBe(true);
+    expect(wasReloaded(clock("navigate"))).toBe(false);
+    expect(wasReloaded(clock("back_forward"))).toBe(false);
+    expect(wasReloaded(undefined)).toBe(false);
+  });
+
+  it("says the words are back and not saved yet", () => {
+    expect(restoredNote("refresh")).toMatch(/not saved yet/);
+    expect(restoredNote("refresh", { files: true })).toMatch(/Choose the file again/);
   });
 });

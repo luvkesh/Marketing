@@ -12,7 +12,8 @@ turned into Temporal calls:
   A run that is not there is fine: the decision is in Postgres, which is what the workflow reads;
 - ``integration.connected`` starts the account's scheduled syncs (``AccountSync``), or tells
   the running one to plan again; ``integration.revoked`` and ``integration.expired`` tell
-  it to plan again, so it stops or pauses syncing at once;
+  it to plan again, so it stops or pauses syncing at once; ``integration.meta_notice``
+  (Meta's webhook) starts a read at once of what changed (``IntegrationSync``);
 - ``data_export.requested`` starts ``DataExport`` for the export (once per export);
 - ``integration.sign_in_released`` starts ``SignInRelease``, which revokes the grant at the
   provider (unless another sign-in of the same person uses it) and deletes the sign-in.
@@ -140,7 +141,7 @@ import logging
 import signal
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 
 from redis.asyncio import Redis
@@ -285,6 +286,8 @@ from mos.workflow import state_machine as sm
 
 logger = logging.getLogger("mos.orchestration.relay")
 
+# The reply actions a decided request wakes the reply workflow for (mos.community.replies).
+REPLY_ACTIONS = ("community.reply", "whatsapp.reply", "community.message_reply")
 # Longest pause between attempts while the database, Redis or Temporal is failing.
 MAX_BACKOFF_SECONDS = 60.0
 
@@ -310,6 +313,7 @@ class Relay:
             "integration.revoked": self._signal_account_sync,
             "integration.expired": self._signal_account_sync,
             "integration.backfill_requested": self._start_backfill,
+            "integration.meta_notice": self._start_notice_read,
             "workflow.state_changed": self._wake_graph,
             "task.state_changed": self._wake_graph,
             "task.created": self._wake_graph,
@@ -1140,6 +1144,31 @@ class Relay:
                 id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
             )
 
+    async def _start_notice_read(self, event: OutboxEvent) -> None:
+        """A read at once of what Meta's webhook said changed (mos.integrations.meta_webhooks):
+        the resource over the day before the change and its day, so a comment or message
+        is in within seconds rather than at the next scheduled read. One run per notice;
+        a repeated notice is never emitted again."""
+        if event.brand_id is None:
+            raise ValueError(f"integration event {event.id} has no brand")
+        day = date.fromisoformat(str(event.data["day"]))
+        request = SyncRequest(
+            org_id=event.organization_id,
+            brand_id=event.brand_id,
+            account_id=event.entity_id,
+            resource=str(event.data["resource"]),
+            window_start=day - timedelta(days=1),
+            window_end=day,
+        )
+        with suppress(WorkflowAlreadyStartedError):  # this event started it already
+            await self._client.start_workflow(
+                IntegrationSyncWorkflow.run,
+                request,
+                id=f"{request.workflow_id}:notice:{event.id}",
+                task_queue=self._queue,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
+            )
+
     async def _signal_account_sync(self, event: OutboxEvent) -> None:
         await self._signal(self._account_sync(event).workflow_id, ACCOUNT_CHANGED)
 
@@ -1181,7 +1210,7 @@ def waiting_on_approval(event: OutboxEvent) -> tuple[str, str] | None:
                 publication = UUID(str(refs["publication_id"]))
                 publish = PublishRequest(org_id=org, publication_id=publication)
                 return publish.workflow_id, PUBLICATION_CHANGED
-            if action in ("community.reply", "whatsapp.reply") and "reply_id" in refs:
+            if action in REPLY_ACTIONS and "reply_id" in refs:
                 reply = ReplyRequest(org_id=org, reply_id=UUID(str(refs["reply_id"])))
                 return reply.workflow_id, REPLY_CHANGED
             if action == "community.review_reply" and "reply_id" in refs:

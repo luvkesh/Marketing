@@ -67,6 +67,93 @@ token read for the call (`GET /{page-id}?fields=access_token`):
   alt text, Page Publishing Authorization prompts (Meta refuses the post with its code, shown
   as a refusal), and a run against a real Page.
 
+## Comments (read 2026-12-29, Graph API v26.0)
+
+Sources: [Object comments edge](https://developers.facebook.com/docs/graph-api/reference/object/comments),
+[Comment](https://developers.facebook.com/docs/graph-api/reference/comment),
+[Pages API comments](https://developers.facebook.com/docs/pages-api/comments-mentions).
+Code: `mos.connectors.meta_comments`.
+
+- **Read** (`post_comments`, also every couple of minutes while First Hello is on, and at once
+  on a webhook notice), with the Page's own token: `GET /{page-id}/posts?fields=id,created_time&limit=25`,
+  then for each post of the last 30 days
+  `GET /{post-id}/comments?fields=id,message,created_time,from{id,name},parent{id}&filter=stream&limit=50`
+  (`stream` returns replies too, each with its `parent`; at most 4 pages, oldest first, so
+  a post with more than 200 comments is read only in part). `from.id` is the commenter's
+  Page-scoped id; a commenter Meta does not name is kept as `meta:unknown`. The Page's own
+  comments are left out.
+- **Permissions**: `pages_read_engagement`, `pages_read_user_content`; replying as the Page
+  `pages_manage_engagement` (or the MODERATE task). The two comment permissions are asked
+  for at sign-in but not required: without them the read is refused with that reason and
+  the Page is NOT marked expired.
+- **Reply** (`community.reply`, gateway and connector worker only): `POST /{comment-id}/comments`
+  with `message` and the Page's token; Meta answers `{"id": …}`. Verified by reading it back
+  (made by this Page, same words); a lost answer is found among the comment's replies of
+  the last 48 hours.
+
+## Private messages (read 2026-12-29, Graph API v26.0)
+
+Source: [Conversations API](https://developers.facebook.com/docs/messenger-platform/conversations).
+Code: `mos.connectors.meta_messages`. Replies: [Send API reference](https://developers.facebook.com/docs/messenger-platform/reference/send-api),
+[Instagram send a message](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/features/send-message),
+[Human Agent](https://developers.facebook.com/documentation/development/features-reference/human-agent),
+read 2026-12-29.
+
+- **Read** (`messages`, also every couple of minutes while First Hello is on, and at once on a
+  webhook notice): with the token of the Page the account is linked to,
+  `GET /{page-id}/conversations?platform={instagram|messenger}&fields=id,updated_time,messages.limit(20){id,created_time,from,to,message}&limit=25`,
+  newest chats first, until chats older than the window (at most 4 pages). Meta gives
+  "details about the 20 most recent messages" only, and chats in Requests inactive for 30
+  days are not returned. A message is kept when it was sent on the window's days and not by
+  the account itself, as a `community_comment` of channel `instagram_dm` or `messenger`
+  (`post_ref` the conversation).
+- **Permissions**: Instagram `instagram_basic`, `instagram_manage_messages`,
+  `pages_manage_metadata` and the MESSAGING task on the linked Page; Messenger
+  `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`. The messaging ones are
+  asked for at sign-in but not required: without them the read says why (Inbox's "can't
+  read") and the account stays connected.
+- **Unsend**: Instagram's webhook sends `is_deleted`; our copy's words are deleted at once
+  (`mos.community.messages.forget_unsent`). Messenger sends no unsend event (accepted by
+  the owner, 2026-12-29).
+- **Reply** (`community.message_reply`, worker only): `POST /{page-id}/messages` with the
+  Page's token, `recipient={"id": <PSID or IGSID>}` (given to the worker for the one call,
+  never in the request), `message={"text": ...}` and `messaging_type=RESPONSE` inside the
+  24-hour standard window. A person's reply after it and within 7 days of the customer's
+  message goes with `messaging_type=MESSAGE_TAG` and `tag=HUMAN_AGENT`; the Human Agent
+  feature needs App Review and business verification. `mos.community.replies` decides which
+  in code; an agent's reply never carries the tag. Meta answers `recipient_id` and
+  `message_id`. Verified by `GET /{message-id}?fields=id,message,from` (sent by this
+  account, same words); a lost answer is looked for among the chat's 20 newest messages
+  (same words, from this account, last 48 hours). Longest text: Messenger: "less than 2000 characters".
+
+## Webhooks (read 2026-12-29, Graph API v26.0)
+
+Sources: [Webhooks getting started](https://developers.facebook.com/docs/graph-api/webhooks/getting-started),
+[Instagram webhooks](https://developers.facebook.com/docs/instagram-platform/webhooks),
+[Messenger webhooks](https://developers.facebook.com/docs/messenger-platform/webhooks),
+[Page feed field](https://developers.facebook.com/docs/graph-api/webhooks/reference/page/#feed).
+
+- One address for every account: `GET/POST /api/v1/hooks/meta` (`mos.api.meta_webhook_routes`).
+  The set-up check answers `hub.challenge` only when `hub.mode` is `subscribe` and
+  `hub.verify_token` equals `MOS_META_WEBHOOK_VERIFY_TOKEN`.
+- Every POST must carry `X-Hub-Signature-256`, an HMAC-SHA256 of the body as sent with the
+  app secret (`MOS_META_APP_SECRET`); anything else is refused (401) and not read.
+- Meta wants a 200 within 5 seconds, retries for about an hour, then turns the subscription
+  off; it may send a change twice or out of order. So the route only notes each change
+  (`meta_notice`, unique per account and change) and a change the account can read starts a
+  read at once through the outbox (`integration.meta_notice`). Nothing a customer wrote is
+  kept from the notice: the read fetches it.
+- Read: Instagram `comments` (value `id`, `media.id`), Page `feed` with item `comment`
+  (`comment_id`, `post_id`, `verb`), and `messaging` entries (`message.mid`; `is_echo` is our
+  own send and skipped; `is_deleted` is an unsend, Instagram only; `message_edit`, Messenger
+  only). Others are ignored.
+- The organization comes from the account the entry names (`mos_meta_accounts`, a narrow
+  lookup over connected accounts). An account nobody connected, or one revoked, is answered
+  and dropped.
+- Not done here: subscribing a Page (`POST /{page-id}/subscribed_apps`, needs
+  `pages_manage_metadata`), reading real comments and messages (next PRs). No Meta setting is
+  changed by this code.
+
 ## Official documentation (read 2026-12-13, Graph API v26.0)
 
 - Graph API versions (v26.0 released 2026-07-29): https://developers.facebook.com/docs/graph-api/changelog/versions

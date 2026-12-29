@@ -14,6 +14,11 @@ import { CLOSED_WINDOW_ADVICE, NO_NUMBER_ADVICE, replyBlockedText } from "@/lib/
 import {
   KIND_FILTERS,
   KIND_LABEL,
+  PLATFORM_FILTERS,
+  isMetaChat,
+  metaWindow,
+  PERSON_EXTRA_MS,
+  platformFilter,
   bodyAfterTitle,
   canReplyNow,
   channelName,
@@ -55,26 +60,37 @@ export default async function Inbox({
   searchParams,
 }: {
   params: Promise<{ org: string; brand: string }>;
-  searchParams: Promise<{ kind?: string; urgency?: string }>;
+  searchParams: Promise<{ kind?: string; urgency?: string; platform?: string }>;
 }) {
   const { org, brand } = await params;
   const search = await searchParams;
   const kind = kindFilter(search.kind);
   const needsPerson = search.urgency === "needs_person";
+  const platform = platformFilter(search.platform);
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/inbox`);
   const path = { org_id: org, brand_id: brand };
-  const [brandRow, me, inbox] = await Promise.all([
+  const [brandRow, me, inbox, reads] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
     client.GET("/api/v1/me").then(data),
     client
       .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inbox", {
         params: {
           path,
-          query: { kind: kind || undefined, urgency: needsPerson ? "needs_person" : undefined, limit: INBOX_SHOWN },
+          query: {
+            kind: kind || undefined,
+            urgency: needsPerson ? "needs_person" : undefined,
+            platform: platform || undefined,
+            limit: INBOX_SHOWN,
+          },
         },
       })
       .then(data),
+    // Accounts whose comments or private messages can't be read, and why (soft: the list
+    // still shows without it).
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/reads", { params: { path } })
+      .then((r) => (r.data ?? []).filter((x) => x.status === "cant_read")),
   ]);
   const rights = rightsIn(me, org);
   const canAct = can(rights, "actions.execute");
@@ -99,8 +115,9 @@ export default async function Inbox({
     <>
       <PageHeader
         title="Inbox"
-        description={`Comments, WhatsApp messages, reviews and community threads that wait for you, in one place, most urgent first. Times are in ${zoneLabel(zone)}.`}
+        description={`Comments, private messages (WhatsApp, Instagram, Messenger), reviews and community threads that wait for you, in one place, most urgent first. Times are in ${zoneLabel(zone)}.`}
       />
+      {reads.length ? <CantRead reads={reads} /> : null}
       <Disclosure label="How the inbox is sorted" openLabel="Hide how the inbox is sorted" className="mb-4">
         <p className="max-w-2xl text-[0.8125rem] text-fg-muted">
           Needs a person comes first: a comment that names a legal, press, safety or refund topic, one a teammate sent to a
@@ -110,7 +127,7 @@ export default async function Inbox({
         </p>
       </Disclosure>
       <p className="mb-3 text-[0.9375rem] font-medium" data-testid="inbox-summary">
-        {summary(counts, Boolean(kind) || needsPerson)}
+        {summary(counts, Boolean(kind) || needsPerson || Boolean(platform))}
       </p>
       <nav aria-label="Filter the inbox" className="mos-chips mb-4 items-center">
         {KIND_FILTERS.map((f) => {
@@ -125,7 +142,7 @@ export default async function Inbox({
             <Link
               key={f.value}
               className="mos-chip"
-              href={inboxHref(base, f.value, needsPerson)}
+              href={inboxHref(base, f.value, needsPerson, platform)}
             >
               {label}
             </Link>
@@ -134,17 +151,32 @@ export default async function Inbox({
         <Link
           className="mos-chip"
           aria-current={needsPerson ? "page" : undefined}
-          href={inboxHref(base, kind, !needsPerson)}
+          href={inboxHref(base, kind, !needsPerson, platform)}
         >
           {needsPerson ? "Showing only what needs a person" : `Only what needs a person (${count(needsPersonCount(counts, kind))})`}
         </Link>
       </nav>
+      <nav aria-label="Filter by platform" className="mos-chips mb-4 items-center" data-testid="inbox-platforms">
+        {PLATFORM_FILTERS.map((f) =>
+          f.value === platform ? (
+            <span key={f.value} aria-current="page" className="mos-chip">
+              {f.value ? <ChannelLogo channel={f.value} size={14} /> : null}
+              {f.label}
+            </span>
+          ) : (
+            <Link key={f.value} className="mos-chip" href={inboxHref(base, kind, needsPerson, f.value)}>
+              {f.value ? <ChannelLogo channel={f.value} size={14} /> : null}
+              {f.label}
+            </Link>
+          ),
+        )}
+      </nav>
       {inbox.items.length === 0 ? (
         <Card>
-          <EmptyState title={kind || needsPerson ? "Nothing here" : "All caught up"}>
-            {kind || needsPerson
+          <EmptyState title={kind || needsPerson || platform ? "Nothing here" : "All caught up"}>
+            {kind || needsPerson || platform
               ? "Nothing of this kind waits for you."
-              : "New comments, WhatsApp messages, reviews and community threads arrive here each time their accounts sync."}
+              : "New comments, private messages, reviews and community threads arrive here as their accounts are read."}
           </EmptyState>
         </Card>
       ) : (
@@ -159,6 +191,7 @@ export default async function Inbox({
               zone={zone}
               canAct={canAct}
               windowOpen={canReplyNow(i, now)}
+              now={now}
               notSentReply={failed.get(i.id) ?? null}
               meId={me.id}
             />
@@ -175,6 +208,17 @@ export default async function Inbox({
   );
 }
 
+/** Meta's windows for an Instagram or Messenger chat, in plain words. */
+function chatWindowText(closesAt: string | null | undefined, now: number, zone: string): string {
+  const state = metaWindow(closesAt, now);
+  if (state === "open" && closesAt) return `Meta allows an answer until ${inZone(closesAt, zone)}.`;
+  if (state === "person" && closesAt) {
+    const last = new Date(Date.parse(closesAt) + PERSON_EXTRA_MS).toISOString();
+    return `Meta's 24-hour window has closed. A teammate can still answer until ${inZone(last, zone)}; automatic replies cannot.`;
+  }
+  return "Meta no longer allows an answer to this chat: it is more than 7 days since the customer wrote.";
+}
+
 function InboxItem({
   i,
   org,
@@ -183,6 +227,7 @@ function InboxItem({
   zone,
   canAct,
   windowOpen,
+  now,
   notSentReply,
   meId,
 }: {
@@ -193,6 +238,7 @@ function InboxItem({
   zone: string;
   canAct: boolean;
   windowOpen: boolean;
+  now: number;
   notSentReply: NotSent | null;
   meId: string;
 }) {
@@ -208,6 +254,7 @@ function InboxItem({
   const body = bodyAfterTitle(i.title, i.text);
   const why = personReason(i.urgency, i.why);
   const draft = notSentReply?.text ?? i.suggested_reply ?? "";
+  const metaChat = isMetaChat(i.channel);
   return (
     <li>
       <Card className="flex flex-col gap-2" data-testid="inbox-item" data-kind={i.kind}>
@@ -232,6 +279,8 @@ function InboxItem({
           {why ? <span>Why a person: {why}</span> : null}
           {blocked !== null ? (
             <span>{blocked}</span>
+          ) : metaChat ? (
+            <span data-testid="inbox-chat-window">{chatWindowText(i.window_closes_at, now, zone)}</span>
           ) : i.kind === "message" && !windowOpen ? (
             <span>
               {i.contact_id
@@ -266,6 +315,11 @@ function InboxItem({
             <a className="text-accent hover:underline" href={i.url} target="_blank" rel="noreferrer">
               Open the thread
             </a>
+          ) : null}
+          {metaChat ? (
+            <Link className="text-accent hover:underline" href={`${base}/inbox/chats/${i.id}`}>
+              Open the chat
+            </Link>
           ) : null}
           <Link className="text-accent hover:underline" href={page.href}>
             {i.kind === "thread" ? "Draft a reply in Community threads" : page.label}
@@ -308,5 +362,32 @@ function InboxItem({
         ) : null}
       </Card>
     </li>
+  );
+}
+
+type Read = components["schemas"]["InboxReadOut"];
+
+const READ_WHAT: Readonly<Record<Read["resource"], string>> = {
+  post_comments: "comments",
+  messages: "private messages",
+};
+
+/** Accounts whose comments or private messages can't be read, and why. */
+function CantRead({ reads }: { reads: Read[] }) {
+  return (
+    <Card className="mb-4 flex flex-col gap-2" data-testid="inbox-cant-read">
+      <p className="font-medium">Some messages can&apos;t be read yet</p>
+      <ul className="flex flex-col gap-1.5 text-[0.8125rem]">
+        {reads.map((r) => (
+          <li key={`${r.integration_account_id}-${r.resource}`} className="flex flex-wrap items-center gap-2">
+            <ChannelLogo channel={logoKey(r.channel)} size={16} />
+            <span className="font-medium">
+              {r.display_name}: {READ_WHAT[r.resource]}
+            </span>
+            <span className="text-fg-muted wrap-anywhere">{r.reason}</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }

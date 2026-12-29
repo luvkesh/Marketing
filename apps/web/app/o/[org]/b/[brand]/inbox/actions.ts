@@ -101,3 +101,27 @@ export async function escalateFromInbox(
   refresh(org, brand, "comment");
   return { ok: "Sent to a person." };
 }
+
+/** Take an Instagram or Messenger chat over (First Hello stays out of it, and its replies
+ * there that have not gone never go) or hand it back to First Hello. */
+export async function takeOverChat(
+  org: string,
+  brand: string,
+  id: string,
+  takenOver: boolean,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const client = await api(`/o/${org}/b/${brand}/inbox`);
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/chats/{comment_id}/take-over", {
+    params: { path: { org_id: org, brand_id: brand, comment_id: id } },
+    body: { taken_over: takenOver },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`/o/${org}/b/${brand}/inbox/chats/${id}`);
+  return {
+    ok: takenOver
+      ? "You have this chat: First Hello stays out of it until you hand it back."
+      : "Handed back: First Hello answers new messages here again.",
+  };
+}

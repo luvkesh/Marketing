@@ -51,6 +51,7 @@ from mos.email.unsubscribe import MailConfig
 from mos.governance import approvals
 from mos.governance.models import Approval
 from mos.integrations import credentials as sign_ins
+from mos.integrations import inbox_reads
 from mos.integrations import service as integrations
 from mos.integrations.credentials import CredentialAccess
 from mos.integrations.service import TokenConfig
@@ -250,6 +251,8 @@ async def sync_and_keep(
             )
             if outcome.ingest is not None and outcome.comments:
                 await community.ingest(session, ctx, row, outcome.ingest.run.id, outcome.comments)
+            if outcome.ingest is not None:
+                await inbox_reads.note(session, ctx, row, request.resource, None)
             if outcome.ingest is not None and outcome.whatsapp_messages:
                 await whatsapp_inbox.ingest(
                     session, ctx, row, outcome.ingest.run.id, outcome.whatsapp_messages
@@ -286,11 +289,20 @@ async def sync_and_keep(
             if outcome.ingest is not None and outcome.whatsapp_templates is not None:
                 await whatsapp_templates.mirror(session, ctx, row, outcome.whatsapp_templates)
     except ProblemError as problem:
+        if problem.code == "sync_refused" and inbox_reads.watched(request.resource):
+            # Inbox says it can't read this account's comments or messages, and why.
+            async with tenant_session(ctx, maker) as session:
+                row = await integrations.get_account(session, request.brand_id, request.account_id)
+                await inbox_reads.note(session, ctx, row, request.resource, problem.title)
         raise as_application_error(problem) from None
     # Committed: the platform may drop what it handed over.
     await integrations.acknowledged(outcome)
     # The session committed first, so an expired sign-in is recorded before we fail.
     if outcome.problem is not None:
+        if inbox_reads.watched(request.resource):
+            async with tenant_session(ctx, maker) as session:
+                row = await integrations.get_account(session, request.brand_id, request.account_id)
+                await inbox_reads.note(session, ctx, row, request.resource, outcome.problem.title)
         raise as_application_error(outcome.problem)
     assert outcome.ingest is not None  # noqa: S101 (set when there is no problem)
     ingest = outcome.ingest

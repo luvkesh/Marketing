@@ -118,3 +118,38 @@ export async function setFirstHello(
   revalidatePath(root);
   return { ok: enabled ? "First Hello is on." : "First Hello is off." };
 }
+
+/** One platform's comments or private messages for First Hello: on or off. */
+export async function setFirstHelloSwitch(
+  org: string,
+  brand: string,
+  platform: "instagram" | "facebook",
+  kind: "comments" | "messages",
+  enabled: boolean,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const root = `/o/${org}/b/${brand}/community`;
+  const client = await api(root);
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/switches/{platform}/{kind}", {
+    params: { path: { org_id: org, brand_id: brand, platform, kind } },
+    body: { enabled },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root);
+  return { ok: enabled ? "Turned on." : "Turned off." };
+}
+
+/** The name the brand gives its assistant; empty goes back to "the automated assistant". */
+export async function nameAssistant(org: string, brand: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const root = `/o/${org}/b/${brand}/community`;
+  const client = await api(root);
+  const name = String(form.get("assistant_name") ?? "").trim();
+  const result = await client.PUT("/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-assistant-name", {
+    params: { path: { org_id: org, brand_id: brand } },
+    body: { name: name || null },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(root);
+  return { ok: result.data.assistant_name ? `Your assistant is ${result.data.assistant_name}.` : "Your assistant has no name." };
+}

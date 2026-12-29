@@ -93,6 +93,9 @@ class MetaTwin:
             if token != USER_TOKEN:
                 return httpx.Response(400, json={"error": {"code": 190}})
             return httpx.Response(200, json={"access_token": PAGE_TOKEN, "id": PAGE})
+        replied = self._comments(request.method, path, token, form)
+        if replied is not None:
+            return replied
         # Everything else is done with the Page's token.
         if token != PAGE_TOKEN:
             return httpx.Response(400, json={"error": {"code": 190}})
@@ -106,6 +109,36 @@ class MetaTwin:
             self.lose_on = None
             raise httpx.ReadTimeout("the answer was lost", request=request)
         return answer
+
+    def _comments(
+        self, method: str, path: str, token: str | None, form: dict[str, str]
+    ) -> httpx.Response | None:
+        """Replies to comments: Instagram's ``/{comment}/replies`` (the person's token) and
+        a Page's ``/{comment}/comments`` (the Page's token), and reading them back."""
+        on, _, edge = path.partition("/")
+        mine = self.objects.get(path)
+        if method == "GET" and mine is not None and mine["kind"] == "reply":
+            return httpx.Response(200, json=self._read(mine))
+        if edge not in ("replies", "comments") or on == PAGE:
+            return None
+        ig = edge == "replies"
+        if method == "POST":
+            if token != (USER_TOKEN if ig else PAGE_TOKEN):
+                return httpx.Response(400, json={"error": {"code": 190}})
+            ref = self._id()
+            self.objects[ref] = {
+                "id": ref,
+                "kind": "reply",
+                "on": on,
+                "text": form["message"],
+                "from": {"id": IG if ig else PAGE},
+                "timestamp": self._now(),
+            }
+            return httpx.Response(200, json={"id": ref})
+        replies = [
+            self._read(o) for o in self.objects.values() if o["kind"] == "reply" and o["on"] == on
+        ]
+        return httpx.Response(200, json={"data": replies})
 
     def _route(
         self, method: str, path: str, q: dict[str, str], form: dict[str, str]
@@ -217,6 +250,15 @@ class MetaTwin:
         }
 
     def _read(self, o: dict[str, Any]) -> dict[str, Any]:
+        if o["kind"] == "reply":
+            return {
+                "id": o["id"],
+                "text": o["text"],
+                "message": o["text"],
+                "from": o["from"],
+                "timestamp": o["timestamp"],
+                "created_time": o["timestamp"],
+            }
         if o["kind"] == "ig":
             return {
                 "id": o["id"],

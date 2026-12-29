@@ -27,8 +27,8 @@ from uuid import UUID
 from sqlalchemy import ColumnElement, Select, and_, case, exists, func, not_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.community import messages, whatsapp
 from mos.community import replies as comment_replies
-from mos.community import whatsapp
 from mos.community.escalation import escalation
 from mos.community.models import (
     CommunityComment,
@@ -147,14 +147,20 @@ def _thread_rank() -> ColumnElement[int]:
 
 
 def _comment_kind() -> ColumnElement[str]:
-    return case((CommunityComment.channel == whatsapp.CHANNEL, "message"), else_="comment")
+    # Private messages: WhatsApp's, Instagram's and Messenger's.
+    return case(
+        (CommunityComment.channel.in_(messages.PRIVATE_CHANNELS), "message"), else_="comment"
+    )
 
 
-def _comments_waiting(brand_id: UUID) -> list[ColumnElement[bool]]:
-    return [
+def _comments_waiting(brand_id: UUID, platform: str | None = None) -> list[ColumnElement[bool]]:
+    where = [
         CommunityComment.brand_id == brand_id,
         CommunityComment.status.in_(("new", "escalated")),
     ]
+    if platform is not None:
+        where.append(CommunityComment.channel.in_(messages.PLATFORM_CHANNELS[platform]))
+    return where
 
 
 def _reviews_waiting(brand_id: UUID) -> list[ColumnElement[bool]]:
@@ -188,8 +194,12 @@ class _Narrow:
 
     kind: str | None = None
     urgency: str | None = None
+    # instagram or facebook: that platform's comments and private messages only.
+    platform: str | None = None
 
     def wants(self, kind: str) -> bool:
+        if self.platform is not None and kind in ("review", "thread"):
+            return False
         return self.kind is None or self.kind == kind
 
     def rank(self) -> int | None:
@@ -201,7 +211,7 @@ async def _comments(
 ) -> tuple[list[Item], bool]:
     if not (narrow.wants("comment") or narrow.wants("message")):
         return [], False
-    query = select(CommunityComment).where(*_comments_waiting(brand_id))
+    query = select(CommunityComment).where(*_comments_waiting(brand_id, narrow.platform))
     if narrow.kind is not None:
         query = query.where(_comment_kind() == narrow.kind)
     if (rank := narrow.rank()) is not None:
@@ -236,11 +246,11 @@ async def _comments(
         latest.setdefault(comment_id, status)
     # The latest reply was not sent: say so, so no one thinks the comment was answered.
     failed = {cid for cid, status in latest.items() if status in _COMMENT_FAILED}
-    closes = await whatsapp.windows(session, rows)
+    closes = {**await whatsapp.windows(session, rows), **await messages.windows(session, rows)}
     blocked = await comment_replies.stopped(session, rows)
     items = [
         Item(
-            kind="message" if c.channel == whatsapp.CHANNEL else "comment",
+            kind="message" if c.channel in messages.PRIVATE_CHANNELS else "comment",
             id=c.id,
             channel=c.channel,
             author=c.author_name,
@@ -399,7 +409,9 @@ async def _ids(session: AsyncSession, query: Select[UUID]) -> set[UUID]:
     return set(await session.scalars(query))
 
 
-async def _counts(session: AsyncSession, brand_id: UUID, read: Iterable[Item]) -> dict[str, int]:
+async def _counts(
+    session: AsyncSession, brand_id: UUID, read: Iterable[Item], platform: str | None = None
+) -> dict[str, int]:
     """In all, by kind and by urgency, and by each ``<kind>:<urgency>`` pair, so a page can
     count one filter's choices within the other filter: totals from the database, over every
     waiting row. A WhatsApp message nobody may answer (the customer stopped messages, or the
@@ -419,20 +431,26 @@ async def _counts(session: AsyncSession, brand_id: UUID, read: Iterable[Item]) -
     comment_rank, comment_kind = _comment_rank(), _comment_kind()
     for kind, rank, n in await session.execute(
         select(comment_kind, comment_rank, func.count())
-        .where(*_comments_waiting(brand_id))
+        .where(*_comments_waiting(brand_id, platform))
         .group_by(comment_kind, comment_rank)
     ):
         add(kind, rank, n)
-    review_rank = _review_rank()
-    for rank, n in await session.execute(
-        select(review_rank, func.count()).where(*_reviews_waiting(brand_id)).group_by(review_rank)
-    ):
-        add("review", rank, n)
-    thread_rank = _thread_rank()
-    for rank, n in await session.execute(
-        select(thread_rank, func.count()).where(*_threads_waiting(brand_id)).group_by(thread_rank)
-    ):
-        add("thread", rank, n)
+    # Reviews and community threads are on neither Instagram nor Facebook.
+    if platform is None:
+        review_rank = _review_rank()
+        for rank, n in await session.execute(
+            select(review_rank, func.count())
+            .where(*_reviews_waiting(brand_id))
+            .group_by(review_rank)
+        ):
+            add("review", rank, n)
+        thread_rank = _thread_rank()
+        for rank, n in await session.execute(
+            select(thread_rank, func.count())
+            .where(*_threads_waiting(brand_id))
+            .group_by(thread_rank)
+        ):
+            add("thread", rank, n)
     for i in read:
         if i.reply_blocked is not None:
             counts["blocked"] += 1
@@ -446,6 +464,7 @@ async def queue(
     *,
     kind: str | None = None,
     urgency: str | None = None,
+    platform: str | None = None,
     limit: int = 200,
 ) -> Inbox:
     """Everything waiting for the brand, most urgent first, then newest. ``counts`` are over
@@ -455,7 +474,9 @@ async def queue(
         raise ProblemError(422, "validation_failed", f"unknown kind {kind!r}")
     if urgency is not None and urgency not in URGENCIES:
         raise ProblemError(422, "validation_failed", f"unknown urgency {urgency!r}")
-    narrow = _Narrow(kind, urgency)
+    if platform is not None and platform not in messages.PLATFORM_CHANNELS:
+        raise ProblemError(422, "validation_failed", f"unknown platform {platform!r}")
+    narrow = _Narrow(kind, urgency, platform)
     comments, more_comments = await _comments(session, brand_id, narrow)
     reviews, more_reviews = await _reviews(session, brand_id, narrow)
     threads, more_threads = await _threads(session, brand_id, narrow)
@@ -471,6 +492,6 @@ async def queue(
     )
     return Inbox(
         items=shown[:limit],
-        counts=await _counts(session, brand_id, shown),
+        counts=await _counts(session, brand_id, shown, platform),
         more=more_comments or more_reviews or more_threads or len(shown) > limit,
     )

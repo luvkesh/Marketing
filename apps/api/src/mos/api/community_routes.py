@@ -122,6 +122,14 @@ async def list_comments(
     maker: Maker,
     status: Annotated[Status | None, Query()] = None,
     publication_id: UUID | None = None,
+    kind: Annotated[
+        Literal["comments", "messages"] | None,
+        Query(description="comments, or private messages (WhatsApp, Instagram, Messenger)."),
+    ] = None,
+    platform: Annotated[
+        Literal["instagram", "facebook"] | None,
+        Query(description="That platform's comments and private messages only."),
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 200,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Any:
@@ -133,6 +141,8 @@ async def list_comments(
             s.brand_id,
             status=status,
             publication_id=publication_id,
+            kind=kind,
+            platform=platform,
             limit=limit,
             offset=offset,
         )

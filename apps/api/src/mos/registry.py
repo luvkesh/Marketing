@@ -35,6 +35,7 @@ from mos.experiments import models as experiments_models
 from mos.giveaways import models as giveaways_models
 from mos.governance import models as governance_models
 from mos.iam import models as iam_models
+from mos.integrations import meta_webhook_models as integrations_meta_webhook_models
 from mos.integrations import models as integrations_models
 from mos.knowledge import models as knowledge_models
 from mos.languages import models as languages_models
@@ -111,6 +112,7 @@ __all__ = [
     "giveaways_models",
     "governance_models",
     "iam_models",
+    "integrations_meta_webhook_models",
     "integrations_models",
     "knowledge_models",
     "languages_models",

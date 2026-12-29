@@ -205,7 +205,18 @@ def test_profile_conforms() -> None:
     assert (ig.profile.oauth_provider, ig.profile.oauth_scopes) == ("meta", SCOPES)
     assert (ig.profile.source_kind, ig.profile.channel) == ("meta_insights", "instagram")
     assert ig.profile.metrics == ("reach",)
-    assert ig.profile.actions == ("content.publish", "content.delete")
+    assert ig.profile.actions == (
+        "content.publish",
+        "content.delete",
+        "community.reply",
+        "community.message_reply",
+    )
+    assert ig.profile.oauth_optional_scopes == (
+        "instagram_manage_comments",
+        "instagram_manage_messages",
+        "pages_manage_metadata",
+    )
+    assert ig.profile.fast_resources == ("post_comments", "messages")
 
 
 async def test_lists_the_instagram_accounts_linked_to_the_pages() -> None:
@@ -368,7 +379,17 @@ async def test_an_account_is_connected_with_a_meta_sign_in_and_synced_by_the_wor
     started = await client.post(base, json={"platform": "instagram"}, headers=auth(org.owner))
     assert started.status_code == 201, started.text
     query = parse_qs(urlsplit(started.json()["authorization_url"]).query)
-    assert query["scope"] == [" ".join(SCOPES)]
+    # Comments are asked for too, but a sign-in without them still connects.
+    assert query["scope"] == [
+        " ".join(
+            (
+                *SCOPES,
+                "instagram_manage_comments",
+                "instagram_manage_messages",
+                "pages_manage_metadata",
+            )
+        )
+    ]
     sign_in = started.json()["sign_in"]["id"]
     done = await client.post(
         f"{base}/{sign_in}/complete",

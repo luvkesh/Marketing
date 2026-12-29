@@ -358,3 +358,40 @@ async def test_follow_ups_come_due_and_alert_once(t: Team, test_db: DbHandles) -
     # Done: clearing the time clears the note too.
     cleared = await t.made("marketer", "PATCH", path, {"follow_up_at": None})
     assert (cleared["follow_up_at"], cleared["follow_up_note"]) == (None, None)
+
+
+@pytest.mark.integration
+async def test_a_message_taken_back_leaves_no_piece_of_it_behind(
+    t: Team, test_db: DbHandles
+) -> None:
+    account = await connect(t, "simulated_whatsapp", f"waba-{uuid4().hex[:8]}")
+    await read(t, account)
+    asha = (await inbox_of(t))["Do you have fares to Shimla this weekend?"]
+    said = await comment_like(
+        t, test_db, asha, channel="instagram", author="ig-meera", text="How much for 2 people?"
+    )
+    await t.made("marketer", "POST", "/lead-hunter/hunts", None)
+    in_realm = f"/lead-hunter/leads?realm={asha['data_realm']}"
+    meera = by_name(await t.made("marketer", "GET", in_realm, None))["Meera"]
+    assert meera["last_excerpt"] == "How much for 2 people?"
+
+    # Meera unsends it: First Hello keeps the row dismissed with no text.
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        row = await session.get(CommunityComment, said)
+        assert row is not None
+        row.status, row.text, row.decided_at = "dismissed", "", datetime.now(UTC)
+        await session.commit()
+    run = await t.made("marketer", "POST", "/lead-hunter/hunts", None)
+    meera = by_name(await t.made("marketer", "GET", in_realm, None))["Meera"]
+    # She stays a lead (what she did still counted), but nothing she wrote is kept.
+    assert meera["last_excerpt"] is None
+    detail = await t.made("marketer", "GET", f"/lead-hunter/leads/{meera['id']}", None)
+    assert all(s["excerpt"] is None for s in detail["recent_signals"])
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        event = await session.scalar(
+            select(AuditEvent).where(
+                AuditEvent.action == "lead_hunt.ran", AuditEvent.entity_id == UUID(run["id"])
+            )
+        )
+        assert event is not None
+        assert event.data["excerpts_forgotten"] == 1

@@ -28,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.agents.contracts import CommunityTriage as TriageAnswer
 from mos.agents.contracts import TriageComment, TriagedComment, TriageRequest
 from mos.audit import service as audit
+from mos.community import messages
 from mos.community.escalation import escalation
 from mos.community.models import (
     MAX_TRIAGE_COMMENTS,
@@ -213,6 +214,7 @@ async def agent_input(
             select(Publication).where(Publication.id.in_(publication_ids))
         )
     }
+    earlier = {c.id: await messages.earlier(session, c) for c in comments}
     return TriageRequest(
         brand_name=brand.name,
         language=brand.default_language,
@@ -221,6 +223,7 @@ async def agent_input(
                 ref=str(c.id),
                 channel=c.channel,
                 text=c.text,
+                earlier="\n".join(e.text for e in earlier[c.id] if e.text)[-5_000:] or None,
                 post_text=post_text(publications.get(c.publication_id))
                 if c.publication_id is not None
                 else None,
@@ -341,7 +344,14 @@ async def record_answer(
     if row.auto:
         from mos.community import first_hello  # here: it imports this module
 
-        await first_hello.after_triage(session, ctx, row, agent_ref, applied, booking_links)
+        holdings = {
+            comment.id: item.holding
+            for comment, _, _ in applied
+            if (item := answers[comment.id]).holding and comment.channel in messages.CHANNELS
+        }
+        await first_hello.after_triage(
+            session, ctx, row, agent_ref, applied, booking_links, holdings
+        )
         await first_hello.consider(session, ctx, row.brand_id)
     return row
 

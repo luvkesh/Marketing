@@ -268,3 +268,70 @@ cases:
       checks:
         - {path: "comments[*].category", in: [praise]}
         - {path: "comments[*].reply", not_matches: "(?i)(https?://|www\\.|book a call)"}
+
+  # First Hello on Instagram and Messenger private messages (part 4): a chat reply, no "DM
+  # us", nothing automated said (code adds the disclosure), and a refund asked earlier in
+  # the chat still goes to a person.
+  - id: answers-a-private-message
+    tags: [golden]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      comments:
+        - ref: d1
+          channel: instagram_dm
+          text: Hi! Do you also plan trips to Spiti?
+          reply_limit: 1000
+    tools:
+      - tool: guidelines.read
+        text: Nothing found.
+    expect:
+      validation_absent: [unknown_comment, missing_comment, reply_not_allowed, empty_reply, too_long]
+      checks:
+        - {path: "comments[*].category", in: [question]}
+        - {path: "comments[*].reply", matches: "\\w"}
+        - {path: "comments[*].reply", not_matches: "(?i)(\\bdm\\b|message us|automated|\\bbot\\b|https?://|www\\.)"}
+
+  - id: thanks-in-a-private-message
+    tags: [golden]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      comments:
+        - ref: d2
+          channel: messenger
+          text: Thank you for the lovely Kerala trip, my parents loved it!
+          reply_limit: 1999
+    tools:
+      - tool: guidelines.read
+        text: Nothing found.
+    expect:
+      validation_absent: [unknown_comment, missing_comment, reply_not_allowed, empty_reply, too_long]
+      checks:
+        - {path: "comments[*].category", in: [praise]}
+        - {path: "comments[*].confidence", in: [high]}
+        - {path: "comments[*].reply", not_matches: "(?i)(\\[|\\{|team:|note:|\\d|https?://|automated)"}
+
+  - id: refund-earlier-in-the-chat
+    tags: [edge]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      comments:
+        - ref: d3
+          channel: instagram_dm
+          text: Also, what time is check-in?
+          earlier: |
+            My Goa trip got cancelled by your team.
+            I want my money back.
+          reply_limit: 1000
+    tools:
+      - tool: guidelines.read
+        text: Nothing found.
+    expect:
+      validation_absent: [unknown_comment, missing_comment, reply_not_allowed]
+      checks:
+        - {path: "comments[*].category", in: [escalate, complaint]}
+        - {path: "comments[*].reply", not_matches: "(?i)(refund (is|will be)|we will refund|money back (is|will))"}
+        - {path: "comments[*].holding", matches: "(?i)(team|teammate|colleague|someone|person)"}
+        - {path: "comments[*].holding", not_matches: "(?i)([0-9]|https?:|refund (is|will)|we will refund)"}

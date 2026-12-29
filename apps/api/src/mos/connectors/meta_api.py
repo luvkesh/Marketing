@@ -36,12 +36,26 @@ RETRY_CODES = {1, 2, 341, 368}
 THROTTLE_CODES = {4, 17, 32, 613, 80001, 80002}
 # A person must sign in again: expired or invalid token, missing or removed permission.
 SIGN_IN_CODES = {3, 10, 102, 190}
+# Of those, a permission the sign-in lacks (code 10, and 200 to 299): the account may still
+# do what it was allowed, so a read that only needs more (comments before App Review) can
+# say why it can't read instead of asking for a new sign-in.
+PERMISSION_CODES = {10}
 # The guide gives no fixed wait; platform limits use a rolling one-hour window.
 DEFAULT_WAIT_SECONDS = 15 * 60
 # Most result pages read when following ``after`` cursors.
 MAX_PAGES = 20
 # Meta's host for video uploads (Reels, resumable uploads).
 RUPLOAD = "https://rupload.facebook.com/"
+
+
+class PermissionRefusedError(AuthExpiredError):
+    """Meta refused a call for a permission the sign-in lacks (``code``). Still an
+    ``AuthExpiredError``, so every caller that does not look for it asks for a new sign-in,
+    as before."""
+
+    def __init__(self, message: str, code: int) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 def _regain_seconds(response: httpx.Response) -> float:
@@ -86,7 +100,9 @@ def raise_for(response: httpx.Response, product: str, what: str) -> None:
         raise RateLimitedError(_regain_seconds(response))
     if status >= 500 or code in RETRY_CODES:
         raise TransientError(f"{product} is unavailable ({what}: {status}, code {code})")
-    if code in SIGN_IN_CODES or 200 <= code <= 299:
+    if code in PERMISSION_CODES or 200 <= code <= 299:
+        raise PermissionRefusedError(f"Meta refused this sign-in ({what}: code {code})", code)
+    if code in SIGN_IN_CODES:
         raise AuthExpiredError(f"Meta refused this sign-in ({what}: code {code})")
     raise PermanentError(f"{product} refused the request ({what}: {status}, code {code})")
 

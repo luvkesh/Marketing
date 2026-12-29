@@ -18,6 +18,7 @@ import {
   SheetTitle,
   SheetTrigger,
   Textarea,
+  usePlace,
 } from "@mos/ui";
 import { ArrowLeft, Pencil, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -92,8 +93,26 @@ export function NewScheduledTask({
   /** The brand already has the most active tasks it may have. */
   full: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  const [kind, setKind] = useState<KindKey | null>(null);
+  // Open, and the kind chosen, are kept in the address (`#sheet=new-task&task=…`), so a
+  // Refresh comes back to the same step (packages/ui place.ts).
+  // The panel's own state says whether it is open (the address forgets a panel once its form
+  // saves, and this one stays to show what was scheduled); the address opens it on arrival.
+  const [sheet, setSheet] = usePlace("sheet");
+  const [kept, setKept] = usePlace("task");
+  const [open, setOpenState] = useState(false);
+  // Opened by the address (the server never sees it, so this follows the first paint).
+  const [seen, setSeen] = useState(sheet);
+  if (sheet !== seen) {
+    setSeen(sheet);
+    if (sheet === "new-task") setOpenState(true);
+  }
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    if (next) setSheet("new-task");
+    else if (sheet === "new-task") setSheet(null);
+  };
+  const kind = (kinds as readonly string[]).includes(kept) ? (kept as KindKey) : null;
+  const setKind = (next: KindKey | null) => setKept(next);
   const [done, setDone] = useState<string | null>(null);
   // Choosing (or going back) removes the pressed button: focus moves to the new step's first
   // control instead of falling back to the whole panel.
@@ -118,7 +137,8 @@ export function NewScheduledTask({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) start();
+        if (next) setDone(null);
+        else start();
       }}
     >
       <SheetTrigger asChild>
@@ -214,7 +234,20 @@ export function EditScheduledTask({
   kpis: readonly KpiChoice[];
   consoles: readonly { id: string; name: string }[];
 }) {
-  const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = usePlace("sheet");
+  const here = `edit-task-${task.id}`;
+  const [open, setOpenState] = useState(false);
+  // Opened by the address (the server never sees it, so this follows the first paint).
+  const [seen, setSeen] = useState(sheet);
+  if (sheet !== seen) {
+    setSeen(sheet);
+    if (sheet === here) setOpenState(true);
+  }
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    if (next) setSheet(here);
+    else if (sheet === here) setSheet(null);
+  };
   const [done, setDone] = useState<string | null>(null);
   return (
     <Sheet

@@ -105,7 +105,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
         description={reachLine || undefined}
         actions={
           <>
-            <Sheet>
+            <Sheet place="edit">
               <SheetTrigger asChild>
                 <Button variant="secondary">Edit</Button>
               </SheetTrigger>
@@ -135,7 +135,7 @@ export default async function ContactPage({ params }: { params: Promise<{ org: s
                 variant="secondary"
               />
             ) : null}
-            <Sheet>
+            <Sheet place="consent">
               <SheetTrigger asChild>
                 <Button variant="secondary">Record consent</Button>
               </SheetTrigger>

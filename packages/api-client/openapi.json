@@ -6347,6 +6347,46 @@
         "title": "AssignedOut",
         "type": "object"
       },
+      "AssistantNameIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty or null: \"the automated assistant\".",
+            "title": "Name"
+          }
+        },
+        "title": "AssistantNameIn",
+        "type": "object"
+      },
+      "AssistantNameOut": {
+        "properties": {
+          "assistant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assistant Name"
+          }
+        },
+        "required": [
+          "assistant_name"
+        ],
+        "title": "AssistantNameOut",
+        "type": "object"
+      },
       "AttributionOut": {
         "properties": {
           "by_campaign": {
@@ -14796,6 +14836,153 @@
           "greeting"
         ],
         "title": "ChatIn",
+        "type": "object"
+      },
+      "ChatLineOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "holding": {
+            "description": "First Hello's holding message: it told the customer a person will reply, and the message still waits for that person.",
+            "title": "Holding",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "The customer's message (a comment id) or the brand's reply.",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "sent_by": {
+            "description": "person: a teammate. first_hello / assistant: an AI, in its own name.",
+            "enum": [
+              "customer",
+              "person",
+              "first_hello",
+              "assistant"
+            ],
+            "title": "Sent By",
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "customer",
+              "brand"
+            ],
+            "title": "Side",
+            "type": "string"
+          },
+          "status": {
+            "description": "The message's or the reply's status.",
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "unsent": {
+            "description": "The customer unsent it: its words were deleted.",
+            "title": "Unsent",
+            "type": "boolean"
+          },
+          "who": {
+            "description": "The customer's name, or who sent the brand's reply.",
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "side",
+          "who",
+          "sent_by",
+          "text",
+          "at",
+          "status",
+          "unsent",
+          "holding"
+        ],
+        "title": "ChatLineOut",
+        "type": "object"
+      },
+      "ChatOut": {
+        "properties": {
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "data_realm": {
+            "title": "Data Realm",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ChatLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "taken_over_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taken Over At"
+          },
+          "taken_over_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Instagram and Messenger: the teammate who took the chat over. No automatic reply goes in it until it is handed back.",
+            "title": "Taken Over By"
+          },
+          "window_closes_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Instagram and Messenger: when Meta's 24-hour window to answer closes (24 hours after the customer's newest message).",
+            "title": "Window Closes At"
+          }
+        },
+        "required": [
+          "channel",
+          "account_name",
+          "author",
+          "data_realm",
+          "window_closes_at",
+          "lines",
+          "taken_over_by",
+          "taken_over_at"
+        ],
+        "title": "ChatOut",
         "type": "object"
       },
       "CheckDay": {
@@ -26995,6 +27182,18 @@
       },
       "FirstHelloOut": {
         "properties": {
+          "assistant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name the brand gives its assistant, said when it tells a customer they are talking to an automated assistant (none: \"the automated assistant\").",
+            "title": "Assistant Name"
+          },
           "changed_at": {
             "anyOf": [
               {
@@ -27044,6 +27243,14 @@
             "title": "Ready",
             "type": "boolean"
           },
+          "switches": {
+            "description": "Comments only: Instagram and Facebook, comments and private messages.",
+            "items": {
+              "$ref": "#/components/schemas/FirstHelloSwitchOut"
+            },
+            "title": "Switches",
+            "type": "array"
+          },
           "today": {
             "$ref": "#/components/schemas/FirstHelloTodayOut"
           }
@@ -27058,6 +27265,76 @@
           "changed_at"
         ],
         "title": "FirstHelloOut",
+        "type": "object"
+      },
+      "FirstHelloSwitchOut": {
+        "properties": {
+          "changed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed At"
+          },
+          "changed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed By"
+          },
+          "enabled": {
+            "description": "First Hello answers this platform's comments or messages.",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "comments",
+              "messages"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "own": {
+            "description": "The platform has its own switch. Without one, its comments follow the switch for all comments, and its private messages are off.",
+            "title": "Own",
+            "type": "boolean"
+          },
+          "platform": {
+            "enum": [
+              "instagram",
+              "facebook"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "ready": {
+            "description": "The community manager passed its evaluation for these replies; the switch cannot be turned on before.",
+            "title": "Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "platform",
+          "kind",
+          "enabled",
+          "own",
+          "ready",
+          "changed_by",
+          "changed_at"
+        ],
+        "title": "FirstHelloSwitchOut",
         "type": "object"
       },
       "FirstHelloTodayOut": {
@@ -30212,6 +30489,75 @@
           "more"
         ],
         "title": "InboxOut",
+        "type": "object"
+      },
+      "InboxReadOut": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "checked_at": {
+            "description": "When the newest read was tried.",
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "integration_account_id": {
+            "format": "uuid",
+            "title": "Integration Account Id",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "cant_read: why, in the platform's terms.",
+            "title": "Reason"
+          },
+          "resource": {
+            "description": "post_comments: comments on the account's posts. messages: its private messages.",
+            "enum": [
+              "post_comments",
+              "messages"
+            ],
+            "title": "Resource",
+            "type": "string"
+          },
+          "status": {
+            "description": "reading: the newest read worked. cant_read: the platform refused it, for the reason given (a permission Meta's App Review has not granted yet, for one).",
+            "enum": [
+              "reading",
+              "cant_read"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "integration_account_id",
+          "platform",
+          "channel",
+          "display_name",
+          "resource",
+          "status",
+          "reason",
+          "checked_at"
+        ],
+        "title": "InboxReadOut",
         "type": "object"
       },
       "IngestionKeyOut": {
@@ -35318,6 +35664,32 @@
           "finished_at"
         ],
         "title": "MessageOut",
+        "type": "object"
+      },
+      "MetaHookOut": {
+        "properties": {
+          "new": {
+            "description": "Of those, the ones not seen before, per account.",
+            "title": "New",
+            "type": "integer"
+          },
+          "notices": {
+            "description": "Changes in the body that we use.",
+            "title": "Notices",
+            "type": "integer"
+          },
+          "unknown_accounts": {
+            "description": "Changes for an account nobody connected.",
+            "title": "Unknown Accounts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "notices",
+          "new",
+          "unknown_accounts"
+        ],
+        "title": "MetaHookOut",
         "type": "object"
       },
       "MethodOut": {
@@ -61242,6 +61614,21 @@
         "title": "TagOut",
         "type": "object"
       },
+      "TakeOverIn": {
+        "additionalProperties": false,
+        "properties": {
+          "taken_over": {
+            "description": "true: you answer this chat, and First Hello stays out of it (its replies there that have not gone never go). false: hand it back to First Hello.",
+            "title": "Taken Over",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "taken_over"
+        ],
+        "title": "TakeOverIn",
+        "type": "object"
+      },
       "TapIn": {
         "additionalProperties": false,
         "properties": {
@@ -73395,6 +73782,93 @@
         "summary": "Book On Page",
         "tags": [
           "leads"
+        ]
+      }
+    },
+    "/api/v1/hooks/meta": {
+      "get": {
+        "description": "Meta's set-up check: answers its challenge when the verify token is ours. 403\n``bad_verify_token`` otherwise.",
+        "operationId": "meta_webhook_check_api_v1_hooks_meta_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hub.mode",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 40,
+              "title": "Hub.Mode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hub.verify_token",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Hub.Verify Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hub.challenge",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Hub.Challenge",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Meta Webhook Check",
+        "tags": [
+          "meta webhooks"
+        ]
+      },
+      "post": {
+        "description": "Where Meta sends changes to connected Pages and Instagram accounts. The signature\n(``X-Hub-Signature-256``, over the body as sent) is checked with the app secret before\nanything is read: 401 without a good one. A change sent again changes nothing; one for\nan account nobody connected is answered and dropped, so Meta does not retry it.",
+        "operationId": "meta_webhook_api_v1_hooks_meta_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaHookOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Meta Webhook",
+        "tags": [
+          "meta webhooks"
         ]
       }
     },
@@ -87768,6 +88242,50 @@
             }
           },
           {
+            "description": "comments, or private messages (WhatsApp, Instagram, Messenger).",
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "comments",
+                    "messages"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "comments, or private messages (WhatsApp, Instagram, Messenger).",
+              "title": "Kind"
+            }
+          },
+          {
+            "description": "That platform's comments and private messages only.",
+            "in": "query",
+            "name": "platform",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "instagram",
+                    "facebook"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "That platform's comments and private messages only.",
+              "title": "Platform"
+            }
+          },
+          {
             "in": "query",
             "name": "limit",
             "required": false,
@@ -97639,6 +98157,170 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello-assistant-name": {
+      "put": {
+        "description": "Name the brand's assistant (at most 40 characters, no numbers or links).",
+        "operationId": "name_first_hello_assistant_api_v1_orgs__org_id__brands__brand_id__first_hello_assistant_name_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantNameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantNameOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Name First Hello Assistant",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/switches/{platform}/{kind}": {
+      "put": {
+        "description": "Turn First Hello on or off for one platform's comments or private messages. A\nplatform's comment switch wins over the switch for all comments; private messages are\noff until a person turns them on. Refused while the community manager has not passed its\nevaluation for these replies (``assistant_not_ready``). Turning one off stops its\nreplies that have not gone.",
+        "operationId": "set_first_hello_switch_api_v1_orgs__org_id__brands__brand_id__first_hello_switches__platform___kind__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "platform",
+            "required": true,
+            "schema": {
+              "enum": [
+                "instagram",
+                "facebook"
+              ],
+              "title": "Platform",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "comments",
+                "messages"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirstHelloIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstHelloOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set First Hello Switch",
+        "tags": [
+          "conversations"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/first-hello/{kind}": {
       "get": {
         "operationId": "get_first_hello_api_v1_orgs__org_id__brands__brand_id__first_hello__kind__get",
@@ -98860,6 +99542,28 @@
             }
           },
           {
+            "description": "That platform's comments and private messages only.",
+            "in": "query",
+            "name": "platform",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "instagram",
+                    "facebook"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "That platform's comments and private messages only.",
+              "title": "Platform"
+            }
+          },
+          {
             "in": "query",
             "name": "limit",
             "required": false,
@@ -98900,6 +99604,217 @@
           }
         ],
         "summary": "Get Inbox",
+        "tags": [
+          "inbox"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/chats/{comment_id}": {
+      "get": {
+        "description": "The whole private chat a message is in, oldest first, with who sent each reply.",
+        "operationId": "get_inbox_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Inbox Chat",
+        "tags": [
+          "inbox"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/chats/{comment_id}/take-over": {
+      "put": {
+        "description": "Take an Instagram or Messenger chat over, or hand it back. Replying to a chat takes it\nover too.",
+        "operationId": "take_over_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__take_over_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TakeOverIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take Over Chat",
+        "tags": [
+          "inbox"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/reads": {
+      "get": {
+        "description": "Whether each account's comments and private messages can be read, and why not.",
+        "operationId": "get_inbox_reads_api_v1_orgs__org_id__brands__brand_id__inbox_reads_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InboxReadOut"
+                  },
+                  "title": "Response Get Inbox Reads Api V1 Orgs  Org Id  Brands  Brand Id  Inbox Reads Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Inbox Reads",
         "tags": [
           "inbox"
         ]

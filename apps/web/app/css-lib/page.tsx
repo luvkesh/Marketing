@@ -30,6 +30,7 @@ import {
   DialogTrigger,
   CurrencyPicker,
   DateInput,
+  Disclosure,
   EmptyState,
   Field,
   FieldGroup,
@@ -504,6 +505,12 @@ export default function CssLibrary() {
                   The track is the same glass as the pill switcher.
                 </TabsContent>
               </Tabs>
+              <Disclosure label="Disclosure: more options" openLabel="Fewer options">
+                <p className="text-sm text-fg-muted">
+                  The rest waits behind one click. A chosen tab, an open panel and a picked option stay in the address after #,
+                  so a Refresh shows the page as it was left.
+                </p>
+              </Disclosure>
               <div>
                 <p className="mb-2 text-[0.8125rem] font-medium">
                   Chosen everywhere: the same emerald pill on Tabs, Segmented and mos-pick (a radio button with aria-checked); a chosen

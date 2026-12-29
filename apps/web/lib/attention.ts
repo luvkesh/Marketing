@@ -37,7 +37,7 @@ type InboxCounts = Readonly<Record<string, number>>;
 
 const NEEDS: readonly [string, string, string][] = [
   ["comment", "comment", "comments"],
-  ["message", "WhatsApp message", "WhatsApp messages"],
+  ["message", "private message", "private messages"],
   ["review", "review", "reviews"],
   ["thread", "community thread", "community threads"],
 ];
@@ -53,8 +53,8 @@ export function needsPersonItem(counts: InboxCounts | undefined, base: string): 
   if (total === 0) return null;
   const words = parts.map(([n, one, many]) => count(n, one, many));
   const list = words.length === 1 ? words[0]! : `${words.slice(0, -1).join(", ")} and ${words.at(-1)!}`;
-  // Comments and WhatsApp messages both live in Comments & messages; anything else, the Inbox.
-  const onlyComments = parts.every(([, one]) => one === "comment" || one === "WhatsApp message");
+  // Comments and private messages (WhatsApp, Instagram, Messenger) both live in Comments & messages; anything else, the Inbox.
+  const onlyComments = parts.every(([, one]) => one === "comment" || one === "private message");
   return {
     key: "needs_person",
     label: "needs a person",

@@ -116,7 +116,7 @@ test("chat and form ads: a form ad is set up from its tiles, launched, and its p
   await expect(writer.getByRole("region", { name: "People who sent the form" })).toHaveCount(0);
   await writer.getByRole("button", { name: "Launch campaign" }).click();
   await expect(writer.getByTestId("ad-campaign-status")).toHaveText("Launching");
-  const id = writer.url().split("/").at(-1)!;
+  const id = new URL(writer.url()).pathname.split("/").at(-1)!;
   expect(ads(writer, "launch", id)).toBe("active");
 
   // Launched: the card says nobody yet until the platform's leads are read.

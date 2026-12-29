@@ -64,7 +64,15 @@ from mos.connectors.sdk import (
 from mos.connectors.simulated.shared import names_ref, shared_state, tenant_ref
 from mos.core.text_length import length
 
-ACTIONS = ("content.publish", "content.edit_published", "content.delete", "community.reply")
+ACTIONS = (
+    "content.publish",
+    "content.edit_published",
+    "content.delete",
+    "community.reply",
+    "community.message_reply",
+)
+# A reply to a comment, or to a private message (Instagram and Facebook twins only).
+REPLIES = ("community.reply", "community.message_reply")
 # The longest reply each platform takes (X counts a reply as a post).
 REPLY_LIMIT: dict[str, int] = {
     "instagram": 2200,
@@ -106,6 +114,18 @@ COMMENTS: dict[str, tuple[str, ...]] = {
     ),
 }
 COMMENTERS = ("Asha R", "Vikram S", "Neha P", "Rahul K", "Meera D", "Arjun T")
+# Private messages to the practice Instagram account and Facebook Page (First Hello part 4),
+# read like the real ones (resource ``messages``): none to two new chats a day.
+MESSAGES = "messages"
+DM_CHANNELS = {"instagram": "instagram_dm", "facebook": "messenger"}
+DMS: tuple[str, ...] = (
+    "Hi! Is the Goa monsoon package still on for next month?",
+    "Thank you so much, the trip was perfect!",
+    "Can you tell me the price for two people to Manali?",
+    "I was charged twice for my booking, I want a refund.",
+    "Can I talk to a person please?",
+    "Do you have anything for a family of four in May?",
+)
 # What each platform reports for one post: Instagram's media insights have no link clicks.
 REPORTED: dict[str, tuple[str, ...]] = {
     "instagram": ("impressions", "reach", "engagements"),
@@ -230,6 +250,9 @@ class _Reply:
     comment_ref: str
     text: str
     created_at: datetime
+    # A private reply: the customer it went to, and whether it carried Meta's HUMAN_AGENT tag.
+    to: str | None = None
+    human_agent: bool = False
 
 
 @dataclass
@@ -252,13 +275,15 @@ class SimulatedPublisher:
             version="1",
             channel=channel,
             simulated=True,
-            sync_resources=(POST_METRICS, POST_COMMENTS),
-            fast_resources=(POST_COMMENTS,),
+            sync_resources=(POST_METRICS, POST_COMMENTS)
+            + ((MESSAGES,) if channel in DM_CHANNELS else ()),
+            fast_resources=(POST_COMMENTS,) + ((MESSAGES,) if channel in DM_CHANNELS else ()),
             metrics=REPORTED[channel],
             actions=tuple(
                 a
                 for a in ACTIONS
                 if a in ("content.publish", "community.reply")
+                or (a == "community.message_reply" and channel in DM_CHANNELS)
                 or (a == "content.edit_published" and PUBLISHING[channel].edits)
                 or (a == "content.delete" and PUBLISHING[channel].deletes)
             ),
@@ -298,6 +323,11 @@ class SimulatedPublisher:
     def reply_text(self, ref: str) -> str:
         return self._platform.replies[ref].text
 
+    def reply_to(self, ref: str) -> tuple[str | None, bool]:
+        """A private reply's customer and whether it was tagged HUMAN_AGENT."""
+        reply = self._platform.replies[ref]
+        return reply.to, reply.human_agent
+
     def backdate(self, ref: str, days: int) -> None:
         """Make a post older, for tests that read the days after it went out."""
         post = self._platform.posts[ref]
@@ -322,7 +352,7 @@ class SimulatedPublisher:
 
     async def sync(self, account: Account, resource: str, window: SyncWindow) -> SyncResult:
         self._demo_only(account)
-        if resource not in (POST_METRICS, POST_COMMENTS):
+        if resource not in self.profile.sync_resources:
             raise PermanentError(f"unknown resource {resource!r}")
         suffix = account.account_ref.rpartition(":")[2] if ":" in account.account_ref else ""
         if suffix == "rate_limited":
@@ -331,6 +361,8 @@ class SimulatedPublisher:
             raise AuthExpiredError("simulated sign-in expired")
         if resource == POST_COMMENTS:
             return self._comments(account, window)
+        if resource == MESSAGES:
+            return self._messages(account, window)
         as_of = window.end
         rows = [
             {
@@ -378,6 +410,66 @@ class SimulatedPublisher:
         }
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         return SyncResult(raw, "application/json", (), tuple(self._parse_comments(raw)))
+
+    def _messages(self, account: Account, window: SyncWindow) -> SyncResult:
+        """Private messages on the window's days: none to two chats a day, each with one to
+        two messages, drawn from the account and the day (never after now)."""
+        rows: list[dict[str, Any]] = []
+        now = datetime.now(UTC)
+        ref = tenant_ref(account)
+        for offset in range(window.days):
+            day = window.start + timedelta(days=offset)
+            for chat in range(int(_unit(ref, day.isoformat(), "chats") * 3)):
+                rows.extend(self._chat(ref, day, chat, now))
+        payload = {
+            "platform": self.profile.platform,
+            "account": account.account_ref,
+            "resource": MESSAGES,
+            "channel": DM_CHANNELS[self.channel],
+            "window": [window.start.isoformat(), window.end.isoformat()],
+            "messages": rows,
+        }
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        return SyncResult(raw, "application/json", (), tuple(self._parse_messages(raw)))
+
+    def _chat(self, ref: str, day: date, chat: int, now: datetime) -> list[dict[str, Any]]:
+        key = (ref, day.isoformat(), str(chat))
+        name = COMMENTERS[int(_unit(*key, "who") * len(COMMENTERS))]
+        person = f"simu_{hashlib.sha256(name.encode()).hexdigest()[:10]}"
+        conversation = f"simt_{hashlib.sha256(f'{ref}|{person}'.encode()).hexdigest()[:16]}"
+        rows = []
+        for n in range(1 + int(_unit(*key, "n") * 2)):
+            at = datetime.combine(day, time(9), UTC) + timedelta(
+                minutes=int(_unit(*key, str(n), "at") * 600) + n
+            )
+            if at > now:
+                continue
+            digest = hashlib.sha256(f"{ref}|{day}|{chat}|{n}|m".encode()).hexdigest()
+            rows.append(
+                {
+                    "id": f"simm_{digest[:16]}",
+                    "chat": conversation,
+                    "from": {"id": person, "name": name},
+                    "text": DMS[int(_unit(*key, str(n), "text") * len(DMS))],
+                    "created": at.isoformat(),
+                }
+            )
+        return rows
+
+    def _parse_messages(self, raw: bytes) -> list[CommentDraft]:
+        body = json.loads(raw)
+        return [
+            CommentDraft(
+                platform_comment_id=m["id"],
+                post_ref=m["chat"],
+                author_ref=m["from"]["id"],
+                author_name=m["from"]["name"],
+                text=m["text"],
+                commented_at=datetime.fromisoformat(m["created"]),
+                channel=body["channel"],
+            )
+            for m in body["messages"]
+        ]
 
     def _comment(self, post: _Post, day: date, n: int) -> dict[str, Any]:
         def unit(part: str) -> float:
@@ -488,15 +580,30 @@ class SimulatedPublisher:
 
     def _reply(self, account: Account, action: ApprovedAction, n: int) -> _Reply:
         payload = action.payload
-        post = self._own(account, payload.get("post_ref"))
-        if post.deleted:
-            raise PermanentError("the post was deleted")
+        if action.action_type == "community.message_reply":
+            # A private message's reply goes to the customer of its chat, as Meta's Send API.
+            if not action.recipient:
+                raise PermanentError("no customer to answer: the message has no sender id")
+            on = str(payload.get("post_ref") or "")
+            if not on:
+                raise PermanentError("no chat to answer in")
+        else:
+            post = self._own(account, payload.get("post_ref"))
+            if post.deleted:
+                raise PermanentError("the post was deleted")
+            on = post.ref
         comment = payload.get("comment_ref")
         text = payload.get("text")
         if not isinstance(comment, str) or not comment:
             raise PermanentError("no comment to reply to")
         if not isinstance(text, str) or not text.strip():
             raise PermanentError("nothing to say: the reply is empty")
+        if action.action_type == "community.message_reply":
+            # Meta's Send API: Instagram 1,000 bytes of UTF-8, Messenger under 2,000 characters.
+            most = 1000 if self.channel == "instagram" else 1999
+            size = len(text.encode()) if self.channel == "instagram" else len(text)
+            if size > most:
+                raise PermanentError(f"a private reply takes at most {most} characters")
         weighted = length(text, "x_weighted") if self.channel == "x" else len(text)
         if weighted > REPLY_LIMIT[self.channel]:
             raise PermanentError(f"a reply takes at most {REPLY_LIMIT[self.channel]} characters")
@@ -505,10 +612,12 @@ class SimulatedPublisher:
             ref=f"simr_{digest.hexdigest()[:16]}",
             account_ref=tenant_ref(account),
             sent_as=_sent_as(action),
-            post_ref=post.ref,
+            post_ref=on,
             comment_ref=comment,
             text=text,
             created_at=datetime.now(UTC),
+            to=action.recipient if action.action_type == "community.message_reply" else None,
+            human_agent=payload.get("human_agent") is True,
         )
         self._platform.replies[reply.ref] = reply
         return reply
@@ -546,7 +655,7 @@ class SimulatedPublisher:
         if simulate == "transient_once" and n == 1:
             raise TransientError("simulated 503")
 
-        if action.action_type == "community.reply":
+        if action.action_type in REPLIES:
             reply = self._reply(account, action, n)
             if simulate == "unknown":
                 return ExecutionResult("unknown", None, b"", "simulated timeout after send")
@@ -574,13 +683,13 @@ class SimulatedPublisher:
     ) -> Verification:
         if result.status != "succeeded" or result.platform_ref is None:
             return Verification(False, f"execution {result.status}")
-        if action.action_type == "community.reply":
+        if action.action_type in REPLIES:
             reply = self._platform.replies.get(result.platform_ref)
             if reply is None or reply.account_ref != tenant_ref(account):
                 return Verification(False, "the platform does not return this reply")
-            return Verification(
-                True, "read back from the simulated platform", self.reply_url(reply)
-            )
+            # A private reply has no public address.
+            url = None if action.action_type == "community.message_reply" else self.reply_url(reply)
+            return Verification(True, "read back from the simulated platform", url)
         read = await self.read_post(account, result.platform_ref)
         if action.action_type == "content.delete":
             if read.exists:
@@ -594,7 +703,7 @@ class SimulatedPublisher:
         self, account: Account, action: ApprovedAction
     ) -> ExecutionResult | None:
         self._demo_only(account)
-        if action.action_type == "community.reply":
+        if action.action_type in REPLIES:
             made = self.replies(tenant_ref(account), _sent_as(action))
             if not made:
                 return None

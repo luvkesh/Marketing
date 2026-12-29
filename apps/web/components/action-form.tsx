@@ -9,7 +9,7 @@ import { MAYBE_SAVED, type FormState } from "@/lib/form";
 import { FORM_SAVED_EVENT, fieldsOf, ownFields } from "@/lib/form-fields";
 import { putBackAll, type Restorable } from "@/lib/form-put-back";
 import { twinFinder, unsavedGuard, type TwinFinder } from "@/lib/form-twins";
-import { keepTyped, onArrival, recoverFrom, somethingKept, takeTyped } from "@/lib/form-recover";
+import { keepTyped, onArrival, recoverFrom, somethingKept, takeTyped, useRefreshKeep } from "@/lib/form-recover";
 import {
   NOT_KEPT,
   RESTORE_EVENT,
@@ -18,6 +18,7 @@ import {
   pickedFields,
   restoredNote,
   typedFields,
+  wasReloaded,
   type ResumeEntry,
   type ResumeReason,
 } from "@/lib/form-resume";
@@ -128,6 +129,8 @@ export function ActionForm({
   const inFlight = useRef(false);
   // What the form held when it showed or last saved, to tell typed words not yet saved.
   const baseline = useRef<string | null>(null);
+  // The same, without choices (radio buttons, lists), which the address may put back.
+  const baselineWords = useRef<string | null>(null);
   const dirty = useRef(false);
   // The page is leaving on purpose (reload, sign in): no "Leave the page?" question.
   const leaving = useRef(false);
@@ -156,6 +159,23 @@ export function ActionForm({
    * long to keep stays on the page instead of leaving.
    */
   const send = keepTyped;
+  // Unsaved words kept for a Refresh (lib/form-resume.ts `refresh`), never a password or a
+  // sign-in code, even sealed.
+  const refreshKeep = useRefreshKeep({
+    unsaved: () => dirty.current,
+    entry: () => {
+      const form = ref.current;
+      const entry = entryOf("refresh");
+      if (!form || !entry) return null;
+      const secret = new Set(
+        [...form.querySelectorAll<HTMLInputElement>('input[type="password"], input[autocomplete="one-time-code"]')].map((i) => i.name),
+      );
+      return { ...entry, fields: entry.fields.filter(([n]) => !secret.has(n)), submitter: undefined };
+    },
+    where: () => (ref.current ? { path: pathname, identity: identityOf(ref.current) } : null),
+    ready: () => ready.current,
+    leaving,
+  });
   const leave = (go: () => void) => {
     leaving.current = true;
     go();
@@ -196,13 +216,17 @@ export function ActionForm({
       // Tell the page's other listeners (the setup's UnsavedGuard) that this form saved in place.
       ref.current.dispatchEvent(new Event(FORM_SAVED_EVENT, { bubbles: true }));
     }
-  }, [state, resetOnSuccess]);
+    // Not saved: what is still typed is kept for a Refresh again (a press forgot it).
+    if (state.error && dirty.current) refreshKeep.keepNow();
+  }, [state, resetOnSuccess, refreshKeep]);
   // Typed words not yet saved: leaving the page (Refresh, closing it, another address) asks first.
   // One listener for the whole page, however many forms it has (`unsavedGuard`).
   useEffect(() => guardUnsaved()(() => dirty.current && !leaving.current), []);
   const changed = () => {
     const form = ref.current;
-    if (form && baseline.current !== null) dirty.current = snapshot(form) !== baseline.current;
+    if (!form || baseline.current === null) return;
+    dirty.current = snapshot(form) !== baseline.current;
+    refreshKeep.changed();
   };
   // The message shows above the fields. After a press at the bottom of a long form (a phone)
   // it was off screen and the press seemed to do nothing: bring it into view when it is not.
@@ -244,6 +268,7 @@ export function ActionForm({
     serverHidden.current = hiddenOf(form);
     twins().remember(form, identityOf(form));
     baseline.current = snapshot(form);
+    baselineWords.current = wordsOf(form);
     if (twins().twinCount(form) > 0) {
       // Another form here looks the same: never guess which one to save again.
       setAlike(true);
@@ -258,14 +283,15 @@ export function ActionForm({
       goStepUp();
       return;
     }
-    void takeTyped(pathname, identityOf(form))
+    void takeTyped(pathname, identityOf(form), wasReloaded())
       .then(async (entry) => {
         // A press before the page was ready that saved: the form starts empty, as it should.
         const early = entry?.reason === "early";
         const refused = Boolean(postedNow.current.error || postedNow.current.stepUp);
         if (!entry || !form.isConnected || (early && !refused)) return;
         // Typed into while the kept form was on its way: what is typed now wins (r6-01).
-        if (snapshot(form) !== baseline.current) return;
+        // A choice put back from the address (components/page-place.tsx) is not typing.
+        if (wordsOf(form) !== baselineWords.current) return;
         // Changing a field can show more (BrandAccess's brand tiles): wait for them, then fill them too.
         await putBackAll(() => form.elements as unknown as Iterable<Restorable>, entry.fields, undefined, () => snapshot(form));
         if (!form.isConnected) return;
@@ -289,6 +315,8 @@ export function ActionForm({
           setRestored({ reason: "step_up", note: restoredNote("step_up", { files, unpicked }) });
           return;
         }
+        // Kept again, so a second Refresh still finds them.
+        if (entry.reason === "refresh") refreshKeep.keepNow();
         setRestored({ reason: entry.reason, note: restoredNote(entry.reason, { files, unpicked, lone: bare }) });
       })
       .finally(() => {
@@ -320,6 +348,9 @@ export function ActionForm({
         lastSubmitter.current = button?.name ? [button.name, button.value] : undefined;
         setRestored(null);
         setSubmitted(true);
+        // On its way to be saved: a Refresh after this must not bring the words back, even when
+        // the save leaves for another page. Kept again if it fails.
+        refreshKeep.forget();
         const data = fieldsOf(event.currentTarget, button);
         startTransition(() => formAction(data));
       }}
@@ -445,6 +476,15 @@ function guardUnsaved(): ReturnType<typeof unsavedGuard> {
 function snapshot(form: HTMLFormElement): string {
   const hidden = new Set(hiddenOf(form).map(([n]) => n));
   return JSON.stringify(typedFields(ownFields(new FormData(form)).entries(), hidden));
+}
+
+/** The form's typed fields only, without its choices (radio buttons, lists to pick from). */
+function wordsOf(form: HTMLFormElement): string {
+  const choices = new Set(
+    [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[type="radio"], select')].map((f) => f.name),
+  );
+  const hidden = new Set(hiddenOf(form).map(([n]) => n));
+  return JSON.stringify(typedFields(ownFields(new FormData(form)).entries(), hidden).filter(([n]) => !choices.has(n)));
 }
 
 /**

@@ -69,6 +69,95 @@ Captions can't be edited by API, so it has no edits.
   trial reels, user tags, collaborators, `audio_configuration` for trending sounds, and a
   run against a real account.
 
+## Comments (read 2026-12-29, Graph API v26.0)
+
+Sources: [IG Media comments](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-media/comments),
+[IG Comment](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-comment),
+[IG Comment replies](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-comment/replies).
+Code: `mos.connectors.meta_comments`.
+
+- **Read** (`post_comments`, also read every couple of minutes while First Hello is on, and
+  at once on a webhook notice): `GET /{ig-user-id}/media?fields=id,timestamp,media_product_type&limit=25`,
+  then for each post of the last 30 days (stories skipped)
+  `GET /{ig-media-id}/comments?fields=id,text,timestamp,from{id,username},username,replies{…}&limit=50`
+  (at most 4 pages). Replies come only through the `replies` expansion. "Comments cannot be
+  filtered by timestamp", so a comment is kept when it was written on the window's days.
+  The account's own comments are left out. Comments on live videos and on ads are not read.
+- **Permissions**: `instagram_basic`, `instagram_manage_comments`, `pages_read_engagement`
+  (`username` needs manage_comments since 2024-08-27). `instagram_manage_comments` is asked
+  for at sign-in but not required (`oauth_optional_scopes`): until Meta's App Review only
+  people with a role on the app can grant it. Without it the read is refused with that
+  reason (code 10 or 200–299) and the account is NOT marked expired.
+- **Reply** (`community.reply`, through the gateway and the connector worker only):
+  `POST /{ig-comment-id}/replies` with `message`, the person's token ("A User access token
+  from the user who created the comment"). "You can only reply to top-level comments", so a
+  reply to a reply goes to its top-level comment (`parent_ref`). Hidden comments and live
+  video comments take no replies. Verified by reading the reply back (same words); a lost
+  answer is found among the comment's replies of the last 48 hours with the same words.
+
+## Private messages (read 2026-12-29, Graph API v26.0)
+
+Source: [Conversations API](https://developers.facebook.com/docs/messenger-platform/conversations).
+Code: `mos.connectors.meta_messages`. Replies: [Send API reference](https://developers.facebook.com/docs/messenger-platform/reference/send-api),
+[Instagram send a message](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/features/send-message),
+[Human Agent](https://developers.facebook.com/documentation/development/features-reference/human-agent),
+read 2026-12-29.
+
+- **Read** (`messages`, also every couple of minutes while First Hello is on, and at once on a
+  webhook notice): with the token of the Page the account is linked to,
+  `GET /{page-id}/conversations?platform={instagram|messenger}&fields=id,updated_time,messages.limit(20){id,created_time,from,to,message}&limit=25`,
+  newest chats first, until chats older than the window (at most 4 pages). Meta gives
+  "details about the 20 most recent messages" only, and chats in Requests inactive for 30
+  days are not returned. A message is kept when it was sent on the window's days and not by
+  the account itself, as a `community_comment` of channel `instagram_dm` or `messenger`
+  (`post_ref` the conversation).
+- **Permissions**: Instagram `instagram_basic`, `instagram_manage_messages`,
+  `pages_manage_metadata` and the MESSAGING task on the linked Page; Messenger
+  `pages_messaging`, `pages_manage_metadata`, `pages_read_engagement`. The messaging ones are
+  asked for at sign-in but not required: without them the read says why (Inbox's "can't
+  read") and the account stays connected.
+- **Unsend**: Instagram's webhook sends `is_deleted`; our copy's words are deleted at once
+  (`mos.community.messages.forget_unsent`). Messenger sends no unsend event (accepted by
+  the owner, 2026-12-29).
+- **Reply** (`community.message_reply`, worker only): `POST /{page-id}/messages` with the
+  Page's token, `recipient={"id": <PSID or IGSID>}` (given to the worker for the one call,
+  never in the request), `message={"text": ...}` and `messaging_type=RESPONSE` inside the
+  24-hour standard window. A person's reply after it and within 7 days of the customer's
+  message goes with `messaging_type=MESSAGE_TAG` and `tag=HUMAN_AGENT`; the Human Agent
+  feature needs App Review and business verification. `mos.community.replies` decides which
+  in code; an agent's reply never carries the tag. Meta answers `recipient_id` and
+  `message_id`. Verified by `GET /{message-id}?fields=id,message,from` (sent by this
+  account, same words); a lost answer is looked for among the chat's 20 newest messages
+  (same words, from this account, last 48 hours). Longest text: Instagram: "1,000 bytes or less, encoded as UTF-8" (counted in bytes).
+
+## Webhooks (read 2026-12-29, Graph API v26.0)
+
+Sources: [Webhooks getting started](https://developers.facebook.com/docs/graph-api/webhooks/getting-started),
+[Instagram webhooks](https://developers.facebook.com/docs/instagram-platform/webhooks),
+[Messenger webhooks](https://developers.facebook.com/docs/messenger-platform/webhooks),
+[Page feed field](https://developers.facebook.com/docs/graph-api/webhooks/reference/page/#feed).
+
+- One address for every account: `GET/POST /api/v1/hooks/meta` (`mos.api.meta_webhook_routes`).
+  The set-up check answers `hub.challenge` only when `hub.mode` is `subscribe` and
+  `hub.verify_token` equals `MOS_META_WEBHOOK_VERIFY_TOKEN`.
+- Every POST must carry `X-Hub-Signature-256`, an HMAC-SHA256 of the body as sent with the
+  app secret (`MOS_META_APP_SECRET`); anything else is refused (401) and not read.
+- Meta wants a 200 within 5 seconds, retries for about an hour, then turns the subscription
+  off; it may send a change twice or out of order. So the route only notes each change
+  (`meta_notice`, unique per account and change) and a change the account can read starts a
+  read at once through the outbox (`integration.meta_notice`). Nothing a customer wrote is
+  kept from the notice: the read fetches it.
+- Read: Instagram `comments` (value `id`, `media.id`), Page `feed` with item `comment`
+  (`comment_id`, `post_id`, `verb`), and `messaging` entries (`message.mid`; `is_echo` is our
+  own send and skipped; `is_deleted` is an unsend, Instagram only; `message_edit`, Messenger
+  only). Others are ignored.
+- The organization comes from the account the entry names (`mos_meta_accounts`, a narrow
+  lookup over connected accounts). An account nobody connected, or one revoked, is answered
+  and dropped.
+- Not done here: subscribing a Page (`POST /{page-id}/subscribed_apps`, needs
+  `pages_manage_metadata`), reading real comments and messages (next PRs). No Meta setting is
+  changed by this code.
+
 ## Official documentation (read 2026-12-13, Graph API v26.0)
 
 - Audio API (read 2026-12-22: `ig_audio`, its fields, `download_url` expiry, attaching a sound

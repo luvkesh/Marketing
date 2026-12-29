@@ -5,7 +5,7 @@ import { count } from "@/lib/numbers";
 import { CHANNEL_LABEL as REVIEW_CHANNEL } from "@/lib/reviews";
 
 /**
- * One inbox (Reach idea 6): comments, WhatsApp messages, reviews and community threads that
+ * One inbox (Reach idea 6): comments, private messages (WhatsApp, Instagram, Messenger), reviews and community threads that
  * wait for the brand, in one queue. The API sets each item's urgency in code; this file only
  * names things in plain words.
  */
@@ -15,7 +15,7 @@ export type InboxUrgency = "needs_person" | "complaint" | "question" | "other";
 
 export const KIND_LABEL: Readonly<Record<InboxKind, string>> = {
   comment: "Comment",
-  message: "WhatsApp message",
+  message: "Private message",
   review: "Review",
   thread: "Community thread",
 };
@@ -60,6 +60,8 @@ const CHANNEL: Readonly<Record<string, string>> = {
   threads: "Threads",
   youtube: "YouTube",
   whatsapp: "WhatsApp",
+  instagram_dm: "Instagram",
+  messenger: "Messenger",
   reddit: "Reddit",
   discord: "Discord",
   stackexchange: "Stack Exchange",
@@ -73,14 +75,31 @@ export function channelName(channel: string): string {
 
 /** The key of the channel's official logo (lib/channel-brands.ts), where it has one. */
 export function logoKey(channel: string): string {
+  if (channel === "instagram_dm") return "instagram";
   return channel === "google_business" ? "google" : channel;
+}
+
+/** An Instagram or Messenger private message (WhatsApp's have their own tools). */
+export function isMetaChat(channel: string): boolean {
+  return channel === "instagram_dm" || channel === "messenger";
+}
+
+/** The platform filter: Instagram's or Facebook's comments and private messages. */
+export const PLATFORM_FILTERS: readonly { value: "" | "instagram" | "facebook"; label: string }[] = [
+  { value: "", label: "All platforms" },
+  { value: "instagram", label: "Instagram" },
+  { value: "facebook", label: "Facebook" },
+];
+
+export function platformFilter(value: string | undefined): "" | "instagram" | "facebook" {
+  return PLATFORM_FILTERS.find((f) => f.value === value)?.value ?? "";
 }
 
 /** The filter tabs: everything, then by kind; `urgency` narrows to what needs a person. */
 export const KIND_FILTERS: readonly { value: "" | InboxKind; label: string }[] = [
   { value: "", label: "Everything" },
   { value: "comment", label: "Comments" },
-  { value: "message", label: "WhatsApp" },
+  { value: "message", label: "Private messages" },
   { value: "review", label: "Reviews" },
   { value: "thread", label: "Community threads" },
 ];
@@ -89,11 +108,12 @@ export function kindFilter(value: string | undefined): "" | InboxKind {
   return KIND_FILTERS.find((f) => f.value === value)?.value ?? "";
 }
 
-/** The link to a filtered inbox, keeping the other filter. */
-export function inboxHref(base: string, kind: string, needsPerson: boolean): string {
+/** The link to a filtered inbox, keeping the other filters. */
+export function inboxHref(base: string, kind: string, needsPerson: boolean, platform = ""): string {
   const query = new URLSearchParams();
   if (kind) query.set("kind", kind);
   if (needsPerson) query.set("urgency", "needs_person");
+  if (platform) query.set("platform", platform);
   const q = query.toString();
   return `${base}/inbox${q ? `?${q}` : ""}`;
 }
@@ -143,16 +163,37 @@ export function shownLine(
   return `Showing the ${count(shown)} most urgent of ${count(total)}.`;
 }
 
-/** The longest reply each kind takes here: WhatsApp 4,096 characters, Google Play 350. */
+/** The longest reply each kind takes here: WhatsApp 4,096 characters, Instagram messages
+ * 1,000 (bytes, checked again by the server), Messenger 1,999, Google Play 350. */
 export function replyLimit(kind: InboxKind, channel: string): number | undefined {
+  if (kind === "message" && channel === "instagram_dm") return 1000;
+  if (kind === "message" && channel === "messenger") return 1999;
   if (kind === "message") return 4096;
   if (kind === "review" && channel === "google_play") return 350;
   return undefined;
 }
 
-/** A WhatsApp message can be answered from here only inside the 24-hour window. */
-export function canReplyNow(item: { kind: string; contact_id?: string | null; window_closes_at?: string | null }, now: number): boolean {
+/** After Meta's 24-hour window a person may still answer an Instagram or Messenger chat for
+ * 6 more days (7 days from the customer's message), sent with Meta's human agent tag. */
+export const PERSON_EXTRA_MS = 6 * 24 * 60 * 60 * 1000;
+
+/** Where an Instagram or Messenger chat stands: "open" inside 24 hours, "person" while
+ * only a person may answer, "closed" after 7 days. */
+export function metaWindow(closesAt: string | null | undefined, now: number): "open" | "person" | "closed" {
+  if (!closesAt) return "closed";
+  const closes = Date.parse(closesAt);
+  if (closes > now) return "open";
+  return closes + PERSON_EXTRA_MS > now ? "person" : "closed";
+}
+
+/** A WhatsApp message can be answered from here only inside the 24-hour window; an Instagram
+ * or Messenger message by a person within 7 days. */
+export function canReplyNow(
+  item: { kind: string; channel?: string; contact_id?: string | null; window_closes_at?: string | null },
+  now: number,
+): boolean {
   if (item.kind !== "message") return item.kind !== "thread";
+  if (item.channel && isMetaChat(item.channel)) return metaWindow(item.window_closes_at, now) !== "closed";
   if (!item.contact_id || !item.window_closes_at) return false;
   return Date.parse(item.window_closes_at) > now;
 }

@@ -38,8 +38,8 @@ import { announce } from "@/lib/focus";
 import type { FormState } from "@/lib/form";
 import { fieldsOf, ownFields } from "@/lib/form-fields";
 import { putBackAll, type Restorable } from "@/lib/form-put-back";
-import { onArrival, recoverFrom, somethingKept, takeTyped, useLeaveWarning } from "@/lib/form-recover";
-import { formIdentity, restoredNote, type ResumeEntry, type ResumeReason } from "@/lib/form-resume";
+import { onArrival, recoverFrom, somethingKept, takeTyped, useLeaveWarning, useRefreshKeep } from "@/lib/form-recover";
+import { formIdentity, restoredNote, wasReloaded, type ResumeEntry, type ResumeReason } from "@/lib/form-resume";
 import { useHydrated } from "@/lib/use-hydrated";
 
 import { PromptBox } from "./prompt-box";
@@ -176,7 +176,18 @@ export function CreateBox({
   // The page is being left on purpose (sign in again, reload): no "Leave the page?" question.
   const leaving = useRef(false);
   // Typed words, links or files not yet sent: Refresh or closing the page asks first (r6-02).
-  useLeaveWarning(() => (words.trim() !== "" && words !== initialWords) || links.length > 0 || files.length > 0 || draftLink.trim() !== "", leaving);
+  const unsaved = () => (words.trim() !== "" && words !== initialWords) || links.length > 0 || files.length > 0 || draftLink.trim() !== "";
+  useLeaveWarning(unsaved, leaving);
+  // What was typed, the links and the choices come back after a Refresh (lib/form-resume.ts
+  // `refresh`); a file cannot be kept, so the note asks for it again.
+  const backYet = useRef(false);
+  const refreshKeep = useRefreshKeep({
+    unsaved,
+    entry: () => entryOf("refresh"),
+    where: () => ({ path: pathname, identity }),
+    ready: () => backYet.current,
+    leaving,
+  });
 
   /** What the box holds now, for the web server to keep while the page is left. */
   function entryOf(reason: ResumeReason): ResumeEntry | null {
@@ -207,9 +218,13 @@ export function CreateBox({
   // Back on the page after signing in again or an app update: put back what was typed, once,
   // and only into a box nobody has typed in since (r6-03, r6-01).
   useEffect(() => {
-    if (!somethingKept() || !onArrival()) return;
+    if (!somethingKept() || !onArrival()) {
+      backYet.current = true;
+      return;
+    }
     let live = true;
-    void takeTyped(pathname, identity).then((entry) => {
+    void takeTyped(pathname, identity, wasReloaded()).then((entry) => {
+      backYet.current = true;
       const form = formRef.current;
       if (!live || !entry || !form || entry.reason === "early") return;
       const value = (name: string) => entry.fields.find(([n]) => n === name)?.[1];
@@ -232,6 +247,8 @@ export function CreateBox({
         if (live && form.isConnected) void putBackAll(() => form.elements as unknown as Iterable<Restorable>, rest);
       }, 0);
       setRestored(restoredNote(entry.reason, { files: entry.files === true }));
+      // Kept again (from the words as they are now), so a second Refresh still finds them.
+      if (entry.reason === "refresh") window.setTimeout(() => refreshKeep.changed(), 0);
     });
     return () => {
       live = false;
@@ -239,6 +256,15 @@ export function CreateBox({
     // Once, when the box first shows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Anything the box keeps in its own state changed: keep it for a Refresh a moment from now.
+  useEffect(() => {
+    refreshKeep.changed();
+  }, [words, links, files, draftLink, make, model, seconds, refreshKeep]);
+  // A save that did not go through keeps the words for a Refresh again (a press forgot them).
+  useEffect(() => {
+    if (error) refreshKeep.changed();
+  }, [error, refreshKeep]);
 
   // Previews are freed once a file is taken out or the box goes.
   const previews = useRef(new Set<string>());
@@ -373,6 +399,8 @@ export function CreateBox({
     if (!words.trim()) return setError("Say what you want made.");
     const data = fieldsOf(el);
     const ours = data.get("ours") === "on";
+    // On its way to be made: a Refresh after this does not bring the words back.
+    refreshKeep.forget();
     setError(null);
     setDone(null);
     setMade(undefined);
@@ -446,6 +474,9 @@ export function CreateBox({
         e.preventDefault();
         void send(e.currentTarget);
       }}
+      // The other fields (where, when, goal, shape, length) live in the form itself.
+      onInput={() => refreshKeep.changed()}
+      onChange={() => refreshKeep.changed()}
     >
       <Segmented
         name="make_choice"

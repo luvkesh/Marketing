@@ -36,7 +36,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.agents.registry import registry as agent_registry
 from mos.audit import service as audit
-from mos.community import whatsapp
+from mos.community import messages, whatsapp
 from mos.community.models import (
     MAX_REPLY,
     MAX_REPLY_ATTEMPTS,
@@ -66,7 +66,10 @@ from mos.outbox import service as outbox
 
 DEPARTMENT = "community"
 ACTION = "community.reply"
-ACTIONS: dict[str, str] = {whatsapp.CHANNEL: "whatsapp.reply"}
+ACTIONS: dict[str, str] = {
+    whatsapp.CHANNEL: "whatsapp.reply",
+    **{channel: messages.REPLY for channel in messages.CHANNELS},
+}
 # Waits when the platform or our limiter says so, and between unknown outcomes.
 RATE_LIMIT_FLOOR = 30.0
 # The longest reply each platform takes (X counts a reply as a post, by its weighting). The
@@ -78,6 +81,10 @@ REPLY_LIMITS: dict[str, int] = {
     "x": 280,
     "youtube": 10000,
     "whatsapp": parse.MAX_TEXT,
+    # Instagram messages: "1,000 bytes or less, encoded as UTF-8" (counted in bytes below);
+    # Messenger: "less than 2000 characters" (Send API, read 2026-12-29).
+    messages.INSTAGRAM_DM: 1000,
+    messages.MESSENGER: 1999,
 }
 
 
@@ -98,6 +105,7 @@ CHANNEL_NAMES: dict[str, str] = {
     "youtube": "YouTube",
     "threads": "Threads",
     "whatsapp": "WhatsApp",
+    **messages.NAMES,
 }
 
 
@@ -109,11 +117,20 @@ def action_for(channel: str) -> str:
     return ACTIONS.get(channel, ACTION)
 
 
+def gateway_channel(channel: str) -> str:
+    """The channel a reply is asked of the gateway on: the account's own (a private message
+    on Instagram is an ``instagram`` action, so the account's connection and the brand's
+    AI level for Instagram apply)."""
+    return messages.ACCOUNT_CHANNELS.get(channel, channel)
+
+
 def reply_limit(channel: str) -> int:
     return REPLY_LIMITS.get(channel, MAX_REPLY)
 
 
 def reply_length(channel: str, text: str) -> int:
+    if channel == messages.INSTAGRAM_DM:
+        return len(text.encode())
     return length(text, "x_weighted" if channel == "x" else "characters")
 
 
@@ -208,6 +225,8 @@ async def request(
         )
     if comment.channel == whatsapp.CHANNEL:
         await _whatsapp_ready(session, comment)
+    if comment.channel in messages.CHANNELS:
+        await _chat_ready(session, comment, person=True)
     row = CommunityReply(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -243,6 +262,10 @@ async def request(
     await sales_assistant.stop_waiting_replies(
         session, ctx, brand_id, sales_assistant.PERSON_FIRST, comment_id=comment.id
     )
+    if comment.channel in messages.CHANNELS:
+        # A person answering a private chat takes it over: First Hello stays out of it,
+        # and its replies there that have not gone never go, until it is handed back.
+        await take_over(session, ctx, comment, on=True)
     await _event(
         session,
         ctx,
@@ -271,20 +294,25 @@ async def request_as_agent(
     agent_ref: str,
     starter: UUID,
     idempotency_key: str,
+    holding: bool = False,
 ) -> Requested:
     """Queue an agent's answer to a message or a comment, to be asked of the gateway in the
     agent's name: the WhatsApp sales assistant's (``mos.community.sales_assistant``) or First
     Hello's on a comment (``mos.community.first_hello``). The brand's autonomy level, pauses
     and policy rules decide whether it goes out, waits for a person's approval or is
     refused. ``starter`` (the person who turned the agent on) is kept as ``requested_by``.
-    Never for a message a rule or an agent sent to a person."""
+    Never for a message a rule or an agent sent to a person, except First Hello's
+    ``holding`` message in a private chat, which tells the customer a person will answer
+    and leaves the message waiting for them."""
     existing = await session.scalar(
         select(CommunityReply).where(CommunityReply.idempotency_key == idempotency_key)
     )
     if existing is not None:
         return Requested(existing, created=False)
     cleaned = text.strip()
-    if comment.status != "new":
+    if holding and comment.channel not in messages.CHANNELS:
+        raise ProblemError(422, "not_a_chat", "a holding message goes only in a private chat")
+    if comment.status not in (("new", "escalated") if holding else ("new",)):
         raise ProblemError(409, "not_new", f"the message is {comment.status}")
     if not cleaned or reply_length(comment.channel, cleaned) > reply_limit(comment.channel):
         raise ProblemError(
@@ -300,6 +328,8 @@ async def request_as_agent(
         )
     if comment.channel == whatsapp.CHANNEL:
         await _whatsapp_ready(session, comment)
+    if comment.channel in messages.CHANNELS:
+        await _chat_ready(session, comment, person=False)
     row = CommunityReply(
         id=uuid7(),
         organization_id=ctx.org_id,
@@ -315,6 +345,7 @@ async def request_as_agent(
         data_realm=account.data_realm,
         requested_by=starter,
         requested_by_agent=agent_ref,
+        holding=holding,
     )
     session.add(row)
     await session.flush()
@@ -326,8 +357,22 @@ async def request_as_agent(
         integration_account_id=str(account.id),
         on_escalated=False,
         agent=agent_ref,
+        holding=holding,
     )
     return Requested(row, created=True)
+
+
+async def take_over(
+    session: AsyncSession, ctx: OrgContext, comment: CommunityComment, *, on: bool
+) -> None:
+    """A person takes the message's chat over (``on``) or hands it back to First Hello."""
+    from mos.community import first_hello  # here: it imports this module
+
+    await messages.set_taken_over(session, ctx, comment, on=on)
+    if on:
+        await first_hello.stop_waiting_replies(
+            session, ctx, comment.brand_id, first_hello.TAKEN_OVER, chat=comment
+        )
 
 
 async def routine(session: AsyncSession, row: CommunityReply, comment: CommunityComment) -> bool:
@@ -336,18 +381,22 @@ async def routine(session: AsyncSession, row: CommunityReply, comment: Community
     agents have asked for fewer than ``MAX_AGENT_REPLIES_PER_DAY`` other replies on the
     channel in the last 24 hours that were sent or may still be. The answer itself was
     checked before the reply was made (``sales_assistant.decide`` and the output checks)."""
-    if row.requested_by_agent is None or comment.status != "new":
+    if row.requested_by_agent is None:
+        return False
+    if comment.status not in (("new", "escalated") if row.holding else ("new",)):
         return False
     # Not routine while the customer has written again or a message of theirs waits for a
-    # person (one that may ask to stop, an escalated one).
+    # person (one that may ask to stop, an escalated one). A holding message is there to tell
+    # a customer whose message waits for a person that one will answer: only a later
+    # message stops it.
+    later = CommunityComment.commented_at > comment.commented_at
     later_or_waiting = await session.scalar(
         select(CommunityComment.id)
         .where(
             CommunityComment.integration_account_id == comment.integration_account_id,
             CommunityComment.author_ref == comment.author_ref,
             CommunityComment.id != comment.id,
-            (CommunityComment.commented_at > comment.commented_at)
-            | (CommunityComment.status == "escalated"),
+            later if row.holding else later | (CommunityComment.status == "escalated"),
         )
         .limit(1)
     )
@@ -446,6 +495,45 @@ async def _whatsapp_ready(session: AsyncSession, comment: CommunityComment) -> N
         )
 
 
+@dataclass(frozen=True)
+class ChatWindow:
+    """Where an Instagram or Messenger chat stands for a reply now: inside the 24-hour
+    standard window, inside a person's 7 days (``human_agent``: sent with Meta's HUMAN_AGENT
+    tag), or closed for this sender (``closes_at`` None)."""
+
+    human_agent: bool
+    closes_at: datetime | None
+
+
+async def chat_window(
+    session: AsyncSession, comment: CommunityComment, *, person: bool
+) -> ChatWindow:
+    """Decided in code from the customer's newest message in the chat, never by a model:
+    an agent may answer only inside 24 hours, a person inside 7 days."""
+    standard = (await messages.windows(session, [comment])).get(comment.id)
+    now = datetime.now(UTC)
+    if standard is not None and now < standard:
+        return ChatWindow(False, standard)
+    if person and standard is not None:
+        human = standard - messages.WINDOW + messages.HUMAN_WINDOW
+        if now < human:
+            return ChatWindow(True, human)
+    return ChatWindow(False, None)
+
+
+async def _chat_ready(session: AsyncSession, comment: CommunityComment, *, person: bool) -> None:
+    if (await chat_window(session, comment, person=person)).closes_at is None:
+        raise ProblemError(
+            409,
+            "window_closed",
+            f"{channel_name(comment.channel)} takes a reply within 24 hours of the customer's "
+            "last message, or a person's reply within 7 days"
+            if person
+            else f"{channel_name(comment.channel)} takes an automatic reply only within 24 "
+            "hours of the customer's last message",
+        )
+
+
 async def listed(
     session: AsyncSession, brand_id: UUID, *, comment_id: UUID | None = None, limit: int = 500
 ) -> list[CommunityReply]:
@@ -523,7 +611,11 @@ async def _gateway_request(
             # An agent's request decided at a higher level than the brand has now is asked
             # again (AUTONOMY_POLICY.md: a lower level stops it like any request).
             now_level = await gateway.resolve_autonomy(
-                session, row.brand_id, DEPARTMENT, row.channel, action_for(row.channel)
+                session,
+                row.brand_id,
+                DEPARTMENT,
+                gateway_channel(row.channel),
+                action_for(row.channel),
             )
             if now_level >= current.autonomy_level:
                 return current
@@ -541,6 +633,12 @@ async def _gateway_request(
     closes = (
         await whatsapp.window_closes(session, comment) if row.channel == whatsapp.CHANNEL else None
     )
+    # An Instagram or Messenger reply: its approval closes with the window it is sent in, and
+    # a person's reply after 24 hours carries Meta's HUMAN_AGENT tag (decided here).
+    human_agent = False
+    if row.channel in messages.CHANNELS:
+        window = await chat_window(session, comment, person=agent is None)
+        closes, human_agent = window.closes_at, window.human_agent
     submitted = await gateway.submit(
         session,
         asker,
@@ -554,8 +652,11 @@ async def _gateway_request(
                 "post_ref": comment.post_ref,
                 "comment_ref": comment.platform_comment_id,
                 "text": row.text,
+                # Instagram takes replies on top-level comments only.
+                **({"parent_ref": comment.parent_ref} if comment.parent_ref else {}),
+                **({"human_agent": True} if human_agent else {}),
             },
-            channel=row.channel,
+            channel=gateway_channel(row.channel),
             target_ref={
                 "comment_id": str(comment.id),
                 "integration_account_id": str(account.id),
@@ -573,10 +674,19 @@ async def _gateway_request(
 
 
 async def _handled(
-    session: AsyncSession, ctx: OrgContext, row: CommunityReply, comment: CommunityComment
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: CommunityReply,
+    comment: CommunityComment,
+    *,
+    chat: bool = True,
 ) -> None:
     """A sent reply answers the comment: it is handled by the person who wrote it, or, for
-    the sales assistant's answer, by no person, with a note saying so."""
+    the sales assistant's answer, by no person, with a note saying so. In an Instagram or
+    Messenger chat it answers the customer's earlier messages waiting with it too."""
+    if chat:
+        for waiting_too in await messages.earlier(session, comment):
+            await _handled(session, ctx, row, waiting_too, chat=False)
     if comment.status not in ("new", "escalated"):
         return
     before = comment.status
@@ -711,6 +821,21 @@ async def attempt(
             )
             return _final(row)
         recipient = found
+    if row.channel in messages.CHANNELS:
+        # Meta's id for the customer (PSID or IGSID), given to the worker for the one call.
+        window = await chat_window(session, comment, person=row.requested_by_agent is None)
+        if not reconcile and window.closes_at is None:
+            await _set(
+                session,
+                ctx,
+                row,
+                "failed",
+                "The 24-hour window closed before it was sent, so an automatic reply cannot go."
+                if row.requested_by_agent is not None
+                else "The 7 days Meta allows for a person's reply passed before it was sent.",
+            )
+            return _final(row)
+        recipient = comment.author_ref
     asked_now = await _gateway_request(session, row, comment, account)
     if isinstance(asked_now, ProblemError):
         await _set(session, ctx, row, "failed", asked_now.title)
@@ -768,7 +893,8 @@ async def attempt(
         row.url = done.url
         row.verified_at = datetime.now(UTC)
         await _set(session, ctx, row, "sent", None)
-        await _handled(session, ctx, row, comment)
+        if not row.holding:
+            await _handled(session, ctx, row, comment)
         return _final(row)
     if executed.status == "failed":
         error = executed.error or "the platform refused it"

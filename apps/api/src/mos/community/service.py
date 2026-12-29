@@ -19,6 +19,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
+from mos.community import messages
 from mos.community.escalation import escalation
 from mos.community.models import CATEGORIES, MAX_TEXT, STATUSES, CommunityComment
 from mos.connectors.sdk import CommentDraft
@@ -83,7 +84,7 @@ async def ingest(
                 "organization_id": ctx.org_id,
                 "brand_id": account.brand_id,
                 "integration_account_id": account.id,
-                "channel": account.channel,
+                "channel": c.channel or account.channel,
                 "post_ref": c.post_ref,
                 "publication_id": publications.get(c.post_ref),
                 "platform_comment_id": c.platform_comment_id,
@@ -170,11 +171,18 @@ async def listed(
     *,
     status: str | None = None,
     publication_id: UUID | None = None,
+    kind: str | None = None,
+    platform: str | None = None,
     limit: int = 200,
     offset: int = 0,
 ) -> list[CommunityComment]:
     """Escalated first, then new, then the rest; newest first within each. ``limit`` and
-    ``offset`` page through that order."""
+    ``offset`` page through that order. ``kind`` narrows to comments or private messages
+    (``messages``), ``platform`` to Instagram's or Facebook's."""
+    if kind is not None and kind not in ("comments", "messages"):
+        raise ProblemError(422, "validation_failed", f"unknown kind {kind!r}")
+    if platform is not None and platform not in messages.PLATFORM_CHANNELS:
+        raise ProblemError(422, "validation_failed", f"unknown platform {platform!r}")
     if status is not None and status not in STATUSES:
         raise ProblemError(422, "validation_failed", f"unknown status {status!r}")
     newest = (CommunityComment.commented_at.desc(), CommunityComment.id.desc())
@@ -183,6 +191,11 @@ async def listed(
         where = [CommunityComment.brand_id == brand_id, CommunityComment.status == value]
         if publication_id is not None:
             where.append(CommunityComment.publication_id == publication_id)
+        if kind is not None:
+            private = CommunityComment.channel.in_(messages.PRIVATE_CHANNELS)
+            where.append(private if kind == "messages" else ~private)
+        if platform is not None:
+            where.append(CommunityComment.channel.in_(messages.PLATFORM_CHANNELS[platform]))
         return where
 
     if status is not None:

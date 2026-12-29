@@ -1,0 +1,47 @@
+format: 1
+id: home-film-story
+kind: explainer
+title: { en: "Back to your customers" }
+summary: { en: "The home page film as one story, 29 Dec 2026." }
+languages: [en]
+fixture: none
+music: calm
+icon: rocket
+chapters:
+  - id: film
+    title: { en: "The film" }
+    scenes:
+      - id: problem
+        type: card
+        card: { title: { en: "Your customers" }, points: [{ en: "Another post", line: 1 }] }
+        say:
+          - en: You started a business to look after your customers.
+          - en: But there's always another post to write. A picture to make. A calendar to fill.
+      - id: help
+        type: card
+        card: { title: { en: "Your team" }, points: [{ en: "AI experts", line: 1 }] }
+        say:
+          - en: So hand the marketing to a team.
+          - en: This is AutoGrow X, your team of AI experts.
+      - id: work
+        type: card
+        card: { title: { en: "The work" }, points: [{ en: "Your month", line: 1 }] }
+        say:
+          - en: First, it learns your business from your website.
+          - en: Then it plans your month.
+          - en: It writes the post. Makes the picture. And says it in your customers' language.
+          - en: You read it, and say yes.
+          - en: And it goes out at the right time.
+      - id: result
+        type: card
+        card: { title: { en: "The result" }, points: [{ en: "Who to call", line: 1 }] }
+        say:
+          - en: Someone taps it, and leaves her number.
+          - en: It tells you who to call.
+          - en: Next morning, one page shows what worked, and what to do next.
+      - id: back
+        type: card
+        card: { title: { en: "Back to them" }, points: [{ en: "Runs itself", line: 1 }] }
+        say:
+          - en: And you're back with your customers.
+          - en: AutoGrow X. Marketing that runs itself.

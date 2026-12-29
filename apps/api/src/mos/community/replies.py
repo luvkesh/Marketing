@@ -646,10 +646,19 @@ async def _gateway_request(
 
 
 async def _handled(
-    session: AsyncSession, ctx: OrgContext, row: CommunityReply, comment: CommunityComment
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: CommunityReply,
+    comment: CommunityComment,
+    *,
+    chat: bool = True,
 ) -> None:
     """A sent reply answers the comment: it is handled by the person who wrote it, or, for
-    the sales assistant's answer, by no person, with a note saying so."""
+    the sales assistant's answer, by no person, with a note saying so. In an Instagram or
+    Messenger chat it answers the customer's earlier messages waiting with it too."""
+    if chat:
+        for waiting_too in await messages.earlier(session, comment):
+            await _handled(session, ctx, row, waiting_too, chat=False)
     if comment.status not in ("new", "escalated"):
         return
     before = comment.status

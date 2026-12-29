@@ -10,8 +10,9 @@ from datetime import UTC, datetime, timedelta
 from typing import Final, Literal
 from uuid import UUID
 
-from sqlalchemy import func, select, tuple_, update
+from sqlalchemy import and_, exists, func, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
 from mos.community.models import CommunityComment, CommunityReply
@@ -227,3 +228,105 @@ async def chat(session: AsyncSession, brand_id: UUID, comment_id: UUID) -> Chat:
         closes,
         lines,
     )
+
+
+# --- First Hello on private messages ---------------------------------------------------------
+
+# The customer's earlier messages a reply also answers (since the brand last answered).
+MAX_EARLIER: Final = 10
+
+
+async def waiting(
+    session: AsyncSession, brand_id: UUID, channels: Sequence[str], *, limit: int = 50
+) -> list[CommunityComment]:
+    """For First Hello: the newest message of each chat on ``channels`` that nobody has
+    touched, written once the account was connected and inside Meta's 24 hours, in a chat
+    with no message waiting for a person. Decided in code."""
+    later = aliased(CommunityComment)
+    since = datetime.now(UTC) - WINDOW
+    return list(
+        await session.scalars(
+            select(CommunityComment)
+            .join(
+                IntegrationAccount,
+                IntegrationAccount.id == CommunityComment.integration_account_id,
+            )
+            .where(
+                CommunityComment.brand_id == brand_id,
+                CommunityComment.channel.in_(list(channels)),
+                CommunityComment.status == "new",
+                CommunityComment.category.is_(None),
+                CommunityComment.commented_at >= IntegrationAccount.connected_at,
+                CommunityComment.commented_at >= since,
+                ~exists().where(
+                    and_(
+                        later.integration_account_id == CommunityComment.integration_account_id,
+                        later.channel == CommunityComment.channel,
+                        later.post_ref == CommunityComment.post_ref,
+                        later.id != CommunityComment.id,
+                        (later.commented_at > CommunityComment.commented_at)
+                        | (later.status == "escalated"),
+                    )
+                ),
+            )
+            .order_by(CommunityComment.commented_at.desc(), CommunityComment.id.desc())
+            .limit(limit)
+        )
+    )
+
+
+async def earlier(session: AsyncSession, comment: CommunityComment) -> list[CommunityComment]:
+    """The customer's messages before this one in its chat that still wait (new), oldest
+    first: one reply answers them all."""
+    if comment.channel not in CHANNELS:
+        return []
+    found = list(
+        await session.scalars(
+            select(CommunityComment)
+            .where(
+                CommunityComment.integration_account_id == comment.integration_account_id,
+                CommunityComment.channel == comment.channel,
+                CommunityComment.post_ref == comment.post_ref,
+                CommunityComment.id != comment.id,
+                CommunityComment.status == "new",
+                CommunityComment.commented_at <= comment.commented_at,
+            )
+            .order_by(CommunityComment.commented_at.desc(), CommunityComment.id.desc())
+            .limit(MAX_EARLIER)
+        )
+    )
+    return list(reversed(found))
+
+
+def disclosure(brand: str, assistant: str | None) -> str:
+    """How First Hello says it is automated: at the start of a chat, after a pause, and
+    after a person answered (Meta's policy: disclose automation where the law requires it,
+    best practice anyway). The brand's own words come from its assistant's name."""
+    if assistant:
+        return f"Hi, {assistant} here, {brand}'s automated assistant."
+    return f"Hi, this is {brand}'s automated assistant."
+
+
+async def needs_disclosure(session: AsyncSession, comment: CommunityComment) -> bool:
+    """Whether First Hello's next reply in this chat says it is automated: no answer of
+    First Hello's went in the last 24 hours, or a person answered since its last one."""
+    rows = list(
+        await session.execute(
+            select(CommunityReply.requested_by_agent, CommunityReply.verified_at)
+            .join(CommunityComment, CommunityComment.id == CommunityReply.comment_id)
+            .where(
+                CommunityComment.integration_account_id == comment.integration_account_id,
+                CommunityComment.channel == comment.channel,
+                CommunityComment.post_ref == comment.post_ref,
+                CommunityReply.status == "sent",
+                CommunityReply.verified_at.is_not(None),
+            )
+            .order_by(CommunityReply.verified_at.desc())
+            .limit(1)
+        )
+    )
+    if not rows:
+        return True
+    agent, at = rows[0]
+    ours = agent is not None and str(agent).startswith(FIRST_HELLO)
+    return not ours or at is None or datetime.now(UTC) - at >= WINDOW

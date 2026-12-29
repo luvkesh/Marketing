@@ -894,6 +894,9 @@ class TriageComment(_Contract):
     # The brand's booking page for this person, when they are a lead Lead Hunter would offer
     # a call to and the brand takes calls: the only link a reply may hold without a person.
     booking_link: str | None = Field(default=None, max_length=500)
+    # A private message: the customer's earlier messages in the chat that wait with it,
+    # oldest first, one per line (one reply answers them all).
+    earlier: str | None = Field(default=None, max_length=5_000)
 
 
 class TriageRequest(_Contract):

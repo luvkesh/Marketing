@@ -109,6 +109,17 @@
     "run_on": "2026-12-14",
     "score": 0.8333
   },
+  "d4.clip_finder@1": {
+    "baseline": null,
+    "baseline_score": null,
+    "cases": 6,
+    "cost_nanos": 94186000,
+    "definition_hash": "b0675591a5ade0b18120d5205eb8da7413e55ded389eaab56e317fd17b41b23c",
+    "eval_set_digest": "83ea229fde110e1b5a52f00d53aee9b2e0b7ebe43bf341e62c2128ac14f80c1e",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-29",
+    "score": 1.0
+  },
   "d4.copywriter@1": {
     "baseline": null,
     "baseline_score": null,

@@ -129,7 +129,8 @@ describe("a kept form comes back only where the person was typing (r6-01)", () =
   it("ActionForm takes a kept form only on arrival and never over typing done since it showed", () => {
     const form = readFileSync(fileURLToPath(new URL("../components/action-form.tsx", import.meta.url)), "utf8");
     expect(form).toMatch(/if \(!somethingKept\(\) \|\| !onArrival\(\)\)/);
-    expect(form).toMatch(/if \(snapshot\(form\) !== baseline\.current\) return;/);
+    // Typing since it showed wins; a choice the address put back (page-place.tsx) is not typing.
+    expect(form).toMatch(/if \(wordsOf\(form\) !== baselineWords\.current\) return;/);
     expect(form).toContain("() => snapshot(form))");
   });
 });

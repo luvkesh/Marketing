@@ -75,18 +75,50 @@ export async function keepTyped(entry: ResumeEntry | null): Promise<boolean> {
   }
 }
 
+/**
+ * Keeps unsaved words for a Refresh (reason `refresh`). `keepalive` lets it finish while the
+ * page is being left (pressed Refresh right after typing).
+ */
+export async function keepForRefresh(entry: ResumeEntry | null, keepalive = false): Promise<boolean> {
+  if (!entry) return false;
+  try {
+    const r = await fetch(RESUME_PATH, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ keep: entry }),
+      keepalive,
+    });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Forgets words kept for a Refresh of this form, once they are saved or typed away. */
+export async function forgetForRefresh(path: string, identity: string): Promise<void> {
+  try {
+    await fetch(RESUME_PATH, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ forget: { path, identity } }),
+    });
+  } catch {
+    // Kept words go by themselves after ten minutes and come back only on a Refresh.
+  }
+}
+
 /** Whether the web server says (by its readable flag) that a form is waiting to come back. */
 export function somethingKept(): boolean {
   return typeof document !== "undefined" && document.cookie.split("; ").some((c) => c === `${RESUME_FLAG}=1`);
 }
 
 /** Takes back (once) what the web server kept for this form on this page. */
-export async function takeTyped(path: string, identity: string): Promise<ResumeEntry | null> {
+export async function takeTyped(path: string, identity: string, reloaded = false): Promise<ResumeEntry | null> {
   try {
     const r = await fetch(RESUME_PATH, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ take: { path, identity } }),
+      body: JSON.stringify({ take: { path, identity, reloaded } }),
     });
     if (!r.ok) return null;
     const { entry } = (await r.json()) as { entry: unknown };

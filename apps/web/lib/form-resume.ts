@@ -14,6 +14,10 @@
  * - `early`: a press before the page was ready, which the browser sent by itself. The page
  *   the server answers with shows the form empty; when the save did not go through (refused,
  *   or "Confirm it's you"), what was typed comes back.
+ * - `refresh`: words typed and not saved yet, kept a moment after the person stops typing
+ *   (owner, 2026-12-29: a Refresh should continue where the person left off). They come back
+ *   only when the page is reloaded (not on a later visit), and are forgotten once saved.
+ *   Password fields are never kept for this.
  *
  * What was typed never goes into the browser's own storage (Semgrep mos-web-no-browser-storage):
  * the web server keeps it for ten minutes in a sealed, httpOnly cookie (app/form-resume/route.ts),
@@ -53,8 +57,25 @@ export function splitSealed(sealed: string, budget: number): string[] | null {
   return parts.length <= RESUME_CHUNKS ? parts : null;
 }
 
-export type ResumeReason = "step_up" | "update" | "sign_in" | "early";
-const REASONS: readonly ResumeReason[] = ["step_up", "update", "sign_in", "early"];
+export type ResumeReason = "step_up" | "update" | "sign_in" | "early" | "refresh";
+const REASONS: readonly ResumeReason[] = ["step_up", "update", "sign_in", "early", "refresh"];
+
+/** How long after the last key a form's unsaved words are kept for a Refresh. */
+export const REFRESH_KEEP_MS = 1200;
+
+/**
+ * Whether a kept form may come back to a page that arrived this way: one kept for a Refresh
+ * only when the page was reloaded, the others (sign-in, confirmation, update) on any arrival.
+ */
+export function comesBackOn(reason: ResumeReason, reloaded: boolean): boolean {
+  return reason !== "refresh" || reloaded;
+}
+
+/** Whether this document was opened by a Refresh (the browser's reload). */
+export function wasReloaded(clock: Pick<Performance, "getEntriesByType"> | undefined = globalThis.performance): boolean {
+  const page = clock?.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+  return page?.type === "reload";
+}
 
 export interface ResumeEntry {
   reason: ResumeReason;
@@ -232,6 +253,8 @@ export function restoredNote(
       return `You confirmed it's you, but it is not saved yet: check the form and press the button again.${more}`;
     case "early":
       return again.length ? again.join(" ") : null;
+    case "refresh":
+      return `What you typed before the page reloaded is back. It is not saved yet: press the button to save it.${more}`;
   }
 }
 

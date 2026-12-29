@@ -10,6 +10,7 @@ import {
   RESUME_MAX_AGE_MS,
   RESUME_PATH,
   belongsHere,
+  comesBackOn,
   earlyEntry,
   parseEntry,
   resumeBudget,
@@ -35,7 +36,9 @@ import { seal, unseal } from "@/lib/session";
  *
  * POST `{ "keep": entry }` keeps one form (the last one wins), and `{ "early": … }` one pressed
  * before the page was ready (lib/early-press.ts); POST `{ "take": { path,
- * identity } }` answers its fields when they belong to that form, and forgets them.
+ * identity, reloaded } }` answers its fields when they belong to that form, and forgets them
+ * (words kept for a Refresh only when `reloaded`); `{ "forget": { path, identity } }` drops
+ * what is kept for that form (saved, or typed away).
  */
 
 function sameOrigin(request: NextRequest): boolean {
@@ -79,7 +82,8 @@ export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as {
     keep?: unknown;
     early?: unknown;
-    take?: { path?: unknown; identity?: unknown };
+    take?: { path?: unknown; identity?: unknown; reloaded?: unknown };
+    forget?: { path?: unknown; identity?: unknown };
   } | null;
   const cfg = config();
   const secure = cfg.webUrl.startsWith("https://");
@@ -100,13 +104,21 @@ export async function POST(request: NextRequest) {
     response.cookies.set(RESUME_FLAG, "1", { httpOnly: false, secure, sameSite: "lax", path: "/", expires });
     return response;
   }
-  const path = body?.take?.path;
-  const identity = body?.take?.identity;
+  const asked = body?.take ?? body?.forget;
+  const path = asked?.path;
+  const identity = asked?.identity;
   if (typeof path !== "string" || typeof identity !== "string") return NextResponse.json({ entry: null }, { status: 422 });
   const entry = parseEntry(await unpack(sealedOf(request) ?? request.cookies.get(RESUME_COOKIE)?.value, cfg.sessionSecret));
   if (!entry) return cleared(NextResponse.json({ entry: null }));
   if (Date.now() - entry.at > RESUME_MAX_AGE_MS) return cleared(NextResponse.json({ entry: null }));
   if (!belongsHere(entry, path, identity)) return NextResponse.json({ entry: null });
+  if (body?.forget !== undefined) {
+    // Only words kept for a Refresh: a form kept for a sign-in or a confirmation stays.
+    return entry.reason === "refresh" ? cleared(NextResponse.json({ entry: null })) : NextResponse.json({ entry: null });
+  }
+  // Words kept for a Refresh come back only on one: a later visit to the page starts empty,
+  // and forgets them.
+  if (!comesBackOn(entry.reason, body?.take?.reloaded === true)) return cleared(NextResponse.json({ entry: null }));
   return cleared(NextResponse.json({ entry }));
 }
 

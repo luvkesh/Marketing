@@ -9,6 +9,7 @@
  * of rows with the same field never puts a choice back in the wrong row, and never for:
  * - typed words, ticks and files (words could be private, and an address is kept in history);
  * - anything inside `data-place="off"` (a sign-in, a confirmation);
+ * - a filter form sent by GET: its choices are in the `?query` once sent;
  * - names the library uses itself (`tab`, `open`, `shut`, `sheet`) or values too long for a link.
  */
 
@@ -44,6 +45,8 @@ export function keepable(field: unknown): field is ChoiceField {
   if (!name || OWN_KEYS.has(name) || name.startsWith("$") || f.disabled) return false;
   if ((f.value ?? "").length > MAX_VALUE) return false;
   if (f.closest?.('[data-place="off"]')) return false;
+  // A filter form sent by GET already puts its choices in the ?query, the server's own view.
+  if (f.closest?.('form[method="get" i]')) return false;
   return true;
 }
 

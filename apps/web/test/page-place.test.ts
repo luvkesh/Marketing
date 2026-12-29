@@ -120,6 +120,8 @@ describe("a form's choices in the address", () => {
     expect(keepable(radio("$ACTION_ID", "x", null))).toBe(false);
     expect(keepable(radio("kind", "x".repeat(81), null))).toBe(false);
     expect(keepable(radio("kind", "x", null, { closest: () => ({}) }))).toBe(false);
+    // A filter form sent by GET keeps its choices in the ?query instead.
+    expect(keepable(radio("licence", "valid", null, { closest: (sel: string) => (sel.includes("get") ? {} : null) }))).toBe(false);
     expect(keepable(radio("kind", "x", null, { disabled: true }))).toBe(false);
     expect(keepable({ ...radio("account", "a", null), tagName: "SELECT", type: undefined })).toBe(true);
     expect(keepable({ ...radio("account", "a", null), tagName: "SELECT", type: undefined, multiple: true })).toBe(false);

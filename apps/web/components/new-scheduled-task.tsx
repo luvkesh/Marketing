@@ -95,10 +95,22 @@ export function NewScheduledTask({
 }) {
   // Open, and the kind chosen, are kept in the address (`#sheet=new-task&task=…`), so a
   // Refresh comes back to the same step (packages/ui place.ts).
+  // The panel's own state says whether it is open (the address forgets a panel once its form
+  // saves, and this one stays to show what was scheduled); the address opens it on arrival.
   const [sheet, setSheet] = usePlace("sheet");
   const [kept, setKept] = usePlace("task");
-  const open = sheet === "new-task";
-  const setOpen = (next: boolean) => setSheet(next ? "new-task" : open ? null : sheet);
+  const [open, setOpenState] = useState(false);
+  // Opened by the address (the server never sees it, so this follows the first paint).
+  const [seen, setSeen] = useState(sheet);
+  if (sheet !== seen) {
+    setSeen(sheet);
+    if (sheet === "new-task") setOpenState(true);
+  }
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    if (next) setSheet("new-task");
+    else if (sheet === "new-task") setSheet(null);
+  };
   const kind = (kinds as readonly string[]).includes(kept) ? (kept as KindKey) : null;
   const setKind = (next: KindKey | null) => setKept(next);
   const [done, setDone] = useState<string | null>(null);
@@ -224,8 +236,18 @@ export function EditScheduledTask({
 }) {
   const [sheet, setSheet] = usePlace("sheet");
   const here = `edit-task-${task.id}`;
-  const open = sheet === here;
-  const setOpen = (next: boolean) => setSheet(next ? here : open ? null : sheet);
+  const [open, setOpenState] = useState(false);
+  // Opened by the address (the server never sees it, so this follows the first paint).
+  const [seen, setSeen] = useState(sheet);
+  if (sheet !== seen) {
+    setSeen(sheet);
+    if (sheet === here) setOpenState(true);
+  }
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    if (next) setSheet(here);
+    else if (sheet === here) setSheet(null);
+  };
   const [done, setDone] = useState<string | null>(null);
   return (
     <Sheet

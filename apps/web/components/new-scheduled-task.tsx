@@ -18,6 +18,7 @@ import {
   SheetTitle,
   SheetTrigger,
   Textarea,
+  usePlace,
 } from "@mos/ui";
 import { ArrowLeft, Pencil, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -92,8 +93,14 @@ export function NewScheduledTask({
   /** The brand already has the most active tasks it may have. */
   full: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  const [kind, setKind] = useState<KindKey | null>(null);
+  // Open, and the kind chosen, are kept in the address (`#sheet=new-task&task=…`), so a
+  // Refresh comes back to the same step (packages/ui place.ts).
+  const [sheet, setSheet] = usePlace("sheet");
+  const [kept, setKept] = usePlace("task");
+  const open = sheet === "new-task";
+  const setOpen = (next: boolean) => setSheet(next ? "new-task" : open ? null : sheet);
+  const kind = (kinds as readonly string[]).includes(kept) ? (kept as KindKey) : null;
+  const setKind = (next: KindKey | null) => setKept(next);
   const [done, setDone] = useState<string | null>(null);
   // Choosing (or going back) removes the pressed button: focus moves to the new step's first
   // control instead of falling back to the whole panel.
@@ -118,7 +125,8 @@ export function NewScheduledTask({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) start();
+        if (next) setDone(null);
+        else start();
       }}
     >
       <SheetTrigger asChild>
@@ -214,7 +222,10 @@ export function EditScheduledTask({
   kpis: readonly KpiChoice[];
   consoles: readonly { id: string; name: string }[];
 }) {
-  const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = usePlace("sheet");
+  const here = `edit-task-${task.id}`;
+  const open = sheet === here;
+  const setOpen = (next: boolean) => setSheet(next ? here : open ? null : sheet);
   const [done, setDone] = useState<string | null>(null);
   return (
     <Sheet

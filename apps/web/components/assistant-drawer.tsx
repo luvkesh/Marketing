@@ -1,6 +1,19 @@
 "use client";
 
-import { Badge, Button, Kbd, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@mos/ui";
+import {
+  Badge,
+  Button,
+  Kbd,
+  placeValue,
+  Sheet,
+  SHEET_KEY,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  writePlace,
+} from "@mos/ui";
 import { MessagesSquare, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -82,6 +95,9 @@ export function AssistantDrawer({
 
   const change = (next: boolean) => {
     setOpen(next);
+    // Kept in the address (`#sheet=ask`), so a Refresh opens Ask again (packages/ui place.ts).
+    if (next) writePlace(SHEET_KEY, "ask");
+    else if (placeValue(SHEET_KEY) === "ask") writePlace(SHEET_KEY, null);
     if (next) {
       announceOpen("ask");
       void restore();
@@ -117,6 +133,13 @@ export function AssistantDrawer({
       stop();
     };
   }, []);
+
+  // A page shows (a Refresh, or another page while Ask is open): open Ask as the address says,
+  // and keep it in the new page's address while it stays open.
+  useEffect(() => {
+    if (openNow.current) writePlace(SHEET_KEY, "ask");
+    else if (placeValue(SHEET_KEY) === "ask") toggle.current();
+  }, [pathname]);
 
   const focusInput = () => document.getElementById(inputId)?.focus();
   const panel = useRef<HTMLDivElement>(null);

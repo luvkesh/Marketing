@@ -262,6 +262,10 @@ async def request(
     await sales_assistant.stop_waiting_replies(
         session, ctx, brand_id, sales_assistant.PERSON_FIRST, comment_id=comment.id
     )
+    if comment.channel in messages.CHANNELS:
+        # A person answering a private chat takes it over: First Hello stays out of it,
+        # and its replies there that have not gone never go, until it is handed back.
+        await take_over(session, ctx, comment, on=True)
     await _event(
         session,
         ctx,
@@ -290,20 +294,25 @@ async def request_as_agent(
     agent_ref: str,
     starter: UUID,
     idempotency_key: str,
+    holding: bool = False,
 ) -> Requested:
     """Queue an agent's answer to a message or a comment, to be asked of the gateway in the
     agent's name: the WhatsApp sales assistant's (``mos.community.sales_assistant``) or First
     Hello's on a comment (``mos.community.first_hello``). The brand's autonomy level, pauses
     and policy rules decide whether it goes out, waits for a person's approval or is
     refused. ``starter`` (the person who turned the agent on) is kept as ``requested_by``.
-    Never for a message a rule or an agent sent to a person."""
+    Never for a message a rule or an agent sent to a person, except First Hello's
+    ``holding`` message in a private chat, which tells the customer a person will answer
+    and leaves the message waiting for them."""
     existing = await session.scalar(
         select(CommunityReply).where(CommunityReply.idempotency_key == idempotency_key)
     )
     if existing is not None:
         return Requested(existing, created=False)
     cleaned = text.strip()
-    if comment.status != "new":
+    if holding and comment.channel not in messages.CHANNELS:
+        raise ProblemError(422, "not_a_chat", "a holding message goes only in a private chat")
+    if comment.status not in (("new", "escalated") if holding else ("new",)):
         raise ProblemError(409, "not_new", f"the message is {comment.status}")
     if not cleaned or reply_length(comment.channel, cleaned) > reply_limit(comment.channel):
         raise ProblemError(
@@ -336,6 +345,7 @@ async def request_as_agent(
         data_realm=account.data_realm,
         requested_by=starter,
         requested_by_agent=agent_ref,
+        holding=holding,
     )
     session.add(row)
     await session.flush()
@@ -347,8 +357,22 @@ async def request_as_agent(
         integration_account_id=str(account.id),
         on_escalated=False,
         agent=agent_ref,
+        holding=holding,
     )
     return Requested(row, created=True)
+
+
+async def take_over(
+    session: AsyncSession, ctx: OrgContext, comment: CommunityComment, *, on: bool
+) -> None:
+    """A person takes the message's chat over (``on``) or hands it back to First Hello."""
+    from mos.community import first_hello  # here: it imports this module
+
+    await messages.set_taken_over(session, ctx, comment, on=on)
+    if on:
+        await first_hello.stop_waiting_replies(
+            session, ctx, comment.brand_id, first_hello.TAKEN_OVER, chat=comment
+        )
 
 
 async def routine(session: AsyncSession, row: CommunityReply, comment: CommunityComment) -> bool:
@@ -357,18 +381,22 @@ async def routine(session: AsyncSession, row: CommunityReply, comment: Community
     agents have asked for fewer than ``MAX_AGENT_REPLIES_PER_DAY`` other replies on the
     channel in the last 24 hours that were sent or may still be. The answer itself was
     checked before the reply was made (``sales_assistant.decide`` and the output checks)."""
-    if row.requested_by_agent is None or comment.status != "new":
+    if row.requested_by_agent is None:
+        return False
+    if comment.status not in (("new", "escalated") if row.holding else ("new",)):
         return False
     # Not routine while the customer has written again or a message of theirs waits for a
-    # person (one that may ask to stop, an escalated one).
+    # person (one that may ask to stop, an escalated one). A holding message is there to tell
+    # a customer whose message waits for a person that one will answer: only a later
+    # message stops it.
+    later = CommunityComment.commented_at > comment.commented_at
     later_or_waiting = await session.scalar(
         select(CommunityComment.id)
         .where(
             CommunityComment.integration_account_id == comment.integration_account_id,
             CommunityComment.author_ref == comment.author_ref,
             CommunityComment.id != comment.id,
-            (CommunityComment.commented_at > comment.commented_at)
-            | (CommunityComment.status == "escalated"),
+            later if row.holding else later | (CommunityComment.status == "escalated"),
         )
         .limit(1)
     )
@@ -865,7 +893,8 @@ async def attempt(
         row.url = done.url
         row.verified_at = datetime.now(UTC)
         await _set(session, ctx, row, "sent", None)
-        await _handled(session, ctx, row, comment)
+        if not row.holding:
+            await _handled(session, ctx, row, comment)
         return _final(row)
     if executed.status == "failed":
         error = executed.error or "the platform refused it"

@@ -5886,6 +5886,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/chats/{comment_id}/take-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Take Over Chat
+         * @description Take an Instagram or Messenger chat over, or hand it back. Replying to a chat takes it
+         *     over too.
+         */
+        put: operations["take_over_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__take_over_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/reads": {
         parameters: {
             query?: never;
@@ -20492,6 +20513,11 @@ export interface components {
              */
             at: string;
             /**
+             * Holding
+             * @description First Hello's holding message: it told the customer a person will reply, and the message still waits for that person.
+             */
+            holding: boolean;
+            /**
              * Id
              * Format: uuid
              * @description The customer's message (a comment id) or the brand's reply.
@@ -20538,6 +20564,13 @@ export interface components {
             data_realm: string;
             /** Lines */
             lines: components["schemas"]["ChatLineOut"][];
+            /** Taken Over At */
+            taken_over_at: string | null;
+            /**
+             * Taken Over By
+             * @description Instagram and Messenger: the teammate who took the chat over. No automatic reply goes in it until it is handed back.
+             */
+            taken_over_by: string | null;
             /**
              * Window Closes At
              * @description Instagram and Messenger: when Meta's 24-hour window to answer closes (24 hours after the customer's newest message).
@@ -39452,6 +39485,14 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** TakeOverIn */
+        TakeOverIn: {
+            /**
+             * Taken Over
+             * @description true: you answer this chat, and First Hello stays out of it (its replies there that have not gone never go). false: hand it back to First Hello.
+             */
+            taken_over: boolean;
+        };
         /** TapIn */
         TapIn: {
             /**
@@ -56076,6 +56117,43 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_over_chat_api_v1_orgs__org_id__brands__brand_id__inbox_chats__comment_id__take_over_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TakeOverIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

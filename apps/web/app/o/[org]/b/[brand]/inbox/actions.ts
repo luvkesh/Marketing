@@ -125,3 +125,20 @@ export async function takeOverChat(
       : "Handed back: First Hello answers new messages here again.",
   };
 }
+
+/** Erase the words and name of the customer who wrote this message, at their request. It
+ * cannot be undone; the API asks for a recent sign-in with a second step. */
+export async function eraseCustomer(org: string, brand: string, id: string, _prev: FormState, form: FormData): Promise<FormState> {
+  if (text(form, "confirm") !== "erase") return { error: 'Type "erase" to confirm: it cannot be undone.' };
+  const client = await api(`/o/${org}/b/${brand}/inbox`);
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/customer/erase", {
+    params: { path: { org_id: org, brand_id: brand, comment_id: id } },
+    body: { confirm: "erase" },
+  });
+  if (result.error) return problemState(result.error);
+  const base = `/o/${org}/b/${brand}`;
+  revalidatePath(`${base}/inbox`);
+  revalidatePath(`${base}/inbox/chats/${id}`);
+  revalidatePath(`${base}/community`);
+  return { ok: `Erased: ${result.data.messages} messages and ${result.data.replies} replies. Replies that had not gone were stopped.` };
+}

@@ -4548,6 +4548,57 @@
         "title": "AnswerIn",
         "type": "object"
       },
+      "AnsweredOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "sent_by": {
+            "enum": [
+              "person",
+              "ai"
+            ],
+            "title": "Sent By",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "to": {
+            "description": "The customer's comment or message it answered.",
+            "format": "uuid",
+            "title": "To",
+            "type": "string"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "to",
+          "text",
+          "at",
+          "status",
+          "sent_by",
+          "who"
+        ],
+        "title": "AnsweredOut",
+        "type": "object"
+      },
       "AppliedOut": {
         "properties": {
           "notes": {
@@ -21499,6 +21550,53 @@
         "title": "CustomRoleVersionOut",
         "type": "object"
       },
+      "CustomerExportOut": {
+        "properties": {
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "made_at": {
+            "format": "date-time",
+            "title": "Made At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "replies": {
+            "description": "The brand's replies to them.",
+            "items": {
+              "$ref": "#/components/schemas/AnsweredOut"
+            },
+            "title": "Replies",
+            "type": "array"
+          },
+          "written": {
+            "description": "Their comments and messages, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/WrittenOut"
+            },
+            "title": "Written",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account_name",
+          "platform",
+          "name",
+          "made_at",
+          "written",
+          "replies"
+        ],
+        "title": "CustomerExportOut",
+        "type": "object"
+      },
       "CustomerGroupMemberOut": {
         "properties": {
           "customer_ref": {
@@ -24388,6 +24486,48 @@
           "seconds"
         ],
         "title": "Ending",
+        "type": "object"
+      },
+      "EraseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "const": "erase",
+            "description": "Type \"erase\": it cannot be undone.",
+            "title": "Confirm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "EraseIn",
+        "type": "object"
+      },
+      "ErasedOut": {
+        "properties": {
+          "messages": {
+            "description": "Their comments and messages whose words were deleted.",
+            "title": "Messages",
+            "type": "integer"
+          },
+          "replies": {
+            "description": "The brand's replies to them whose words were deleted.",
+            "title": "Replies",
+            "type": "integer"
+          },
+          "stopped": {
+            "description": "Replies to them that had not gone and now never go.",
+            "title": "Stopped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "messages",
+          "replies",
+          "stopped"
+        ],
+        "title": "ErasedOut",
         "type": "object"
       },
       "EscalationOut": {
@@ -69026,6 +69166,41 @@
         "title": "WorkforceOut",
         "type": "object"
       },
+      "WrittenOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "text",
+          "at",
+          "status"
+        ],
+        "title": "WrittenOut",
+        "type": "object"
+      },
       "ZoneIn": {
         "properties": {
           "kind": {
@@ -88467,6 +88642,154 @@
           }
         ],
         "summary": "Get Comment",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/customer": {
+      "get": {
+        "description": "Everything kept from and to the person who wrote this comment or message, on its\naccount: their words and the brand's replies, with who sent each. Audited\n(``community.customer.exported``, counts only).",
+        "operationId": "export_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerExportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Customer",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/customer/erase": {
+      "post": {
+        "description": "Erase the words and name of the person who wrote this comment or message, on its\naccount, from every row the Inbox, First Hello and the sales assistant keep, and stop any\nreply to them that has not gone. The rows stay, empty, so reading the same messages again\nbrings nothing back. Audited (``community.customer.erased``, counts only).",
+        "operationId": "erase_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_erase_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EraseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErasedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erase Customer",
         "tags": [
           "community"
         ]

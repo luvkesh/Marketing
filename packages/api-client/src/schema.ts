@@ -3519,6 +3519,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/customer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Customer
+         * @description Everything kept from and to the person who wrote this comment or message, on its
+         *     account: their words and the brand's replies, with who sent each. Audited
+         *     (``community.customer.exported``, counts only).
+         */
+        get: operations["export_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/customer/erase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Erase Customer
+         * @description Erase the words and name of the person who wrote this comment or message, on its
+         *     account, from every row the Inbox, First Hello and the sales assistant keep, and stop any
+         *     reply to them that has not gone. The rows stay, empty, so reading the same messages again
+         *     brings nothing back. Audited (``community.customer.erased``, counts only).
+         */
+        post: operations["erase_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_erase_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/decision": {
         parameters: {
             query?: never;
@@ -16543,6 +16588,36 @@ export interface components {
             /** Yes */
             yes: boolean;
         };
+        /** AnsweredOut */
+        AnsweredOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Sent By
+             * @enum {string}
+             */
+            sent_by: "person" | "ai";
+            /** Status */
+            status: string;
+            /** Text */
+            text: string;
+            /**
+             * To
+             * Format: uuid
+             * @description The customer's comment or message it answered.
+             */
+            to: string;
+            /** Who */
+            who: string;
+        };
         /** AppliedOut */
         AppliedOut: {
             /** Notes */
@@ -23216,6 +23291,30 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** CustomerExportOut */
+        CustomerExportOut: {
+            /** Account Name */
+            account_name: string;
+            /**
+             * Made At
+             * Format: date-time
+             */
+            made_at: string;
+            /** Name */
+            name: string;
+            /** Platform */
+            platform: string;
+            /**
+             * Replies
+             * @description The brand's replies to them.
+             */
+            replies: components["schemas"]["AnsweredOut"][];
+            /**
+             * Written
+             * @description Their comments and messages, oldest first.
+             */
+            written: components["schemas"]["WrittenOut"][];
+        };
         /** CustomerGroupMemberOut */
         CustomerGroupMemberOut: {
             /**
@@ -24449,6 +24548,33 @@ export interface components {
             visual?: string | null;
             /** Voice */
             voice?: string | null;
+        };
+        /** EraseIn */
+        EraseIn: {
+            /**
+             * Confirm
+             * @description Type "erase": it cannot be undone.
+             * @constant
+             */
+            confirm: "erase";
+        };
+        /** ErasedOut */
+        ErasedOut: {
+            /**
+             * Messages
+             * @description Their comments and messages whose words were deleted.
+             */
+            messages: number;
+            /**
+             * Replies
+             * @description The brand's replies to them whose words were deleted.
+             */
+            replies: number;
+            /**
+             * Stopped
+             * @description Replies to them that had not gone and now never go.
+             */
+            stopped: number;
         };
         /** EscalationOut */
         EscalationOut: {
@@ -42386,6 +42512,25 @@ export interface components {
              */
             departments: components["schemas"]["DepartmentOut"][];
         };
+        /** WrittenOut */
+        WrittenOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Text */
+            text: string;
+        };
         /** ZoneIn */
         ZoneIn: {
             /**
@@ -51172,6 +51317,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerExportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    erase_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_erase_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comment_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EraseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErasedOut"];
                 };
             };
             /** @description Validation Error */

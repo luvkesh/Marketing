@@ -1,0 +1,108 @@
+"""One customer's comments and private messages, exported or erased at their request:
+owners and admins only, erasing with a recent second step; the rows stay, empty, so a read
+of the same messages again brings nothing back; replies to them that have not gone stop;
+audit events carry counts only."""
+
+from uuid import UUID
+
+import pytest
+from sqlalchemy import select
+
+from mos.audit.models import AuditEvent
+from mos.community import customer_data
+from mos.community.models import CommunityComment, CommunityReply
+from mos.core.db import tenant_session
+from mos.core.storage import S3ObjectStore
+from tests.conftest import DbHandles
+from tests.helpers import auth
+from tests.test_calendar import Team
+from tests.test_community_replies import body, send
+from tests.test_first_hello_messages import client, one_chat, t
+from tests.test_meta_messages import read_messages, system
+
+pytestmark = pytest.mark.integration
+__all__ = ["client", "t"]
+
+
+async def erase(t: Team, comment_id: UUID, who: str = "owner", *, mfa: bool = True) -> object:
+    return await t.client.post(
+        f"{t.base}/comments/{comment_id}/customer/erase",
+        json={"confirm": "erase"},
+        headers=auth(t.subs[who], mfa=mfa),
+    )
+
+
+async def test_a_customer_s_messages_export_and_erase(
+    t: Team, test_db: DbHandles, s3_store: S3ObjectStore
+) -> None:
+    first, newest = await one_chat(
+        t, test_db, s3_store, "ig-erase-1", "My name is Priya, call me on my number", "Hello?"
+    )
+    # A teammate's reply that has gone, and one still queued.
+    sent = await t.call("owner", "POST", f"/comments/{first.id}/replies", body("Hi Priya!"))
+    assert sent.status_code == 201, sent.text
+    assert await send(t, test_db, s3_store, sent.json()["id"]) == "sent"
+    waiting = await t.call("marketer", "POST", f"/comments/{newest.id}/replies", body("Hello!"))
+    assert waiting.status_code == 201, waiting.text
+
+    # Only owners and admins see people's details.
+    assert (await t.call("marketer", "GET", f"/comments/{newest.id}/customer")).status_code == 403
+    out = (await t.call("owner", "GET", f"/comments/{newest.id}/customer")).json()
+    texts = [w["text"] for w in out["written"]]
+    assert texts[-2:] == ["My name is Priya, call me on my number", "Hello?"]
+    assert [(r["text"], r["sent_by"]) for r in out["replies"]] == [
+        ("Hi Priya!", "person"),
+        ("Hello!", "person"),
+    ]
+
+    # Erasing needs a recent second step, and is for owners and admins.
+    assert (await erase(t, newest.id, mfa=False)).status_code == 401  # type: ignore[attr-defined]
+    assert (await erase(t, newest.id, "marketer")).status_code == 403  # type: ignore[attr-defined]
+    done = await erase(t, newest.id)
+    assert done.status_code == 200, done.text  # type: ignore[attr-defined]
+    counts = done.json()  # type: ignore[attr-defined]
+    assert (counts["replies"], counts["stopped"]) == (2, 1)
+    assert counts["messages"] == len(out["written"])
+
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        rows = list(
+            await s.scalars(
+                select(CommunityComment).where(
+                    CommunityComment.id.in_([UUID(w["id"]) for w in out["written"]])
+                )
+            )
+        )
+        assert {(r.text, r.author_name, r.status, r.note) for r in rows} == {
+            ("", "", "dismissed", customer_data.ERASED)
+        }
+        replied = list(
+            await s.scalars(
+                select(CommunityReply)
+                .where(CommunityReply.comment_id.in_([r.id for r in rows]))
+                .order_by(CommunityReply.created_at)
+            )
+        )
+        assert [(r.text, r.status) for r in replied] == [("", "sent"), ("", "failed")]
+        assert replied[1].reason == customer_data.STOPPED
+        events = list(
+            await s.scalars(
+                select(AuditEvent)
+                .where(AuditEvent.action.like("community.customer.%"))
+                .order_by(AuditEvent.seq)
+            )
+        )
+        assert [e.action for e in events] == [
+            "community.customer.exported",
+            "community.customer.erased",
+        ]
+        # Counts only: never the customer's words or ids.
+        assert all("Priya" not in str(e.data) for e in events)
+        account_id = rows[0].integration_account_id
+
+    # Reading the same messages again brings nothing back, and a second erase is refused.
+    await read_messages(t, test_db, s3_store, str(account_id), days=20)
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        again = await s.get(CommunityComment, first.id)
+        assert again is not None
+        assert (again.text, again.author_name) == ("", "")
+    assert (await erase(t, newest.id)).status_code == 409  # type: ignore[attr-defined]

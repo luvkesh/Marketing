@@ -81,6 +81,14 @@
 :root:has(.mos-ticked-float) .mos-chief-fab {
   bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4rem);
 }
+/* The end of every page can scroll clear of the button, so the last button of a form (Save
+ * and continue at the bottom right) is never left under it. */
+:root:has(.mos-chief-fab) main#main {
+  padding-bottom: 6.5rem;
+}
+:root:has(.mos-ticked-float):has(.mos-chief-fab) main#main {
+  padding-bottom: 10.5rem;
+}
 /* Keyboard focus scrolled into view stops above the button, not under it (WCAG 2.4.11). */
 :root:has(.mos-chief-fab) {
   scroll-padding-bottom: 4.5rem;

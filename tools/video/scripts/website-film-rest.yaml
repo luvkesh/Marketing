@@ -2,7 +2,7 @@ format: 1
 id: website-film-rest
 kind: explainer
 title:
-  en: One ask, one yes
+  en: One ask
 summary:
   en: The website film's lines (owner, 30 Dec 2026), to be joined with the approved ones.
 languages:
@@ -104,7 +104,7 @@ chapters:
         line: 0
     say:
     - en: So what's left for you?
-    - en: Have a look. Change anything you like. And say YES.
+    - en: Pick your favourites. Change anything you like. And say YES.
     - en: Nothing goes out until you do.
   - id: evening
     type: card

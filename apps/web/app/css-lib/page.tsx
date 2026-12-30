@@ -61,7 +61,7 @@ import { LibraryRange } from "@/components/library-range";
 import { SignInLink, SignInPanel } from "@/components/sign-in";
 import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { Explainer } from "@/components/landing-explainer";
-import { StoryStepHead } from "@/components/landing-showcase";
+import { DayBand, StoryStepHead, TeamBand, TeamOrbit } from "@/components/landing-showcase";
 import { HubSection, ProblemSection, ProofSection } from "@/components/landing-story";
 import { EXPLAIN } from "@/lib/site-explainers";
 import { JOURNEY } from "@/lib/site-story";
@@ -2276,10 +2276,19 @@ export default function CssLibrary() {
                 </Explainer>
               </div>
               <div className="sgt sgt-art-plan sgt-art-publish sgt-art-ads sgt-art-results">
-                <ul className="sgt-cast sgt-cast-art sgt-gets sgt-tools sgt-visual">
-                  <li>sgt-cast · sgt-gets · sgt-tools</li>
+                <ul className="sgt-gets sgt-tools sgt-visual">
+                  <li>sgt-gets · sgt-tools · sgt-visual</li>
                 </ul>
               </div>
+              {/* Mission control: the hero's black stage and orbit, the team band, the day row. */}
+              <div className="sgt-mc sgt px-5 py-12">
+                <p className="sgt-eyebrow">sgt-mc · sgt-mc-bar · sgt-mc-gold · sgt-mc-orbit · sgt-mc-core · sgt-mc-ring · sgt-mc-spot</p>
+                <TeamOrbit />
+              </div>
+              <TeamBand />
+              <p className="sgt-note mx-auto">sgt-mc-team · sgt-mc-count · sgt-mc-you · sgt-mc-flow · sgt-mc-flow-chief · sgt-mc-faces · sgt-mc-names · sgt-mc-num</p>
+              <DayBand />
+              <p className="sgt-note mx-auto">sgt-day · sgt-day-row · sgt-day-card · sgt-day-time · sgt-day-line · sgt-day-dawn · sgt-day-morning · sgt-day-noon · sgt-day-day · sgt-day-evening · sgt-day-night</p>
               <div className="sgt-faq">
                 <details>
                   <summary>A question in one line (sgt-faq)</summary>

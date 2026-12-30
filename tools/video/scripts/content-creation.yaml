@@ -250,22 +250,25 @@ chapters:
         type: app
         setup:
           - { do: py, script: tests/e2e_month_kit.py, args: ["{org}", "{brand}", "{id}"] }
-        caption: { en: One yes for the month, hi: पूरे महीने के लिए एक हाँ }
+        caption: { en: One yes starts every post, hi: "एक हाँ, और हर पोस्ट शुरू" }
         say:
           - en: Soon, the month is ready. A strategy with clear themes, and every post on its day.
             hi: जल्द ही महीना तैयार है। साफ़ थीम वाली रणनीति, और हर पोस्ट अपने दिन पर।
           - en: Approve everything at once.
             hi: सब कुछ एक साथ मंज़ूर कीजिए।
-          - en: Then have your AI team make every post. Each one shows where it is, and waits for your review.
-            hi: फिर अपनी एआई टीम से हर पोस्ट बनवाइए। हर पोस्ट बताती है कि वह कहाँ तक पहुँची, और आपकी समीक्षा का इंतज़ार करती है।
+          - en: Your AI team starts on every post right away. Each one shows where it is, and waits for your review.
+            hi: आपकी एआई टीम तुरंत हर पोस्ट पर काम शुरू कर देती है। हर पोस्ट बताती है कि वह कहाँ तक पहुँची, और आपकी समीक्षा का इंतज़ार करती है।
+          - en: Then review them in one place, and approve one, a few, or the whole month.
+            hi: फिर उन्हें एक ही जगह देखिए, और एक, कुछ, या पूरे महीने की पोस्ट मंज़ूर कीजिए।
         steps:
           - { do: zoom, target: { role: region, name: Strategy for }, scale: 1.4, line: 0 }
           - { do: zoom, scale: 1 }
           - { do: click, target: { role: button, name: Approve everything }, line: 1 }
-          - { do: click, target: { role: button, name: Have your AI team make all }, line: 2 }
           - { do: wait, target: { testid: made-by-ai } }
           - { do: scroll, target: { testid: made-by-ai } }
           - { do: ring, target: { testid: made-by-ai }, line: 2 }
+          - { do: scroll, target: { role: link, name: Review and approve its posts } }
+          - { do: ring, target: { role: link, name: Review and approve its posts }, line: 3 }
   - id: approvals
     title: { en: Your approvals, hi: आपकी मंज़ूरियाँ }
     scenes:

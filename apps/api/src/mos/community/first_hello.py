@@ -48,7 +48,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.agents.definition import AgentDefinition
 from mos.agents.registry import registry as agent_registry
 from mos.audit import service as audit
-from mos.community import messages, replies, triage, whatsapp
+from mos.community import messages, replies, sales_assistant, triage, whatsapp
 from mos.community.escalation import answer_commits, customer_needs_person
 from mos.community.first_hello_models import (
     KINDS,
@@ -598,6 +598,14 @@ async def consider(
     )
     if chats:
         waiting = await messages.waiting(session, brand_id, chats)
+        # Questions about the brand's products go to the sales assistant, which answers from
+        # the catalog with WhatsApp's checks (part 4, PR 6); the manager answers the rest.
+        starter_dm = now.starter(MESSAGES)
+        if starter_dm is not None:
+            taken = await sales_assistant.consider_messages(
+                session, ctx, brand_id, waiting, starter_dm
+            )
+            waiting = [c for c in waiting if c.id not in taken]
         comments = (waiting + comments)[:MAX_TRIAGE_COMMENTS]
     if not comments:
         return None
@@ -886,6 +894,12 @@ async def _hold(
     except ProblemError:
         return None
     return asked.reply.id
+
+
+async def disclosure_for(session: AsyncSession, brand_id: UUID) -> str:
+    """The notice a private message from automation starts with, with the assistant's name
+    (the sales assistant uses it too)."""
+    return await _disclosure(session, brand_id)
 
 
 async def _disclosure(session: AsyncSession, brand_id: UUID) -> str:

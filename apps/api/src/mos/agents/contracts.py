@@ -1127,6 +1127,8 @@ class SalesAnswerRequest(_Contract):
     # The catalog's products that may bear on the message, and nothing else to sell from.
     products: list[SalesProduct] = Field(min_length=1, max_length=40)
     reply_limit: int = Field(ge=1, le=10_000)
+    # Where the customer wrote: WhatsApp, an Instagram private message or Messenger.
+    channel: Literal["whatsapp", "instagram_dm", "messenger"] = "whatsapp"
 
 
 class SalesAnswer(_Contract):

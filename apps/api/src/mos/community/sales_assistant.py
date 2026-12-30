@@ -33,7 +33,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Final
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.agents.contracts import SalesAnswer, SalesAnswerRequest, SalesProduct, SalesTurn
@@ -41,7 +41,7 @@ from mos.agents.definition import AgentDefinition
 from mos.agents.registry import registry as agent_registry
 from mos.audit import service as audit
 from mos.catalog.models import Product
-from mos.community import replies, whatsapp
+from mos.community import messages, replies, whatsapp
 from mos.community import service as community
 from mos.community.assistant_models import (
     OPEN_ANSWERS,
@@ -67,6 +67,10 @@ from mos.tenancy.models import Brand
 
 AGENT: Final = "d9.sales_assistant"
 ACTION: Final = "whatsapp.reply"
+# Instagram and Messenger private messages (First Hello part 4, PR 6): a customer who asks
+# about the brand's products there is answered by the assistant from the catalog, when
+# First Hello answers that platform's private messages.
+DM_ACTION: Final = messages.REPLY
 DEPARTMENT: Final = "community"
 REQUESTED: Final = "whatsapp.assistant_requested"
 # The brand's autonomy level from which the assistant's answers are asked of the gateway;
@@ -88,13 +92,35 @@ _WORD: Final = re.compile(r"(?:[^\W\d_]|[\u0900-\u0963\u0970-\u097f])+")
 _MIN_WORD: Final = 3
 
 
-def active_agent() -> AgentDefinition | None:
-    """The assistant's active version, if it is delegated ``whatsapp.reply``."""
+def active_agent(action: str = ACTION) -> AgentDefinition | None:
+    """The assistant's active version, if it is delegated ``action`` (``whatsapp.reply``, or
+    ``community.message_reply`` for Instagram and Messenger)."""
     agents = agent_registry()
     definition = agents.get(AGENT)
-    if definition is None or ACTION not in agents.delegated(definition.ref):
+    if definition is None or action not in agents.delegated(definition.ref):
         return None
     return definition
+
+
+def action_for(channel: str) -> str:
+    return DM_ACTION if channel in messages.CHANNELS else ACTION
+
+
+def level_channel(channel: str) -> str:
+    """The channel whose AI level decides the reply: WhatsApp's, or the account's own for a
+    private message (an Instagram DM follows Instagram's level)."""
+    return replies.gateway_channel(channel)
+
+
+async def is_on_for(session: AsyncSession, brand_id: UUID, channel: str) -> bool:
+    """Whether the assistant may answer on ``channel`` now: its own switch for WhatsApp,
+    First Hello's private-message switch for that platform for Instagram and Messenger."""
+    if channel in messages.CHANNELS:
+        from mos.community import first_hello  # here: it imports this module
+
+        return (await first_hello.switches(session, brand_id)).on(channel)
+    setting = await _setting(session, brand_id)
+    return setting is not None and setting.enabled
 
 
 # --- the setting -----------------------------------------------------------------------------
@@ -377,7 +403,8 @@ def chosen(products: list[Product], text: str) -> list[Product]:
 
 async def _conversation(session: AsyncSession, comment: CommunityComment) -> list[SalesTurn]:
     """The chat before this message: the customer's earlier messages and the replies the
-    brand sent to them, oldest first, the newest ``MAX_TURNS``."""
+    brand sent to them, oldest first, the newest ``MAX_TURNS`` (for a private message, in
+    the same chat only)."""
     earlier = list(
         await session.scalars(
             select(CommunityComment)
@@ -386,6 +413,11 @@ async def _conversation(session: AsyncSession, comment: CommunityComment) -> lis
                 CommunityComment.author_ref == comment.author_ref,
                 CommunityComment.id != comment.id,
                 CommunityComment.commented_at <= comment.commented_at,
+                # A private message's chat is its conversation (``post_ref``).
+                CommunityComment.channel == comment.channel,
+                CommunityComment.post_ref == comment.post_ref
+                if comment.channel in messages.CHANNELS
+                else true(),
             )
             .order_by(CommunityComment.commented_at.desc(), CommunityComment.id.desc())
             .limit(MAX_TURNS)
@@ -439,8 +471,114 @@ async def agent_input(session: AsyncSession, row: SalesAssistantAnswer) -> Sales
         message=comment.text,
         conversation=conversation,
         products=[_product(p) for p in chosen(products, said)],
-        reply_limit=replies.reply_limit(whatsapp.CHANNEL),
+        reply_limit=await _room(session, comment),
+        channel=comment.channel,
     )
+
+
+async def _room(session: AsyncSession, comment: CommunityComment) -> int:
+    """The longest answer the platform takes, less the automation notice a private message
+    starts with when it needs one (Instagram counts bytes: kept short enough either way)."""
+    limit = replies.reply_limit(comment.channel)
+    if comment.channel not in messages.CHANNELS:
+        return limit
+    if await messages.needs_disclosure(session, comment):
+        from mos.community import first_hello  # here: it imports this module
+
+        notice = await first_hello.disclosure_for(session, comment.brand_id)
+        limit -= replies.reply_length(comment.channel, notice) + 1
+    if comment.channel == messages.INSTAGRAM_DM:
+        # Bytes, not letters: Hindi takes three bytes a letter.
+        limit //= 3
+    return max(limit, 100)
+
+
+# What a customer's private message says when it is about the brand's products: a price or
+# availability word, a figure, or a word of a product's name. Decided in code; anything else
+# goes to the community manager.
+_ASKS: Final = re.compile(
+    r"(?<![\w\u0900-\u097f])("
+    r"how much|price|prices|cost|costs|rate|rates|fare|fares|available|availability|"
+    r"in stock|stock|package|packages|offer|offers|deal|deals|"
+    r"कितना|कितने|कीमत|दाम|रेट|उपलब्ध"
+    r")(?![\w\u0900-\u097f])|[₹$€£]",
+    re.IGNORECASE,
+)
+
+
+def asks_about_products(text: str, products: Sequence[Product]) -> bool:
+    """Whether a private message asks about the catalog: the assistant answers it from the
+    products, with the same checks as WhatsApp."""
+    if _ASKS.search(text):
+        return True
+    return _named(text, [n for p in products for n in (p.name, p.sku)])
+
+
+async def consider_messages(
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    waiting: Sequence[CommunityComment],
+    starter: UUID,
+) -> set[UUID]:
+    """For First Hello: of the private messages waiting for an answer (the newest of each
+    chat, on platforms First Hello answers), the ones about the brand's products go to the
+    assistant, which answers from the catalog with WhatsApp's checks. Returns the messages
+    it took; the community manager answers the rest. Decided in code; nothing is sent."""
+    dms = [c for c in waiting if c.channel in messages.CHANNELS]
+    if not dms or active_agent(DM_ACTION) is None:
+        return set()
+    catalog = list(
+        await session.scalars(
+            select(Product).where(Product.brand_id == brand_id, Product.status == "active")
+        )
+    )
+    if not catalog:
+        return set()
+    since = datetime.now(UTC) - timedelta(hours=24)
+    used = (
+        await session.scalar(
+            select(func.count())
+            .select_from(SalesAssistantAnswer)
+            .where(
+                SalesAssistantAnswer.brand_id == brand_id,
+                SalesAssistantAnswer.created_at >= since,
+            )
+        )
+    ) or 0
+    taken: set[UUID] = set()
+    for comment in dms:
+        if used + len(taken) >= MAX_DAILY:
+            break
+        # What waits to be answered: this message and the earlier ones it answers with.
+        earlier = " ".join(c.text for c in await messages.earlier(session, comment))
+        if not asks_about_products(f"{comment.text} {earlier}", catalog):
+            continue
+        # A customer who asks for a person or wants to stop is the manager's (it holds).
+        if customer_needs_person(comment.text) is not None:
+            continue
+        row = SalesAssistantAnswer(
+            id=uuid7(),
+            organization_id=ctx.org_id,
+            brand_id=brand_id,
+            comment_id=comment.id,
+            status="requested",
+            started_by=starter,
+            product_refs=[],
+            checks={},
+            data_realm=comment.data_realm,
+        )
+        session.add(row)
+        await session.flush()
+        data = {"brand_id": str(brand_id), "comment_id": str(comment.id)}
+        await audit.record(
+            session, ctx, "sales_assistant.requested", "sales_assistant_answer", row.id, data
+        )
+        await outbox.emit(
+            session, ctx, REQUESTED, "sales_assistant_answer", row.id, data, brand_id=brand_id
+        )
+        taken.add(comment.id)
+    return taken
 
 
 # --- what becomes of its answer --------------------------------------------------------------
@@ -585,6 +723,7 @@ DRAFT_ONLY: Final = (
     "one yourself, or let WhatsApp replies run at a higher level."
 )
 HANDLED_FIRST: Final = "A person dealt with the message first."
+TAKEN_OVER: Final = "A person took the chat over, so the assistant does not answer in it."
 WROTE_AGAIN: Final = "The customer wrote again: the newer message is answered instead."
 TURNED_OFF: Final = "The assistant was turned off before it answered."
 # Before its answer goes (``recheck``): what changed since it was written.
@@ -602,6 +741,9 @@ LOWERED: Final = (
     "sent: send it yourself if it is still right."
 )
 QUOTED: Final = "quoted"
+TOO_LONG_WITH_DISCLOSURE: Final = (
+    "Its answer is too long for the platform once the chat's automation notice is added."
+)
 
 
 async def _locked(session: AsyncSession, answer_id: UUID) -> SalesAssistantAnswer:
@@ -653,12 +795,15 @@ async def _finish(
 async def unwanted(session: AsyncSession, row: SalesAssistantAnswer) -> str | None:
     """Why the message no longer needs the assistant's answer, if so: the assistant was
     turned off, a person (or a rule) dealt with it, or the customer wrote again."""
-    setting = await _setting(session, row.brand_id)
-    if setting is None or not setting.enabled:
-        return TURNED_OFF
     comment = await session.get(CommunityComment, row.comment_id)
-    if comment is None or comment.status != "new":
+    if comment is None:
         return HANDLED_FIRST
+    if not await is_on_for(session, row.brand_id, comment.channel):
+        return TURNED_OFF
+    if comment.status != "new":
+        return HANDLED_FIRST
+    if comment.channel in messages.CHANNELS and await messages.taken_over(session, comment):
+        return TAKEN_OVER
     newer = await session.scalar(
         select(CommunityComment.id)
         .where(
@@ -739,15 +884,21 @@ async def recheck(session: AsyncSession, ctx: OrgContext, reply: CommunityReply)
     if await _person_needed(session, comment):
         await _finish(session, ctx, row, "skipped", WAITING_FOR_PERSON, now)
         return WAITING_FOR_PERSON
-    setting = await _setting(session, row.brand_id)
-    if setting is None or not setting.enabled:
+    if not await is_on_for(session, row.brand_id, comment.channel):
         await _finish(session, ctx, row, "skipped", NOT_SENT_OFF, now)
         return NOT_SENT_OFF
+    if comment.channel in messages.CHANNELS and await messages.taken_over(session, comment):
+        await _finish(session, ctx, row, "skipped", TAKEN_OVER, now)
+        return TAKEN_OVER
     if await _quoted_changed(session, row):
         await _hand_off(session, ctx, row, "invalid_answer", PRODUCT_CHANGED, now)
         return PRODUCT_CHANGED
     level = await governance.resolve_autonomy(
-        session, row.brand_id, DEPARTMENT, whatsapp.CHANNEL, ACTION
+        session,
+        row.brand_id,
+        DEPARTMENT,
+        level_channel(comment.channel),
+        action_for(comment.channel),
     )
     if level < ASK_FROM_LEVEL:
         await _finish(session, ctx, row, "drafted", LOWERED, now)
@@ -912,19 +1063,33 @@ async def record_answer(
     }
     assert row.answer is not None  # noqa: S101 (decide sends only an answer)
     level = await governance.resolve_autonomy(
-        session, row.brand_id, DEPARTMENT, whatsapp.CHANNEL, ACTION
+        session,
+        row.brand_id,
+        DEPARTMENT,
+        level_channel(comment.channel),
+        action_for(comment.channel),
     )
     if level < ASK_FROM_LEVEL:
         return await _finish(session, ctx, row, "drafted", DRAFT_ONLY, now)
     locked = await session.get(CommunityComment, row.comment_id, with_for_update=True)
     assert locked is not None  # noqa: S101 (composite FK)
+    said = row.answer
+    if locked.channel in messages.CHANNELS and await messages.needs_disclosure(session, locked):
+        # Meta's rule: a chat with automation says so (code writes it, with the name).
+        from mos.community import first_hello  # here: it imports this module
+
+        said = f"{await first_hello.disclosure_for(session, row.brand_id)} {said}"
+        if replies.reply_length(locked.channel, said) > replies.reply_limit(locked.channel):
+            return await _hand_off(
+                session, ctx, row, "invalid_answer", TOO_LONG_WITH_DISCLOSURE, now
+            )
     try:
         async with session.begin_nested():
             asked = await replies.request_as_agent(
                 session,
                 ctx,
                 locked,
-                text=row.answer,
+                text=said,
                 agent_ref=agent_ref,
                 starter=row.started_by,
                 idempotency_key=f"sales-assistant:{row.id}",

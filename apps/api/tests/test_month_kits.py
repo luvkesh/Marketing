@@ -392,6 +392,12 @@ async def test_one_approval_accepts_the_ideas_approves_the_strategy_and_fills_th
         "agent",
         str(owner),
     )
+    # Its posts are started at once, written ahead, as the person who asked for the month
+    # (one-click month, part 4), so someone else approves them in the month review.
+    assert approved["posts_started"] == 2
+    posts = await d.rows("/auto-posts")
+    assert sorted(p["calendar_entry_id"] for p in posts) == sorted(e["id"] for e in made)
+    assert {(p["ahead"], p["started_by"]) for p in posts} == {(True, asked["requested_by"])}
     (idea,) = await d.rows("/opportunities")
     assert (idea["topic"], idea["status"]) == ("Guide to Monsoon treks", "accepted")
     assert idea["proposed_by_execution_id"] is not None

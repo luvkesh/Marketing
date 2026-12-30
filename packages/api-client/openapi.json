@@ -36869,6 +36869,18 @@
               }
             ]
           },
+          "posts_started": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set by approving: how many of its posts the AI team started writing ahead, as the person who asked for the month (they then wait in the month review).",
+            "title": "Posts Started"
+          },
           "reason": {
             "anyOf": [
               {

@@ -413,3 +413,30 @@ async def carry_on(session: AsyncSession, row: AutoPost) -> Progress:
             {"brand_id": str(brand_id), "code": exc.code, "reason": exc.title[:300]},
         )
     return await progress(session, row)
+
+
+async def start_ahead(
+    session: AsyncSession, org_id: UUID, started_by: UUID, brand_id: UUID, entry_ids: list[UUID]
+) -> int:
+    """Starts a post written ahead (``mos.creative.ahead``) for each calendar entry, as the
+    person who asked for them (one-click month, part 4: approving a month plan starts its
+    posts with no second ask). An entry that already has a brief or a post, or that the
+    person may no longer work on, is skipped (each in its own savepoint, audited by
+    ``start`` when it starts). Returns how many started."""
+    try:
+        ctx = await iam.context_for(session, org_id, started_by)
+    except ProblemError:
+        return 0
+    if "creative.write" not in ctx.permissions or (
+        ctx.brand_ids is not None and brand_id not in ctx.brand_ids
+    ):
+        return 0
+    started = 0
+    for entry_id in dict.fromkeys(entry_ids):
+        try:
+            async with session.begin_nested():
+                await start(session, ctx, brand_id, StartIn(calendar_entry_id=entry_id, ahead=True))
+        except ProblemError:
+            continue
+        started += 1
+    return started

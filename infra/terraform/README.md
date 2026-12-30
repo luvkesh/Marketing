@@ -50,6 +50,8 @@ Platform sign-in on Connected accounts (optional; each missing provider leaves i
 | Google (Google Cloud console, APIs & Services: OAuth consent screen, then Credentials, OAuth client ID, type Web application; enable the Google Analytics Admin, Google Analytics Data, Search Console and Google Ads APIs) | `GOOGLE_OAUTH_CLIENT_ID`; `GOOGLE_ADS_ENABLED=true` once the project has Google Ads API Explorer access | `GOOGLE_OAUTH_CLIENT_SECRET` | Google Analytics 4, Google Search Console, Google Ads |
 | Meta (developers.facebook.com: a Business app with Facebook Login for Business; Valid OAuth Redirect URIs) | `META_APP_ID`; optional `META_LOGIN_CONFIG_ID` | `META_APP_SECRET` | Facebook Pages, Instagram |
 
+Meta's webhook (First Hello: comments and private messages read at once instead of every two minutes): add the `staging-infra` secret `META_WEBHOOK_VERIFY_TOKEN` (a random string, `openssl rand -hex 24`), run **Apply staging infrastructure**, then in the Meta app add the callback URL `https://<DOMAIN_NAME>/api/v1/hooks/meta` with that same Verify token and subscribe the Instagram fields `comments` and `messages` and the Page fields `feed` and `messages`. Steps and the App Review pack: `docs/meta-app-review/first-hello.md`.
+
 Until Google verifies the consent screen (sensitive scopes) only its test users can sign in; until Meta grants Advanced Access after app review only people with a role on the app can. Then run **Apply staging infrastructure** (`step=apply`).
 
 ## 3. Infrastructure

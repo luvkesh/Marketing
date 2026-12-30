@@ -33,6 +33,7 @@ from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
 from mos.iam.models import Membership
 from mos.leads import signals, stages
+from mos.leads.booking_models import LeadBooking
 from mos.leads.hunter_models import (
     BUDGETS,
     CONTACT_NOTE_KINDS,
@@ -775,3 +776,50 @@ async def last_excerpts(session: AsyncSession, lead_ids: Sequence[UUID]) -> dict
         .order_by(LeadSignal.lead_id, LeadSignal.at.desc(), LeadSignal.id.desc())
     )
     return {lead_id: excerpt for lead_id, excerpt in rows if excerpt}
+
+
+ERASED_NAME: Final = "Erased"
+ERASED_REASON: Final = "Erased at the person's request."
+
+
+async def erase_person(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, *, channel: str, author_ref: str
+) -> int:
+    """Removes what Lead Hunter keeps about one person (a customer's erase request, First
+    Hello): their lead's name, notes, check and follow-up, what their signals kept of their
+    words, and their calls' contact details (a booked call is cancelled). Rows are blanked,
+    not deleted (the tables have no delete grant), so counts on Results stay right. Runs in
+    the caller's transaction and never commits; returns how many leads were erased."""
+    ref, _ = person_ref_of(channel, author_ref)
+    leads = list(
+        await session.scalars(
+            select(Lead).where(Lead.brand_id == brand_id, Lead.person_ref == ref).with_for_update()
+        )
+    )
+    now = datetime.now(UTC)
+    for lead in leads:
+        lead.person_ref = f"erased:{lead.id}"
+        lead.display_name = ERASED_NAME
+        lead.need = None
+        lead.note = None
+        lead.follow_up_at = None
+        lead.follow_up_note = None
+        lead.stage_reason = ERASED_REASON
+        await session.execute(
+            sql_update(LeadSignal).where(LeadSignal.lead_id == lead.id).values(excerpt=None)
+        )
+        for call in await session.scalars(
+            select(LeadBooking).where(LeadBooking.lead_id == lead.id).with_for_update()
+        ):
+            call.name = ERASED_NAME
+            call.email = None
+            # The check wants a way to reach them; an empty one keeps nothing.
+            call.phone = ""
+            call.note = None
+            if call.status == "booked":
+                call.status = "cancelled"
+                call.cancelled_at = now
+            call.cancel_reason = ERASED_REASON if call.status == "cancelled" else None
+        await session.flush()
+        await audit.record(session, ctx, "lead.erased", "lead", lead.id, {"channel": channel})
+    return len(leads)

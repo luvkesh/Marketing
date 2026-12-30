@@ -218,6 +218,7 @@ locals {
   sign_in_secrets = concat(
     local.google_sign_in ? [{ name = "MOS_GOOGLE_OAUTH_CLIENT_SECRET", valueFrom = local.secret["google-oauth-client-secret"] }] : [],
     local.meta_sign_in ? [{ name = "MOS_META_APP_SECRET", valueFrom = local.secret["meta-app-secret"] }] : [],
+    local.meta_webhook ? [{ name = "MOS_META_WEBHOOK_VERIFY_TOKEN", valueFrom = local.secret["meta-webhook-verify-token"] }] : [],
   )
   app_secrets = [
     { name = "MOS_DATABASE_URL", valueFrom = local.secret["database-url"] },

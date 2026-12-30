@@ -59,7 +59,7 @@ jobs:
           done
           command -v ffmpeg
       - name: Voice models (Whisper listens to the English, a larger one to the Hindi)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: tools/video/.cache/models
           key: video-models-hindi-${{ hashFiles('tools/video/get-models.sh', 'tools/video/unsigned.py') }}

@@ -1983,7 +1983,17 @@ export default function CssLibrary() {
                 </div>
               </section>
               <section className="mos-panel">
-                <span className="mos-figure-label">mos-thumb-row · mos-thumb (data-channel) · mos-thumb-title · mos-thumb-meta</span>
+                <span className="mos-figure-label">mos-thumb-row · mos-thumb (data-channel, data-size=&quot;lg&quot;) · mos-thumb-title · mos-thumb-meta</span>
+                <div className="mos-thumb-row">
+                  <span className="mos-thumb" data-size="lg" data-channel="instagram">
+                    <Inbox aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="mos-thumb-title">Five hill stations under three hours away</span>
+                    <span className="mos-thumb-meta">Sat, 2 Jan, 10:00 · Instagram post</span>
+                  </span>
+                  <span className="mos-lines-num">Ready</span>
+                </div>
                 <div className="mos-thumb-row">
                   <span className="mos-thumb" data-channel="instagram">
                     <Inbox aria-hidden="true" />

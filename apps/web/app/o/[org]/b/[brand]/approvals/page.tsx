@@ -59,6 +59,8 @@ import { orgCountry } from "@/lib/preferences-server";
 import { count } from "@/lib/numbers";
 import { offsetOf, pageHref, pageNumber, pageOf } from "@/lib/paging";
 import { PageLinks } from "@/components/page-links";
+import { readyMonths } from "@/lib/month-review";
+import { monthLabel } from "@/lib/monthly-plans";
 
 import { approveTogether, decideApproval, emailMeDaily, removeMyNumber, saveMyNumber, whatsappMeDaily } from "./actions";
 
@@ -219,6 +221,14 @@ export default async function Approvals({
   // The example number in the hint is one from the business's own country.
   const numberHint = offerWhatsApp && !myNumber ? phoneHint(await orgCountry(client, org)) : "";
 
+  // Months whose AI-team posts are all written and wait for one yes (the month review).
+  const months = readyMonths(
+    await client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", { params: { path: { org_id: org, brand_id: brand } } })
+      .then((r) => r.data ?? [])
+      .catch(() => []),
+  );
+
   return (
     <>
       <PageHeader
@@ -248,6 +258,13 @@ export default async function Approvals({
           </div>
         ) : null}
         {closed ? <InlineAlert tone="warning" title={closed} /> : null}
+        {months.map((m) => (
+          <InlineAlert key={m.month} tone="info" title={`${m.count} ${m.count === 1 ? "post" : "posts"} for ${monthLabel(m.month)} ready to approve together`}>
+            <Link href={`/o/${org}/b/${brand}/calendar/month-review/${m.month}`} className="underline">
+              Review the month
+            </Link>
+          </InlineAlert>
+        ))}
         {drafts.length ? (
           <Card role="region" aria-label="Waiting for you in the Studio and in planning" className="flex flex-col gap-3">
             <div>
@@ -368,13 +385,14 @@ export default async function Approvals({
           </Card>
         ) : null}
         {together ? (
-          // On phones this comes after the requests and stays at the bottom of the screen while
-          // they scroll past, so its button is beside the ticks; the email and WhatsApp offers
-          // follow it (CSS order only: desktop keeps this order).
+          // It comes after the requests (owner, 2026-12-30: a bulk review shows the content first
+          // and asks for the approval below it). On phones it also stays at the bottom of the
+          // screen while they scroll past, so its button is beside the ticks; the email and
+          // WhatsApp offers follow it (CSS order only).
           <Card
             role="region"
             aria-label="Approve several at once"
-            className="flex flex-col gap-3 max-sm:[@media(min-height:501px)]:sticky max-sm:bottom-3 max-sm:z-10 max-sm:order-1 max-sm:gap-2 max-sm:bg-surface-raised max-sm:p-4 max-sm:shadow-lg"
+            className="flex flex-col gap-3 max-sm:[@media(min-height:501px)]:sticky max-sm:bottom-3 max-sm:z-10 order-1 max-sm:gap-2 max-sm:bg-surface-raised max-sm:p-4 max-sm:shadow-lg"
           >
             <div>
               <h2 className="font-medium">Approve several at once</h2>
@@ -607,7 +625,7 @@ export default async function Approvals({
         })}
         {/* The digest settings come after the requests, so what waits is seen first (W2-15). */}
         {offerDigest ? (
-          <Card role="region" aria-label="This list by email" className="flex flex-col gap-3 max-sm:order-2">
+          <Card role="region" aria-label="This list by email" className="flex flex-col gap-3 order-2">
             <div className="flex items-start gap-3">
               <Art name="mail" size={48} className="size-12 shrink-0" />
               <div className="min-w-0">
@@ -637,7 +655,7 @@ export default async function Approvals({
           </Card>
         ) : null}
         {offerWhatsApp ? (
-          <Card role="region" aria-label="This list on WhatsApp" className="flex flex-col gap-3 max-sm:order-2">
+          <Card role="region" aria-label="This list on WhatsApp" className="flex flex-col gap-3 order-2">
             <div className="flex items-start gap-3">
               <ChannelLogo channel="whatsapp" className="size-12 shrink-0" />
               <div className="min-w-0">

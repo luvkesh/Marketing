@@ -8,7 +8,7 @@ with a reference, never what is typed in a field) and the last pages they opened
 Expand only. The downgrade removes both columns.
 
 Revision ID: 0505
-Revises: 0495
+Revises: 0496
 """
 
 import sqlalchemy as sa
@@ -16,7 +16,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = "0505"
-down_revision = "0495"
+down_revision = "0496"
 branch_labels = None
 depends_on = None
 

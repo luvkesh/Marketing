@@ -58,6 +58,19 @@ class OrganizationOut(OrmModel):
     region: str
     status: str
     data_realm: str
+    second_approver: bool = Field(
+        default=False,
+        description="Someone other than the writer approves content, except a Super Admin"
+        " (ADR-047).",
+    )
+
+
+class SecondApproverIn(BaseModel):
+    required: bool = Field(
+        description="Ask for someone other than the writer to approve content (briefs, main"
+        " versions, posts), except a Super Admin. Turning it off asks for a recent sign-in"
+        " code."
+    )
 
 
 class OrganizationCreate(BaseModel):

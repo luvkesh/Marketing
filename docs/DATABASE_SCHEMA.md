@@ -15,7 +15,7 @@ Status: Phase 0 draft v0.1. ERD: `diagrams/02-erd.md`. Physical DDL is produced 
 ### 2.1 Organizations & governance
 | Table | Key columns |
 |---|---|
-| organization | name, legal_name, plan, region, status, default_currency, country (ISO 3166-1 alpha-2, default IN: number grouping and a bare phone number's calling code), data_realm |
+| organization | name, legal_name, plan, region, status, default_currency, country (ISO 3166-1 alpha-2, default IN: number grouping and a bare phone number's calling code), data_realm, second_approver (migration 0507: someone other than the writer approves content, except a Super Admin; ADR-047) |
 | brand | org, name, timezone, default_language, status |
 | app_user | oidc_issuer, oidc_subject, email, name, status (global, no RLS; reachable by tenants only via membership) |
 | user_second_step_phone | Built 2026-12-20 (migration 0355): a person's own number for sign-in codes, one per channel (`sms`, `whatsapp`; UNIQUE user_id, channel), E.164, `verified_at`. Kept only after a code sent to it comes back. Per person, not per organization: RLS `user_id = mos_current_user()`. |

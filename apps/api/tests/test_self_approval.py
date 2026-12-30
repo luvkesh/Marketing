@@ -278,6 +278,7 @@ async def test_someone_else_who_may_approve_takes_the_exception_away(
 
 
 async def test_a_one_person_team_approves_its_own_brief(test_db: DbHandles) -> None:
+    """With "Always ask a second person" on, an admin's own brief follows ADR-030."""
     from sqlalchemy import text
 
     from tests.test_calendar import team
@@ -285,43 +286,49 @@ async def test_a_one_person_team_approves_its_own_brief(test_db: DbHandles) -> N
 
     async for c in make_client(test_db):
         t = await team(c, test_db)
-        mine = await ready(t, await entry(t), "owner")
+        owner_id = await user_id_of(c, t.subs["owner"])
+        t.subs["admin"], _ = await add_member(test_db, UUID(t.org), owner_id, "admin")
+        async with test_db.owner_engine.begin() as conn:
+            await conn.execute(
+                text("UPDATE organization SET second_approver = true WHERE id = :org"),
+                {"org": t.org},
+            )
+        mine = await ready(t, await entry(t), "admin")
         # Others in the team can approve content: the writer's tick is refused.
         ticked = await t.call(
-            "owner",
+            "admin",
             "POST",
             f"/briefs/{mine['id']}/status",
             {"status": "approved", "self_approve": True},
         )
         assert (ticked.status_code, ticked.json()["code"]) == (403, "other_approver_exists")
-        assert (await t.call("owner", "GET", f"/briefs/{mine['id']}")).json()[
+        assert (await t.call("admin", "GET", f"/briefs/{mine['id']}")).json()[
             "you_may_self_approve"
         ] is False
-
-        # Everyone else leaves: the owner is now the only one who can approve.
-        owner_id = await user_id_of(c, t.subs["owner"])
+        # Everyone else leaves: the admin is now the only one who can approve.
+        admin_id = await user_id_of(c, t.subs["admin"])
         async with test_db.owner_engine.begin() as conn:
             await conn.execute(
                 text(
                     "UPDATE membership SET status = 'revoked'"
-                    " WHERE organization_id = :org AND user_id <> :owner"
+                    " WHERE organization_id = :org AND user_id <> :admin"
                 ),
-                {"org": t.org, "owner": owner_id},
+                {"org": t.org, "admin": admin_id},
             )
-        shown = (await t.call("owner", "GET", f"/briefs/{mine['id']}")).json()
+        shown = (await t.call("admin", "GET", f"/briefs/{mine['id']}")).json()
         assert shown["you_may_self_approve"] is True
-        plain = await move(t, "owner", mine, "approved")
+        plain = await move(t, "admin", mine, "approved")
         assert (plain.status_code, plain.json()["code"]) == (403, "creator_cannot_approve")
         assert plain.json()["detail"] == {"only_approver": True}
         rejected = await t.call(
-            "owner",
+            "admin",
             "POST",
             f"/briefs/{mine['id']}/status",
             {"status": "rejected", "note": "No", "self_approve": True},
         )
         assert rejected.json()["code"] == "creator_cannot_approve"
         done = await t.call(
-            "owner",
+            "admin",
             "POST",
             f"/briefs/{mine['id']}/status",
             {"status": "approved", "self_approve": True},

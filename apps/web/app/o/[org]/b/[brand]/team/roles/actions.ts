@@ -66,3 +66,21 @@ export async function archiveRole(
   revalidatePath(`/o/${org}/b/${brand}/team`, "layout");
   redirect(`${path(org, brand)}?done=role-archived`);
 }
+
+/** Whether someone other than the writer approves content (ADR-047). Turning it off asks for a second factor. */
+export async function setSecondApprover(
+  org: string,
+  brand: string,
+  required: boolean,
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  const client = await api(path(org, brand));
+  const result = await client.PUT("/api/v1/orgs/{org_id}/second-approver", {
+    params: { path: { org_id: org } },
+    body: { required },
+  });
+  if (result.error) return problemState(result.error);
+  revalidatePath(`/o/${org}/b/${brand}`, "layout");
+  redirect(`${path(org, brand)}?done=${required ? "second-person-on" : "second-person-off"}`);
+}

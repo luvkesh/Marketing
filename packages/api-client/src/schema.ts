@@ -14086,6 +14086,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/second-approver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Second Approver
+         * @description Whether someone other than the writer approves content (ADR-047): a member whose
+         *     role holds the approve right may otherwise approve their own, with a tick. A Super Admin
+         *     always may. Turning it off loosens a safeguard, so it asks for a recent sign-in code.
+         */
+        put: operations["set_second_approver_api_v1_orgs__org_id__second_approver_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/spend-alert-thresholds": {
         parameters: {
             query?: never;
@@ -15480,7 +15502,7 @@ export interface components {
             mode: "reuse" | "minor" | "convert" | "redevelop" | "original";
             /**
              * Self Approved
-             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @description Approved by the person who wrote it or sent it on, which their role allowed (ADR-030, ADR-047).
              * @default false
              */
             self_approved: boolean;
@@ -15506,7 +15528,7 @@ export interface components {
             version: number;
             /**
              * You May Self Approve
-             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @description Waiting, yours, and your role lets you approve your own: a Super Admin, an approver when the business does not ask for a second person, or the only approver: approve it yourself with self_approve (ADR-030, ADR-047). Checked in code.
              * @default false
              */
             you_may_self_approve: boolean;
@@ -18809,7 +18831,7 @@ export interface components {
             objective_id: string;
             /**
              * Self Approved
-             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @description Approved by the person who wrote it or sent it on, which their role allowed (ADR-030, ADR-047).
              * @default false
              */
             self_approved: boolean;
@@ -18837,7 +18859,7 @@ export interface components {
             version: number;
             /**
              * You May Self Approve
-             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @description Waiting, yours, and your role lets you approve your own: a Super Admin, an approver when the business does not ask for a second person, or the only approver: approve it yourself with self_approve (ADR-030, ADR-047). Checked in code.
              * @default false
              */
             you_may_self_approve: boolean;
@@ -28750,7 +28772,7 @@ export interface components {
             id: string;
             /**
              * Self Approved
-             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @description Approved by the person who wrote it or sent it on, which their role allowed (ADR-030, ADR-047).
              * @default false
              */
             self_approved: boolean;
@@ -28776,7 +28798,7 @@ export interface components {
             version: number;
             /**
              * You May Self Approve
-             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @description Waiting, yours, and your role lets you approve your own: a Super Admin, an approver when the business does not ask for a second person, or the only approver: approve it yourself with self_approve (ADR-030, ADR-047). Checked in code.
              * @default false
              */
             you_may_self_approve: boolean;
@@ -30486,6 +30508,12 @@ export interface components {
             name: string;
             /** Region */
             region: string;
+            /**
+             * Second Approver
+             * @description Someone other than the writer approves content, except a Super Admin (ADR-047).
+             * @default false
+             */
+            second_approver: boolean;
             /** Status */
             status: string;
         };
@@ -37812,6 +37840,14 @@ export interface components {
              * @description e.g. 'Oct-Nov', 'Diwali', 'summer holidays'
              */
             period: string;
+        };
+        /** SecondApproverIn */
+        SecondApproverIn: {
+            /**
+             * Required
+             * @description Ask for someone other than the writer to approve content (briefs, main versions, posts), except a Super Admin. Turning it off asks for a recent sign-in code.
+             */
+            required: boolean;
         };
         /** SendingDomainOut */
         SendingDomainOut: {
@@ -73700,6 +73736,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomRoleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_second_approver_api_v1_orgs__org_id__second_approver_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondApproverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationOut"];
                 };
             };
             /** @description Validation Error */

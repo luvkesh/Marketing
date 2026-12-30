@@ -312,9 +312,10 @@ async def test_one_s_own_request_counts_only_under_the_one_person_exception(
     alone = await same_as_the_web(client, org, brand, owner)
     assert parts(alone) == (1, 0, 1, 0, 2)
 
-    # Once someone else may approve, they wait for that person instead.
+    # Once someone else may approve, the request waits for that person instead. The brief
+    # still waits for its writer too: a Super Admin may approve their own content (ADR-047).
     approver, _ = await add_member(test_db, UUID(org), owner_id, "approver")
-    assert parts(await same_as_the_web(client, org, brand, owner)) == (0, 0, 0, 0, 0)
+    assert parts(await same_as_the_web(client, org, brand, owner)) == (0, 0, 1, 0, 1)
     assert parts(await same_as_the_web(client, org, brand, approver)) == (1, 0, 1, 0, 2)
 
 

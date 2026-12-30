@@ -162,6 +162,12 @@ class AutoPostIn(BaseModel):
         max_length=auto_posts.MAX_SAY,
         description="What the owner wants said (an offer, an occasion), if anything.",
     )
+    ahead: bool = Field(
+        default=False,
+        description="Write it to the end before anyone is asked: each next version is "
+        "written while the one before waits for its yes, and the AI picks the pictures. "
+        "Every version is still checked and approved by a person, in order.",
+    )
 
 
 class AutoPostOut(BaseModel):
@@ -195,6 +201,7 @@ class AutoPostOut(BaseModel):
         "cannot be approved until it is changed.",
     )
     inspirations: list[InspirationOut]
+    ahead: bool = Field(default=False, description="Written ahead (see AutoPostIn.ahead).")
     data_realm: str
 
 
@@ -226,6 +233,7 @@ def auto_post_out(p: auto_posts.Progress) -> AutoPostOut:
         needs_picture=p.needs_picture,
         checks_failed=p.checks_failed,
         inspirations=[inspiration_out(i) for i in p.inspirations],
+        ahead=p.row.ahead,
         data_realm=p.row.data_realm,
     )
 
@@ -345,6 +353,7 @@ async def start_auto_post(body: AutoPostIn, s: Write, maker: Maker) -> AutoPostO
                 calendar_entry_id=body.calendar_entry_id,
                 inspiration_ids=tuple(body.inspiration_ids),
                 say=body.say,
+                ahead=body.ahead,
             ),
         )
         return auto_post_out(await auto_posts.progress(session, row))

@@ -28,6 +28,7 @@ from mos.api.schemas import (
     OrganizationCreate,
     OrganizationOut,
     OrganizationUpdate,
+    SecondApproverIn,
 )
 from mos.audit import service as audit
 from mos.audit.models import AuditEvent
@@ -154,6 +155,36 @@ async def update_org(
             org.id,
             {"before": before, "after": changes},
         )
+    return org
+
+
+@router.put("/orgs/{org_id}/second-approver", response_model=OrganizationOut, tags=["orgs"])
+async def set_second_approver(
+    body: SecondApproverIn,
+    ctx: Annotated[OrgContext, Depends(require("governance.manage"))],
+    recent: RecentSignIn,
+    maker: Maker,
+) -> Organization:
+    """Whether someone other than the writer approves content (ADR-047): a member whose
+    role holds the approve right may otherwise approve their own, with a tick. A Super Admin
+    always may. Turning it off loosens a safeguard, so it asks for a recent sign-in code."""
+    tenancy.whole_organization(ctx)
+    if not body.required:
+        recent.require("governance.manage")
+    async with tenant_session(ctx, maker) as session:
+        org = await session.get(Organization, ctx.org_id, with_for_update=True)
+        if org is None:
+            raise not_found("organization")
+        if org.second_approver != body.required:
+            before, org.second_approver = org.second_approver, body.required
+            await audit.record(
+                session,
+                ctx,
+                "organization.second_approver_set",
+                "organization",
+                org.id,
+                {"before": before, "after": body.required},
+            )
     return org
 
 

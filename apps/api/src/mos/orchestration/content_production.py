@@ -35,7 +35,7 @@ from mos.agents.runtime import InputContractError
 from mos.audience.models import AudienceSegment
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import claims, inspirations, qa_team
+from mos.creative import auto_posts, claims, inspirations, qa_team
 from mos.creative import production as svc
 from mos.creative.models import (
     OPEN_PRODUCTION,
@@ -129,6 +129,11 @@ async def _end(
             await workflow.transition(session, ctx, instance, "cancelled", why)
         else:
             await workflow.transition(session, ctx, instance, "qa_review")
+    if row.status == "ready":
+        # A post written ahead goes on to its channel post now (mos.creative.ahead).
+        brief = await session.get(ContentBrief, row.brief_id)
+        if brief is not None:
+            await auto_posts.after_written(session, row.brand_id, brief.calendar_entry_id)
     return _done(row)
 
 

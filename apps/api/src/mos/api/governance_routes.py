@@ -1082,7 +1082,7 @@ async def _waiting_decisions(
     content_alone = (
         own_work.APPROVE in perms
         and any(_people_own(ctx, p) for p in content_people)
-        and await own_work.nobody_else(session, ctx, brand_id)
+        and await own_work.may_approve_own(session, ctx, brand_id)
     )
     kit_strategies = {k.strategy_id for k in kits if k.strategy_id is not None}
     strategies_shown = [r for r in in_review if r.id not in kit_strategies]

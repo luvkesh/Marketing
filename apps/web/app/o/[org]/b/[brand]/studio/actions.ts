@@ -524,7 +524,7 @@ export async function startAutoPost(org: string, brand: string, _prev: FormState
   const client = await api(root(org, brand));
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
     params: { path: path(org, brand) },
-    body: { calendar_entry_id: entry, inspiration_ids: chosen, say: optional(form, "say") },
+    body: { calendar_entry_id: entry, inspiration_ids: chosen, say: optional(form, "say"), ahead: false },
   });
   if (result.error) return problemState(result.error);
   revalidatePath(root(org, brand), "layout");
@@ -954,7 +954,7 @@ export async function makeFromBox(org: string, brand: string, _prev: FormState, 
   if (planned.error) return undo(planned.error);
   const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
     params: { path: path(org, brand) },
-    body: { calendar_entry_id: planned.data.id, inspiration_ids: chosen },
+    body: { calendar_entry_id: planned.data.id, inspiration_ids: chosen, ahead: false },
   });
   revalidatePath(`/o/${org}/b/${brand}`, "layout");
   if (result.error) {

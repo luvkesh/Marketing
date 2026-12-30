@@ -7,7 +7,7 @@ import { RoleBuilder } from "@/components/role-builder";
 import { api, data } from "@/lib/api";
 import { canGive, myRights, RIGHT_GROUPS, rightLabel, rightsInOrder, roleLabel, ROLES, rolesHolding, teamMessage } from "@/lib/team";
 
-import { archiveRole, createRole, saveRole } from "./actions";
+import { archiveRole, createRole, saveRole, setSecondApprover } from "./actions";
 
 /**
  * Roles and rights (backlog 9.1.2): what each built-in role may do, and the business's own
@@ -27,11 +27,13 @@ export default async function Roles({
   const base = `/o/${org}/b/${brand}/team/roles`;
   const client = await api(base);
   const orgPath = { params: { path: { org_id: org } } };
-  const [me, members, roleList] = await Promise.all([
+  const [me, members, roleList, organization] = await Promise.all([
     client.GET("/api/v1/me").then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/members", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/roles", orgPath).then((r) => data(r, base)),
+    client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r, base)),
   ]);
+  const secondPerson = organization.second_approver ?? false;
   const mine = members.find((m) => m.user_id === me.id);
   const rights = myRights(roleList, mine);
   const canManage = rights.has("members.manage");
@@ -179,6 +181,33 @@ export default async function Roles({
           {retired.length > 0 ? (
             <p className="text-[0.8125rem] text-fg-muted">Retired: {retired.map((r) => r.name).join(", ")}</p>
           ) : null}
+        </Card>
+
+        <Card role="region" aria-label="Approving your own work" className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-medium">Approving your own work</h2>
+            <Badge tone={secondPerson ? "info" : "neutral"}>
+              {secondPerson ? "A second person approves" : "Approvers may approve their own"}
+            </Badge>
+          </div>
+          <p className="text-[0.8125rem] text-fg-muted">
+            {secondPerson
+              ? "Someone other than the writer approves briefs, main versions and posts. The Super Admin may still approve their own, and so may the only person who can approve."
+              : "A Super Admin, and anyone whose role can approve content, may approve briefs, main versions and posts they asked for, with a tick that says so. A role that can only ask never approves."}{" "}
+            Agents never approve their own work.
+          </p>
+          {rights.has("governance.manage") ? (
+            <ActionForm
+              action={setSecondApprover.bind(null, org, brand, !secondPerson)}
+              submitLabel={secondPerson ? "Let approvers approve their own" : "Always ask a second person"}
+              variant="secondary"
+              className="flex"
+            />
+          ) : (
+            <p className="text-[0.8125rem] text-fg-muted">
+              Changed by people whose role lets them set AI controls: {rolesHolding(roleList, "governance.manage")}.
+            </p>
+          )}
         </Card>
 
         {canManage ? (

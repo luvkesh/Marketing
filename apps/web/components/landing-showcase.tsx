@@ -46,8 +46,8 @@ export function TeamBand() {
   return (
     <section id="team" aria-labelledby="team-title" className="sgt sgt-dark sgt-mc-team">
       <p className="sgt-eyebrow">Your AI team</p>
-      <p className="sgt-mc-count" aria-hidden="true">
-        {AGENT_COUNT}
+      <p className="sgt-mc-count" aria-hidden="true" style={{ "--to": AGENT_COUNT } as React.CSSProperties}>
+        <span className="sgt-mc-num">{AGENT_COUNT}</span>
       </p>
       <h2 id="team-title" className="sgm-head sgt-title">
         <span className="sr-only">{AGENT_COUNT} </span>AI agents. One boss: <span className="sgt-mc-you">you.</span>
@@ -77,13 +77,13 @@ export function TeamBand() {
         </li>
       </ol>
       <ul className="sgt-mc-names" aria-label={`The ${specialists} specialists`}>
-        {TEAM.map((t) => (
-          <li key={t.role} title={t.does}>
+        {TEAM.map((t, i) => (
+          <li key={t.role} title={t.does} style={{ "--i": i } as React.CSSProperties}>
             {t.role}
           </li>
         ))}
-        {MORE_AGENTS.map((m) => (
-          <li key={m.id}>
+        {MORE_AGENTS.map((m, i) => (
+          <li key={m.id} style={{ "--i": TEAM.length + i } as React.CSSProperties}>
             {m.name}
             {m.soon ? <small>{m.soon}</small> : null}
           </li>

@@ -35,6 +35,8 @@ export const TEAM: Specialist[] = [
  * (owner, 2026-12-30: "You, Chief MO, AI Team"). The owner wants Chief MO drawn as a full 3D
  * character like the rest of the team ("like a AI Model, similar to these guys"); the owner
  * picked this one (long emerald coat, headset), drawn in the Chief MO thread (PR 694), same file.
+ * The home page takes her picture only from `hero` (heroes/<hero>.webp), so the woman's
+ * redraw (owner, 2026-12-30) is one file swap.
  */
 export const CHIEF = {
   role: "Chief MO",
@@ -78,7 +80,7 @@ export type DayMoment = { time: string; who: string; hero: string; line: string;
 export const DAY: DayMoment[] = [
   { time: "07:00", who: "Ideas scout", hero: "ideas", line: "Spots what people are talking about today.", sky: "dawn" },
   { time: "09:00", who: "Copywriter", hero: "copywriter", line: "Turns it into posts, in your voice.", sky: "morning" },
-  { time: "11:00", who: "Chief MO", hero: "chief-mo", line: "Sends you the posts. You tap yes.", sky: "noon" },
+  { time: "11:00", who: CHIEF.role, hero: CHIEF.hero, line: "Sends you the posts. You tap yes.", sky: "noon" },
   { time: "13:00", who: "Social writer", hero: "social", line: "Shapes each one for every channel, out on time.", sky: "day" },
   { time: "18:00", who: "Data analyst", hero: "data", line: "Reads what worked, from your real accounts.", sky: "evening" },
   { time: "23:00", who: "Strategist", hero: "strategist", line: "Plans tomorrow while you sleep.", sky: "night" },

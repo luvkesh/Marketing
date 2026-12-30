@@ -2287,7 +2287,7 @@ export default function CssLibrary() {
                 <TeamOrbit />
               </div>
               <TeamBand />
-              <p className="sgt-note mx-auto">sgt-mc-team · sgt-mc-count · sgt-mc-you · sgt-mc-flow · sgt-mc-flow-chief · sgt-mc-faces · sgt-mc-names</p>
+              <p className="sgt-note mx-auto">sgt-mc-team · sgt-mc-count · sgt-mc-you · sgt-mc-flow · sgt-mc-flow-chief · sgt-mc-faces · sgt-mc-names · sgt-mc-num</p>
               <DayBand />
               <p className="sgt-note mx-auto">sgt-day · sgt-day-row · sgt-day-card · sgt-day-time · sgt-day-line · sgt-day-dawn · sgt-day-morning · sgt-day-noon · sgt-day-day · sgt-day-evening · sgt-day-night</p>
               <div className="sgt-faq">

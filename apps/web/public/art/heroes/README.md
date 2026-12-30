@@ -17,6 +17,8 @@ The ones with white clothes (data, assistant, social, seo, copywriter, community
 `cut-heroes-strict.py ... 247 6 100000000`: only pure white touching the edge is background, so
 white coats, gloves and shoes stay.
 
-`chief-mo.webp` is Chief MO, the CMO who leads the team (owner 2026-12-30: "like an AI Model, similar
-to these guys"; chose the long emerald coat, headset and open arm). Same Figma tool and strict cut;
-sources in project files `chief-mo-avatar/3d-choices/`. Its head is the app's Chief MO icon.
+`chief-mo.webp` is Chief MO, the CMO who leads the team. The owner asked for her to be "an AI Model,
+similar to these guys" (2026-12-30), then for a woman "coz the website narrator and voices in videos
+is female", and chose the gold bob, emerald blazer dress and tablet. It was drawn with the same Figma
+tool and cut the same strict way. Sources are in project files `chief-mo-avatar/3d-choices-woman/`.
+Her head is the app's Chief MO icon.

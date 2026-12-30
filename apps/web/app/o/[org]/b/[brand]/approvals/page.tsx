@@ -385,13 +385,14 @@ export default async function Approvals({
           </Card>
         ) : null}
         {together ? (
-          // On phones this comes after the requests and stays at the bottom of the screen while
-          // they scroll past, so its button is beside the ticks; the email and WhatsApp offers
-          // follow it (CSS order only: desktop keeps this order).
+          // It comes after the requests (owner, 2026-12-30: a bulk review shows the content first
+          // and asks for the approval below it). On phones it also stays at the bottom of the
+          // screen while they scroll past, so its button is beside the ticks; the email and
+          // WhatsApp offers follow it (CSS order only).
           <Card
             role="region"
             aria-label="Approve several at once"
-            className="flex flex-col gap-3 max-sm:[@media(min-height:501px)]:sticky max-sm:bottom-3 max-sm:z-10 max-sm:order-1 max-sm:gap-2 max-sm:bg-surface-raised max-sm:p-4 max-sm:shadow-lg"
+            className="flex flex-col gap-3 max-sm:[@media(min-height:501px)]:sticky max-sm:bottom-3 max-sm:z-10 order-1 max-sm:gap-2 max-sm:bg-surface-raised max-sm:p-4 max-sm:shadow-lg"
           >
             <div>
               <h2 className="font-medium">Approve several at once</h2>
@@ -624,7 +625,7 @@ export default async function Approvals({
         })}
         {/* The digest settings come after the requests, so what waits is seen first (W2-15). */}
         {offerDigest ? (
-          <Card role="region" aria-label="This list by email" className="flex flex-col gap-3 max-sm:order-2">
+          <Card role="region" aria-label="This list by email" className="flex flex-col gap-3 order-2">
             <div className="flex items-start gap-3">
               <Art name="mail" size={48} className="size-12 shrink-0" />
               <div className="min-w-0">
@@ -654,7 +655,7 @@ export default async function Approvals({
           </Card>
         ) : null}
         {offerWhatsApp ? (
-          <Card role="region" aria-label="This list on WhatsApp" className="flex flex-col gap-3 max-sm:order-2">
+          <Card role="region" aria-label="This list on WhatsApp" className="flex flex-col gap-3 order-2">
             <div className="flex items-start gap-3">
               <ChannelLogo channel="whatsapp" className="size-12 shrink-0" />
               <div className="min-w-0">

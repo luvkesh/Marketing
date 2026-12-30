@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from mos.audit import service as audit
+from mos.community.assistant_models import SalesAssistantAnswer
 from mos.community.models import CommunityChat, CommunityComment, CommunityReply
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
@@ -253,7 +254,8 @@ async def waiting(
 ) -> list[CommunityComment]:
     """For First Hello: the newest message of each chat on ``channels`` that nobody has
     touched, written once the account was connected and inside Meta's 24 hours, in a chat
-    no person took over and with no message waiting for a person. Decided in code."""
+    no person took over, with no message waiting for a person and not one the sales
+    assistant took. Decided in code."""
     later = aliased(CommunityComment)
     since = datetime.now(UTC) - WINDOW
     return list(
@@ -277,6 +279,13 @@ async def waiting(
                         CommunityChat.channel == CommunityComment.channel,
                         CommunityChat.chat_ref == CommunityComment.post_ref,
                         CommunityChat.taken_over_by.is_not(None),
+                    )
+                ),
+                # A message the sales assistant took (or answered) is not the manager's.
+                ~exists().where(
+                    and_(
+                        SalesAssistantAnswer.comment_id == CommunityComment.id,
+                        SalesAssistantAnswer.status.notin_(("skipped", "failed")),
                     )
                 ),
                 ~exists().where(

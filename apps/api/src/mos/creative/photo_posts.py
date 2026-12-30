@@ -38,7 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import adaptation_production, briefs, claims, production
+from mos.creative import adaptation_production, ahead, briefs, claims, production
 from mos.creative.models import (
     OPEN_PRODUCTION,
     AdaptationProduction,
@@ -356,7 +356,8 @@ async def progress(session: AsyncSession, row: PhotoPost) -> Progress:
 
 async def stage_of(session: AsyncSession, calendar_entry_id: UUID) -> Stage:
     """The stage of the post an entry plans, from its newest brief, content and post (also
-    used by ``mos.creative.auto_posts``)."""
+    used by ``mos.creative.auto_posts``). A post written ahead (``mos.creative.ahead``) goes
+    on past a brief or main version that waits for its yes once it could be approved."""
     found: dict[str, object] = {}
     entry = await session.get(CalendarEntry, calendar_entry_id)
 
@@ -374,7 +375,7 @@ async def stage_of(session: AsyncSession, calendar_entry_id: UUID) -> Stage:
     found["brief"] = brief
     if brief is None or brief.status == "rejected":
         return at("brief_rejected")
-    if brief.status != "approved":
+    if not await ahead.brief_written_from(session, brief):
         return at("brief_draft" if brief.status == "draft" else "brief_review")
 
     master: MasterContent | None = await session.scalar(
@@ -398,7 +399,7 @@ async def stage_of(session: AsyncSession, calendar_entry_id: UUID) -> Stage:
         # No request to the writer is open (checked above), so the draft is a person's (or one
         # sent back to draft): it waits for them, the AI team is not at work on it.
         return at("content_draft")
-    if master.status == "in_qa":
+    if master.status == "in_qa" and not await ahead.master_written_from(session, master):
         return at("content_review")
 
     post: ChannelAdaptation | None = await session.scalar(

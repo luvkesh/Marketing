@@ -233,6 +233,8 @@ async def move_master_content(
         if master.status == "in_qa":
             # The QA team reviews a person's own version (backlog Q.1.3).
             await qa_team.after_sent_to_qa(session, s.ctx, master)
+            # A post written ahead goes on once nothing is left to read it (mos.creative.ahead).
+            await auto_posts.after_written(session, s.brand_id, master.calendar_entry_id)
         if master.status in ("approved", "rejected"):
             # Deciding settles the notes still open on it.
             await draft_notes.close(session, s.ctx, master)

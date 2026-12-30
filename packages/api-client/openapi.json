@@ -88724,7 +88724,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/customer/erase": {
       "post": {
-        "description": "Erase the words and name of the person who wrote this comment or message, on its\naccount, from every row the Inbox, First Hello, the sales assistant and Lead Hunter keep,\nand stop any reply to them that has not gone. The rows stay, empty, so reading the same messages again\nbrings nothing back. Audited (``community.customer.erased``, counts only).",
+        "description": "Erase the words and name of the person who wrote this comment or message, on its\naccount, from every row the Inbox, First Hello, the sales assistant and Lead Hunter keep,\nand stop any reply to them that has not gone. The rows stay, empty, so reading the same\nmessages again brings nothing back. Audited (``community.customer.erased``, counts only).",
         "operationId": "erase_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_erase_post",
         "parameters": [
           {

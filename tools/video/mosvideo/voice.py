@@ -106,6 +106,7 @@ LEXICON = {
     "mosseri": "məsˈɛɹi",
     "mysuru": "mˈIsʊɹu",
     "notified": "nˈOtᵻfˌId",
+    "higgsfield": "hˈɪɡzfˌild",
 }
 
 

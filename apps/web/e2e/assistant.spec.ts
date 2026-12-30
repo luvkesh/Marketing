@@ -22,7 +22,7 @@ function answer(page: Page, mode: "answer" | "held" | "setting" | "fail"): void 
 }
 
 async function ask(page: Page, text: string): Promise<void> {
-  const panel = page.getByRole("dialog", { name: "Chief Mo" });
+  const panel = page.getByRole("dialog", { name: "Chief MO" });
   await panel.getByPlaceholder("Ask a question, or say what you need…").fill(text);
   await panel.getByRole("button", { name: "Send", exact: true }).click();
   await expect(panel.getByRole("list", { name: "Conversation" }).getByText(text)).toBeVisible();
@@ -44,8 +44,8 @@ test("ask: the chat answers from checked data, links to pages and runs a request
   await expect(reference.getByText('Source "Monsoon travel outlook" added.')).toBeVisible();
 
   // The panel opens from the floating button on any page, with suggestions while it is empty.
-  await page.getByRole("button", { name: "Chief Mo, your CMO", exact: true }).click();
-  const panel = page.getByRole("dialog", { name: "Chief Mo" });
+  await page.getByRole("button", { name: "Chief MO, your CMO", exact: true }).click();
+  const panel = page.getByRole("dialog", { name: "Chief MO" });
   await expect(panel.getByRole("list", { name: "Suggested questions" })).toBeVisible();
   // Replies are also read out by a screen-reader status line, so look inside the list.
   const said = panel.getByRole("list", { name: "Conversation" });
@@ -89,7 +89,7 @@ test("ask: the chat answers from checked data, links to pages and runs a request
   await expect(panel).toBeHidden();
 
   // Every conversation is on Chief Mo's page.
-  await openPage(page, "Chief Mo");
-  await expect(page.getByRole("heading", { name: "Chief Mo, your CMO", level: 1 })).toBeVisible();
+  await openPage(page, "Chief MO");
+  await expect(page.getByRole("heading", { name: "Chief MO, your CMO", level: 1 })).toBeVisible();
   await expect(page.getByText("How is monsoon travel demand changing?").first()).toBeVisible();
 });

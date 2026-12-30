@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { NAV } from "@/lib/nav";
-import { OUTCOMES, POWERS, TEAM, TEAM_POINTS, VERSUS, stats } from "@/lib/site-showcase";
+import { AGENT_COUNT, CHIEF, DAY, MORE_AGENTS, OUTCOMES, POWERS, TEAM, TEAM_POINTS, VERSUS, stats } from "@/lib/site-showcase";
 
 const ROOT = join(__dirname, "..");
 const AGENTS = join(ROOT, "..", "api", "src", "mos", "agents", "definitions");
@@ -21,7 +21,6 @@ const ROLE_AGENT: Record<string, string> = {
   "SEO strategist": "d7.seo_strategist",
   "Community manager": "d9.community_manager",
   "Data analyst": "d10.data_analyst",
-  Assistant: "d0.assistant",
 };
 
 /** Each tool card and the page in the app's menu that does it. */
@@ -61,6 +60,30 @@ describe("landing page showcase", () => {
     for (const t of TEAM) expect(active, t.role).toContain(ROLE_AGENT[t.role]);
   });
 
+  it("puts Chief MO between you and the team, and counts every active agent (owner, 2026-12-30)", () => {
+    const active = activeAgents();
+    expect(active).toContain("d0.assistant");
+    expect(TEAM.map((t) => t.role)).not.toContain(CHIEF.role);
+    expect(existsSync(join(ROOT, "public", "art", "heroes", `${CHIEF.hero}.webp`))).toBe(true);
+    // The film says the same number (website film, 2026-12-30): every active agent, Chief MO included.
+    expect(AGENT_COUNT).toBe(active.size);
+    // Every active agent is on the page once: pictured, Chief MO, or named under the pictures.
+    const shown = [...Object.values(ROLE_AGENT), "d0.assistant", ...MORE_AGENTS.map((m) => m.id)];
+    expect(new Set(shown).size).toBe(shown.length);
+    expect([...shown].sort()).toEqual([...active].sort());
+  });
+
+  it("walks one day in order, each moment done by a pictured team member or Chief MO", () => {
+    const pictured = new Map<string, string>([...TEAM.map((t) => [t.role, t.hero] as const), [CHIEF.role, CHIEF.hero]]);
+    for (const d of DAY) {
+      expect(pictured.get(d.who), d.who).toBe(d.hero);
+      expect(existsSync(join(ROOT, "public", "art", "heroes", `${d.hero}.webp`))).toBe(true);
+    }
+    const times = DAY.map((d) => d.time);
+    expect([...times].sort()).toEqual(times);
+    expect(new Set(DAY.map((d) => d.sky)).size).toBe(DAY.length);
+  });
+
   it("shows only tools that are pages in the app's menu", () => {
     const pages = new Set(NAV.map((n) => n.segment));
     expect(POWERS.map((p) => p.title).sort()).toEqual(Object.keys(POWER_PAGE).sort());
@@ -88,7 +111,7 @@ describe("landing page showcase", () => {
 
   it("works its counts out from the product and makes no unmeasured claims", () => {
     const [team, tools] = stats();
-    expect(team?.value).toBe(String(TEAM.length));
+    expect(team?.value).toBe(String(AGENT_COUNT));
     expect(Number.parseInt(tools?.value ?? "0", 10)).toBeLessThanOrEqual(NAV.length);
     const words = JSON.stringify([TEAM, TEAM_POINTS, POWERS, VERSUS, OUTCOMES]);
     expect(words).not.toMatch(/guarantee|best|#1|customers love|\d+\s?(%|x\b)|trusted by/i);

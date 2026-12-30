@@ -56,6 +56,15 @@ def sees_the_screen(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
 
 
+@pytest.fixture
+def before_the_screen(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The assistant as it was before d0.assistant@3 (@1 contracts): v3 left out."""
+    agents = registry.Registry(
+        [d for d in registry.registry().versions() if d.ref != f"{assistant.AGENT}@3"]
+    )
+    monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
+
+
 async def turn(
     t: Team, test_db: DbHandles, reply: dict[str, Any], **sent: Any
 ) -> tuple[dict[str, Any], Scripted]:
@@ -101,7 +110,8 @@ async def test_a_reply_points_at_an_element_of_the_screen_the_message_sent(
     assert reply["dropped"] == [{"kind": "highlight", "key": "s9", "reason": "not_on_screen"}]
 
 
-async def test_the_active_assistant_gets_no_screen_and_a_message_refuses_bad_items(
+@pytest.mark.usefixtures("before_the_screen")
+async def test_an_older_assistant_gets_no_screen_and_a_message_refuses_bad_items(
     client: AsyncClient, test_db: DbHandles
 ) -> None:
     t = await team(client, test_db)

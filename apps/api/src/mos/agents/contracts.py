@@ -1140,6 +1140,10 @@ class SalesAnswer(_Contract):
     handoff_reason: str | None = Field(default=None, max_length=300)
     confidence: Confidence
     rationale: str = Field(min_length=3, max_length=500)
+    # An Instagram or Messenger private message handed to a person: a short message,
+    # personal to what the customer wrote, that tells them a person will reply here. Code
+    # checks it and may send it at once; none on WhatsApp or when the assistant answers.
+    holding: str | None = Field(default=None, max_length=1_000)
 
 
 # --- d0.assistant (the in-app assistant) -----------------------------------------------------

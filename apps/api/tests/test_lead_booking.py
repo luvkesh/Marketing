@@ -2,6 +2,7 @@
 hours, a lead's booking page with no sign-in, one call per start time, the lead moved to
 "Call booked" and back when the call is cancelled, kept apart by organization."""
 
+import json
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -339,6 +340,18 @@ async def test_erasing_a_person_leaves_nothing_of_them_in_lead_hunter(
     assert (await client.post(page, json=body)).status_code in (200, 201)
 
     async with tenant_session(system(t), test_db.app_maker) as session:
+        kept = await leads_api.person_record(
+            session, UUID(t.brand), channel="instagram", author_ref="ig-meera"
+        )
+    # The proof copy, taken first, has everything and is plain JSON.
+    assert json.loads(json.dumps(kept)) == kept
+    (record,) = kept["leads"]
+    assert (record["name"], record["note"]) == ("Meera", "Lives in Pune")
+    assert record["signals"][0]["excerpt"] == "How much for 2 people?"
+    assert [(c["status"], c["name"], c["phone"]) for c in record["calls"]] == [
+        ("booked", "Meera Iyer", "+91 98100 00000")
+    ]
+    async with tenant_session(system(t), test_db.app_maker) as session:
         erased = await leads_api.erase_person(
             session, system(t), UUID(t.brand), channel="instagram", author_ref="ig-meera"
         )
@@ -372,3 +385,9 @@ async def test_erasing_a_person_leaves_nothing_of_them_in_lead_hunter(
             session, system(t), UUID(t.brand), channel="instagram", author_ref="ig-meera"
         )
         assert again == 0
+        # Read again after the erase: only the blanked lead is left, under its new reference.
+        assert (
+            await leads_api.person_record(
+                session, UUID(t.brand), channel="instagram", author_ref="ig-meera"
+            )
+        )["leads"] == []

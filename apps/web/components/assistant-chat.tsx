@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, cn, Disclosure, FadeIn } from "@mos/ui";
-import { ArrowRight, ArrowUp, CircleCheck, KeyRound, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUp, CircleCheck, Crosshair, KeyRound, RotateCcw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -41,6 +41,7 @@ import {
 import { landOn } from "@/lib/land-on";
 
 import { staleMessage } from "@/lib/recovery";
+import type { ScreenItem, Seen } from "@/lib/screen";
 import { VoiceInput } from "@/components/voice-input";
 import { STEP_UP_CODE, stepUpHref } from "@/lib/step-up";
 
@@ -120,6 +121,9 @@ export function AssistantChat({
   onNavigate,
   inputId,
   className,
+  look,
+  onPoint,
+  notice,
 }: {
   base: string;
   org: string;
@@ -132,6 +136,12 @@ export function AssistantChat({
   onNavigate?: () => void;
   inputId?: string;
   className?: string;
+  /** What the person sees, sent with each message (lib/screen.ts); the panel gives it. */
+  look?: () => Seen;
+  /** Points at an element of the page a reply names (the panel closes); the panel gives it. */
+  onPoint?: (target: ScreenItem) => void;
+  /** A sentence from the panel, such as "That is not on this page any more." */
+  notice?: string | null;
 }) {
   const ownId = useId();
   const fieldId = inputId ?? `${ownId}-message`;
@@ -254,7 +264,7 @@ export function AssistantChat({
       if (fromDraft) setDraft((typed) => (typed ? typed : text));
     };
     try {
-      const result = await sendMessage(org, brand, id, body, page);
+      const result = await sendMessage(org, brand, id, body, page, look?.() ?? null);
       if (result.conversation) take(result.conversation);
       if (result.ok) {
         setSaid("Sent. The assistant is writing a reply.");
@@ -500,6 +510,12 @@ export function AssistantChat({
               </ul>
             ) : null}
           </div>
+          {message.highlight && onPoint && isLast ? (
+            <Button type="button" variant="secondary" size="sm" className="gap-1.5" onClick={() => onPoint(message.highlight as ScreenItem)}>
+              <Crosshair aria-hidden="true" />
+              Show me {message.highlight.text}
+            </Button>
+          ) : null}
           {destination && !stepUp ? follow(destination, `Go to ${destination.label}`) : null}
           {destination && stepUp ? (
             <div className="w-full border-l-2 border-border py-1 pl-3.5">
@@ -638,6 +654,10 @@ export function AssistantChat({
         {error ? (
           <p role="alert" className="mb-2 text-[0.8125rem] text-danger">
             {error}
+          </p>
+        ) : notice ? (
+          <p role="status" className="mb-2 text-[0.8125rem] text-fg-muted">
+            {notice}
           </p>
         ) : null}
         <div className="flex items-end gap-2 rounded-lg border border-border bg-surface px-3 py-2 transition-[border-color,box-shadow] duration-150 ease-soft focus-within:border-accent/50 focus-within:ring-[3px] focus-within:ring-focus/40">

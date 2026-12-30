@@ -4548,6 +4548,57 @@
         "title": "AnswerIn",
         "type": "object"
       },
+      "AnsweredOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "sent_by": {
+            "enum": [
+              "person",
+              "ai"
+            ],
+            "title": "Sent By",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "to": {
+            "description": "The customer's comment or message it answered.",
+            "format": "uuid",
+            "title": "To",
+            "type": "string"
+          },
+          "who": {
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "to",
+          "text",
+          "at",
+          "status",
+          "sent_by",
+          "who"
+        ],
+        "title": "AnsweredOut",
+        "type": "object"
+      },
       "AppliedOut": {
         "properties": {
           "notes": {
@@ -21499,6 +21550,53 @@
         "title": "CustomRoleVersionOut",
         "type": "object"
       },
+      "CustomerExportOut": {
+        "properties": {
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "made_at": {
+            "format": "date-time",
+            "title": "Made At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "replies": {
+            "description": "The brand's replies to them.",
+            "items": {
+              "$ref": "#/components/schemas/AnsweredOut"
+            },
+            "title": "Replies",
+            "type": "array"
+          },
+          "written": {
+            "description": "Their comments and messages, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/WrittenOut"
+            },
+            "title": "Written",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account_name",
+          "platform",
+          "name",
+          "made_at",
+          "written",
+          "replies"
+        ],
+        "title": "CustomerExportOut",
+        "type": "object"
+      },
       "CustomerGroupMemberOut": {
         "properties": {
           "customer_ref": {
@@ -23466,7 +23564,8 @@
             "enum": [
               "destination",
               "proposal",
-              "source_ref"
+              "source_ref",
+              "highlight"
             ],
             "title": "Kind",
             "type": "string"
@@ -24388,6 +24487,129 @@
           "seconds"
         ],
         "title": "Ending",
+        "type": "object"
+      },
+      "EraseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "const": "erase",
+            "description": "Type \"erase\": it cannot be undone.",
+            "title": "Confirm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "EraseIn",
+        "type": "object"
+      },
+      "ErasedOut": {
+        "properties": {
+          "leads": {
+            "description": "Their leads in Lead Hunter whose details were erased.",
+            "title": "Leads",
+            "type": "integer"
+          },
+          "messages": {
+            "description": "Their comments and messages whose words were deleted.",
+            "title": "Messages",
+            "type": "integer"
+          },
+          "replies": {
+            "description": "The brand's replies to them whose words were deleted.",
+            "title": "Replies",
+            "type": "integer"
+          },
+          "runs": {
+            "description": "The AI's run results that named their messages, emptied.",
+            "title": "Runs",
+            "type": "integer"
+          },
+          "stopped": {
+            "description": "Replies to them that had not gone and now never go.",
+            "title": "Stopped",
+            "type": "integer"
+          },
+          "transcripts": {
+            "description": "The AI's records of its work on their messages, emptied.",
+            "title": "Transcripts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "messages",
+          "replies",
+          "stopped",
+          "leads",
+          "transcripts",
+          "runs"
+        ],
+        "title": "ErasedOut",
+        "type": "object"
+      },
+      "ErasureOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "has_copy": {
+            "description": "Whether the proof copy can still be downloaded.",
+            "title": "Has Copy",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keep_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the proof copy is deleted.",
+            "title": "Keep Until"
+          },
+          "leads": {
+            "title": "Leads",
+            "type": "integer"
+          },
+          "messages": {
+            "title": "Messages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "by",
+          "messages",
+          "leads",
+          "keep_until",
+          "has_copy"
+        ],
+        "title": "ErasureOut",
         "type": "object"
       },
       "EscalationOut": {
@@ -28980,6 +29202,31 @@
           "term"
         ],
         "title": "HeroReasonOut",
+        "type": "object"
+      },
+      "HighlightOut": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "ref": {
+            "description": "The element's reference in the screen the message sent.",
+            "title": "Ref",
+            "type": "string"
+          },
+          "text": {
+            "description": "The element's name on the page.",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "text"
+        ],
+        "title": "HighlightOut",
         "type": "object"
       },
       "HoldIn": {
@@ -35511,6 +35758,26 @@
             "description": "The page path the person is on, such as budgets or website/<site id>.",
             "title": "Page"
           },
+          "recent_pages": {
+            "description": "The pages the person opened before this one in the same tab, newest first.",
+            "items": {
+              "maxLength": 200,
+              "pattern": "^[a-z0-9][a-z0-9/_.-]*$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Recent Pages",
+            "type": "array"
+          },
+          "screen": {
+            "description": "The outline of the person's page: headings, buttons, links, tabs and field labels, each with a reference the app gave it; never what is typed in a field.",
+            "items": {
+              "$ref": "#/components/schemas/ScreenItem"
+            },
+            "maxItems": 80,
+            "title": "Screen",
+            "type": "array"
+          },
           "text": {
             "maxLength": 2000,
             "minLength": 1,
@@ -35560,6 +35827,17 @@
               }
             ],
             "title": "Finished At"
+          },
+          "highlight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HighlightOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replies: the element of the person's screen to point at."
           },
           "id": {
             "format": "uuid",
@@ -45721,6 +45999,20 @@
           "ready"
         ],
         "title": "PromptWriterState",
+        "type": "object"
+      },
+      "ProofLinkOut": {
+        "properties": {
+          "url": {
+            "description": "A link to the copy, valid for five minutes.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "ProofLinkOut",
         "type": "object"
       },
       "ProposalDecision": {
@@ -56529,6 +56821,42 @@
           "latest"
         ],
         "title": "ScoutState",
+        "type": "object"
+      },
+      "ScreenItem": {
+        "additionalProperties": false,
+        "description": "One element of the page the person is on: its kind and its visible name (a heading,\na button's words, a field's label; never what is typed in a field).",
+        "properties": {
+          "kind": {
+            "enum": [
+              "heading",
+              "button",
+              "link",
+              "tab",
+              "field",
+              "section"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ref": {
+            "pattern": "^s[1-9][0-9]{0,2}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "text"
+        ],
+        "title": "ScreenItem",
         "type": "object"
       },
       "SearchHit": {
@@ -69024,6 +69352,41 @@
           "departments"
         ],
         "title": "WorkforceOut",
+        "type": "object"
+      },
+      "WrittenOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "text",
+          "at",
+          "status"
+        ],
+        "title": "WrittenOut",
         "type": "object"
       },
       "ZoneIn": {
@@ -88475,6 +88838,154 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/customer": {
+      "get": {
+        "description": "Everything kept from and to the person who wrote this comment or message, on its\naccount: their words and the brand's replies, with who sent each. Audited\n(``community.customer.exported``, counts only).",
+        "operationId": "export_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerExportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Customer",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/customer/erase": {
+      "post": {
+        "description": "Erase the words and name of the person who wrote this comment or message, on its\naccount, from every row the Inbox, First Hello, the sales assistant and Lead Hunter keep,\nand stop any reply to them that has not gone. The rows stay, empty, so reading the same\nmessages again brings nothing back. Audited (``community.customer.erased``, counts\nonly). A copy of everything erased is kept for a year for proof, which only owners can\ndownload.",
+        "operationId": "erase_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_erase_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EraseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErasedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erase Customer",
+        "tags": [
+          "community"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/comments/{comment_id}/decision": {
       "post": {
         "operationId": "decide_comment_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__decision_post",
@@ -93555,6 +94066,138 @@
         "summary": "Get Crm Sync",
         "tags": [
           "leads"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/customer-erasures": {
+      "get": {
+        "description": "The brand's erased customers, newest first: who erased, when, how many items, and\nwhether the year-long proof copy can still be downloaded (owners only). The record of\neach erase is kept for good; it holds no customer words.",
+        "operationId": "list_erasures_api_v1_orgs__org_id__brands__brand_id__customer_erasures_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ErasureOut"
+                  },
+                  "title": "Response List Erasures Api V1 Orgs  Org Id  Brands  Brand Id  Customer Erasures Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Erasures",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/customer-erasures/{erasure_id}/copy": {
+      "post": {
+        "description": "A short-lived link to an erased customer's proof copy (owners only, recent second\nstep). Audited (``community.customer.copy_downloaded``).",
+        "operationId": "download_erasure_copy_api_v1_orgs__org_id__brands__brand_id__customer_erasures__erasure_id__copy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "erasure_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Erasure Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProofLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download Erasure Copy",
+        "tags": [
+          "community"
         ]
       }
     },

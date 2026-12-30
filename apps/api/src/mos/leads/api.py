@@ -4,6 +4,7 @@
 call this; a Temporal activity in ``mos.orchestration``, ``mos.inbox`` or a router can."""
 
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -11,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.core.config import Settings, get_settings
 from mos.core.db import OrgContext
-from mos.leads import booking, hunter
+from mos.leads import booking, hunter, records
 from mos.leads.hunter_models import Lead
 
 
@@ -93,3 +94,11 @@ async def erase_person(
     them. Runs in your transaction, never commits, raises on failure; returns the number of
     leads erased. The caller checks who may erase."""
     return await hunter.erase_person(session, ctx, brand_id, channel=channel, author_ref=author_ref)
+
+
+async def person_record(
+    session: AsyncSession, brand_id: UUID, *, channel: str, author_ref: str
+) -> dict[str, Any]:
+    """What Lead Hunter keeps about that person, as plain JSON ({"leads": [...]}, each with
+    its signals and calls; ISO times). Reads only: take it just before ``erase_person``."""
+    return await records.person_record(session, brand_id, channel=channel, author_ref=author_ref)

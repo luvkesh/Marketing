@@ -48,8 +48,11 @@ from mos.agents.contracts import (
     AssistantOffer,
     AssistantPage,
     AssistantReply,
+    AssistantReplyV2,
     AssistantTurn,
     AssistantTurnRequest,
+    AssistantTurnRequestV2,
+    ScreenItem,
 )
 from mos.assistant import actions, destinations, executors
 from mos.assistant.models import AssistantConversation, AssistantMessage
@@ -79,6 +82,12 @@ MAX_TURNS_PER_DAY: Final = 100
 HISTORY: Final = 8
 MAX_LISTED: Final = 50
 MAX_PAGE: Final = 200
+# What a person's message may carry of their screen (``assistant.turn_request@2``): at most
+# this many elements of the page, and this many pages opened before it in the same tab.
+MAX_SCREEN: Final = 80
+# The input contract of an assistant that reads the person's screen.
+SCREEN_CONTRACT: Final = "assistant.turn_request@2"
+MAX_RECENT: Final = 5
 # A proposal may be confirmed this long after its reply; then the person asks again.
 PROPOSAL_TTL: Final = timedelta(minutes=30)
 
@@ -288,6 +297,8 @@ async def post(
     page: str | None,
     now: datetime,
     ready: bool = True,
+    screen: Sequence[ScreenItem] = (),
+    recent: Sequence[str] = (),
 ) -> Posted:
     """Stores the person's message and a pending reply, and asks for the turn. 409
     ``ai_not_set_up`` when ``ready`` is false (see ``ai_ready``), 409
@@ -337,6 +348,7 @@ async def post(
         status="sent",
         text=body,
         page=(page or None) and page[:MAX_PAGE],
+        screen=_screen(screen, recent),
         proposals=[],
         dropped=[],
         source_refs=[],
@@ -415,6 +427,18 @@ async def pending_turn(session: AsyncSession, reply_id: UUID) -> Turn | None:
     return Turn(conversation, asked, reply, list(reversed(list(earlier))))
 
 
+def _screen(items: Sequence[ScreenItem], recent: Sequence[str]) -> dict[str, Any] | None:
+    """What is kept of the person's screen: the elements (the first of each reference) and
+    the pages opened before, as the browser sent them; None when it sent neither."""
+    kept: dict[str, dict[str, Any]] = {}
+    for item in items[:MAX_SCREEN]:
+        kept.setdefault(item.ref, item.model_dump())
+    pages = [p[:MAX_PAGE] for p in dict.fromkeys(recent) if p][:MAX_RECENT]
+    if not kept and not pages:
+        return None
+    return {"items": list(kept.values()), "recent": pages}
+
+
 def turn_request(
     turn: Turn,
     *,
@@ -423,12 +447,14 @@ def turn_request(
     brand_name: str,
     today: date,
     version: int | None = None,
+    screen: bool = False,
 ) -> AssistantTurnRequest:
     """The agent's input: the message, the page the person is on, the last turns, and the
     pages and offers their role allows, from the catalogues in code (the offers the active
-    assistant ``version`` knows)."""
+    assistant ``version`` knows). ``screen``: the agent reads ``assistant.turn_request@2``,
+    so the request also carries the outline of the person's page and their last pages."""
     assert turn.asked.text is not None  # noqa: S101 (person_has_text)
-    return AssistantTurnRequest(
+    request = AssistantTurnRequest(
         message=turn.asked.text,
         page=turn.asked.page,
         history=[
@@ -452,6 +478,32 @@ def turn_request(
             for a in actions.offered(permissions, version)
         ],
     )
+    if not screen:
+        return request
+    seen = turn.asked.screen or {}
+    return AssistantTurnRequestV2.model_validate(
+        {
+            **request.model_dump(),
+            "screen": seen.get("items", []),
+            "recent_pages": seen.get("recent", []),
+        }
+    )
+
+
+def pointed(
+    reply: AssistantReply, asked: AssistantMessage
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+    """The element of the person's screen the reply points at, copied from the outline
+    their message sent (so its name is the page's own words, never the model's), or why it
+    was dropped: ``not_on_screen`` when the outline has no such reference."""
+    if not isinstance(reply, AssistantReplyV2) or reply.highlight is None:
+        return None, []
+    ref = reply.highlight.ref
+    items = (asked.screen or {}).get("items", [])
+    found = next((dict(i) for i in items if i.get("ref") == ref), None)
+    if found is None:
+        return None, [{"kind": "highlight", "key": ref, "reason": "not_on_screen"}]
+    return found, []
 
 
 @dataclass(frozen=True)
@@ -666,7 +718,7 @@ async def _checked(
 
 # Why ``checked_reply`` drops an item, beside ``actions.DROP_REASONS`` and
 # ``destinations.DROP_REASONS`` (the web app has a sentence for each; a test checks it).
-DROP_REASONS: Final = frozenset({"id_not_read", "another_page_given", "not_read"})
+DROP_REASONS: Final = frozenset({"id_not_read", "another_page_given", "not_read", "not_on_screen"})
 
 
 def _finished(reply: AssistantMessage, conversation: AssistantConversation, now: datetime) -> None:
@@ -691,9 +743,12 @@ async def answer(
     destination, proposals, dropped, refs = await _checked(
         session, turn, reply, permissions=permissions, read=read, flags=flags, now=now
     )
+    highlight, missed = pointed(reply, turn.asked)
     row = turn.reply
     row.status = "answered"
     row.text = reply.text
+    row.highlight = highlight
+    dropped += missed
     row.destination = destination
     row.proposals = proposals
     row.dropped = dropped
@@ -713,6 +768,7 @@ async def answer(
             "destination": destination["key"] if destination else None,
             "proposals": [p["action"] for p in proposals],
             "dropped": [f"{d['kind']}:{d['reason']}" for d in dropped],
+            "highlight": highlight["ref"] if highlight else None,
         },
     )
     return row

@@ -103,6 +103,8 @@ RESOURCE_TABLES: dict[str, str] = {
     "brands/": "brand",
     # One private chat, named by any message in it (mos.community.messages.chat).
     "inbox/chats/": "community_comment",
+    # One erased customer, named by its erase record (mos.community.erasure_proofs).
+    "customer-erasures/": "audit_event",
     "ad-campaigns/": "ad_campaign",
     "ad-decisions/": "ad_decision",
     "alerts/": "alert",

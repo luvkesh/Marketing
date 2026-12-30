@@ -1214,6 +1214,41 @@ class AssistantReply(_Contract):
     source_refs: list[str] = Field(default_factory=list, max_length=20)
 
 
+# What one element of the person's screen is (``assistant.turn_request@2``).
+ScreenKind = Literal["heading", "button", "link", "tab", "field", "section"]
+# A reference the web app gave an element of the screen it sent: "s1" to "s999".
+SCREEN_REF = r"^s[1-9][0-9]{0,2}$"
+
+
+class ScreenItem(_Contract):
+    """One element of the page the person is on: its kind and its visible name (a heading,
+    a button's words, a field's label; never what is typed in a field)."""
+
+    ref: str = Field(pattern=SCREEN_REF)
+    kind: ScreenKind
+    text: str = Field(min_length=1, max_length=80)
+
+
+class AssistantTurnRequestV2(AssistantTurnRequest):
+    """``@1`` with what the person sees: the outline of their page, and the last pages they
+    opened in this tab (newest first), so a reply can point at an element of the page."""
+
+    screen: list[ScreenItem] = Field(default_factory=list, max_length=80)
+    recent_pages: list[str] = Field(default_factory=list, max_length=5)
+
+
+class AssistantHighlight(_Contract):
+    """An element of the screen the request sent, for the app to point at."""
+
+    ref: str = Field(pattern=SCREEN_REF)
+
+
+class AssistantReplyV2(AssistantReply):
+    """``@1`` and at most one element of the person's screen to point at."""
+
+    highlight: AssistantHighlight | None = None
+
+
 # --- d5.content_critic (backlog Q.1) ---------------------------------------------------------
 
 # What a critic's issue is about: the craft of the piece, beside the Brand Guardian's rules.
@@ -1493,4 +1528,6 @@ CONTRACTS: dict[str, type[BaseModel]] = {
     "sales.answer@1": SalesAnswer,
     "assistant.turn_request@1": AssistantTurnRequest,
     "assistant.reply@1": AssistantReply,
+    "assistant.turn_request@2": AssistantTurnRequestV2,
+    "assistant.reply@2": AssistantReplyV2,
 }

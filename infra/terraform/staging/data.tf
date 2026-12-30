@@ -161,6 +161,15 @@ resource "aws_s3_bucket_lifecycle_configuration" "uploads" {
     expiration { days = 8 }
     noncurrent_version_expiration { noncurrent_days = 1 }
   }
+  # An erased customer's proof copy (First Hello part 4, owner 2026-12-30) is kept for a
+  # year; the app stops offering it after 365 days and the file goes a day later.
+  rule {
+    id     = "erasure-proofs"
+    status = "Enabled"
+    filter { prefix = "erasure-proofs/" }
+    expiration { days = 366 }
+    noncurrent_version_expiration { noncurrent_days = 1 }
+  }
 }
 
 resource "aws_s3_bucket_policy" "uploads" {

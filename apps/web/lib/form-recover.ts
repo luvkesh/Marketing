@@ -61,15 +61,31 @@ export function onArrival(sinceThere: number = sinceArrival()): boolean {
   return sinceThere <= ARRIVAL_MS;
 }
 
+let before: Promise<unknown> = Promise.resolve();
+
+/**
+ * One change to what is kept at a time, in the order they were asked. The answer is what sets
+ * the cookies, so with two on their way at once the slower answer won: words kept for a Refresh
+ * could take the place of the save going to "Confirm it's you", which was then dropped without
+ * a word (30 Dec 2026, data-export.spec).
+ */
+function inTurn(send: () => Promise<Response>): Promise<Response> {
+  const mine = before.then(send);
+  before = mine.catch(() => undefined);
+  return mine;
+}
+
 /** Has the web server keep what was typed (sealed cookies, never the browser's storage); true when kept. */
 export async function keepTyped(entry: ResumeEntry | null): Promise<boolean> {
   if (!entry) return false;
   try {
-    const r = await fetch(RESUME_PATH, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ keep: entry }),
-    });
+    const r = await inTurn(() =>
+      fetch(RESUME_PATH, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ keep: entry }),
+      }),
+    );
     return r.ok && ((await r.json()) as { kept?: boolean }).kept === true;
   } catch {
     return false;
@@ -82,13 +98,16 @@ export async function keepTyped(entry: ResumeEntry | null): Promise<boolean> {
  */
 export async function keepForRefresh(entry: ResumeEntry | null, keepalive = false): Promise<boolean> {
   if (!entry) return false;
-  try {
-    const r = await fetch(RESUME_PATH, {
+  const send = () =>
+    fetch(RESUME_PATH, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ keep: entry }),
       keepalive,
     });
+  try {
+    // On the way out there is no later to wait for.
+    const r = await (keepalive ? send() : inTurn(send));
     return r.ok;
   } catch {
     return false;
@@ -98,11 +117,13 @@ export async function keepForRefresh(entry: ResumeEntry | null, keepalive = fals
 /** Forgets words kept for a Refresh of this form, once they are saved or typed away. */
 export async function forgetForRefresh(path: string, identity: string): Promise<void> {
   try {
-    await fetch(RESUME_PATH, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ forget: { path, identity } }),
-    });
+    await inTurn(() =>
+      fetch(RESUME_PATH, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ forget: { path, identity } }),
+      }),
+    );
   } catch {
     // Kept words go by themselves after ten minutes and come back only on a Refresh.
   }

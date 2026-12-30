@@ -33,7 +33,9 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.creative import (
     adaptation_production,
+    ahead,
     briefs,
+    claims,
     formats,
     inspirations,
     photo_posts,
@@ -43,6 +45,7 @@ from mos.creative import (
 from mos.creative.models import AutoPost, ContentBrief, Inspiration
 from mos.creative.photo_posts import AUTO_STEPS, NEXT_STEPS, Stage
 from mos.iam import service as iam
+from mos.planning.calendar import local_of
 from mos.planning.models import CalendarEntry
 
 MAX_SAY: Final = 300
@@ -62,6 +65,16 @@ _WAITING: Final = {
     "ready": "The post is approved: schedule it in Publishing.",
     "cancelled": "The calendar entry was cancelled.",
 }
+# A post written ahead, finished while its brief or main version still waits for a yes.
+AHEAD_WAITING: Final = (
+    "Your AI team wrote this post ahead. Approve its brief, its main version and the post, "
+    "in that order."
+)
+# A post written ahead whose format shows pictures, with none in the library that fit.
+NO_PICTURE_FITS: Final = (
+    "No picture in your library fits this post and is cleared to use on its day. Pick or "
+    "add one, then ask your AI team to go on."
+)
 # A version waiting for a yes that did not pass its checks cannot be approved (the API
 # answers ``qa_not_passed``), so the post says what to do instead of "approve it".
 _CHECKS_FAILED: Final = {
@@ -103,6 +116,9 @@ class StartIn:
     inspiration_ids: tuple[UUID, ...] = ()
     # What the person wants said (an offer, an occasion), if anything.
     say: str | None = None
+    # Written ahead (``mos.creative.ahead``): each next version is written while the one
+    # before waits for its yes, and the AI picks the pictures.
+    ahead: bool = False
 
 
 @dataclass(frozen=True)
@@ -183,6 +199,7 @@ async def start(session: AsyncSession, ctx: OrgContext, brand_id: UUID, body: St
         calendar_entry_id=entry.id,
         started_by=who,
         data_realm=entry.data_realm,
+        ahead=body.ahead,
     )
     session.add(row)
     await session.flush()
@@ -203,8 +220,11 @@ async def start(session: AsyncSession, ctx: OrgContext, brand_id: UUID, body: St
             "calendar_entry_id": str(entry.id),
             "brief_id": str(brief.id),
             "inspirations": len(chosen),
+            "ahead": body.ahead,
         },
     )
+    if body.ahead:
+        await carry_on(session, row)
     return row
 
 
@@ -238,7 +258,7 @@ async def progress(session: AsyncSession, row: AutoPost) -> Progress:
     if stage.stage == "post_to_write":
         step = "have the channel post written"
         if needs_picture:
-            waiting = _WAITING["post_needs_picture"]
+            waiting = NO_PICTURE_FITS if row.ahead else _WAITING["post_needs_picture"]
     # The AI team tried and could not go on (the writer's answer was refused, say): say so,
     # or the post would silently be back where it was.
     if stage.stage == "content_to_write" and _stopped(stage.production):
@@ -257,6 +277,10 @@ async def progress(session: AsyncSession, row: AutoPost) -> Progress:
             made = stage.production if stage.stage == "content_review" else stage.post_production
             gave_up = stage.stage != "brief_review" and getattr(made, "status", None) == "escalated"
             waiting = (_GAVE_UP if gave_up else _CHECKS_FAILED)[stage.stage]
+        elif stage.stage == "post_review" and any(
+            v is not None and v.status != "approved" for v in (stage.brief, stage.master)
+        ):
+            waiting = AHEAD_WAITING
     return Progress(
         row,
         stage,
@@ -339,14 +363,46 @@ async def after_approval(
     )
     if row is None:
         return None
+    return await carry_on(session, row)
+
+
+async def after_written(
+    session: AsyncSession, brand_id: UUID, calendar_entry_id: UUID
+) -> Progress | None:
+    """After the AI team finished a version of this entry's post: when the post is written
+    ahead, the steps that follow (``carry_on``). Other posts wait for a person's yes."""
+    row: AutoPost | None = await session.scalar(
+        select(AutoPost).where(
+            AutoPost.calendar_entry_id == calendar_entry_id,
+            AutoPost.brand_id == brand_id,
+            AutoPost.ahead.is_(True),
+        )
+    )
+    return None if row is None else await carry_on(session, row)
+
+
+async def carry_on(session: AsyncSession, row: AutoPost) -> Progress:
+    """Does every step that needs no decision, as the person who asked: after a person
+    approved a version, and for a post written ahead also after a version passed its checks
+    (``mos.creative.ahead``; the AI picks its pictures then). In a savepoint, so what came
+    before stands when a step is refused (``creative.auto_post_held``, audited; the post then
+    waits for ``proceed``)."""
+    brand_id = row.brand_id
     try:
         async with session.begin_nested():
             starter = await iam.context_for(session, row.organization_id, row.started_by)
             current = await progress(session, row)
-            while current.stage.stage in AUTO_STEPS and not (
-                current.stage.stage == "post_to_write" and current.needs_picture
-            ):
-                current = await proceed(session, starter, row)
+            while current.stage.stage in AUTO_STEPS:
+                pictures: tuple[UUID, ...] = ()
+                if current.stage.stage == "post_to_write" and current.needs_picture:
+                    entry = current.stage.entry
+                    if not row.ahead or entry is None:
+                        break
+                    on = max(local_of(entry).date(), await claims.today(session, brand_id))
+                    pictures = await ahead.pick_pictures(session, entry, None, on)
+                    if not pictures:
+                        break
+                current = await proceed(session, starter, row, pictures)
     except ProblemError as exc:
         await audit.record(
             session,

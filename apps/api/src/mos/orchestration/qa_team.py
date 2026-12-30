@@ -21,8 +21,8 @@ from mos.agents.models import AgentExecution
 from mos.agents.runtime import InputContractError
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import qa_team
-from mos.creative.models import OPEN_QA_TEAM_RUN, QaTeamRun
+from mos.creative import auto_posts, qa_team
+from mos.creative.models import OPEN_QA_TEAM_RUN, MasterContent, QaTeamRun
 from mos.orchestration import agent_tasks
 from mos.orchestration.types import QaTeamRunRequest, QaTeamStep
 from mos.workflow import service as workflow
@@ -57,6 +57,11 @@ async def _end(session: AsyncSession, ctx: OrgContext, row: QaTeamRun) -> QaTeam
                 await workflow.transition(session, ctx, instance, "cancelled", why)
             else:  # the version waits in QA for people
                 await workflow.transition(session, ctx, instance, "qa_review")
+    if row.status == "done" and row.subject_type == "master_content":
+        # A post written ahead goes on to its channel post now (mos.creative.ahead).
+        master = await session.get(MasterContent, row.version_id)
+        if master is not None:
+            await auto_posts.after_written(session, row.brand_id, master.calendar_entry_id)
     return _done(row)
 
 

@@ -273,13 +273,21 @@ async def test_audiences_and_realms_are_separate_baselines_and_brands_see_their_
 
 
 async def test_the_twins_give_enough_posts_and_some_take_off(
-    client: AsyncClient, test_db: DbHandles, s3_store: S3ObjectStore
+    client: AsyncClient,
+    test_db: DbHandles,
+    s3_store: S3ObjectStore,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A twin account's posts over 60 days, read by one sync, rank against each other."""
     b = await brand(client)
     # A fixed account: the twin's numbers follow the post ids, which follow the account, so
     # a random one left the test to chance (about 1 run in 20 had no post well above the rest).
+    # The ids also follow the organization and the brand, which are new in every run, so here
+    # the twin goes by the Account ID alone.
     ref = "li-baselines"
+    monkeypatch.setattr(
+        "mos.connectors.simulated.publishing.tenant_ref", lambda account: account.account_ref
+    )
     r = await client.post(
         f"{b.base}/integrations",
         json={"platform": "simulated_linkedin", "account_ref": ref, "display_name": ref},
@@ -288,6 +296,7 @@ async def test_the_twins_give_enough_posts_and_some_take_off(
     assert r.status_code == 201, r.text
     account_id = UUID(r.json()["id"])
     twin = cast("SimulatedPublisher", registry.get("simulated_linkedin"))
+    twin.reset()  # an id also counts how often its key was sent before, in earlier runs too
     ctx = OrgContext(UUID(b.org), "system", None)
     async with tenant_session(ctx, test_db.app_maker) as session:
         row = await session.get(IntegrationAccount, account_id)

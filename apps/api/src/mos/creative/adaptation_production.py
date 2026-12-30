@@ -31,7 +31,7 @@ from mos.agents.models import AgentExecution
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import adaptations, checks, claims, formats, licences, qa, qa_team
+from mos.creative import adaptations, ahead, checks, claims, formats, licences, qa, qa_team
 from mos.creative.models import (
     MAX_PRODUCTION_CYCLES,
     MAX_PRODUCTION_TARGETS,
@@ -173,7 +173,7 @@ async def request(
     master = await session.get(MasterContent, master_content_id, with_for_update=True)
     if master is None or master.brand_id != brand_id:
         raise not_found("master content")
-    if master.status != "approved":
+    if not await ahead.master_written_from(session, master):
         raise ProblemError(
             409, "master_not_approved", "adaptations are made from approved master content"
         )
@@ -484,7 +484,7 @@ async def record_adaptations(
     run = await _run_output(session, row, execution_id, ADAPT_CONTRACT)
     master = await session.get(MasterContent, row.master_content_id)
     entry = None if master is None else await session.get(CalendarEntry, master.calendar_entry_id)
-    if master is None or master.status != "approved":
+    if master is None or not await ahead.master_written_from(session, master):
         return await _close(
             session, ctx, row, "failed", "The master content is no longer approved."
         )

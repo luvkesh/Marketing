@@ -1002,6 +1002,9 @@ class AutoPost(IdMixin, TimestampMixin, Base):
     calendar_entry_id: Mapped[UUID]
     started_by: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
     data_realm: Mapped[str] = mapped_column(String(10))
+    # Written ahead (``mos.creative.ahead``): each next version is written while the one
+    # before waits for its yes, and the AI picks the pictures.
+    ahead: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
 
 
 QA_TEAM_RUN_STATUSES = (

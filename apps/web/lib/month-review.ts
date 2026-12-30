@@ -3,6 +3,9 @@
  * are ready for one yes, which still need something first, and the words on the buttons.
  */
 
+import { dayHeading } from "./calendar";
+import { channelName } from "./integrations";
+
 export interface ReviewPost {
   id: string;
   stage: string;
@@ -21,13 +24,24 @@ export function reviewMonth(value: string): string | null {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : null;
 }
 
-/** The month's posts in the order they go out, split into ready for a yes and the rest. */
-export function splitMonth<T extends ReviewPost>(posts: readonly T[], month: string): { ready: T[]; waiting: T[] } {
+/**
+ * The month's posts in the order they go out, split into ready for a yes, already approved
+ * (stage `ready`: approved, to schedule) and the rest, which still need something first.
+ */
+export function splitMonth<T extends ReviewPost>(
+  posts: readonly T[],
+  month: string,
+): { ready: T[]; approved: T[]; waiting: T[] } {
   const inMonth = posts
     .filter((p) => monthOf(p.planned_local) === month)
     .sort((a, b) => (a.planned_local ?? "").localeCompare(b.planned_local ?? "") || a.id.localeCompare(b.id));
   const isReady = (p: T) => p.stage === "post_review" && !p.checks_failed && p.adaptation_id !== null;
-  return { ready: inMonth.filter(isReady), waiting: inMonth.filter((p) => !isReady(p)) };
+  const isApproved = (p: T) => p.stage === "ready";
+  return {
+    ready: inMonth.filter(isReady),
+    approved: inMonth.filter(isApproved),
+    waiting: inMonth.filter((p) => !isReady(p) && !isApproved(p)),
+  };
 }
 
 /** "Approve 27 posts" (the month button says how many it covers). */
@@ -48,4 +62,14 @@ export function readyMonths(posts: readonly ReviewPost[]): { month: string; coun
   return months
     .map((month) => ({ month, count: splitMonth(posts, month).ready.length }))
     .filter((m) => m.count > 0);
+}
+
+/** "Sat, 2 Jan, 10:00": a post's planned day and time, as the calendar writes them. */
+export function postWhen(plannedLocal: string): string {
+  return `${dayHeading(plannedLocal.slice(0, 10))}, ${plannedLocal.slice(11, 16)}`;
+}
+
+/** "Instagram carousel": the channel's own name and the format in plain words. */
+export function postKind(channel: string | null, format: string | null): string {
+  return [channel ? channelName(channel) : "", (format ?? "").replaceAll("_", " ")].filter(Boolean).join(" ");
 }

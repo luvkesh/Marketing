@@ -6,7 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { PostPreview } from "@/components/post-preview";
 import { api, data } from "@/lib/api";
 import { autoStage } from "@/lib/inspirations";
-import { approveMonthLabel, reviewMonth, splitMonth } from "@/lib/month-review";
+import { approveMonthLabel, postKind, postWhen, reviewMonth, splitMonth } from "@/lib/month-review";
 import { monthLabel } from "@/lib/monthly-plans";
 import { can, rightsIn } from "@/lib/roles";
 
@@ -32,7 +32,7 @@ export default async function MonthReview({ params }: { params: Promise<{ org: s
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then((r) => data(r, returnTo)),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", { params: { path } }).then((r) => data(r, returnTo)),
   ]);
-  const { ready, waiting } = splitMonth(posts, month);
+  const { ready, approved, waiting } = splitMonth(posts, month);
   const versions = await Promise.all(
     ready.map((p) =>
       client
@@ -64,7 +64,7 @@ export default async function MonthReview({ params }: { params: Promise<{ org: s
         }
       />
       <div className="flex max-w-5xl flex-col gap-4">
-        {ready.length === 0 && waiting.length === 0 ? (
+        {ready.length === 0 && approved.length === 0 && waiting.length === 0 ? (
           <EmptyState title="No posts from your AI team this month">
             Plan the month, then ask your AI team to make its posts. They show here once written.
           </EmptyState>
@@ -93,6 +93,31 @@ export default async function MonthReview({ params }: { params: Promise<{ org: s
           <InlineAlert tone="info" title="Someone whose role can approve content decides these posts." />
         ) : null}
 
+        {approved.length > 0 ? (
+          <Card role="region" aria-label="Approved" className="flex flex-col gap-3">
+            <h2 className="font-medium">
+              Approved: {approved.length} {approved.length === 1 ? "post" : "posts"}
+            </h2>
+            <p className="text-[0.8125rem] text-fg-muted">
+              These wait to be scheduled. Publishing follows your AI permission level.
+            </p>
+            <ul className="flex flex-col gap-2">
+              {approved.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center gap-2 border-b border-border pb-2 last:border-0">
+                  <span className="font-medium">{p.topic ?? "A post"}</span>
+                  <Badge tone={autoStage(p.stage).tone}>{autoStage(p.stage).label}</Badge>
+                  {p.planned_local ? <span className="text-[0.8125rem] text-fg-muted">{postWhen(p.planned_local)}</span> : null}
+                  {p.adaptation_id ? (
+                    <Link href={`${base}/studio/adaptations/${p.adaptation_id}`} className="text-[0.8125rem] underline">
+                      Open it
+                    </Link>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
+
         {waiting.length > 0 ? (
           <Card role="region" aria-label="Needs something first" className="flex flex-col gap-3">
             <h2 className="font-medium">Needs something first</h2>
@@ -102,7 +127,7 @@ export default async function MonthReview({ params }: { params: Promise<{ org: s
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{p.topic ?? "A post"}</span>
                     <Badge tone={autoStage(p.stage).tone}>{autoStage(p.stage).label}</Badge>
-                    {p.planned_local ? <span className="text-[0.8125rem] text-fg-muted">{p.planned_local.slice(0, 10)}</span> : null}
+                    {p.planned_local ? <span className="text-[0.8125rem] text-fg-muted">{postWhen(p.planned_local)}</span> : null}
                   </div>
                   {p.waiting ? <p className="text-[0.8125rem] text-fg-muted">{p.waiting}</p> : null}
                   {p.brief_id ? (
@@ -138,8 +163,8 @@ export default async function MonthReview({ params }: { params: Promise<{ org: s
                         />
                       ) : null}
                       <h2 className="font-medium">{p.topic ?? "A post"}</h2>
-                      {p.planned_local ? <Badge tone="neutral">{p.planned_local.slice(0, 10)}</Badge> : null}
-                      <Badge tone="neutral">{`${p.channel ?? ""} ${p.format ?? ""}`.trim()}</Badge>
+                      {p.planned_local ? <Badge tone="neutral">{postWhen(p.planned_local)}</Badge> : null}
+                      <Badge tone="neutral">{postKind(p.channel, p.format)}</Badge>
                       <Badge tone="success">Every check passed</Badge>
                       {p.ahead ? <Badge tone="info">Pictures picked by your AI team</Badge> : null}
                     </div>

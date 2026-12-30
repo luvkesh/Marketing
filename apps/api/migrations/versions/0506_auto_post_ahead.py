@@ -10,14 +10,14 @@ person, in order.
 Expand only. The downgrade removes the flag.
 
 Revision ID: 0506
-Revises: 0496
+Revises: 0505
 """
 
 import sqlalchemy as sa
 from alembic import op
 
 revision = "0506"
-down_revision = "0496"
+down_revision = "0505"
 branch_labels = None
 depends_on = None
 

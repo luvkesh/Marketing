@@ -19,9 +19,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { AssistantChat } from "@/components/assistant-chat";
+import { ScreenPointer } from "@/components/screen-pointer";
 import { ASSISTANT_NAME, ASSISTANT_ROLE, assistantShortcut, type ConversationDetail, pagePath } from "@/lib/assistant";
 import { cookieValue } from "@/lib/nav-state";
 import { announceOpen, closeWhenOtherOpens } from "@/lib/overlays";
+import { notePage, readScreen, recentPages, type ScreenItem } from "@/lib/screen";
 
 const noSubscription = () => () => {};
 
@@ -66,6 +68,11 @@ export function AssistantDrawer({
   const inputId = useId();
   const [open, setOpen] = useState(false);
   const [conversation, setConversation] = useState<ConversationDetail | null>(null);
+  // The element a reply points at, while the ring shows; and the sentence when it is gone.
+  const [pointing, setPointing] = useState<ScreenItem | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const page = pagePath(pathname, base);
+  useEffect(() => notePage(page), [page]);
   const shortcut = useSyncExternalStore(
     noSubscription,
     () => assistantShortcut(navigator.platform),
@@ -146,6 +153,7 @@ export function AssistantDrawer({
   const panel = useRef<HTMLDivElement>(null);
 
   return (
+    <>
     <Sheet open={open} onOpenChange={change}>
       <SheetTrigger asChild ref={askButton}>
         {/* Floats at the bottom right of every brand page (owner, 2026-12-29: "a floating
@@ -222,13 +230,33 @@ export function AssistantDrawer({
           base={base}
           org={org}
           brand={brand}
-          page={pagePath(pathname, base)}
+          page={page}
           conversation={conversation?.brand_id === brand ? conversation : null}
           onConversation={remember}
           onNavigate={() => setOpen(false)}
           inputId={inputId}
+          look={() => ({ screen: readScreen(document.getElementById("main")), recent: recentPages(page) })}
+          onPoint={(target) => {
+            setNotice(null);
+            change(false);
+            setPointing(target);
+          }}
+          notice={notice}
         />
       </SheetContent>
     </Sheet>
+    {pointing ? (
+      <ScreenPointer
+        key={pointing.ref}
+        target={pointing}
+        onDone={() => setPointing(null)}
+        onMissing={() => {
+          setPointing(null);
+          setNotice(`“${pointing.text}” is not on this page any more.`);
+          change(true);
+        }}
+      />
+    ) : null}
+    </>
   );
 }

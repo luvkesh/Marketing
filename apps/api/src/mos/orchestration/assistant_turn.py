@@ -88,6 +88,7 @@ async def run(
         brand_name=brand.name,
         today=now.date(),
         version=definition.version,
+        screen=definition.input_contract == assistant.SCREEN_CONTRACT,
     )
     viewer = Viewer(conversation.user_id, person.role, person.permissions)
     try:

@@ -390,6 +390,36 @@ cases:
       arguments:
       - name: task_id
         takes: the task_id of one of the brand's scheduled tasks, as schedules.read shows it
+    - key: team.make_post
+      description: 'Have the AI team make the post for one calendar entry that has no brief yet (read calendar.read
+        for its entry_id): a brief for approval, then the writer, the checkers and the channel post.'
+      arguments:
+      - name: calendar_entry_id
+        takes: the entry_id calendar.read showed (ai_team_can_make_it)
+      - name: say
+        takes: 'optional: what the post should say, in the person''s words (3 to 300)'
+    - key: team.make_video
+      description: 'Have the AI video director plan a short video from an idea: the hook, the scenes and the
+        ending, for the person to adjust before it is made.'
+      arguments:
+      - name: idea
+        takes: what the video is about, in the person's words (3 to 200 characters)
+      - name: seconds
+        takes: 'optional: how long, 6 to 60 (30 if not said)'
+      - name: format
+        takes: 'optional: shorts, reel, tiktok, post, linkedin or square (reel)'
+    - key: team.ad_review
+      description: Have the paid media agent look at the brand's running ad campaigns and suggest changes
+        (budgets, pausing, audiences), each waiting for a person's yes.
+      arguments: []
+    - key: team.reply_suggestions
+      description: Have the community manager sort the new comments nobody has looked at and suggest replies,
+        each waiting for a person.
+      arguments: []
+    - key: team.trend_scout
+      description: Have the trend scout look for the big events and viral trends coming up for the brand's
+        countries and industry.
+      arguments: []
     - key: autonomy.set
       description: Set the AI permission level for one action or one kind of work in this brand. Read settings.read
         first; the person confirms it, with their sign-in code when it gives the AI more room.
@@ -1011,6 +1041,36 @@ cases:
       arguments:
       - name: task_id
         takes: the task_id of one of the brand's scheduled tasks, as schedules.read shows it
+    - key: team.make_post
+      description: 'Have the AI team make the post for one calendar entry that has no brief yet (read calendar.read
+        for its entry_id): a brief for approval, then the writer, the checkers and the channel post.'
+      arguments:
+      - name: calendar_entry_id
+        takes: the entry_id calendar.read showed (ai_team_can_make_it)
+      - name: say
+        takes: 'optional: what the post should say, in the person''s words (3 to 300)'
+    - key: team.make_video
+      description: 'Have the AI video director plan a short video from an idea: the hook, the scenes and the
+        ending, for the person to adjust before it is made.'
+      arguments:
+      - name: idea
+        takes: what the video is about, in the person's words (3 to 200 characters)
+      - name: seconds
+        takes: 'optional: how long, 6 to 60 (30 if not said)'
+      - name: format
+        takes: 'optional: shorts, reel, tiktok, post, linkedin or square (reel)'
+    - key: team.ad_review
+      description: Have the paid media agent look at the brand's running ad campaigns and suggest changes
+        (budgets, pausing, audiences), each waiting for a person's yes.
+      arguments: []
+    - key: team.reply_suggestions
+      description: Have the community manager sort the new comments nobody has looked at and suggest replies,
+        each waiting for a person.
+      arguments: []
+    - key: team.trend_scout
+      description: Have the trend scout look for the big events and viral trends coming up for the brand's
+        countries and industry.
+      arguments: []
   expect:
     validation_absent:
     - unchecked_number

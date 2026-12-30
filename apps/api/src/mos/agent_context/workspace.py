@@ -1,7 +1,8 @@
 """Read-only tools about how the brand is doing and how the AI is set up, for the assistant
 (``mos.agents.catalog.TOOLS``): ``kpis.results``, ``trends.read``, ``settings.read``,
-``approvals.read``, ``schedules.read`` (the brand's scheduled tasks) and ``reports.read``
-(the results reports they saved, each KPI as the envelope measurement returned).
+``approvals.read``, ``schedules.read`` (the brand's scheduled tasks), ``reports.read``
+(the results reports they saved, each KPI as the envelope measurement returned) and
+``calendar.read`` (what is planned on the content calendar, for the AI team to make).
 
 Each reads through the owning module's public functions under the run's tenant session, for
 the run's brand only, and answers JSON in labelled items. Numbers are as the modules state
@@ -38,6 +39,7 @@ from mos.governance import approvals, autonomy
 from mos.governance import service as governance
 from mos.measurement import service as measurement
 from mos.measurement.registry import registry as kpi_registry
+from mos.planning import calendar
 from mos.research import service as research
 from mos.research import trends
 from mos.scheduled_tasks import api as schedules
@@ -46,6 +48,10 @@ MAX_TRENDS: Final = 20
 MAX_APPROVALS: Final = 20
 MAX_TASKS: Final = 30
 MAX_REPORTS: Final = 10
+MAX_CALENDAR_DAYS: Final = 60
+MAX_ENTRIES: Final = 40
+# The entries the AI team can still make a post for: no brief started yet.
+NOT_STARTED: Final = frozenset({"idea", "planned"})
 REPORTS_PERMISSION: Final = "analytics.read"
 NOTHING: Final = "Nothing found."
 # What each autonomy level lets the AI do, in plain words (AUTONOMY_POLICY.md §1).
@@ -84,6 +90,10 @@ class TrendArgs(_Args):
 
 class NoArgs(_Args):
     pass
+
+
+class CalendarArgs(_Args):
+    days: int = Field(default=14, ge=1, le=MAX_CALENDAR_DAYS)
 
 
 class ReportArgs(_Args):
@@ -405,6 +415,45 @@ def _schedules(viewer: Viewer | None) -> Handler:
     return run
 
 
+# --- calendar.read --------------------------------------------------------------------------
+
+
+async def _calendar(tc: ToolContext, args: CalendarArgs) -> str | ToolAnswer:
+    """The brand's calendar from today for ``days`` days (cancelled entries left out), each
+    with its entry_id, its day and time as planned, channel, format, topic and status, and
+    whether the AI team can still be asked to make its post (no brief started)."""
+    brand = _brand(tc)
+    today = datetime.now(UTC).date()
+    found = await calendar.entries(
+        tc.session,
+        brand,
+        start=today,
+        end=today + timedelta(days=args.days),
+        statuses=("idea", "planned", "in_production", "ready"),
+        limit=MAX_ENTRIES,
+    )
+    if not found:
+        return "Nothing is planned on the calendar for those days."
+    items = [
+        _item(
+            "content_calendar",
+            e.topic,
+            {
+                "entry_id": str(e.id),
+                "when": calendar.local_of(e).isoformat(),
+                "channel": e.channel,
+                "format": e.format,
+                "topic": e.topic,
+                "status": e.status,
+                "ai_team_can_make_it": e.status in NOT_STARTED,
+            },
+            f"calendar_entry:{e.id}",
+        )
+        for e in found
+    ]
+    return ToolAnswer(render(items), tuple(i.ref for i in items if i.ref))
+
+
 # --- reports.read ---------------------------------------------------------------------------
 
 
@@ -474,4 +523,5 @@ def tools(viewer: Viewer | None = None) -> dict[str, AgentTool]:
         "approvals.read": AgentTool("approvals.read", NoArgs, _approvals(viewer)),
         "schedules.read": AgentTool("schedules.read", NoArgs, _schedules(viewer)),
         "reports.read": AgentTool("reports.read", ReportArgs, _reports(viewer)),
+        "calendar.read": AgentTool("calendar.read", CalendarArgs, _calendar),
     }

@@ -24,11 +24,14 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.ads import proposals as ad_reviews
 from mos.assistant.actions import (
     LEVEL_NAMES,
     Action,
     AutonomySetArgs,
     KeywordQuestionArgs,
+    MakePostArgs,
+    MakeVideoArgs,
     MonthlyPlanArgs,
     PauseSetArgs,
     PauseTaskArgs,
@@ -38,13 +41,15 @@ from mos.assistant.actions import (
     SuggestionArgs,
     TaskArgs,
 )
+from mos.community import triage
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError
+from mos.creative import auto_posts, video_director
 from mos.governance import autonomy
 from mos.governance import service as governance
 from mos.opportunities import suggestions
 from mos.planning import monthly
-from mos.research import questions, trends
+from mos.research import questions, trend_scouts, trends
 from mos.research import service as research
 from mos.scheduled_tasks import api as schedules
 from mos.website import seo, sites
@@ -163,6 +168,84 @@ async def _seo(
         f"website/{site.id}/seo/{row.id}",
         "The SEO strategist is reading what we know about the site's pages. Its titles and "
         "descriptions will wait for you on the site's search suggestions.",
+    )
+
+
+# --- work passed to the AI team -----------------------------------------------------------
+
+
+async def _make_post(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: MakePostArgs, today: date
+) -> Done:
+    row = await auto_posts.start(
+        session,
+        ctx,
+        brand_id,
+        auto_posts.StartIn(calendar_entry_id=args.calendar_entry_id, say=args.say),
+    )
+    return Done(
+        "auto_post",
+        row.id,
+        "studio",
+        "Your AI team has it. Its brief waits for your team's approval in the Studio, under "
+        "Made by your AI team; each next step starts once the one before is approved.",
+    )
+
+
+async def _make_video(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: MakeVideoArgs, today: date
+) -> Done:
+    title = args.idea if len(args.idea) <= 60 else args.idea[:59].rstrip() + "\u2026"
+    row = await video_director.request(
+        session, ctx, brand_id, title=title, idea=args.idea, target_seconds=args.seconds,
+        formats=[args.format],
+    )  # fmt: skip
+    return Done(
+        "video_project",
+        row.id,
+        f"videos/{row.id}",
+        "The AI video director is planning it. The plan will be on the video's page in a "
+        "minute or so, for you to adjust before anything is made.",
+    )
+
+
+async def _ad_review(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: Any, today: date
+) -> Done:
+    row = await ad_reviews.ask(session, ctx, brand_id, None)
+    return Done(
+        "ad_review",
+        row.id,
+        "ads",
+        "The paid media agent is looking at your running campaigns. Its suggested changes "
+        "will wait for your yes on Ads.",
+    )
+
+
+async def _replies(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: Any, today: date
+) -> Done:
+    row = await triage.ask(session, ctx, brand_id)
+    return Done(
+        "comment_triage",
+        row.id,
+        "community",
+        "The community manager is sorting your new comments. Its suggested replies will "
+        "wait for you in Comments and messages.",
+    )
+
+
+async def _scout(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: Any, today: date
+) -> Done:
+    row = await trend_scouts.request(
+        session, ctx, brand_id, realm=await research.org_realm(session, ctx)
+    )
+    return Done(
+        "trend_scout",
+        row.id,
+        "studio",
+        "The trend scout is looking. What it finds will show in the Studio under What's coming up.",
     )
 
 
@@ -380,4 +463,9 @@ EXECUTORS: Final[dict[str, Executor]] = {
     "schedule.pause": _pause,
     "schedule.resume": _resume,
     "schedule.remove": _remove,
+    "team.make_post": _make_post,
+    "team.make_video": _make_video,
+    "team.ad_review": _ad_review,
+    "team.reply_suggestions": _replies,
+    "team.trend_scout": _scout,
 }

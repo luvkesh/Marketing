@@ -1,0 +1,103 @@
+/* --- Chief: the assistant's floating button, on every brand page ---------------------------
+ * Owner 2026-12-29: "a floating Chatbot available on every screen". mos-chief-fab sits at the
+ * bottom right of the screen, frosted glass like mos-ticked-float, with mos-chief-mark (the
+ * sparkle on the accent) and the name. Phones show the mark only (the name stays the button's
+ * accessible name). It rises above mos-ticked-float while that shows, and hides while the chat
+ * is open (the panel covers that corner anyway).
+ */
+.mos-chief-fab {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.375rem 1rem 0.375rem 0.375rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
+  background: color-mix(in srgb, var(--mos-surface-raised) 86%, transparent);
+  -webkit-backdrop-filter: saturate(200%) blur(28px);
+  backdrop-filter: saturate(200%) blur(28px);
+  box-shadow: var(--mos-shadow-md), var(--mos-liquid-shine);
+  color: var(--mos-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+.mos-chief-fab:hover {
+  transform: translateY(-1px);
+}
+.mos-chief-fab:focus-visible {
+  outline: 2px solid var(--mos-accent);
+  outline-offset: 3px;
+}
+.mos-chief-fab[data-state="open"] {
+  visibility: hidden;
+}
+.mos-chief-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--mos-accent-fill);
+  color: #fff;
+}
+.mos-chief-mark svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.mos-chief-hint {
+  color: var(--mos-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+@media (max-width: 40rem) {
+  .mos-chief-fab {
+    padding: 0.375rem;
+  }
+  .mos-chief-fab .mos-chief-name,
+  .mos-chief-fab .mos-chief-hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (pointer: coarse) {
+  .mos-chief-hint {
+    display: none;
+  }
+}
+/* Above the ticked rows' bar, never on it. */
+:root:has(.mos-ticked-float) .mos-chief-fab {
+  bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4rem);
+}
+/* The end of every page can scroll clear of the button, so the last button of a form (Save
+ * and continue at the bottom right) is never left under it. */
+:root:has(.mos-chief-fab) main#main {
+  padding-bottom: 6.5rem;
+}
+:root:has(.mos-ticked-float):has(.mos-chief-fab) main#main {
+  padding-bottom: 10.5rem;
+}
+/* Keyboard focus scrolled into view stops above the button, not under it (WCAG 2.4.11). */
+:root:has(.mos-chief-fab) {
+  scroll-padding-bottom: 4.5rem;
+}
+@media print {
+  .mos-chief-fab {
+    display: none;
+  }
+}
+:root:has(.mos-ticked-float):has(.mos-chief-fab) {
+  scroll-padding-bottom: 8.5rem;
+}

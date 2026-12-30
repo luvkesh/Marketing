@@ -160,6 +160,7 @@ export default async function BrandShell({
         preferences: t("shell.preferences"),
         search: t("shell.search"),
         ask: t("shell.ask"),
+        askRole: t("shell.ask.role"),
         askClose: t("shell.ask.close"),
         pauseStatus: t("shell.pause.status", { status: status.label }),
         palette: paletteLabels(t),

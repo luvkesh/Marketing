@@ -87,6 +87,7 @@ async def run(
         permissions=person.permissions,
         brand_name=brand.name,
         today=now.date(),
+        version=definition.version,
     )
     viewer = Viewer(conversation.user_id, person.role, person.permissions)
     try:

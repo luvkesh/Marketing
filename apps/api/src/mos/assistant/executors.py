@@ -24,10 +24,16 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from mos.ads import proposals as ad_reviews
 from mos.assistant.actions import (
+    LEVEL_NAMES,
     Action,
+    AutonomySetArgs,
     KeywordQuestionArgs,
+    MakePostArgs,
+    MakeVideoArgs,
     MonthlyPlanArgs,
+    PauseSetArgs,
     PauseTaskArgs,
     ResearchQuestionArgs,
     ScheduleArgs,
@@ -35,10 +41,15 @@ from mos.assistant.actions import (
     SuggestionArgs,
     TaskArgs,
 )
+from mos.community import triage
 from mos.core.db import OrgContext
+from mos.core.errors import ProblemError
+from mos.creative import auto_posts, video_director
+from mos.governance import autonomy
+from mos.governance import service as governance
 from mos.opportunities import suggestions
 from mos.planning import monthly
-from mos.research import questions, trends
+from mos.research import questions, trend_scouts, trends
 from mos.research import service as research
 from mos.scheduled_tasks import api as schedules
 from mos.website import seo, sites
@@ -160,6 +171,84 @@ async def _seo(
     )
 
 
+# --- work passed to the AI team -----------------------------------------------------------
+
+
+async def _make_post(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: MakePostArgs, today: date
+) -> Done:
+    row = await auto_posts.start(
+        session,
+        ctx,
+        brand_id,
+        auto_posts.StartIn(calendar_entry_id=args.calendar_entry_id, say=args.say),
+    )
+    return Done(
+        "auto_post",
+        row.id,
+        "studio",
+        "Your AI team has it. Its brief waits for your team's approval in the Studio, under "
+        "Made by your AI team; each next step starts once the one before is approved.",
+    )
+
+
+async def _make_video(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: MakeVideoArgs, today: date
+) -> Done:
+    title = args.idea if len(args.idea) <= 60 else args.idea[:59].rstrip() + "\u2026"
+    row = await video_director.request(
+        session, ctx, brand_id, title=title, idea=args.idea, target_seconds=args.seconds,
+        formats=[args.format],
+    )  # fmt: skip
+    return Done(
+        "video_project",
+        row.id,
+        f"videos/{row.id}",
+        "The AI video director is planning it. The plan will be on the video's page in a "
+        "minute or so, for you to adjust before anything is made.",
+    )
+
+
+async def _ad_review(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: Any, today: date
+) -> Done:
+    row = await ad_reviews.ask(session, ctx, brand_id, None)
+    return Done(
+        "ad_review",
+        row.id,
+        "ads",
+        "The paid media agent is looking at your running campaigns. Its suggested changes "
+        "will wait for your yes on Ads.",
+    )
+
+
+async def _replies(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: Any, today: date
+) -> Done:
+    row = await triage.ask(session, ctx, brand_id)
+    return Done(
+        "comment_triage",
+        row.id,
+        "community",
+        "The community manager is sorting your new comments. Its suggested replies will "
+        "wait for you in Comments and messages.",
+    )
+
+
+async def _scout(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: Any, today: date
+) -> Done:
+    row = await trend_scouts.request(
+        session, ctx, brand_id, realm=await research.org_realm(session, ctx)
+    )
+    return Done(
+        "trend_scout",
+        row.id,
+        "studio",
+        "The trend scout is looking. What it finds will show in the Studio under What's coming up.",
+    )
+
+
 # --- scheduled tasks ------------------------------------------------------------------------
 
 
@@ -243,6 +332,102 @@ async def _remove(
     )
 
 
+# --- settings changed in the chat ---------------------------------------------------------
+
+# Asks for a recent sign-in with the second factor (``mos.iam.step_up.require``) naming the
+# change, as the setting's own route does: raises the challenge when it is not recent.
+SignIn = Callable[[str], None]
+SettingsExecutor = Callable[[AsyncSession, OrgContext, UUID, Any, SignIn], Awaitable[Done]]
+
+# The reason a change made in the chat keeps, in the person's name (never model text).
+FROM_CHAT: Final = "Changed from the chat."
+AUTONOMY_PAGE: Final = "autonomy"
+PAUSES_PAGE: Final = "pauses"
+
+
+async def _autonomy(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: AutonomySetArgs, sign_in: SignIn
+) -> Done:
+    """As the AI permissions page: the preview shows what the change moves, a raise carries its
+    digest (the card the person confirmed named the change) and asks for the sign-in code
+    once it is otherwise valid; refusing rolls it back."""
+    found = await governance.preview_autonomy(
+        session,
+        ctx,
+        autonomy.Proposed(
+            args.level, brand_id=brand_id, department=args.department, action_type=args.action_type
+        ),
+    )
+    setting, found = await governance.set_autonomy(
+        session,
+        ctx,
+        level=args.level,
+        brand_id=brand_id,
+        department=args.department,
+        action_type=args.action_type,
+        reason=FROM_CHAT,
+        acknowledged=found.digest if found.raises else None,
+    )
+    if found.raises:
+        sign_in("governance.autonomy_raise")
+    moved = len(found.changes)
+    what = (
+        "Nothing else changed: that was already the level there."
+        if moved == 0
+        else f"It changes what the AI may do in {moved} place{'' if moved == 1 else 's'}."
+    )
+    return Done(
+        "autonomy_setting",
+        setting.id,
+        AUTONOMY_PAGE,
+        f"Saved: level {args.level}, \u201c{LEVEL_NAMES[args.level]}\u201d. {what}",
+    )
+
+
+async def _pause_ai(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: PauseSetArgs, sign_in: SignIn
+) -> Done:
+    """Pausing more is always safe (no sign-in code); starting again lifts the active pause
+    of exactly that scope and asks for the code, as the Pause switches page does."""
+    scoped = brand_id if args.scope == "brand" else None
+    if args.paused:
+        switch, created = await governance.pause(
+            session, ctx, scope_type=args.scope, brand_id=scoped, scope_key=None,
+            reason=PAUSED_FROM_CHAT,
+        )  # fmt: skip
+        where = "this brand" if args.scope == "brand" else "the whole organization"
+        return Done(
+            "pause",
+            switch.id,
+            PAUSES_PAGE,
+            f"The AI's outside actions are paused for {where}."
+            if created
+            else f"The AI was already paused for {where}.",
+        )
+    active = [
+        p
+        for p in await governance.active_pauses(session)
+        if p.scope_type == args.scope and p.brand_id == scoped and p.scope_key is None
+    ]
+    if not active:
+        raise ProblemError(409, "not_paused", "there is no pause of that kind to lift")
+    for switch in active:
+        await governance.release(session, ctx, switch.id, FROM_CHAT)
+    sign_in("governance.pause_release")
+    return Done(
+        "pause",
+        active[0].id,
+        PAUSES_PAGE,
+        "The AI may act again, within its permission levels. Other pauses still hold.",
+    )
+
+
+SETTINGS: Final[dict[str, SettingsExecutor]] = {
+    "autonomy.set": _autonomy,
+    "pause.set": _pause_ai,
+}
+
+
 async def missing_permission(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, action: Action, args: Any
 ) -> str | None:
@@ -278,4 +463,9 @@ EXECUTORS: Final[dict[str, Executor]] = {
     "schedule.pause": _pause,
     "schedule.resume": _resume,
     "schedule.remove": _remove,
+    "team.make_post": _make_post,
+    "team.make_video": _make_video,
+    "team.ad_review": _ad_review,
+    "team.reply_suggestions": _replies,
+    "team.trend_scout": _scout,
 }

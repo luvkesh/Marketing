@@ -46,7 +46,7 @@ import {
   TabsTrigger,
   Textarea,
 } from "@mos/ui";
-import { Check, CircleCheck, ImageOff, Inbox } from "lucide-react";
+import { Check, CircleCheck, ImageOff, Inbox, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -778,6 +778,20 @@ export default function CssLibrary() {
                     Tag them
                   </Button>
                 </div>
+                {/* Shown in place here; in a page it floats at the bottom right of the screen. */}
+                <p className="mt-4 text-sm text-fg-muted">
+                  Chief Mo (mos-chief-fab, mos-chief-mark, mos-chief-name, mos-chief-hint; AssistantDrawer in apps/web): the assistant&apos;s
+                  floating button on every brand page. Phones show the mark only; it rises above mos-ticked-float.
+                </p>
+                <button type="button" className="mos-chief-fab relative! right-auto! bottom-auto! mt-2">
+                  <span className="mos-chief-mark" aria-hidden="true">
+                    <Sparkles />
+                  </span>
+                  <span className="flex flex-col items-start leading-tight">
+                    <span className="mos-chief-name">Chief Mo</span>
+                    <span className="mos-chief-hint">your CMO · Ctrl J</span>
+                  </span>
+                </button>
               </div>
               <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">
                 <div>

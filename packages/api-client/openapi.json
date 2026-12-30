@@ -82636,7 +82636,7 @@
     },
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/messages/{message_id}/proposals/{index}/confirm": {
       "post": {
-        "description": "Runs one proposed request of the caller's reply as the caller, once. The reply comes\nback with the result on the proposal (``confirmed`` with where to see it, or ``failed``\nsaying why). 409 ``proposal_used``, 409 ``proposal_expired`` (ask again).",
+        "description": "Runs one proposed request of the caller's reply as the caller, once. The reply comes\nback with the result on the proposal (``confirmed`` with where to see it, or ``failed``\nsaying why). 409 ``proposal_used``, 409 ``proposal_expired`` (ask again). A settings\nchange that gives the AI more room answers 401 ``insufficient_user_authentication``\nuntil the person has signed in with their second factor recently; it then waits.",
         "operationId": "confirm_proposal_api_v1_orgs__org_id__brands__brand_id__assistant_messages__message_id__proposals__index__confirm_post",
         "parameters": [
           {
@@ -82691,6 +82691,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "description": "A settings change needs a recent sign-in code (step-up)."
           },
           "403": {
             "description": "The person lacks the request's permission now."

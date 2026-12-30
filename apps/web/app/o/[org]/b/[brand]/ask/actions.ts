@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type ConversationDetail, MAX_TEXT, type Message, problemSentence, safePage } from "@/lib/assistant";
+import { STEP_UP_CODE } from "@/lib/step-up";
 
 /**
  * The chat's writes, as the signed-in person: send a message (starting the conversation
@@ -20,6 +21,8 @@ export type Confirmed = { ok: true; message: Message } | { ok: false; error: str
 const scope = (org: string, brand: string) => ({ org_id: org, brand_id: brand });
 
 function codeOf(error: unknown, response: Response): string | null {
+  // A change that needs the sign-in code answers 401 too, with its own code (lib/step-up.ts).
+  if (response.status === 401 && isProblem(error) && error.code === STEP_UP_CODE) return STEP_UP_CODE;
   if (response.status === 401) return "signed_out";
   if (response.status === 404) return "not_found";
   return isProblem(error) ? error.code : null;

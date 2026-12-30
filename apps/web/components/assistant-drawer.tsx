@@ -3,7 +3,6 @@
 import {
   Badge,
   Button,
-  Kbd,
   placeValue,
   Sheet,
   SHEET_KEY,
@@ -20,7 +19,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import { AssistantChat } from "@/components/assistant-chat";
-import { assistantShortcut, type ConversationDetail, pagePath } from "@/lib/assistant";
+import { ASSISTANT_NAME, ASSISTANT_ROLE, assistantShortcut, type ConversationDetail, pagePath } from "@/lib/assistant";
 import { cookieValue } from "@/lib/nav-state";
 import { announceOpen, closeWhenOtherOpens } from "@/lib/overlays";
 
@@ -43,20 +42,22 @@ function store(key: string, id: string | null) {
 }
 
 /**
- * The assistant on every brand page (docs/UI_UX_DESIGN_SYSTEM.md §3): "Ask" in the top bar,
- * or ⌘J / Ctrl J, opens a panel from the right with the chat. The conversation stays while
+ * The assistant on every brand page (docs/UI_UX_DESIGN_SYSTEM.md §3): the floating button at
+ * the bottom right ("Chief Mo, your CMO"), or ⌘J / Ctrl J, opens a panel from the right with the chat. The conversation stays while
  * the person moves between pages and until the browser closes; "New conversation" starts afresh.
  */
 export function AssistantDrawer({
   base,
   demo,
-  label = "Ask",
-  closeLabel = "Close Ask",
+  label = ASSISTANT_NAME,
+  role = ASSISTANT_ROLE,
+  closeLabel = `Close ${ASSISTANT_NAME}`,
 }: {
   base: string;
   demo: boolean;
-  /** The top bar button's words, in the person's language. */
+  /** The assistant's name and what it is, in the person's language. */
   label?: string;
+  role?: string;
   closeLabel?: string;
 }) {
   const [, , org = "", , brand = ""] = base.split("/");
@@ -147,14 +148,19 @@ export function AssistantDrawer({
   return (
     <Sheet open={open} onOpenChange={change}>
       <SheetTrigger asChild ref={askButton}>
-        <Button type="button" variant="ghost" size="sm" className="gap-1.5" aria-keyshortcuts="Control+J Meta+J">
-          <Sparkles aria-hidden="true" />
-          {/* A 320px phone bar has room for the icon only; the word stays as the button's name. */}
-          <span className="max-[340px]:sr-only">{label}</span>
-          <Kbd aria-hidden="true" className="hidden md:inline-flex pointer-coarse:hidden!">
-            {shortcut}
-          </Kbd>
-        </Button>
+        {/* Floats at the bottom right of every brand page (owner, 2026-12-29: "a floating
+            Chatbot available on every screen"); library part mos-chief-fab. */}
+        <button type="button" className="mos-chief-fab" aria-keyshortcuts="Control+J Meta+J" aria-label={`${label}, ${role}`}>
+          <span className="mos-chief-mark" aria-hidden="true">
+            <Sparkles />
+          </span>
+          <span className="flex flex-col items-start leading-tight">
+            <span className="mos-chief-name">{label}</span>
+            <span className="mos-chief-hint" aria-hidden="true">
+              {role} · {shortcut}
+            </span>
+          </span>
+        </button>
       </SheetTrigger>
       <SheetContent
         side="right"
@@ -182,9 +188,10 @@ export function AssistantDrawer({
         <SheetHeader className="gap-2 border-b border-border pb-4 max-sm:gap-1.5 max-sm:p-4 max-sm:pr-12 max-sm:pb-3 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap [@media(max-height:500px)]:items-center [@media(max-height:500px)]:gap-x-3 [@media(max-height:500px)]:gap-y-1 [@media(max-height:500px)]:py-2 [@media(max-height:500px)]:pl-4">
           <div className="flex flex-wrap items-center gap-2">
             <SheetTitle>{label}</SheetTitle>
+            <span className="text-sm text-fg-muted">{role}</span>
             {demo ? <Badge tone="warning">Demo data</Badge> : null}
           </div>
-          <SheetDescription className="max-sm:sr-only [@media(max-height:500px)]:sr-only">Ask about your marketing in plain words, or say what you need.</SheetDescription>
+          <SheetDescription className="max-sm:sr-only [@media(max-height:500px)]:sr-only">Say anything: ask about your marketing, get a report, change a setting or hand work to your AI team.</SheetDescription>
           <div className="mt-1 flex flex-wrap gap-2 max-sm:mt-0 [@media(max-height:500px)]:mt-0">
             <Button
               type="button"

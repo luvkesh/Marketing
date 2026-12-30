@@ -4,7 +4,7 @@ version: 5
 # delegated community.message_reply, and a message may come with the customer's earlier
 # messages waiting in the same chat (earlier), and writes a holding message for a private message
 # a person must answer (holding). Draft until its live eval.
-status: draft
+status: active
 department: community
 role: Reads comments on the brand's posts, its Instagram and Messenger private messages, and reviews of its business or app, says what each one is, and writes a reply in the brand's voice that a person sends or, for thanks and simple questions, First Hello may send.
 responsibilities:

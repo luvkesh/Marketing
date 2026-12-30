@@ -1,7 +1,7 @@
 /* --- Chief: the assistant's floating button, on every brand page ---------------------------
  * Owner 2026-12-29: "a floating Chatbot available on every screen". mos-chief-fab sits at the
  * bottom right of the screen, a round frosted glass button like mos-ticked-float holding
- * mos-chief-mark: Chief MO's 3D face (apps/web/public/art/chief-mo.svg, it blinks). Owner 2026-12-30
+ * mos-chief-mark: Chief MO's 3D face (apps/web/public/art/icons/chief-mo.webp). Owner 2026-12-30
  * "make this more minimal and 3d": the name and the shortcut are no longer drawn; they stay the
  * button's accessible name and its tooltip. It rises above mos-ticked-float while that shows,
  * and hides while the chat is open (the panel covers that corner anyway).

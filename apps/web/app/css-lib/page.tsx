@@ -781,11 +781,11 @@ export default function CssLibrary() {
                 {/* Shown in place here; in a page it floats at the bottom right of the screen. */}
                 <p className="mt-4 text-sm text-fg-muted">
                   Chief MO (mos-chief-fab, mos-chief-mark, mos-chief-name, mos-chief-hint; AssistantDrawer in apps/web): the assistant&apos;s
-                  floating button on every brand page: Chief MO&apos;s 3D face (public/art/chief-mo.svg) alone, its name in the tooltip; it rises above mos-ticked-float.
+                  floating button on every brand page: Chief MO&apos;s 3D face (public/art/icons/chief-mo.webp) alone, its name in the tooltip; it rises above mos-ticked-float.
                 </p>
                 <button type="button" className="mos-chief-fab relative! right-auto! bottom-auto! mt-2" title="Chief MO, your CMO · Ctrl J">
                   {/* eslint-disable-next-line @next/next/no-img-element -- a static picture */}
-                  <img className="mos-chief-mark" src="/art/chief-mo.svg" alt="" aria-hidden="true" />
+                  <img className="mos-chief-mark" src="/art/icons/chief-mo.webp" alt="" aria-hidden="true" />
                   <span>
                     <span className="mos-chief-name">Chief MO</span>
                     <span className="mos-chief-hint">your CMO · Ctrl J</span>

@@ -166,7 +166,7 @@ export function AssistantDrawer({
           title={`${label}, ${role} · ${shortcut}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static picture, like the menu's */}
-          <img className="mos-chief-mark" src="/art/chief-mo.svg" alt="" aria-hidden="true" />
+          <img className="mos-chief-mark" src="/art/icons/chief-mo.webp" alt="" aria-hidden="true" />
           <span>
             <span className="mos-chief-name">{label}</span>
             <span className="mos-chief-hint" aria-hidden="true">

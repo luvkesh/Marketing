@@ -39,6 +39,7 @@ from mos.governance import approvals, autonomy, catalog
 from mos.governance import service as governance
 from mos.measurement import service as measurement
 from mos.measurement.registry import registry as kpi_registry
+from mos.objectives import service as objectives
 from mos.planning import calendar
 from mos.research import service as research
 from mos.research import trends
@@ -420,6 +421,32 @@ def _schedules(viewer: Viewer | None) -> Handler:
     return run
 
 
+# --- goals.read -----------------------------------------------------------------------------
+
+
+async def _goals(tc: ToolContext, args: NoArgs) -> str | ToolAnswer:
+    """The brand's active goals (what a month plan leads with), each with its objective_id."""
+    found = await objectives.active_objectives(tc.session, _brand(tc))
+    if not found:
+        return "The business has no active goals yet."
+    items = [
+        _item(
+            "business_goals",
+            g.name,
+            {
+                "objective_id": str(g.id),
+                "name": g.name,
+                "kind": g.category,
+                "from": g.timeframe_start.isoformat(),
+                "to": g.timeframe_end.isoformat(),
+            },
+            f"objective:{g.id}",
+        )
+        for g in found
+    ]
+    return ToolAnswer(render(items), tuple(i.ref for i in items if i.ref))
+
+
 # --- calendar.read --------------------------------------------------------------------------
 
 
@@ -529,4 +556,5 @@ def tools(viewer: Viewer | None = None) -> dict[str, AgentTool]:
         "schedules.read": AgentTool("schedules.read", NoArgs, _schedules(viewer)),
         "reports.read": AgentTool("reports.read", ReportArgs, _reports(viewer)),
         "calendar.read": AgentTool("calendar.read", CalendarArgs, _calendar),
+        "goals.read": AgentTool("goals.read", NoArgs, _goals),
     }

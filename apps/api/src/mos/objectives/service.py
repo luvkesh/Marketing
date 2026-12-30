@@ -113,6 +113,16 @@ async def get_objective(
     return obj
 
 
+async def active_objectives(session: AsyncSession, brand_id: UUID) -> list[BusinessObjective]:
+    """The brand's active goals, most important first."""
+    rows = await session.scalars(
+        select(BusinessObjective)
+        .where(BusinessObjective.brand_id == brand_id, BusinessObjective.status == "active")
+        .order_by(BusinessObjective.priority, BusinessObjective.name)
+    )
+    return list(rows)
+
+
 async def targets_for(
     session: AsyncSession, objective_ids: list[UUID]
 ) -> dict[UUID, list[KpiTarget]]:

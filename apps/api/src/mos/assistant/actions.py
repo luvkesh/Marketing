@@ -144,6 +144,21 @@ class MakePostArgs(_Args):
     say: str | None = Field(default=None, min_length=3, max_length=300)
 
 
+class PlanMonthArgs(_Args):
+    # An active goal goals.read showed.
+    objective_id: UUID
+    month: date = Field(description="Any day of the month to plan; this month or later.")
+    posts: int = Field(default=12, ge=1, le=60)
+
+
+class MonthPostsArgs(_Args):
+    month: date = Field(description="Any day of the month; this month or later.")
+
+
+def month_words(month: date) -> str:
+    return month.strftime("%B %Y")
+
+
 class MakeVideoArgs(_Args):
     idea: str = Field(min_length=3, max_length=200)
     seconds: int = Field(default=30, ge=6, le=60)
@@ -160,6 +175,23 @@ def _make_post(named: "Named") -> str:
     return (
         f"Your AI team makes the post for {named.name}: a brief for you to approve, then the "
         "writer drafts it and the checkers review it. Every step waits for your team's yes."
+    )
+
+
+def _plan_month(named: "Named") -> str:
+    assert isinstance(named.args, PlanMonthArgs)  # noqa: S101 (its args)
+    return (
+        f"Your AI team plans {month_words(named.args.month)} around your goal "
+        f"\u201c{named.name}\u201d: ideas, a strategy and about {named.args.posts} posts on the "
+        "calendar, all for you to approve in one go. It uses credits as Plan my month does."
+    )
+
+
+def _month_posts(args: MonthPostsArgs) -> str:
+    return (
+        f"Your AI team makes every post planned for {month_words(args.month)} that has no "
+        "brief yet: each brief waits for your yes, then the writer drafts the post and the "
+        "checkers review it, and you pick its pictures. Each post waits for your team's yes."
     )
 
 
@@ -393,6 +425,8 @@ class Known:
     # leads to (``Action.follows``), as governance resolves it for the brand.
     entries: Mapping[UUID, str] = field(default_factory=dict)
     levels: Mapping[str, int] = field(default_factory=dict)
+    # The brand's active goals, by id, with their names.
+    goals: Mapping[UUID, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -434,7 +468,7 @@ class Action:
     on_task: frozenset[str] | None = None
     # Names one of the brand's records (``Known.sites`` or ``Known.sources``, by the args'
     # one id): its summary renders from a ``Named``, so the card says which one.
-    names: Literal["sites", "sources", "entries"] | None = None
+    names: Literal["sites", "sources", "entries", "goals"] | None = None
     # The step that goes out once the work is approved (department, action type): the card
     # ends with what the brand's AI permission level for it lets the AI do then.
     follows: tuple[str, str] | None = None
@@ -687,6 +721,32 @@ ACTIONS: Final[dict[str, Action]] = {
             since=3,
         ),
         Action(
+            "team.plan_month",
+            "Have the AI team plan a month around one active goal (read goals.read for its "
+            "objective_id): ideas, a strategy and the calendar, approved in one go.",
+            PlanMonthArgs,
+            {
+                "objective_id": "the objective_id goals.read showed",
+                "month": "any day of the month to plan, as YYYY-MM-DD (this month or later)",
+                "posts": "optional: about how many posts, 1 to 60 (12 if not said)",
+            },
+            "planning.write",
+            _plan_month,
+            names="goals",
+            since=3,
+        ),
+        Action(
+            "team.make_month_posts",
+            "Have the AI team make every post planned for a month that has no brief yet, "
+            "after its plan is approved (each as team.make_post does).",
+            MonthPostsArgs,
+            {"month": "any day of the month, as YYYY-MM-DD (this month or later)"},
+            "creative.write",
+            _month_posts,
+            follows=("organic_social", "content.publish"),
+            since=3,
+        ),
+        Action(
             "team.make_video",
             "Have the AI video director plan a short video from an idea: the hook, the "
             "scenes and the ending, for the person to adjust before it is made.",
@@ -860,6 +920,7 @@ DROP_REASONS: Final = frozenset(
         "unknown_site",
         "unknown_source",
         "unknown_entry",
+        "unknown_goal",
         *(f"task_{s}" for s in ("active", "paused", "removed")),
     }
 )
@@ -906,7 +967,12 @@ def check(
         record = body.pop("budget_id", None)
         return Checked(link=(action.page, record, {"action": key, **body}))
     today = known.today if known is not None else None
-    if isinstance(args, MonthlyPlanArgs) and today is not None and args.month < _first_of(today):
+    month = (
+        getattr(args, "month", None)
+        if isinstance(args, MonthlyPlanArgs | PlanMonthArgs | MonthPostsArgs)
+        else None
+    )
+    if isinstance(month, date) and today is not None and month < _first_of(today):
         return _drop(key, "month_passed")
     if action.names is not None:
         return _named(action, args, body, known)
@@ -936,6 +1002,9 @@ def _named(action: Action, args: BaseModel, body: dict[str, Any], known: Known |
     elif isinstance(args, MakePostArgs):
         found = (known.entries if known else {}).get(args.calendar_entry_id)
         reason = "unknown_entry"
+    elif isinstance(args, PlanMonthArgs):
+        found = (known.goals if known else {}).get(args.objective_id)
+        reason = "unknown_goal"
     else:
         assert isinstance(args, KeywordQuestionArgs)  # noqa: S101 (the actions that name one)
         found, reason = (known.sources if known else {}).get(args.source_id), "unknown_source"

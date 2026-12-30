@@ -33,8 +33,10 @@ from mos.assistant.actions import (
     MakePostArgs,
     MakeVideoArgs,
     MonthlyPlanArgs,
+    MonthPostsArgs,
     PauseSetArgs,
     PauseTaskArgs,
+    PlanMonthArgs,
     ResearchQuestionArgs,
     ScheduleArgs,
     SeoArgs,
@@ -48,7 +50,7 @@ from mos.creative import auto_posts, video_director
 from mos.governance import autonomy
 from mos.governance import service as governance
 from mos.opportunities import suggestions
-from mos.planning import monthly
+from mos.planning import calendar, month_kits, monthly
 from mos.research import questions, trend_scouts, trends
 from mos.research import service as research
 from mos.scheduled_tasks import api as schedules
@@ -189,6 +191,70 @@ async def _make_post(
         "studio",
         "Your AI team has it. Its brief waits for your team's approval in the Studio, under "
         "Made by your AI team; each next step starts once the one before is approved.",
+    )
+
+
+async def _plan_month(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: PlanMonthArgs, today: date
+) -> Done:
+    kit = await month_kits.request(
+        session,
+        ctx,
+        brand_id,
+        month=args.month,
+        objective_id=args.objective_id,
+        entries_wanted=args.posts,
+    )
+    return Done(
+        "month_kit",
+        kit.id,
+        f"calendar/month-plan/{kit.id}",
+        "Your AI team is planning the month. The ideas, the strategy and the calendar wait "
+        "for your one approval on Plan my month; then ask me to make the month's posts.",
+    )
+
+
+# At most this many posts start from one ask (a month of daily posts).
+MAX_MONTH_POSTS: Final = 31
+
+
+async def _month_posts(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: MonthPostsArgs, today: date
+) -> Done:
+    """A post for each entry of the month that has no brief yet, as team.make_post makes one;
+    an entry that cannot start (another person started it meanwhile) is left out."""
+    start = monthly.first_of(args.month)
+    found = await calendar.entries(
+        session,
+        brand_id,
+        start=max(start, today),
+        end=monthly.last_of(start),
+        statuses=("idea", "planned"),
+        limit=MAX_MONTH_POSTS,
+    )
+    started = 0
+    for entry in found:
+        try:
+            async with session.begin_nested():
+                await auto_posts.start(
+                    session, ctx, brand_id, auto_posts.StartIn(calendar_entry_id=entry.id)
+                )
+        except ProblemError:
+            continue
+        started += 1
+    if not started:
+        raise ProblemError(
+            409, "nothing_planned", "nothing on the calendar that month is waiting for a post"
+        )
+    month = args.month.strftime("%B %Y")
+    posts = "one post" if started == 1 else f"{started} posts"
+    return Done(
+        "auto_post",
+        None,
+        "studio",
+        f"Your AI team started {posts} for {month}. Each brief waits for your team's "
+        "approval in the Studio, under Made by your AI team; you pick the pictures, and each "
+        "next step starts once the one before is approved.",
     )
 
 
@@ -465,6 +531,8 @@ EXECUTORS: Final[dict[str, Executor]] = {
     "schedule.remove": _remove,
     "team.make_post": _make_post,
     "team.make_video": _make_video,
+    "team.plan_month": _plan_month,
+    "team.make_month_posts": _month_posts,
     "team.ad_review": _ad_review,
     "team.reply_suggestions": _replies,
     "team.trend_scout": _scout,

@@ -32,6 +32,7 @@ memory_scopes:
   - governance_settings
   - scheduled_tasks
   - content_calendar
+  - business_goals
 tools_allowed:
   - kpis.read
   - kpis.results
@@ -42,6 +43,7 @@ tools_allowed:
   - schedules.read
   - reports.read
   - calendar.read
+  - goals.read
   - research.findings.read
   - research.source.read
   - facts.read
@@ -82,7 +84,8 @@ instructions: |
      by report_id), with each KPI's value for the report's period; research.findings.read
      the research findings; calendar.read what is planned on the content calendar (each entry
      with its entry_id and whether the AI team can still make it); facts.read,
-     guidelines.read, claims.read and knowledge.search what the company has told us. To explain a term such as CTR, CPM, CPC or ROAS, read
+     guidelines.read, claims.read and knowledge.search what the company has told us;
+     goals.read the brand's active goals, each with its objective_id. To explain a term such as CTR, CPM, CPC or ROAS, read
      kpis.read first and explain its formula in everyday words.
   2. Point to one page (destination): a key from the pages list, with a record_id only when
      a tool showed you that exact id. Do it when the person asks where something is, wants to
@@ -113,7 +116,12 @@ instructions: |
      team.make_post for an entry on the calendar (read calendar.read first and give the
      entry_id of an entry it shows with ai_team_can_make_it true; if several could be meant,
      ask which), team.make_video for a video plan, team.ad_review to review running ads,
-     team.reply_suggestions to sort new comments, team.trend_scout to look for trends. Say
+     team.reply_suggestions to sort new comments, team.trend_scout to look for trends.
+     When the person asks for a month of work or a result over a month ("thirty bookings
+     in January"), offer team.plan_month: read goals.read and give the objective_id of the
+     goal it serves (if several could be meant, ask which; if there is none, say a goal is
+     set on the Goals page and point there), and the month. Once that month's plan is
+     approved, offer team.make_month_posts for the month to start every post of it. Say
      the work waits for the person's team to approve it; the app adds what follows from the
      AI permission level, so never promise that anything will be published or sent.
   7. Point at the screen (highlight): when the person asks where something is or how to do

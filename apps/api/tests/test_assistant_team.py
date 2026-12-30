@@ -45,8 +45,8 @@ def chief_mo(monkeypatch: pytest.MonkeyPatch) -> None:
     base = yaml.safe_load(source.read_text())
     base.update(
         version=3,
-        tools_allowed=[*base["tools_allowed"], "calendar.read"],
-        memory_scopes=[*base["memory_scopes"], "content_calendar"],
+        tools_allowed=[*base["tools_allowed"], "calendar.read", "goals.read"],
+        memory_scopes=[*base["memory_scopes"], "content_calendar", "business_goals"],
     )
     real = [d for d in registry.registry().versions() if d.id != "d0.assistant"]
     agents = registry.Registry([*real, AgentDefinition.model_validate(base)])
@@ -69,6 +69,8 @@ def test_the_team_requests_are_for_the_version_that_knows_them() -> None:
         "team.ad_review",
         "team.reply_suggestions",
         "team.trend_scout",
+        "team.plan_month",
+        "team.make_month_posts",
     }
     owner = permissions_for("owner")
     assert team_keys <= {a.key for a in actions.offered(owner, 3)}
@@ -82,23 +84,39 @@ def test_the_team_requests_are_for_the_version_that_knows_them() -> None:
 
 async def asked_after_reading(t: Team, test_db: DbHandles, entry_id: str) -> tuple[str, Scripted]:
     """A turn where the model reads the calendar, then proposes the post for ``entry_id``."""
+    return await asked_after(
+        t,
+        test_db,
+        "calendar_read",
+        {"days": 14},
+        "team.make_post",
+        [("calendar_entry_id", entry_id), ("say", "Our new monsoon offer")],
+    )
+
+
+async def asked_after(
+    t: Team,
+    test_db: DbHandles,
+    tool: str,
+    tool_args: dict[str, Any],
+    action: str,
+    args: list[tuple[str, str]],
+) -> tuple[str, Scripted]:
+    """A turn where the model calls ``tool``, then proposes ``action`` with ``args``."""
     made = await t.made("owner", "POST", "/assistant/conversations", {})
     body = {"text": "Make Friday's post for me."}
     posted = await t.call("owner", "POST", f"/assistant/conversations/{made['id']}/messages", body)
     assert posted.status_code == 202, posted.text
     reply_id = str(posted.json()["reply"]["id"])
     provider = Scripted(
-        [("calendar_read", {"days": 14})],
+        [(tool, tool_args)],
         {
-            "text": "Your AI team can make it. Confirm it and it will start.",
+            "text": "Your AI team can do it. Confirm it and it will start.",
             "proposals": [
                 {
-                    "action": "team.make_post",
-                    "args": [
-                        {"name": "calendar_entry_id", "value": entry_id},
-                        {"name": "say", "value": "Our new monsoon offer"},
-                    ],
-                    "summary": "Make it.",
+                    "action": action,
+                    "args": [{"name": n, "value": v} for n, v in args],
+                    "summary": "Do it.",
                 }
             ],
         },
@@ -211,3 +229,76 @@ async def test_ads_replies_and_the_scout_start_their_agents_or_say_why_not(
     scout = await confirmed(t, "owner", await proposed(t, test_db, "owner", "team.trend_scout", []))
     assert scout["status"] == "confirmed", scout
     assert scout["result"]["path"] == "studio"
+
+
+@pytest.mark.usefixtures("chief_mo")
+async def test_one_ask_plans_the_month_and_another_starts_every_post_of_it(
+    client: AsyncClient, test_db: DbHandles
+) -> None:
+    t = await team(client, test_db)
+    now = datetime.now(UTC)
+    nxt = (now.replace(day=1) + timedelta(days=32)).replace(day=1).date()
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        known = await assistant.known_for(
+            session, UUID(t.brand), UUID(int=0), permissions_for("owner"), now=now
+        )
+    goal = UUID(t.objective)
+    assert goal in known.goals
+    plan = actions.check(
+        "team.plan_month",
+        [("objective_id", t.objective), ("month", nxt.isoformat()), ("posts", "8")],
+        permissions_for("owner"),
+        known,
+    )
+    assert plan.proposal is not None
+    assert plan.proposal["summary"].startswith(
+        f"Your AI team plans {nxt:%B %Y} around your goal \u201c{known.goals[goal]}\u201d"
+    )
+    past = actions.check(
+        "team.plan_month",
+        [("objective_id", t.objective), ("month", "2026-01-01")],
+        permissions_for("owner"),
+        known,
+    )
+    assert past.dropped is not None
+    assert past.dropped["reason"] == "month_passed"
+    stranger = actions.check(
+        "team.plan_month",
+        [("objective_id", str(UUID(int=7))), ("month", nxt.isoformat())],
+        permissions_for("owner"),
+        known,
+    )
+    assert stranger.dropped is not None
+    assert stranger.dropped["reason"] == "unknown_goal"
+
+    asked, provider = await asked_after(
+        t,
+        test_db,
+        "goals_read",
+        {},
+        "team.plan_month",
+        [("objective_id", t.objective), ("month", nxt.isoformat())],
+    )
+    assert t.objective in provider.results[0]
+    kit = await confirmed(t, "owner", asked)
+    assert kit["status"] == "confirmed", (kit["failure"], kit["result_text"])
+    assert kit["result"]["path"] == f"calendar/month-plan/{kit['result']['id']}"
+
+    # The approved plan's entries (planned here by hand): one ask starts a post for each.
+    for n, topic in enumerate(("Goa in January", "Kerala backwaters", "Rann Utsav")):
+        r = await t.plan(
+            topic=topic, planned_local=f"{nxt.replace(day=10 + n).isoformat()}T10:00:00"
+        )
+        assert r.status_code == 201, r.text
+    month = nxt.isoformat()
+    made = await confirmed(
+        t, "owner", await proposed(t, test_db, "owner", "team.make_month_posts", [("month", month)])
+    )
+    assert made["status"] == "confirmed", (made["failure"], made["result_text"])
+    assert made["result_text"].startswith(f"Your AI team started 3 posts for {nxt:%B %Y}.")
+    posts: list[dict[str, Any]] = (await t.call("owner", "GET", "/auto-posts")).json()
+    assert len(posts) == 3
+    again = await confirmed(
+        t, "owner", await proposed(t, test_db, "owner", "team.make_month_posts", [("month", month)])
+    )
+    assert (again["status"], again["failure"]) == ("failed", "nothing_planned")

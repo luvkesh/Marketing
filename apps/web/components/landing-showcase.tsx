@@ -38,7 +38,7 @@ export function TeamBand() {
         </li>
         <li className="sgt-chain-step">
           <span className="sgt-chain-art sgt-chain-lead">
-            <Image src={`/art/icons/${CHIEF.icon}.webp`} alt="" width={256} height={256} unoptimized loading="lazy" />
+            <Image src={`/art/heroes/${CHIEF.hero}.webp`} alt="" width={280} height={280} unoptimized loading="lazy" />
           </span>
           <span className="sgt-chain-name">{CHIEF.role}</span>
           <span className="sgt-chain-job">Takes your asks and runs the team.</span>

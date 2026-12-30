@@ -64,7 +64,7 @@ describe("landing page showcase", () => {
     const active = activeAgents();
     expect(active).toContain("d0.assistant");
     expect(TEAM.map((t) => t.role)).not.toContain(CHIEF.role);
-    expect(existsSync(join(ROOT, "public", "art", "icons", `${CHIEF.icon}.webp`))).toBe(true);
+    expect(existsSync(join(ROOT, "public", "art", "heroes", `${CHIEF.hero}.webp`))).toBe(true);
     // The film says the same number (website film, 2026-12-30): every active agent, Chief MO included.
     expect(AGENT_COUNT).toBe(active.size);
     // Every active agent is on the page once: pictured, Chief MO, or named under the pictures.

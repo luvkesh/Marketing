@@ -32,13 +32,14 @@ export const TEAM: Specialist[] = [
 
 /**
  * Chief MO, the assistant you talk to (agent d0.assistant), who hands the work to the team
- * (owner, 2026-12-30: "You, Chief MO, AI Team"). Its picture is the app's own Chief MO face
- * (public/art/icons/chief-mo.webp), the same one as in the chat button.
+ * (owner, 2026-12-30: "You, Chief MO, AI Team"). The owner wants Chief MO drawn as a full 3D
+ * character like the rest of the team ("like a AI Model, similar to these guys"); until that one
+ * is drawn, it is the team's assistant character (public/art/heroes/<hero>.webp).
  */
 export const CHIEF = {
   role: "Chief MO",
   does: "Your chief marketing officer. Takes your asks in chat and runs the team.",
-  icon: "chief-mo",
+  hero: "assistant",
 } as const;
 
 /**

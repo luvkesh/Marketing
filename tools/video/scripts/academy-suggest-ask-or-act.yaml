@@ -286,7 +286,7 @@ chapters:
           data:
             set: night-desk
             set_at: { y: 78 }
-            tag: { en: "Example chat on Ask", hi: "Ask पर एक उदाहरण" }
+            tag: { en: "Example chat with Chief MO", hi: "Chief MO से एक उदाहरण" }
             camera:
               - { x: 50, y: 56, zoom: 1.06, narrow: { x: 50, y: 54, zoom: 1.04 } }
               - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
@@ -306,7 +306,7 @@ chapters:
                   tall: { x: 45, y: 39, w: 78, size: 5 }, square: { x: 43, y: 40, w: 74, size: 4.8 } }
               - { kind: bubble, line: 3, word: { en: the answer, hi: जवाब }, after: -0.2, side: right, text: { en: "Suggest only, for all work.", hi: "सारे काम के लिए Suggest only।" }, accent: { en: Suggest only, hi: Suggest only }, x: 52, y: 32, w: 84, size: 7.6, dur: 1.2, dots: 0.2, until: { line: 4, after: -0.1 },
                   tall: { x: 52, y: 28, w: 78, size: 7 }, square: { x: 54, y: 26, w: 76, size: 6.2 } }
-              - { kind: stamp, style: ribbon, tone: gold, line: 4, word: { en: yours alone, hi: सिर्फ़ आप }, after: -0.1, text: { en: "Only you change it", hi: "बदलना आपके हाथ" }, x: 50, y: 38, size: 8.6, rot: -2,
+              - { kind: stamp, style: ribbon, tone: gold, line: 4, word: { en: yours alone, hi: सिर्फ़ आप }, after: -0.1, text: { en: "Only with your yes", hi: "सिर्फ़ आपकी हाँ से" }, x: 50, y: 38, size: 8.6, rot: -2,
                   tall: { x: 50, y: 32, size: 7.2 }, square: { x: 50, y: 32, size: 6.0 } }
             fx:
               - { fx: quake, line: 0, word: { en: Ask where, hi: पूछिए कि अभी }, after: 0.18, amt: 0.7 }
@@ -317,17 +317,17 @@ chapters:
           - en: Do not ask, can the AI do more? Ask where you stand.
             hi: यह मत पूछिए कि क्या AI और कर सकता है। पूछिए कि अभी स्थिति क्या है।
             speak: { hi: "यह मत पूछिए कि क्या ए आई और कर सकता है। पूछिए कि अभी स्थिति क्या है।" }
-          - en: On Ask, type this. Show my AI permission level for each kind of work.
-            hi: Ask पर यह लिखिए। हर तरह के काम के लिए मेरा AI permission लेवल दिखाओ।
-            speak: { hi: "आस्क पर यह लिखिए। हर तरह के काम के लिए मेरा ए आई परमिशन लेवल दिखाओ।" }
+          - en: Type this to Chief MO. Show my AI permission level for each kind of work.
+            hi: Chief MO को यह लिखिए। हर तरह के काम के लिए मेरा AI permission लेवल दिखाओ।
+            speak: { en: "Type this to Chief [Mo](/mˈO/). Show my AI permission level for each kind of work.", hi: "चीफ़ मो को यह लिखिए। हर तरह के काम के लिए मेरा ए आई परमिशन लेवल दिखाओ।" }
           - en: What is waiting for my approval, and since when? Change nothing, and give me the link.
             hi: मेरी मंज़ूरी के लिए क्या रुका है, और कब से? कुछ बदलो मत, और मुझे लिंक दो।
           - en: In this example, the answer is plain. Suggest only, everywhere.
             hi: इस उदाहरण में जवाब साफ़ है। हर जगह Suggest only।
             speak: { hi: "इस उदाहरण में जवाब साफ़ है। हर जगह सजेस्ट ओनली।" }
-          - en: And Ask cannot change a level. That change is yours alone.
-            hi: और Ask लेवल नहीं बदल सकता। वह बदलाव सिर्फ़ आप कर सकते हैं।
-            speak: { hi: "और आस्क लेवल नहीं बदल सकता। वह बदलाव सिर्फ़ आप कर सकते हैं।" }
+          - en: And Chief MO cannot change a level on her own. That yes is yours alone.
+            hi: और Chief MO ख़ुद लेवल नहीं बदल सकतीं। वह हाँ सिर्फ़ आप दे सकते हैं।
+            speak: { en: "And Chief [Mo](/mˈO/) cannot change a level on her own. That yes is yours alone.", hi: "और चीफ़ मो ख़ुद लेवल नहीं बदल सकतीं। वह हाँ सिर्फ़ आप दे सकते हैं।" }
       - id: change-it
         type: app
         route: /autonomy

@@ -302,16 +302,16 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: write the brief in one go", hi: "Ask: पूरा ब्रीफ़ एक बार में लिखिए" }
+        caption: { en: "Chief MO: write the brief in one go", hi: "Chief MO: पूरा ब्रीफ़ एक बार में लिखिए" }
         say:
-          - en: On Ask, write the brief in the message box, as one plain paragraph.
-            hi: Ask पर मैसेज बॉक्स में पूरा ब्रीफ़ लिखिए, एक सीधे पैराग्राफ़ में।
-            speak: { hi: "आस्क पर मैसेज बॉक्स में पूरा ब्रीफ़ लिखिए, एक सीधे पैराग्राफ़ में।" }
+          - en: With Chief MO, write the brief in the message box, as one plain paragraph.
+            hi: Chief MO के मैसेज बॉक्स में पूरा ब्रीफ़ लिखिए, एक सीधे पैराग्राफ़ में।
+            speak: { en: "With Chief [Mo](/mˈO/), write the brief in the message box, as one plain paragraph.", hi: "चीफ़ मो के मैसेज बॉक्स में पूरा ब्रीफ़ लिखिए, एक सीधे पैराग्राफ़ में।" }
           - en: Before you send, try one test. Would a new team member know what to do with this?
             hi: भेजने से पहले एक छोटा टेस्ट कीजिए। क्या टीम का कोई नया साथी इसे पढ़कर समझ जाएगा कि करना क्या है?
-          - en: Ask can pass a job like this to the AI researcher, which reads only the sources your brand has added.
-            hi: Ask ऐसा काम AI रिसर्चर को दे सकता है, जो सिर्फ़ वही स्रोत पढ़ता है जो आपके ब्रांड ने जोड़े हैं।
-            speak: { hi: "आस्क ऐसा काम ए आई रिसर्चर को दे सकता है, जो सिर्फ़ वही स्रोत पढ़ता है जो आपके ब्रांड ने जोड़े हैं।" }
+          - en: Chief MO can pass a job like this to the AI researcher, which reads only the sources your brand has added.
+            hi: Chief MO ऐसा काम AI रिसर्चर को दे सकती हैं, जो सिर्फ़ वही स्रोत पढ़ता है जो आपके ब्रांड ने जोड़े हैं।
+            speak: { en: "Chief [Mo](/mˈO/) can pass a job like this to the AI researcher, which reads only the sources your brand has added.", hi: "चीफ़ मो ऐसा काम ए आई रिसर्चर को दे सकती हैं, जो सिर्फ़ वही स्रोत पढ़ता है जो आपके ब्रांड ने जोड़े हैं।" }
           - en: And nothing is done until you confirm it.
             hi: और जब तक आप Confirm न करें, कुछ नहीं होता।
             speak: { hi: "और जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।" }
@@ -355,9 +355,9 @@ chapters:
             shade:
               - { side: top, amt: 0.5, reach: 62 }
         say:
-          - en: For example, Ask can offer to pass your brief to the AI researcher, and tell you how that works.
-            hi: उदाहरण के लिए, Ask आपका ब्रीफ़ AI रिसर्चर को देने की पेशकश कर सकता है, और बता सकता है कि यह कैसे काम करता है।
-            speak: { hi: "उदाहरण के लिए, आस्क आपका ब्रीफ़ ए आई रिसर्चर को देने की पेशकश कर सकता है, और बता सकता है कि यह कैसे काम करता है।" }
+          - en: For example, Chief MO can offer to pass your brief to the AI researcher, and tell you how that works.
+            hi: उदाहरण के लिए, Chief MO आपका ब्रीफ़ AI रिसर्चर को देने की पेशकश कर सकती हैं, और बता सकती हैं कि यह कैसे काम करता है।
+            speak: { en: "For example, Chief [Mo](/mˈO/) can offer to pass your brief to the AI researcher, and tell you how that works.", hi: "उदाहरण के लिए, चीफ़ मो आपका ब्रीफ़ ए आई रिसर्चर को देने की पेशकश कर सकती हैं, और बता सकती हैं कि यह कैसे काम करता है।" }
           - en: Under it sits the request, waiting for your Confirm. Read it word by word. This is what the researcher will really get.
             hi: उसके नीचे रिक्वेस्ट है, जो आपके Confirm का इंतज़ार कर रही है। इसे शब्द-दर-शब्द पढ़िए। रिसर्चर को असल में यही मिलेगा।
             speak: { hi: "उसके नीचे रिक्वेस्ट है, जो आपके कन्फ़र्म का इंतज़ार कर रही है। इसे शब्द-दर-शब्द पढ़िए। रिसर्चर को असल में यही मिलेगा।" }
@@ -368,7 +368,7 @@ chapters:
       - id: request-card
         type: app
         route: /ask
-        caption: { en: "Ask: a request waits for your Confirm", hi: "Ask: रिक्वेस्ट आपके Confirm का इंतज़ार करती है" }
+        caption: { en: "Chief MO: a request waits for your Confirm", hi: "Chief MO: रिक्वेस्ट आपके Confirm का इंतज़ार करती है" }
         setup:
           - { do: type, target: { label: Message the assistant }, text: "What is on the calendar, and how is monsoon travel demand changing?" }
           - { do: press, key: Enter }
@@ -376,9 +376,9 @@ chapters:
           - { do: py, script: tests/e2e_assistant_turn.py, args: ["{org}", "{brand}", answer] }
           - { do: wait, target: { text: "For you to confirm" } }
         say:
-          - en: Here is the real page, with an earlier question about monsoon trips. Ask answered, and offered a job for the research helper.
-            hi: यह रहा असली पेज, मानसून की यात्राओं पर पूछे गए एक पुराने सवाल के साथ। Ask ने जवाब दिया, और रिसर्च हेल्पर के लिए एक काम सुझाया।
-            speak: { hi: "यह रहा असली पेज, मानसून की यात्राओं पर पूछे गए एक पुराने सवाल के साथ। आस्क ने जवाब दिया, और रिसर्च हेल्पर के लिए एक काम सुझाया।" }
+          - en: Here is the real page, with an earlier question about monsoon trips. Chief MO answered, and offered a job for the research helper.
+            hi: यह रहा असली पेज, मानसून की यात्राओं पर पूछे गए एक पुराने सवाल के साथ। Chief MO ने जवाब दिया, और रिसर्च हेल्पर के लिए एक काम सुझाया।
+            speak: { en: "Here is the real page, with an earlier question about monsoon trips. Chief [Mo](/mˈO/) answered, and offered a job for the research helper.", hi: "यह रहा असली पेज, मानसून की यात्राओं पर पूछे गए एक पुराने सवाल के साथ। चीफ़ मो ने जवाब दिया, और रिसर्च हेल्पर के लिए एक काम सुझाया।" }
           - en: The request sits in its own card, marked For you to confirm, with the exact question the researcher will get.
             hi: रिक्वेस्ट अपने अलग कार्ड में है। उस पर लिखा है For you to confirm, और वही सवाल जो रिसर्चर तक जाएगा।
             speak: { hi: "रिक्वेस्ट अपने अलग कार्ड में है। उस पर लिखा है फ़ॉर यू टु कन्फ़र्म, और वही सवाल जो रिसर्चर तक जाएगा।" }

@@ -299,7 +299,7 @@ chapters:
           template: story
           data:
             set: airport
-            tag: { en: "An example answer on Ask", hi: "Ask पर एक उदाहरण जवाब" }
+            tag: { en: "An example answer from Chief MO", hi: "Chief MO का एक उदाहरण जवाब" }
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
             cast:
@@ -315,9 +315,9 @@ chapters:
             shade:
               - { side: left, amt: 0.5, reach: 75, tall: { side: top, reach: 62 } }
         say:
-          - en: On Ask, for example, ask how your review rating did last month.
-            speak: { hi: "जैसे आस्क पर पूछिए कि पिछले महीने आपकी रिव्यू रेटिंग कैसी रही।" }
-            hi: जैसे Ask पर पूछिए कि पिछले महीने आपकी रिव्यू रेटिंग कैसी रही।
+          - en: Ask Chief MO, for example, how your review rating did last month.
+            speak: { en: "Ask Chief [Mo](/mˈO/), for example, how your review rating did last month.", hi: "जैसे चीफ़ मो से पूछिए कि पिछले महीने आपकी रिव्यू रेटिंग कैसी रही।" }
+            hi: जैसे Chief MO से पूछिए कि पिछले महीने आपकी रिव्यू रेटिंग कैसी रही।
           - en: A good answer gives one number, with its period, and says where it comes from.
             hi: अच्छा जवाब एक आँकड़ा देता है, उसकी अवधि के साथ, और बताता है कि वह कहाँ से आया।
           - en: And it sends you to Reviews for the split by source. That is where the app problem shows.

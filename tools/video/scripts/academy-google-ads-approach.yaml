@@ -347,11 +347,11 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: the goal in your own words", hi: "Ask: लक्ष्य, आपके अपने शब्दों में" }
+        caption: { en: "Chief MO: the goal in your own words", hi: "Chief MO: लक्ष्य, आपके अपने शब्दों में" }
         say:
-          - en: In AutoGrow X, open Ask, and type that brief in your own words.
-            hi: AutoGrow X में Ask खोलिए, और वही ब्रीफ़ अपने शब्दों में लिखिए।
-            speak: { hi: "ऑटोग्रो एक्स में आस्क खोलिए, और वही ब्रीफ़ अपने शब्दों में लिखिए।" }
+          - en: In AutoGrow X, open Chief MO, and type that brief in your own words.
+            hi: AutoGrow X में Chief MO खोलिए, और वही ब्रीफ़ अपने शब्दों में लिखिए।
+            speak: { en: "In AutoGrow X, open Chief [Mo](/mˈO/), and type that brief in your own words.", hi: "ऑटोग्रो एक्स में चीफ़ मो खोलिए, और वही ब्रीफ़ अपने शब्दों में लिखिए।" }
           - en: The assistant explains its terms and takes you to the right page. Nothing is done until you confirm it.
             hi: असिस्टेंट अपने शब्द समझाता है और आपको सही पेज पर ले जाता है। आपकी हाँ के बिना कुछ नहीं किया जाता।
         steps:

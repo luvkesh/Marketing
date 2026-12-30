@@ -355,11 +355,11 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: one yardstick, two weeks, honest gaps", hi: "Ask: एक पैमाना, दो हफ़्ते, सच्ची कमियाँ" }
+        caption: { en: "Chief MO: one yardstick, two weeks, honest gaps", hi: "Chief MO: एक पैमाना, दो हफ़्ते, सच्ची कमियाँ" }
         say:
-          - en: In AutoGrow X, type it on Ask. The assistant answers from your measured numbers, and explains its terms in brackets.
-            hi: AutoGrow X में इसे Ask पर लिखिए। असिस्टेंट आपके मापे हुए आँकड़ों से जवाब देता है, और अपने शब्दों का मतलब ब्रैकेट में समझाता है।
-            speak: { hi: "ऑटोग्रो एक्स में इसे आस्क पर लिखिए। असिस्टेंट आपके मापे हुए आँकड़ों से जवाब देता है, और अपने शब्दों का मतलब ब्रैकेट में समझाता है।" }
+          - en: In AutoGrow X, type it to Chief MO. She answers from your measured numbers, and explains her terms in brackets.
+            hi: AutoGrow X में इसे Chief MO को लिखिए। वे आपके मापे हुए आँकड़ों से जवाब देती हैं, और अपने शब्दों का मतलब ब्रैकेट में समझाती हैं।
+            speak: { en: "In AutoGrow X, type it to Chief [Mo](/mˈO/). She answers from your measured numbers, and explains her terms in brackets.", hi: "ऑटोग्रो एक्स में इसे चीफ़ मो को लिखिए। वे आपके मापे हुए आँकड़ों से जवाब देती हैं, और अपने शब्दों का मतलब ब्रैकेट में समझाती हैं।" }
         steps:
           - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "What is our cost per click on Meta this week, against last week? Which days are still estimates? Do not use Meta's own count of sales. Say what you cannot see." }

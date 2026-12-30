@@ -1,19 +1,21 @@
 # The Academy
 
 In-app lessons: `apps/api/src/mos/academy/course.yaml` (released lessons), videos made by
-`tools/video` (one script per lesson, `scripts/academy-<id>.yaml`), shown at `/academy`.
+`tools/video` (one script per lesson, `scripts/academy-<id>.yaml`, or a film approved by hand,
+`finished/academy-<id>/`), shown at `/academy`.
 
 ## Courses (owner, 2026-12-22: "it should feel like a complete course")
 
 `course.yaml` holds two courses, in the order the Academy shows them:
 
 - `ai-director`, "The AI marketing director course": the 48 Phase 1 lessons as 24 chapters of
-  two (one chapter per topic family of the plan). It follows one example business, Sunrise
-  Holidays, from its first goal to its last report.
+  two (one chapter per topic family of the plan), and lessons the owner added since, numbered
+  above `.10` (`06.11`, "The sentence that cost an airline"). It follows one example business,
+  Sunrise Holidays, from its first goal to its last report.
 - `channels`, "Channel crash course": the 28 older channel lessons, unchanged.
 
 A module of `course.yaml` is a chapter and names its course (`course:`). A lesson's place
-("lesson 7 of 48", chapter 4) is its position in the file; nothing stores it.
+("lesson 7 of 49", chapter 4) is its position in the file; nothing stores it.
 
 A lesson of the plan carries a class as well as its video, each text in English and Hindi:
 `ref` (its number in the plan, like `04.01`), `challenge` (the situation), `brief` (words to

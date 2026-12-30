@@ -1093,7 +1093,7 @@ export default function CssLibrary() {
             </div>
           </div>
           <p className="mt-3 text-[0.8125rem] text-fg-muted">
-            mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius
+            mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius. Add mos-frame-tall when the video also has a tall copy: on a phone held upright the frame is 9:16, everywhere else 16:9.
           </p>
           <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
         </Section>

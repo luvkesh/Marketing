@@ -130,7 +130,7 @@ export function continueLabel(course: Pick<Course, "finished" | "next_lesson">):
   return course.finished > 0 ? "Continue learning" : "Start the course";
 }
 
-/** "Lesson 7 of 48". */
+/** "Lesson 7 of 49". */
 export function lessonOfTotal(position: number, total: number): string {
   return `Lesson ${position} of ${total}`;
 }

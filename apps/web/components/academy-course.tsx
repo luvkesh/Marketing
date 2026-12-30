@@ -33,7 +33,7 @@ export function ChapterMark({ icon, size }: { icon: string; size: number }) {
   return brand ? <ChannelLogo channel={brand} size={size} /> : <Art name={moduleArt(icon)} size={size} />;
 }
 
-/** How far along a course is: "12 of 48 finished", the bar, and the watching left when known. */
+/** How far along a course is: "12 of 49 finished", the bar, and the watching left when known. */
 export function CourseProgress({ course, lang }: { course: Course; lang: string }) {
   const left = secondsLeft(course, lang);
   const done = course.total > 0 && course.finished >= course.total;

@@ -1,0 +1,22 @@
+# The first lesson in the simple look (big words that arrive with the voice), made tall for
+# phones first, with a wide copy for computers. Moffatt v. Air Canada, 2024 BCCRT 149
+# (British Columbia Civil Resolution Tribunal, 14 February 2024), told in plain words; the
+# film shows nothing as the tribunal's own words. Its drawing code, music and sounds are in
+# the project files (video-pipeline/new-style/airline-lesson/source).
+id: academy-airline-sentence
+kind: academy
+approved: "Owner, 2026-12-30: \"Yes, use this lesson\""
+title:
+  en: "The sentence that cost an airline"
+summary:
+  en: "An airline's chatbot promised a discount its own rules did not allow, and the airline had to pay. Four questions find a sentence like that in your AI's work before a customer does."
+films:
+  en:
+    seconds: 116.6
+    wide: "7cb56235018a397140d5a74f3ab811f2a19803f35e6da485300796794dac3c11"
+    tall: "afc8aa175ff55e61037258dafeb5d94ce8232f8e11751f303aea3bbdbd4dda3a"
+chapters:
+  - { id: story, title: { en: "One sentence, one lost case" }, start: { en: 0 } }
+  - { id: questions, title: { en: "Four questions that find it" }, start: { en: 37.0 } }
+  - { id: turn, title: { en: "Your turn: spot the sentence" }, start: { en: 80.7 } }
+  - { id: app, title: { en: "Where you decide in AutoGrow X" }, start: { en: 93.8 } }

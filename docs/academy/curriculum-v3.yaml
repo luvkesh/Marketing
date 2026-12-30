@@ -1,5 +1,6 @@
 # The Academy scope v3 lesson plan (owner's document "AutoGrow X Academy Detailed Scope",
-# 21 December 2026): 240 AI-first lessons, 24 topic families of ten, phases 1 to 3.
+# 21 December 2026): 240 AI-first lessons, 24 topic families of ten, phases 1 to 3, and the
+# lessons the owner added since (06.11 and other numbers above .10).
 # app_page is the nav segment (apps/web/lib/nav.ts) each lesson's scope destination maps to;
 # the sub-feature it names is checked against the released app when the lesson is written.
 # A lesson moves into apps/api/src/mos/academy/course.yaml once its video script exists: its
@@ -861,6 +862,21 @@ lessons:
   - root cause
   - quality control
   status: planned
+- ref: '06.11'
+  topic: Teaching AI your brand
+  level: beginner
+  phase: 1
+  title: The sentence that cost an airline
+  scope_destination: Home > Waiting for you
+  app_page:
+  - home
+  tags:
+  - Brand management
+  - human oversight
+  - claims
+  - approval rules
+  status: in_course
+  lesson: airline-sentence
 - ref: '07.01'
   topic: AI copywriting and content direction
   level: beginner

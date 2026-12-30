@@ -1,0 +1,79 @@
+name: Films
+
+# Puts a film that a person has approved in the app (tools/video/mosvideo/finished.py). Such a
+# film is not drawn from a script, so the Videos workflow never makes it and never draws over
+# it. What it is, its subtitles, its posters and the SHA-256 of its files are in
+# tools/video/finished/<id>/ on main. The films are too large for main: they are added on a
+# branch (`git add -f`), this workflow is started on that branch, and the branch is not merged.
+# A file that is not the approved one, to the byte, is refused.
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "The films to publish (ids with a space between them)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: films
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+
+jobs:
+  publish:
+    name: Publish approved films
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    defaults:
+      run:
+        working-directory: tools/video
+    env:
+      IDS: ${{ inputs.ids }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: ffmpeg (for ffprobe)
+        run: |
+          for try in 1 2 3; do
+            command -v ffprobe && exit 0
+            sudo timeout 150 sh -c 'apt-get update && apt-get install -y ffmpeg' || true
+          done
+          command -v ffprobe
+      - run: uv sync --no-dev --frozen
+      - name: Check them against what was approved
+        # $IDS is a list of ids: it is split into words on purpose.
+        run: uv run --no-dev python -m mosvideo finished $IDS
+      - name: AWS sign-in (staging deploy role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Upload, then show them in the app
+        run: |
+          bucket=$(aws s3api list-buckets --query "Buckets[?starts_with(Name, 'mos-staging-guide-videos-')].Name | [0]" --output text)
+          if [ -z "$bucket" ] || [ "$bucket" = "None" ]; then
+            echo "No guide videos bucket yet (apply infra/terraform/staging)." >&2
+            exit 1
+          fi
+          cd out
+          # The manifest comes last: it must only name files that are there.
+          find . -mindepth 3 -type f | while read -r f; do
+            case "$f" in
+              *.mp4) type=video/mp4 ;; *.vtt) type="text/vtt; charset=utf-8" ;; *.jpg) type=image/jpeg ;; *) type=application/octet-stream ;;
+            esac
+            aws s3 cp "$f" "s3://$bucket/${f#./}" --content-type "$type" --cache-control "public, max-age=31536000, immutable" --only-show-errors
+          done
+          cd ..
+          uv run --no-dev python -m mosvideo publish out/manifest-part.json --bucket "$bucket" --no-prune
+          aws s3 cp "s3://$bucket/manifest.json" - | jq -c --arg ids "$IDS" '.videos[] | select(.id as $i | $ids | split(" ") | index($i)) | {id, path, languages, tall, seconds, bytes}'
+          for id in $IDS; do
+            aws s3 ls "s3://$bucket/$id/" --recursive --human-readable
+          done

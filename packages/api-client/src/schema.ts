@@ -39877,6 +39877,17 @@ export interface components {
              */
             taken_over: boolean;
         };
+        /**
+         * TallOut
+         * @description The same film drawn 9:16, for a phone held upright: the same words at the same times,
+         *     so the subtitles and chapters are the track's.
+         */
+        TallOut: {
+            /** Poster Url */
+            poster_url: string | null;
+            /** Video Url */
+            video_url: string;
+        };
         /** TapIn */
         TapIn: {
             /**
@@ -40408,6 +40419,7 @@ export interface components {
             name: string;
             /** Seconds */
             seconds: number;
+            tall: components["schemas"]["TallOut"] | null;
             /** Video Url */
             video_url: string;
         };

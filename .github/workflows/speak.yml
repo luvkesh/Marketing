@@ -37,7 +37,21 @@ env:
   AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
 
 jobs:
+  there:
+    name: Which keys are set (names only)
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: |
+          echo 'set: GEMINI_API_KEY '${{ secrets.GEMINI_API_KEY != '' }}
+          echo 'set: GEMINI_VOICE_API_KEY '${{ secrets.GEMINI_VOICE_API_KEY != '' }}
+          echo 'set: GEMINI_VOICE_API_KEY_2 '${{ secrets.GEMINI_VOICE_API_KEY_2 != '' }}
+          echo 'set: GEMINI_VOICE_API_KEY_3 '${{ secrets.GEMINI_VOICE_API_KEY_3 != '' }}
+          echo 'set: GEMINI_VOICE_API_KEY_4 '${{ secrets.GEMINI_VOICE_API_KEY_4 != '' }}
+          echo 'set: ELEVENLABS_API_KEY '${{ secrets.ELEVENLABS_API_KEY != '' }}
+          echo 'set: ELEVENLABS_VOICE_API_KEY '${{ secrets.ELEVENLABS_VOICE_API_KEY != '' }}
   speak:
+    if: ${{ inputs.only != 'keys' }}
     name: Speak what is new
     runs-on: ubuntu-latest
     timeout-minutes: 340

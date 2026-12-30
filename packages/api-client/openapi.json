@@ -4890,6 +4890,41 @@
         "title": "ApprovalOutcomeOut",
         "type": "object"
       },
+      "ApprovePostsIn": {
+        "properties": {
+          "month": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "YYYY-MM, the brand's own calendar month: approve every post of it that is ready for its yes.",
+            "title": "Month"
+          },
+          "post_ids": {
+            "description": "The AI team's posts to approve. Leave empty with ``month`` set to approve every post of that month that is ready.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Post Ids",
+            "type": "array"
+          },
+          "self_approve": {
+            "default": false,
+            "description": "The tick for posts you asked for yourself, which your role must allow (ADR-047).",
+            "title": "Self Approve",
+            "type": "boolean"
+          }
+        },
+        "title": "ApprovePostsIn",
+        "type": "object"
+      },
       "ApproveTogetherIn": {
         "additionalProperties": false,
         "properties": {
@@ -5042,6 +5077,33 @@
           "created_at"
         ],
         "title": "ApprovedActionOut",
+        "type": "object"
+      },
+      "ApprovedPostsOut": {
+        "properties": {
+          "approved": {
+            "description": "Posts approved: brief, main version and post.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Approved",
+            "type": "array"
+          },
+          "left_out": {
+            "description": "Posts not approved, each with why.",
+            "items": {
+              "$ref": "#/components/schemas/LeftOutOut"
+            },
+            "title": "Left Out",
+            "type": "array"
+          }
+        },
+        "required": [
+          "approved",
+          "left_out"
+        ],
+        "title": "ApprovedPostsOut",
         "type": "object"
       },
       "ArmIn": {
@@ -32852,6 +32914,30 @@
           "ids_sha256"
         ],
         "title": "LedgerOut",
+        "type": "object"
+      },
+      "LeftOutOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "reason"
+        ],
+        "title": "LeftOutOut",
         "type": "object"
       },
       "LessonOut": {
@@ -83597,6 +83683,75 @@
           }
         ],
         "summary": "Start Auto Post",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/approve": {
+      "post": {
+        "description": "Approves one post, several, or every ready post of a month, in one click: for each, in\nthe order they go out, its brief, its main version and its post, with the same rules as\napproving each alone (``content.approve``, checks passed, who may approve their own). A\npost that fails a rule is left out with its reason; the rest go through. Nothing is\npublished.",
+        "operationId": "approve_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovePostsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovedPostsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Auto Posts",
         "tags": [
           "creative"
         ]

@@ -15,8 +15,8 @@ from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.api.stock_routes import Libraries
 from mos.core.config import Settings
 from mos.core.db import tenant_session
-from mos.core.errors import not_found
-from mos.creative import ai_tools, auto_posts, claims, inspirations
+from mos.core.errors import ProblemError, not_found
+from mos.creative import ai_tools, auto_posts, bulk_approval, claims, inspirations
 from mos.creative.models import INSPIRATION_KINDS, INSPIRATION_SOURCES, Inspiration
 from mos.creative.photo_posts import STAGES
 from mos.planning.calendar import local_of
@@ -395,6 +395,63 @@ async def proceed_auto_post(
     async with tenant_session(s.ctx, maker) as session:
         row = await auto_posts.get(session, s.brand_id, auto_post_id)
         return auto_post_out(await auto_posts.proceed(session, s.ctx, row, pictures))
+
+
+class ApprovePostsIn(BaseModel):
+    post_ids: list[UUID] = Field(
+        default_factory=list,
+        max_length=bulk_approval.MAX_POSTS,
+        description="The AI team's posts to approve. Leave empty with ``month`` set to approve"
+        " every post of that month that is ready.",
+    )
+    month: str | None = Field(
+        default=None,
+        pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$",
+        description="YYYY-MM, the brand's own calendar month: approve every post of it that"
+        " is ready for its yes.",
+    )
+    self_approve: bool = Field(
+        default=False,
+        description="The tick for posts you asked for yourself, which your role must allow"
+        " (ADR-047).",
+    )
+
+
+class LeftOutOut(BaseModel):
+    id: UUID
+    code: str
+    reason: str
+
+
+class ApprovedPostsOut(BaseModel):
+    approved: list[UUID] = Field(description="Posts approved: brief, main version and post.")
+    left_out: list[LeftOutOut] = Field(description="Posts not approved, each with why.")
+
+
+@router.post("/auto-posts/approve", response_model=ApprovedPostsOut)
+async def approve_auto_posts(body: ApprovePostsIn, s: Read, maker: Maker) -> ApprovedPostsOut:
+    """Approves one post, several, or every ready post of a month, in one click: for each, in
+    the order they go out, its brief, its main version and its post, with the same rules as
+    approving each alone (``content.approve``, checks passed, who may approve their own). A
+    post that fails a rule is left out with its reason; the rest go through. Nothing is
+    published."""
+    if bool(body.post_ids) == (body.month is not None):
+        raise ProblemError(422, "posts_or_month", "name the posts, or a month, not both")
+    async with tenant_session(s.ctx, maker) as session:
+        ids = body.post_ids
+        if body.month is not None:
+            ids = await bulk_approval.ready_in_month(
+                session, s.brand_id, date.fromisoformat(f"{body.month}-01")
+            )
+            if not ids:
+                raise ProblemError(409, "nothing_ready", "no post of that month is ready yet")
+        done = await bulk_approval.approve(
+            session, s.ctx, s.brand_id, ids, self_approve=body.self_approve
+        )
+    return ApprovedPostsOut(
+        approved=done.approved,
+        left_out=[LeftOutOut(id=x.id, code=x.code, reason=x.reason) for x in done.left_out],
+    )
 
 
 @router.get("/ai-tools", response_model=list[AiToolOut])

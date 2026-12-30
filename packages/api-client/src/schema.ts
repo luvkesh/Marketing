@@ -2438,6 +2438,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Auto Posts
+         * @description Approves one post, several, or every ready post of a month, in one click: for each, in
+         *     the order they go out, its brief, its main version and its post, with the same rules as
+         *     approving each alone (``content.approve``, checks passed, who may approve their own). A
+         *     post that fails a rule is left out with its reason; the rest go through. Nothing is
+         *     published.
+         */
+        post: operations["approve_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}": {
         parameters: {
             query?: never;
@@ -16812,6 +16836,25 @@ export interface components {
              */
             state: "waiting" | "running" | "done" | "done_unverified" | "failed" | "unknown";
         };
+        /** ApprovePostsIn */
+        ApprovePostsIn: {
+            /**
+             * Month
+             * @description YYYY-MM, the brand's own calendar month: approve every post of it that is ready for its yes.
+             */
+            month?: string | null;
+            /**
+             * Post Ids
+             * @description The AI team's posts to approve. Leave empty with ``month`` set to approve every post of that month that is ready.
+             */
+            post_ids?: string[];
+            /**
+             * Self Approve
+             * @description The tick for posts you asked for yourself, which your role must allow (ADR-047).
+             * @default false
+             */
+            self_approve: boolean;
+        };
         /** ApproveTogetherIn */
         ApproveTogetherIn: {
             /**
@@ -16865,6 +16908,19 @@ export interface components {
             task_id: string | null;
             /** Workflow Id */
             workflow_id: string | null;
+        };
+        /** ApprovedPostsOut */
+        ApprovedPostsOut: {
+            /**
+             * Approved
+             * @description Posts approved: brief, main version and post.
+             */
+            approved: string[];
+            /**
+             * Left Out
+             * @description Posts not approved, each with why.
+             */
+            left_out: components["schemas"]["LeftOutOut"][];
         };
         /** ArmIn */
         ArmIn: {
@@ -27963,6 +28019,18 @@ export interface components {
              * @description Ledger rows the month's figures were computed from.
              */
             rows: number;
+        };
+        /** LeftOutOut */
+        LeftOutOut: {
+            /** Code */
+            code: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
         };
         /** LessonOut */
         LessonOut: {
@@ -49140,6 +49208,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AutoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovePostsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovedPostsOut"];
                 };
             };
             /** @description Validation Error */

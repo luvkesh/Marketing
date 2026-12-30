@@ -29,7 +29,7 @@ export type ProposalResult = Schemas["ResultOut"];
  * name the owner chose (2026-12-29: "“Chief Mo” it’s a name and title in 1"); change
  * it here and in lib/i18n (shell.ask, shell.ask.role, shell.ask.close).
  */
-export const ASSISTANT_NAME = "Chief Mo";
+export const ASSISTANT_NAME = "Chief MO";
 export const ASSISTANT_ROLE = "your CMO";
 
 /** A message's length, as the API allows (mos.assistant.api.MAX_TEXT). */

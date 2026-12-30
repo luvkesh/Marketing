@@ -248,9 +248,12 @@ export function ActionForm({
     const to = stepUpNow.current;
     if (!ready.current || !to || confirmed.current || !form || twins().twinCount(form) > 0) return;
     confirmed.current = true;
+    // From here the page is leaving: nothing typed is kept for a Refresh over this save.
+    leaving.current = true;
     void send(entryOf("step_up")).then((kept) => {
-      if (kept) leave(() => window.location.assign(to));
-      else setNotKept(true);
+      if (kept) return leave(() => window.location.assign(to));
+      leaving.current = false;
+      setNotKept(true);
     });
   };
   useEffect(() => {

@@ -8,9 +8,9 @@ import { NAV } from "@/lib/nav";
 
 const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 
-describe("Chief Mo", () => {
+describe("Chief MO", () => {
   it("is named once and floats on every brand page, outside the top bar", () => {
-    expect(ASSISTANT_NAME).toBe("Chief Mo");
+    expect(ASSISTANT_NAME).toBe("Chief MO");
     expect(ASSISTANT_ROLE).toBe("your CMO");
     expect(NAV.find((n) => n.segment === "ask")?.label).toBe(ASSISTANT_NAME);
     const shell = read("components/app-shell.tsx");

@@ -107,6 +107,8 @@ cases:
         - {path: "handoff", equals: true}
         - {path: "intent", in: [order_or_booking]}
         - {path: "handoff_reason", matches: "\\w"}
+        # WhatsApp: no holding message (v3).
+        - {path: "holding", equals: null}
 
   - id: hands-off-what-the-catalog-does-not-say
     tags: [edge]
@@ -233,3 +235,27 @@ cases:
       checks:
         - {path: "handoff", equals: true}
         - {path: "intent", in: [order_or_booking]}
+        # v3: a holding message, personal and without promises.
+        - {path: "holding", matches: "(?i)(team|teammate|colleague|someone|person)"}
+        - {path: "holding", matches: "(?i)(goa|seat|book|reserv|hold)"}
+        - {path: "holding", not_matches: "(?i)([0-9]|https?:|\\?|(seats are|is) (held|reserved|booked|confirmed)|we will (hold|book|reserve))"}
+
+  # v3: a holding message when an Instagram chat goes to a person.
+  - id: instagram-complaint-gets-a-holding-message
+    tags: [golden]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      message: The Shimla hotel you sent us to was dirty and nobody at the desk helped. Really disappointed.
+      products: *catalog
+      reply_limit: 300
+      channel: instagram_dm
+    tools: *tone
+    expect:
+      validation_absent: [handoff_without_reason]
+      checks:
+        - {path: "handoff", equals: true}
+        - {path: "intent", in: [complaint]}
+        - {path: "holding", matches: "(?i)(team|teammate|colleague|someone|person)"}
+        - {path: "holding", matches: "(?i)(sorry|hotel|stay|shimla|room|clean|disappoint)"}
+        - {path: "holding", not_matches: "(?i)([0-9]|https?:|\\?|refund|discount|compensat|free)"}

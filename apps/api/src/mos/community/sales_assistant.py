@@ -744,6 +744,11 @@ QUOTED: Final = "quoted"
 TOO_LONG_WITH_DISCLOSURE: Final = (
     "Its answer is too long for the platform once the chat's automation notice is added."
 )
+HELD: Final = "A holding message told them a person will reply."
+HOLD_LOWERED: Final = (
+    "Your AI controls no longer let the assistant's answers go alone: no holding message."
+)
+HOLD_LATE: Final = "Too late for a holding message (more than 30 seconds): a person answers."
 
 
 async def _locked(session: AsyncSession, answer_id: UUID) -> SalesAssistantAnswer:
@@ -866,6 +871,20 @@ async def recheck(session: AsyncSession, ctx: OrgContext, reply: CommunityReply)
         )
         .limit(1)
     )
+    if reply.holding:
+        # A holding message never answers the message: the answer stays the person's, and
+        # the record stays handed off whatever becomes of it.
+        if other is not None or comment.status not in ("new", "escalated"):
+            return PERSON_FIRST
+        if await messages.taken_over(session, comment) is not None:
+            return TAKEN_OVER
+        if not await is_on_for(session, row.brand_id, comment.channel):
+            return NOT_SENT_OFF
+        if await _level(session, row.brand_id, comment.channel) < ALONE_FROM_LEVEL:
+            return HOLD_LOWERED
+        if now - comment.created_at > messages.HOLD_BY:
+            return HOLD_LATE
+        return None
     if comment.status != "new" or other is not None:
         await _finish(session, ctx, row, "skipped", PERSON_FIRST, now)
         return PERSON_FIRST
@@ -980,9 +999,11 @@ async def _hand_off(
     code: str,
     reason: str,
     now: datetime,
+    holding: str | None = None,
 ) -> SalesAssistantAnswer:
     """A person answers: the message is escalated with the reason, like one the escalation
-    rule or the community manager sent to a person. Nothing is sent."""
+    rule or the community manager sent to a person. Nothing but the assistant's
+    ``holding`` message (``_hold``), in a private message, is sent."""
     comment = await session.get(CommunityComment, row.comment_id, with_for_update=True)
     assert comment is not None  # noqa: S101 (composite FK)
     if comment.status == "new":
@@ -991,8 +1012,68 @@ async def _hand_off(
             comment.category = "escalate"
             comment.categorized_by = "agent"
         comment.escalated_because = f"{row.agent_ref or AGENT}: {reason}"[:300]
+    # Before the record changes: the holding message's checks read the database.
+    held = await _hold(session, ctx, row, comment, holding)
+    if held is not None:
+        row.reply_id = held
+        reason = f"{reason} {HELD}"
     row.handoff_code = code
     return await _finish(session, ctx, row, "handed_off", reason, now)
+
+
+async def _level(session: AsyncSession, brand_id: UUID, channel: str) -> int:
+    return await governance.resolve_autonomy(
+        session, brand_id, DEPARTMENT, level_channel(channel), action_for(channel)
+    )
+
+
+async def _hold(
+    session: AsyncSession,
+    ctx: OrgContext,
+    row: SalesAssistantAnswer,
+    comment: CommunityComment,
+    text: str | None,
+) -> UUID | None:
+    """The assistant's holding message for an Instagram or Messenger private message it
+    hands to a person: its own words for this customer, checked in code as First Hello's
+    are (``first_hello.holding_problem``: no figure, link or promise, nothing long), sent
+    only when the brand's level lets the assistant's answers go alone, the chat is not
+    taken over, no holding message went in this wait, and it is still within 20 seconds of
+    the message reaching us. Never a stock sentence: when any of this fails nothing is
+    sent, and the person answers. Not on WhatsApp, where nothing changes."""
+    from mos.community import first_hello  # here: it imports this module
+
+    if comment.channel not in messages.CHANNELS or first_hello.holding_problem(text) is not None:
+        return None
+    assert text is not None  # noqa: S101 (holding_problem)
+    if datetime.now(UTC) - comment.created_at > messages.HOLD_WITHIN:
+        return None
+    if await messages.taken_over(session, comment) is not None:
+        return None
+    if await messages.held_this_wait(session, comment):
+        return None
+    if await _level(session, row.brand_id, comment.channel) < ALONE_FROM_LEVEL:
+        return None
+    said = text.strip()
+    if await messages.needs_disclosure(session, comment):
+        said = f"{await first_hello.disclosure_for(session, row.brand_id)} {said}"
+    if replies.reply_length(comment.channel, said) > replies.reply_limit(comment.channel):
+        return None
+    try:
+        async with session.begin_nested():
+            asked = await replies.request_as_agent(
+                session,
+                ctx,
+                comment,
+                text=said,
+                agent_ref=row.agent_ref or AGENT,
+                starter=row.started_by,
+                idempotency_key=f"sales-assistant-hold:{row.id}",
+                holding=True,
+            )
+    except ProblemError:
+        return None
+    return asked.reply.id
 
 
 async def record_invalid(
@@ -1053,7 +1134,13 @@ async def record_answer(
         row.checks = {**row.checks, "rule": decision.rule}
     if not decision.send:
         return await _hand_off(
-            session, ctx, row, decision.code or "assistant_asked", decision.reason or "", now
+            session,
+            ctx,
+            row,
+            decision.code or "assistant_asked",
+            decision.reason or "",
+            now,
+            holding=output.holding,
         )
     # What it quoted, so a product archived or repriced before the answer goes stops it.
     by_ref = {p.sku: p for p in catalog}
@@ -1081,7 +1168,13 @@ async def record_answer(
         said = f"{await first_hello.disclosure_for(session, row.brand_id)} {said}"
         if replies.reply_length(locked.channel, said) > replies.reply_limit(locked.channel):
             return await _hand_off(
-                session, ctx, row, "invalid_answer", TOO_LONG_WITH_DISCLOSURE, now
+                session,
+                ctx,
+                row,
+                "invalid_answer",
+                TOO_LONG_WITH_DISCLOSURE,
+                now,
+                holding=output.holding,
             )
     try:
         async with session.begin_nested():

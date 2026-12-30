@@ -304,6 +304,7 @@ const DROP_KIND: Record<Dropped["kind"], string> = {
   destination: "A page",
   proposal: "A request",
   source_ref: "A source",
+  highlight: "A pointer",
 };
 
 const DROP_REASON: Record<string, string> = {
@@ -319,6 +320,7 @@ const DROP_REASON: Record<string, string> = {
   permission_missing: "is something your role cannot do",
   id_not_read: "named a record the AI had not read",
   another_page_given: "pointed to a second page (a reply links to one)",
+  not_on_screen: "named something that is not on your screen",
   not_read: "was not something the AI had read",
   month_passed: "asked for a month that has already passed",
   unknown_task: "named a scheduled task this brand does not have",

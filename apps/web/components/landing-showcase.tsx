@@ -1,10 +1,11 @@
 import { CalendarX2, KeyRound, MessageCircleMore, MoonStar, Users, type LucideIcon } from "lucide-react";
+import { Carousel } from "@mos/ui";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { Icon3D } from "@/components/landing-art";
 import type { Art } from "@/lib/site";
-import { AGENT_COUNT, CHIEF, MORE_AGENTS, POWERS, TEAM, VERSUS, stats, type Versus } from "@/lib/site-showcase";
+import { AGENT_COUNT, CHIEF, DAY, MORE_AGENTS, POWERS, TEAM, VERSUS, stats, type Versus } from "@/lib/site-showcase";
 import { JOURNEY, type JourneyStep } from "@/lib/site-story";
 
 /**
@@ -14,64 +15,110 @@ import { JOURNEY, type JourneyStep } from "@/lib/site-story";
  */
 
 /**
- * The AI team as one black tile, in the order the work flows (owner, 2026-12-30: "You, Chief
- * MO, AI Team"): you at the top, Chief MO under you, and the team Chief MO runs under that,
- * a picture and a name each. What each one does is in the picture's alt text.
+ * Chief MO in the middle with the pictured team circling it (owner, 2026-12-30: "Primarily
+ * Missions Control"). Sits in the hero. Each spot's angle is set here; the turning is in the
+ * library (landing-tiles.css, sgt-mc-*) and stops for visitors who turn motion off.
+ */
+export function TeamOrbit() {
+  return (
+    <div className="sgt-mc-orbit">
+      <div className="sgt-mc-core">
+        <Image src={`/art/heroes/${CHIEF.hero}.webp`} alt={`${CHIEF.role}: ${CHIEF.does}`} width={560} height={560} unoptimized loading="eager" />
+      </div>
+      <ul className="sgt-mc-ring" aria-label="The AI team">
+        {TEAM.map((t, i) => (
+          <li key={t.role} className="sgt-mc-spot" style={{ "--a": `${(i * 360) / TEAM.length - 90}deg` } as React.CSSProperties} title={`${t.role}: ${t.does}`}>
+            <Image src={`/art/heroes/${t.hero}.webp`} alt={`${t.role}: ${t.does}`} width={280} height={280} unoptimized />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The AI team as one black tile (owner, 2026-12-30: "You, Chief MO, AI Team", "why 11 when ...
+ * it was 22?!", then "this consumes tooooo much space"): one giant number, the order the work
+ * flows in one row, and every agent named. The pictures are in the hero's orbit.
  */
 export function TeamBand() {
+  const specialists = AGENT_COUNT - 1;
   return (
-    <section id="team" aria-labelledby="team-title" className="sgt sgt-dark">
+    <section id="team" aria-labelledby="team-title" className="sgt sgt-dark sgt-mc-team">
       <p className="sgt-eyebrow">Your AI team</p>
-      <h2 id="team-title" className="sgm-head sgt-title">
-        An army of experts.
-      </h2>
-      <p className="sgt-sub">
-        {AGENT_COUNT} AI agents, led by {CHIEF.role}. Each a master of its craft, working around the clock.
+      <p className="sgt-mc-count" aria-hidden="true">
+        {AGENT_COUNT}
       </p>
-      <ol className="sgt-chain" aria-label="Who does what">
-        <li className="sgt-chain-step">
-          <span className="sgt-chain-art">
-            <Icon3D name="badge-check" size={96} />
+      <h2 id="team-title" className="sgm-head sgt-title">
+        <span className="sr-only">{AGENT_COUNT} </span>AI agents. One boss: <span className="sgt-mc-you">you.</span>
+      </h2>
+      <ol className="sgt-mc-flow" aria-label="Who does what">
+        <li>
+          <Icon3D name="badge-check" size={48} />
+          <span>
+            <b>You</b>Set the goals and approve.
           </span>
-          <span className="sgt-chain-name">You</span>
-          <span className="sgt-chain-job">Set the goals and approve.</span>
         </li>
-        <li className="sgt-chain-step">
-          <span className="sgt-chain-art sgt-chain-lead">
-            <Image src={`/art/heroes/${CHIEF.hero}.webp`} alt="" width={280} height={280} unoptimized loading="lazy" />
+        <li className="sgt-mc-flow-chief">
+          <Image src={`/art/heroes/${CHIEF.hero}.webp`} alt="" width={160} height={160} unoptimized loading="lazy" />
+          <span>
+            <b>{CHIEF.role}</b>Takes your asks and runs the team.
           </span>
-          <span className="sgt-chain-name">{CHIEF.role}</span>
-          <span className="sgt-chain-job">Takes your asks and runs the team.</span>
         </li>
-        <li className="sgt-chain-step sgt-chain-team">
-          <span className="sgt-chain-name">The AI team</span>
-          <ul className="sgt-cast" aria-label="The AI team">
-            {TEAM.map((t) => (
-              <li key={t.role}>
-                <Image
-                  src={`/art/heroes/${t.hero}.webp`}
-                  alt={`${t.role}: ${t.does}`}
-                  width={280}
-                  height={280}
-                  unoptimized
-                  loading="lazy"
-                  className="sgt-cast-art"
-                />
-                <span aria-hidden="true">{t.role}</span>
-              </li>
+        <li>
+          <span className="sgt-mc-faces" aria-hidden="true">
+            {TEAM.slice(0, 4).map((t) => (
+              <Image key={t.hero} src={`/art/heroes/${t.hero}.webp`} alt="" width={96} height={96} unoptimized loading="lazy" />
             ))}
-          </ul>
-          <p className="sgt-chain-name mt-10 text-base">And {MORE_AGENTS.length} more</p>
-          <ul className="sgt-tools sgt-tools-dark mt-4" aria-label={`And ${MORE_AGENTS.length} more`}>
-            {MORE_AGENTS.map((m) => (
-              <li key={m.id}>
-                {m.name}
-                {m.soon ? <span className="sgt-chain-job">{m.soon}</span> : null}
-              </li>
-            ))}
-          </ul>
+          </span>
+          <span>
+            <b>{specialists} specialists</b>Each a master of one craft.
+          </span>
         </li>
       </ol>
+      <ul className="sgt-mc-names" aria-label={`The ${specialists} specialists`}>
+        {TEAM.map((t) => (
+          <li key={t.role} title={t.does}>
+            {t.role}
+          </li>
+        ))}
+        {MORE_AGENTS.map((m) => (
+          <li key={m.id}>
+            {m.name}
+            {m.soon ? <small>{m.soon}</small> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * One day with the team, swiped through like a row of cards (the "One day" direction's part the
+ * owner kept, 2026-12-30). Words in lib/site-showcase.ts (DAY); colours per time of day in the
+ * library (sgt-day-*).
+ */
+export function DayBand() {
+  return (
+    <section id="day" aria-labelledby="day-title" className="sgt sgt-dark sgt-day">
+      <p className="sgt-eyebrow">One day</p>
+      <h2 id="day-title" className="sgm-head sgt-title">
+        While you run your business.
+      </h2>
+      <p className="sgt-sub">A day with your AI team. You only step in to say yes.</p>
+      <Carousel className="mos-carousel-on-dark sgt-day-row" label="A day with your AI team" previousLabel="Earlier" nextLabel="Later">
+        {DAY.map((d) => (
+          <li key={d.time} className="mos-carousel-slide">
+            <div className={`sgt-day-card sgt-day-${d.sky}`}>
+              <p className="sgt-day-time">{d.time}</p>
+              <Image src={`/art/heroes/${d.hero}.webp`} alt="" width={280} height={280} unoptimized loading="lazy" />
+              <p className="sgt-day-line">
+                <b>{d.who}</b> {d.line}
+              </p>
+            </div>
+          </li>
+        ))}
+      </Carousel>
     </section>
   );
 }

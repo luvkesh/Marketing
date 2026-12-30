@@ -15,7 +15,7 @@ import { Icon3D } from "@/components/landing-art";
 import { ControlDemo, FeatureDemo, MarketsDemo, StoryDemo } from "@/components/landing-demos";
 import { Explainer } from "@/components/landing-explainer";
 import { PricingSection } from "@/components/landing-pricing";
-import { PowersGrid, TeamBand } from "@/components/landing-showcase";
+import { DayBand, PowersGrid, TeamBand, TeamOrbit } from "@/components/landing-showcase";
 import { HubSection, ProblemSection, ProofSection } from "@/components/landing-story";
 import { EXPLAIN } from "@/lib/site-explainers";
 import { OUTCOMES } from "@/lib/site-showcase";
@@ -175,8 +175,9 @@ export default async function Landing({
             boring even ... Inspired by apple.com"): every part of the story is one tile with a
             label, one headline, one line and one picture or example. The examples still play by
             themselves, and show only the moment on screen in one line under them. */}
-        <section aria-labelledby="hero-title" className="relative isolate px-5 pb-16 pt-20 text-center md:pb-24 md:pt-28">
-          <div className="sg-glow -z-10" aria-hidden="true" />
+        {/* Mission control (owner, 2026-12-30: "Primarily Missions Control with some parts taken
+            from One Day"): a black stage with Chief MO in the middle and the team circling it. */}
+        <section aria-labelledby="hero-title" className="sgt-mc relative isolate px-5 pb-16 pt-20 text-center md:pb-24 md:pt-28">
           <p className="sgm-intro sgt-eyebrow">{SITE_NAME}</p>
           <h1
             id="hero-title"
@@ -184,7 +185,7 @@ export default async function Landing({
           >
             Your entire marketing department.
             <br />
-            <span className="sg-gradient">On autopilot.</span>
+            <span className="sgt-mc-gold">On autopilot.</span>
           </h1>
           <p className="sgm-intro sgt-sub" style={{ "--d": "250ms" } as React.CSSProperties}>
             Set the goal and the budget. Your AI team does the rest.
@@ -211,6 +212,10 @@ export default async function Landing({
             ))}
           </ul>
 
+          <div className="sgm-intro" style={{ "--d": "520ms" } as React.CSSProperties}>
+            <TeamOrbit />
+          </div>
+
           <div
             className="sgm-intro sgm-stage mx-auto mt-16 max-w-5xl md:mt-20"
             style={{ "--d": "550ms" } as React.CSSProperties}
@@ -227,6 +232,8 @@ export default async function Landing({
           <HubSection />
 
           <TeamBand />
+
+          <DayBand />
 
           <section id="product" aria-labelledby="product-title" className="sgt-lead">
             <h2 id="product-title" className="sgm-zoom sgt-title">

@@ -188,35 +188,6 @@
   text-wrap: balance;
 }
 
-/* ---------- The AI team: pictures and names only ---------- */
-.sgt-cast {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2rem 1rem;
-  width: 100%;
-  max-width: 64rem;
-  margin-top: 3.5rem;
-}
-@media (min-width: 48rem) {
-  .sgt-cast {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-.sgt-cast li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-}
-.sgt-cast-art {
-  width: 100%;
-  max-width: 8.5rem;
-  height: auto;
-  aspect-ratio: 1;
-}
-
 /* ---------- What you get: three short lines with a picture each ---------- */
 .sgt-gets {
   display: grid;
@@ -401,86 +372,271 @@
   color: #2997ff;
 }
 
-/* ---------- The AI team in order: you, then Chief MO, then the team (owner, 2026-12-30) ---------- */
-.sgt-chain {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 64rem;
-  margin-top: 3.5rem;
+/* ---------- Mission control (owner, 2026-12-30: "Primarily Missions Control with some parts taken from One Day") ---------- */
+/* The hero is a black stage in both modes. Its buttons and small print take the dark landing
+   tokens, so they read on black whatever the page's theme. */
+.sgt-mc {
+  --sg-bg: #000000;
+  --sg-fg: #f5f5f7;
+  --sg-fg-strong: #ffffff;
+  --sg-on-fg: #000000;
+  --sg-muted: #a1a1a6;
+  --sg-dim: #a1a1a6;
+  --sg-line: #2a2c35;
+  --sg-soft: #16171c;
+  --sg-surface: #16171c;
+  background: #000000;
+  color: #f5f5f7;
 }
-.sgt-chain-step {
+.sgt-mc .sgt-eyebrow,
+.sgt-mc-team .sgt-eyebrow,
+.sgt-day .sgt-eyebrow {
+  background: none;
+  color: #7fe0b8;
+}
+.sgt-mc-gold,
+.sgt-mc-you {
+  color: #e8b04b;
+}
+
+/* Chief MO in the middle, the team on a dashed gold ring around it. */
+.sgt-mc-orbit {
+  --r: min(36vw, 19rem);
+  --s: clamp(3.5rem, 11vw, 5.75rem);
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.375rem;
-  width: 100%;
+  width: min(100%, 46rem);
+  aspect-ratio: 1;
+  margin: 2.5rem auto 0;
 }
-/* A thin gold line from each step down to the next. */
-.sgt-chain-step + .sgt-chain-step {
-  margin-top: 1rem;
-  padding-top: 3rem;
-}
-.sgt-chain-step + .sgt-chain-step::before {
+.sgt-mc-orbit::before {
   content: "";
   position: absolute;
-  top: 0;
   left: 50%;
-  width: 1px;
-  height: 2.25rem;
-  background: linear-gradient(#d4af3700, #d4af37);
+  top: 50%;
+  width: calc(var(--r) * 2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px dashed rgb(232 176 75 / 0.35);
+  border-radius: 999px;
 }
-.sgt-chain-art {
-  display: grid;
-  place-items: center;
-  width: 7rem;
-  height: 7rem;
+.sgt-mc-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36%;
+  translate: -50% -50%;
 }
-.sgt-chain-art img {
+.sgt-mc-core::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(16 185 129 / 0.34), rgb(16 185 129 / 0));
+}
+.sgt-mc-core img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 2.5rem rgb(232 176 75 / 0.35));
+}
+.sgt-mc-ring {
+  position: absolute;
+  inset: 0;
+}
+.sgt-mc-spot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
+}
+.sgt-mc-spot img {
   width: 100%;
   height: auto;
 }
-/* Chief MO leads: a little larger, with a soft gold glow behind. */
-.sgt-chain-lead {
-  width: 8.5rem;
-  height: 8.5rem;
-  border-radius: 999px;
-  background: radial-gradient(closest-side, rgb(212 175 55 / 0.28), transparent);
+
+/* The team: one giant number, then the order the work flows, then every agent by name. */
+.sgt-mc-count {
+  margin-top: 0.5rem;
+  font-size: clamp(8rem, 26vw, 22rem);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  color: #e8b04b;
 }
-.sgt-chain-name {
-  font-size: 1.3125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.sgt-chain-job {
-  font-size: 1rem;
-  color: #a1a1a6;
-}
-.sgt-chain-team .sgt-cast {
-  margin-top: 1.75rem;
-}
-/* Names on a dark tile, for team members with no picture yet. */
-.sgt-tools-dark li {
-  background: rgb(255 255 255 / 0.08);
-  color: #f5f5f7;
-  padding: 0.5rem 1rem;
-}
-.sgt-tools-dark .sgt-chain-job {
-  font-size: 0.8125rem;
-}
-/* A last row that is not full sits in the middle. */
-.sgt-chain-team .sgt-cast {
+.sgt-mc-flow {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  gap: 1rem 2.5rem;
+  margin-top: 3rem;
+  text-align: left;
 }
-.sgt-chain-team .sgt-cast li {
-  width: calc((100% - 2rem) / 3);
+.sgt-mc-flow li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
 }
-@media (min-width: 48rem) {
-  .sgt-chain-team .sgt-cast li {
-    width: calc((100% - 5rem) / 6);
+.sgt-mc-flow li > img {
+  width: 3.5rem;
+  height: auto;
+}
+.sgt-mc-flow b {
+  display: block;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  color: #f5f5f7;
+}
+.sgt-mc-flow span {
+  font-size: 0.9375rem;
+  color: #a1a1a6;
+}
+.sgt-mc-flow-chief b {
+  color: #e8b04b;
+}
+/* A short gold line between the steps on wide screens. */
+@media (min-width: 64rem) {
+  .sgt-mc-flow li + li::before {
+    content: "";
+    position: absolute;
+    left: -2rem;
+    top: 50%;
+    width: 1.5rem;
+    height: 1px;
+    background: linear-gradient(90deg, #d4af3700, #d4af37);
+  }
+}
+.sgt-mc-faces {
+  display: flex;
+  flex: none;
+}
+.sgt-mc-faces img {
+  width: 2.75rem;
+  height: auto;
+}
+.sgt-mc-faces img + img {
+  margin-left: -1rem;
+}
+.sgt-mc-names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 56rem;
+  margin-top: 3rem;
+}
+.sgt-mc-names li {
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 0.875rem;
+  color: #f5f5f7;
+}
+@media (max-width: 47.99rem) {
+  .sgt-mc-names {
+    gap: 0.375rem;
+  }
+  .sgt-mc-names li {
+    padding: 0.375rem 0.625rem;
+    font-size: 0.8125rem;
+  }
+}
+.sgt-mc-names small {
+  margin-left: 0.375rem;
+  font-size: 0.75rem;
+  color: #a1a1a6;
+}
+
+/* ---------- One day: a row of cards from morning to night ---------- */
+.sgt-day .mos-carousel {
+  --mos-carousel-slide: min(78vw, 20rem);
+  width: 100vw;
+  margin-top: 1.5rem;
+}
+.sgt-day-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1.75rem;
+  border-radius: 1.75rem;
+  text-align: left;
+  color: #0b1026;
+}
+.sgt-day-card img {
+  align-self: center;
+  width: 9rem;
+  height: auto;
+}
+.sgt-day-time {
+  font-size: 3.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.sgt-day-line {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.sgt-day-line b {
+  display: block;
+  font-weight: 700;
+}
+.sgt-day-dawn {
+  background: #f6b89a;
+}
+.sgt-day-morning {
+  background: #ffe08a;
+}
+.sgt-day-noon {
+  background: #ffffff;
+}
+.sgt-day-day {
+  background: #9fd3f5;
+}
+.sgt-day-evening {
+  background: #c9b6f2;
+}
+.sgt-day-night {
+  background: #2a2f5a;
+  color: #f2f4fa;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sgt-mc-spot {
+    animation: sgt-mc-spin 60s linear infinite;
+  }
+  .sgt-mc-orbit:hover .sgt-mc-spot {
+    animation-play-state: paused;
+  }
+  .sgt-mc-core::before {
+    animation: sgt-mc-pulse 4s ease-in-out infinite;
+  }
+  @supports (animation-timeline: view()) {
+    .sgt-mc-count {
+      animation: sgt-mc-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
+    }
+  }
+  @keyframes sgt-mc-spin {
+    to {
+      transform: rotate(calc(var(--a) + 360deg)) translateX(var(--r)) rotate(calc(-1 * var(--a) - 360deg));
+    }
+  }
+  @keyframes sgt-mc-pulse {
+    50% {
+      transform: scale(1.12);
+      opacity: 0.6;
+    }
+  }
+  @keyframes sgt-mc-grow {
+    from {
+      transform: scale(0.55);
+      opacity: 0;
+    }
   }
 }

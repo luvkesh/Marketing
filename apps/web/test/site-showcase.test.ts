@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { NAV } from "@/lib/nav";
-import { AGENT_COUNT, CHIEF, MORE_AGENTS, OUTCOMES, POWERS, TEAM, TEAM_POINTS, VERSUS, stats } from "@/lib/site-showcase";
+import { AGENT_COUNT, CHIEF, DAY, MORE_AGENTS, OUTCOMES, POWERS, TEAM, TEAM_POINTS, VERSUS, stats } from "@/lib/site-showcase";
 
 const ROOT = join(__dirname, "..");
 const AGENTS = join(ROOT, "..", "api", "src", "mos", "agents", "definitions");
@@ -71,6 +71,17 @@ describe("landing page showcase", () => {
     const shown = [...Object.values(ROLE_AGENT), "d0.assistant", ...MORE_AGENTS.map((m) => m.id)];
     expect(new Set(shown).size).toBe(shown.length);
     expect([...shown].sort()).toEqual([...active].sort());
+  });
+
+  it("walks one day in order, each moment done by a pictured team member or Chief MO", () => {
+    const pictured = new Map<string, string>([...TEAM.map((t) => [t.role, t.hero] as const), [CHIEF.role, CHIEF.hero]]);
+    for (const d of DAY) {
+      expect(pictured.get(d.who), d.who).toBe(d.hero);
+      expect(existsSync(join(ROOT, "public", "art", "heroes", `${d.hero}.webp`))).toBe(true);
+    }
+    const times = DAY.map((d) => d.time);
+    expect([...times].sort()).toEqual(times);
+    expect(new Set(DAY.map((d) => d.sky)).size).toBe(DAY.length);
   });
 
   it("shows only tools that are pages in the app's menu", () => {

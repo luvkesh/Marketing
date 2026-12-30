@@ -33,13 +33,13 @@ export const TEAM: Specialist[] = [
 /**
  * Chief MO, the assistant you talk to (agent d0.assistant), who hands the work to the team
  * (owner, 2026-12-30: "You, Chief MO, AI Team"). The owner wants Chief MO drawn as a full 3D
- * character like the rest of the team ("like a AI Model, similar to these guys"); until that one
- * is drawn, it is the team's assistant character (public/art/heroes/<hero>.webp).
+ * character like the rest of the team ("like a AI Model, similar to these guys"); the owner
+ * picked this one (long emerald coat, headset), drawn in the Chief MO thread (PR 694), same file.
  */
 export const CHIEF = {
   role: "Chief MO",
   does: "Your chief marketing officer. Takes your asks in chat and runs the team.",
-  hero: "assistant",
+  hero: "chief-mo",
 } as const;
 
 /**
@@ -66,6 +66,22 @@ export const MORE_AGENTS: { id: string; name: string; soon?: string }[] = [
   { id: "d4.note_editor", name: "Note editor" },
   { id: "d5.content_critic", name: "Content critic" },
   { id: "d9.sales_assistant", name: "Sales assistant", soon: "on WhatsApp, soon" },
+];
+
+/**
+ * One day with the team, morning to night (owner, 2026-12-30: "Primarily Missions Control with
+ * some parts taken from One Day"). Each card is one moment: the time, who does it (a TEAM role
+ * or Chief MO, by its picture) and one line. Every line is something the app does today; the
+ * test checks the roles and that the times run in order. `sky` picks the card's colour.
+ */
+export type DayMoment = { time: string; who: string; hero: string; line: string; sky: "dawn" | "morning" | "noon" | "day" | "evening" | "night" };
+export const DAY: DayMoment[] = [
+  { time: "07:00", who: "Ideas scout", hero: "ideas", line: "Spots what people are talking about today.", sky: "dawn" },
+  { time: "09:00", who: "Copywriter", hero: "copywriter", line: "Turns it into posts, in your voice.", sky: "morning" },
+  { time: "11:00", who: "Chief MO", hero: "chief-mo", line: "Sends you the posts. You tap yes.", sky: "noon" },
+  { time: "13:00", who: "Social writer", hero: "social", line: "Shapes each one for every channel, out on time.", sky: "day" },
+  { time: "18:00", who: "Data analyst", hero: "data", line: "Reads what worked, from your real accounts.", sky: "evening" },
+  { time: "23:00", who: "Strategist", hero: "strategist", line: "Plans tomorrow while you sleep.", sky: "night" },
 ];
 
 /** Under the team: what the whole system promises (owner's words, 2026-12-20). */

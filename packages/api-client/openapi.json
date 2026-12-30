@@ -61989,6 +61989,32 @@
         "title": "TakeOverIn",
         "type": "object"
       },
+      "TallOut": {
+        "description": "The same film drawn 9:16, for a phone held upright: the same words at the same times,\nso the subtitles and chapters are the track's.",
+        "properties": {
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "video_url": {
+            "title": "Video Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "video_url",
+          "poster_url"
+        ],
+        "title": "TallOut",
+        "type": "object"
+      },
       "TapIn": {
         "additionalProperties": false,
         "properties": {
@@ -63323,6 +63349,16 @@
             "title": "Seconds",
             "type": "number"
           },
+          "tall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TallOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "video_url": {
             "title": "Video Url",
             "type": "string"
@@ -63334,7 +63370,8 @@
           "video_url",
           "captions_url",
           "chapters_url",
-          "seconds"
+          "seconds",
+          "tall"
         ],
         "title": "TrackOut",
         "type": "object"

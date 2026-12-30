@@ -121,6 +121,14 @@ class AcademyOut(BaseModel):
     videos_unavailable: str | None
 
 
+class TallOut(BaseModel):
+    """The same film drawn 9:16, for a phone held upright: the same words at the same times,
+    so the subtitles and chapters are the track's."""
+
+    video_url: str
+    poster_url: str | None
+
+
 class TrackOut(BaseModel):
     language: str
     name: str
@@ -128,6 +136,8 @@ class TrackOut(BaseModel):
     captions_url: str
     chapters_url: str
     seconds: float
+    # Null for a film that was only made wide.
+    tall: TallOut | None
 
 
 class ChapterOut(BaseModel):
@@ -248,6 +258,17 @@ def _ref(place: course.Place | None, filmed: frozenset[str]) -> LessonRef | None
     )
 
 
+async def _tall(videos: GuideVideos, v: dict[str, Any], lang: str) -> TallOut | None:
+    if lang not in v.get("tall", []):
+        return None
+    return TallOut(
+        video_url=await videos.link(f"{v['path']}/{lang}.tall.mp4", "video/mp4"),
+        poster_url=await videos.link(f"{v['path']}/poster.tall.jpg", "image/jpeg")
+        if v.get("has_tall_poster")
+        else None,
+    )
+
+
 async def _video(videos: GuideVideos, v: dict[str, Any]) -> VideoOut:
     path = v["path"]
     tracks = [
@@ -260,6 +281,7 @@ async def _video(videos: GuideVideos, v: dict[str, Any]) -> VideoOut:
                 f"{path}/{lang}.chapters.vtt", "text/vtt; charset=utf-8"
             ),
             seconds=float(v.get("seconds", {}).get(lang, 0)),
+            tall=await _tall(videos, v, lang),
         )
         for lang in v.get("languages", [])
     ]

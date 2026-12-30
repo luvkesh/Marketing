@@ -1,7 +1,8 @@
 # The Academy's courses (owner, 2026-12-20: a crash course channel by channel; 2026-12-22: an
 # AI-first course that feels complete and can be finished in one go).
 # Each lesson's video is the script tools/video/scripts/academy-<lesson id>.yaml (kind
-# academy); the pipeline builds it and the app plays it from the guide videos manifest.
+# academy), which the pipeline builds, or a film approved by hand (tools/video/finished/
+# academy-<lesson id>/); the app plays it from the guide videos manifest.
 # An icon is one of the app's pictures, or brand:<key> for a channel's official logo.
 # "try" is the app page (a segment of apps/web/lib/nav.ts) where the lesson is put to work.
 # Search (scope v3, 2026-12-21): every lesson has a level and three or more tags from the
@@ -53,10 +54,11 @@ courses:
     summary: "How each channel really works, from Instagram to Google Ads: the platforms' own numbers, the rules, and what to do about them."
 modules:
   # The AI marketing director course (Academy scope v3, Phase 1): 24 chapters named after the
-  # plan's topic families (docs/academy/curriculum-v3.yaml), two lessons each. A lesson of the
-  # plan is also a class: ref is its number in the plan, and challenge, brief (a prompt the
-  # learner can copy), review (checks to judge the AI's answer by) and practice (what to do in
-  # the app) are its workbook, each in every language of the lesson, English always.
+  # plan's topic families (docs/academy/curriculum-v3.yaml), two lessons each, and lessons the
+  # owner added since. A lesson of the plan is also a class: ref is its number in the plan, and
+  # challenge, brief (a prompt the learner can copy), review (checks to judge the AI's answer
+  # by) and practice (what to do in the app) are its workbook, each in every language of the
+  # lesson, English always.
   - id: ai-native-marketing
     course: ai-director
     title: "AI native marketing and AutoGrow X"
@@ -411,6 +413,34 @@ modules:
         practice:
           en: "In Brand guidelines, open Prohibited terminology and write your never words, separated by commas. On Approved statements, write one statement exactly as it may appear in marketing, with its small print and its evidence. Confirm the section and send the statement for approval only when they are true for your business. The brief fits the What do you want? box, in Studio, under Make something."
           hi: "Brand guidelines में Prohibited terminology खोलिए और अपने “कभी नहीं” वाले शब्द कॉमा लगाकर लिखिए। Approved statements पर एक बात ठीक वैसे लिखिए जैसे वह मार्केटिंग में दिखेगी, उसकी बारीक शर्त और सबूत के साथ। सेक्शन तभी पक्का कीजिए और बात तभी मंज़ूरी के लिए भेजिए जब वे आपके कारोबार के लिए सच हों। ब्रीफ़ Studio में Make something के What do you want? बॉक्स में पूरा आ जाता है।"
+      # Beyond the plan's ten: the owner's lesson in the simple look (2026-12-29: "This can be
+      # a later video"; 2026-12-30: "Yes, use this lesson"). It ends on "Next: one headline,
+      # one job", so it stands right before 07.01.
+      - ref: "06.11"
+        id: airline-sentence
+        title: "The sentence that cost an airline"
+        summary: "An airline's chatbot promised a discount its own rules did not allow, and the airline had to pay. Four questions find a sentence like that in your AI's work before a customer does."
+        try: home
+        level: beginner
+        tags: [ai-direction, compliance, content, brand]
+        challenge:
+          en: "Sunrise Holidays' AI team has written a month of posts. One of them says: May trips for families, 20% off, this week only. The rule is no discount above 10%, and nobody agreed to this one."
+          hi: "Sunrise Holidays की AI टीम ने महीने भर की पोस्ट लिखी हैं। उनमें से एक में लिखा है: May trips for families, 20% off, this week only। नियम है दस प्रतिशत से ज़्यादा छूट नहीं, और इस छूट पर किसी ने हाँ नहीं कही।"
+        brief:
+          en: "Goal: 30 family bookings for May trips by 15 April. Promise only what we can prove: no hidden costs. No discount above 10%, and no cheapest, best or guaranteed. We can spend ₹60,000 at most. Before you send me a post, list every promise in it and where the proof is. If you cannot find the proof, leave the promise out and tell me."
+          hi: "लक्ष्य: 15 अप्रैल तक मई की यात्राओं के लिए 30 फ़ैमिली बुकिंग। वही वादा कीजिए जिसे हम साबित कर सकें: कोई छिपा ख़र्च नहीं। दस प्रतिशत से ज़्यादा छूट नहीं, और cheapest, best या guaranteed जैसे शब्द नहीं। हम ज़्यादा से ज़्यादा ₹60,000 ख़र्च कर सकते हैं। पोस्ट भेजने से पहले उसका हर वादा लिखिए और बताइए कि उसका सबूत कहाँ है। सबूत न मिले, तो वह वादा हटा दीजिए और मुझे बताइए।"
+        review:
+          - en: "It has one clear goal: a number and a date."
+            hi: "इसका एक साफ़ लक्ष्य है: एक संख्या और एक तारीख़।"
+          - en: "Every promise in it is true, and you can prove it."
+            hi: "इसका हर वादा सच है, और आप उसे साबित कर सकते हैं।"
+          - en: "You decided the most you will spend before you started."
+            hi: "आपने शुरू करने से पहले तय किया कि ज़्यादा से ज़्यादा कितना ख़र्च करेंगे।"
+          - en: "You would say every sentence of it to a customer's face."
+            hi: "इसका हर वाक्य आप ग्राहक के सामने बोल सकते हैं।"
+        practice:
+          en: "On Home, look at Waiting for you and open one post. Read it from top to bottom and ask the four questions of every sentence. If one fails, write why under Reason: your AI team sees it when you press Reject. Press Approve only when every sentence passes."
+          hi: "Home पर Waiting for you देखिए और एक पोस्ट खोलिए। उसे ऊपर से नीचे तक पढ़िए और हर वाक्य से चारों सवाल पूछिए। कोई वाक्य खरा न उतरे, तो Reason में लिखिए कि क्यों: Reject दबाने पर आपकी AI टीम उसे देखती है। Approve तभी दबाइए जब हर वाक्य खरा उतरे।"
   - id: copywriting
     course: ai-director
     title: "AI copywriting and content direction"

@@ -1,6 +1,6 @@
 """The guide videos: the manifest ``tools/video`` publishes, and short-lived links to the
 files. The videos are product content for every business (not tenant data), kept in their
-own bucket (``guide_videos_bucket``), written only by the Videos workflow."""
+own bucket (``guide_videos_bucket``), written only by the Videos and Films workflows."""
 
 import asyncio
 import json
@@ -165,20 +165,29 @@ class GuideVideos:
     async def usable(self, manifest: Manifest) -> Manifest:
         """The manifest with only what can really be played: each video keeps the languages
         whose film is in the bucket (a video with none is left out), and ``has_poster`` says
-        whether its poster is there."""
+        whether its poster is there. The same for the copies made for phones held upright
+        (``tall``, the languages that have one, and ``has_tall_poster``)."""
         keys = [
             f"{v['path']}/{name}"
             for v in manifest.videos.values()
-            for name in (*(f"{lang}.mp4" for lang in v.get("languages", [])), "poster.jpg")
+            for name in (
+                *(f"{lang}.mp4" for lang in v.get("languages", [])),
+                "poster.jpg",
+                *(f"{lang}.tall.mp4" for lang in v.get("tall", [])),
+                *(["poster.tall.jpg"] if v.get("tall") else []),
+            )
         ]
         there = await self.exists(keys)
         videos: dict[str, dict[str, Any]] = {}
         for vid, v in manifest.videos.items():
             langs = [lang for lang in v.get("languages", []) if there[f"{v['path']}/{lang}.mp4"]]
+            tall = [x for x in v.get("tall", []) if there[f"{v['path']}/{x}.tall.mp4"]]
             if langs:
                 videos[vid] = {
                     **v,
                     "languages": langs,
                     "has_poster": there[f"{v['path']}/poster.jpg"],
+                    "tall": tall,
+                    "has_tall_poster": bool(tall) and there[f"{v['path']}/poster.tall.jpg"],
                 }
         return Manifest(videos, manifest.unavailable)

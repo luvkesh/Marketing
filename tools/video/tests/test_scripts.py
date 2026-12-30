@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from mosvideo import finished
 from mosvideo.plan import plan
 from mosvideo.script import check, load
 
@@ -24,7 +25,9 @@ def test_every_academy_lesson_has_its_video_and_no_video_is_orphaned() -> None:
     course = yaml.safe_load(COURSE.read_text())
     lessons = {f"academy-{lesson['id']}" for m in course["modules"] for lesson in m["lessons"]}
     academy = {p.stem for p in SCRIPTS if load(p).kind == "academy"}
-    assert lessons == academy
+    by_hand = {i for i in finished.ids() if finished.load(i).kind == "academy"}
+    assert not academy & by_hand
+    assert lessons == academy | by_hand
 
 
 def test_the_example_scripts_check(tmp_path: Path) -> None:

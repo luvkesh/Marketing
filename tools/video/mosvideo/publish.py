@@ -36,8 +36,15 @@ def _read(s3: Any, bucket: str) -> tuple[dict[str, Any], str | None]:
 
 
 def publish(
-    bucket: str, parts: list[Path], out: Path | None = None, s3: Any = None, pause: float = 1.0
+    bucket: str,
+    parts: list[Path],
+    out: Path | None = None,
+    s3: Any = None,
+    pause: float = 1.0,
+    prune: bool = True,
 ) -> int:
+    """`prune` takes videos whose script is gone out of the manifest. A run on a branch that
+    may lack main's newest scripts must not (the Films workflow)."""
     import boto3
     from botocore.exceptions import ClientError
 
@@ -45,7 +52,7 @@ def publish(
     new = [json.loads(part.read_text()) for part in parts]
     for attempt in range(1, TRIES + 1):
         last, etag = _read(s3, bucket)
-        body = json.dumps(merged([last, *new]), ensure_ascii=False, indent=1)
+        body = json.dumps(merged([last, *new], prune), ensure_ascii=False, indent=1)
         condition = {"IfMatch": etag} if etag else {"IfNoneMatch": "*"}
         try:
             s3.put_object(

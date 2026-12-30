@@ -17373,6 +17373,12 @@ export interface components {
         /** AutoPostIn */
         AutoPostIn: {
             /**
+             * Ahead
+             * @description Write it to the end before anyone is asked: each next version is written while the one before waits for its yes, and the AI picks the pictures. Every version is still checked and approved by a person, in order.
+             * @default false
+             */
+            ahead: boolean;
+            /**
              * Calendar Entry Id
              * Format: uuid
              */
@@ -17391,6 +17397,12 @@ export interface components {
             adaptation_id: string | null;
             /** Adaptation Status */
             adaptation_status: string | null;
+            /**
+             * Ahead
+             * @description Written ahead (see AutoPostIn.ahead).
+             * @default false
+             */
+            ahead: boolean;
             /** Brief Id */
             brief_id: string | null;
             /** Brief Status */

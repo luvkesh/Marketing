@@ -25,7 +25,7 @@ from mos.agents.models import AgentExecution
 from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
-from mos.creative import master, qa, qa_team
+from mos.creative import ahead, master, qa, qa_team
 from mos.creative.models import (
     MAX_PRODUCTION_CYCLES,
     OPEN_PRODUCTION,
@@ -99,7 +99,7 @@ async def request(
     brief = await session.get(ContentBrief, brief_id, with_for_update=True)
     if brief is None or brief.brand_id != brand_id:
         raise not_found("brief")
-    if brief.status != "approved":
+    if not await ahead.brief_written_from(session, brief):
         raise ProblemError(409, "brief_not_approved", "content is produced for an approved brief")
     busy = await session.scalar(
         select(ContentProduction.id).where(

@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from typing import Final, Literal
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.audit import service as audit
@@ -96,6 +96,27 @@ async def export(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, comment_id: UUID
 ) -> CustomerExport:
     """Everything kept from and to the customer who wrote ``comment_id``."""
+    found, made = await _gather(session, brand_id, comment_id)
+    await audit.record(
+        session,
+        ctx,
+        "community.customer.exported",
+        "community_comment",
+        found.id,
+        {"brand_id": str(brand_id), "messages": len(made.written), "replies": len(made.replies)},
+    )
+    return made
+
+
+async def copy_of(session: AsyncSession, brand_id: UUID, comment_id: UUID) -> CustomerExport:
+    """The same as ``export``, unaudited: the proof copy an erase keeps (its own audit event
+    names the copy)."""
+    return (await _gather(session, brand_id, comment_id))[1]
+
+
+async def _gather(
+    session: AsyncSession, brand_id: UUID, comment_id: UUID
+) -> tuple[CommunityComment, CustomerExport]:
     found, rows = await _theirs(session, brand_id, comment_id)
     account = await session.get(IntegrationAccount, found.integration_account_id)
     assert account is not None  # noqa: S101 (composite FK)
@@ -126,15 +147,7 @@ async def export(
             for r, name in sent
         ],
     )
-    await audit.record(
-        session,
-        ctx,
-        "community.customer.exported",
-        "community_comment",
-        found.id,
-        {"brand_id": str(brand_id), "messages": len(made.written), "replies": len(made.replies)},
-    )
-    return made
+    return found, made
 
 
 @dataclass(frozen=True)
@@ -143,6 +156,8 @@ class Erased:
     replies: int
     stopped: int
     leads: int
+    transcripts: int
+    runs: int
 
 
 @dataclass(frozen=True)
@@ -160,7 +175,13 @@ async def person(session: AsyncSession, brand_id: UUID, comment_id: UUID) -> Per
 
 
 async def erase(
-    session: AsyncSession, ctx: OrgContext, brand_id: UUID, comment_id: UUID, *, leads: int = 0
+    session: AsyncSession,
+    ctx: OrgContext,
+    brand_id: UUID,
+    comment_id: UUID,
+    *,
+    leads: int = 0,
+    proof_key: str | None = None,
 ) -> Erased:
     """Deletes the words and name of the customer who wrote ``comment_id`` from every row
     kept for them on that account, and stops any reply to them that has not gone."""
@@ -204,8 +225,15 @@ async def erase(
         .where(SalesAssistantAnswer.comment_id.in_(ids))
         .values(answer=None)
     )
+    # The AI's records of its work on these comments (model transcripts, agent run outputs).
+    ai = (
+        await session.execute(
+            text("SELECT transcripts, runs FROM mos_erase_ai_records(:brand, :refs)"),
+            {"brand": brand_id, "refs": [str(i) for i in ids]},
+        )
+    ).one()
     await session.flush()
-    done = Erased(len(rows), answered.rowcount or 0, len(waiting), leads)  # type: ignore[attr-defined]
+    done = Erased(len(rows), answered.rowcount or 0, len(waiting), leads, ai.transcripts, ai.runs)  # type: ignore[attr-defined]
     await audit.record(
         session,
         ctx,
@@ -218,6 +246,10 @@ async def erase(
             "replies": done.replies,
             "stopped": done.stopped,
             "leads": done.leads,
+            "ai_transcripts": done.transcripts,
+            "ai_runs": done.runs,
+            # The proof copy (mos.community.erasure_proofs): a storage key, no customer words.
+            "proof_key": proof_key,
         },
     )
     return done

@@ -3555,7 +3555,9 @@ export interface paths {
          * @description Erase the words and name of the person who wrote this comment or message, on its
          *     account, from every row the Inbox, First Hello, the sales assistant and Lead Hunter keep,
          *     and stop any reply to them that has not gone. The rows stay, empty, so reading the same
-         *     messages again brings nothing back. Audited (``community.customer.erased``, counts only).
+         *     messages again brings nothing back. Audited (``community.customer.erased``, counts
+         *     only). A copy of everything erased is kept for a year for proof, which only owners can
+         *     download.
          */
         post: operations["erase_customer_api_v1_orgs__org_id__brands__brand_id__comments__comment_id__customer_erase_post"];
         delete?: never;
@@ -4526,6 +4528,49 @@ export interface paths {
         get: operations["get_crm_sync_api_v1_orgs__org_id__brands__brand_id__crm_syncs__sync_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/customer-erasures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Erasures
+         * @description The brand's erased customers, newest first: who erased, when, how many items, and
+         *     whether the year-long proof copy can still be downloaded (owners only). The record of
+         *     each erase is kept for good; it holds no customer words.
+         */
+        get: operations["list_erasures_api_v1_orgs__org_id__brands__brand_id__customer_erasures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/customer-erasures/{erasure_id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Download Erasure Copy
+         * @description A short-lived link to an erased customer's proof copy (owners only, recent second
+         *     step). Audited (``community.customer.copy_downloaded``).
+         */
+        post: operations["download_erasure_copy_api_v1_orgs__org_id__brands__brand_id__customer_erasures__erasure_id__copy_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -24576,10 +24621,49 @@ export interface components {
              */
             replies: number;
             /**
+             * Runs
+             * @description The AI's run results that named their messages, emptied.
+             */
+            runs: number;
+            /**
              * Stopped
              * @description Replies to them that had not gone and now never go.
              */
             stopped: number;
+            /**
+             * Transcripts
+             * @description The AI's records of its work on their messages, emptied.
+             */
+            transcripts: number;
+        };
+        /** ErasureOut */
+        ErasureOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By */
+            by: string | null;
+            /**
+             * Has Copy
+             * @description Whether the proof copy can still be downloaded.
+             */
+            has_copy: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Keep Until
+             * @description When the proof copy is deleted.
+             */
+            keep_until: string | null;
+            /** Leads */
+            leads: number;
+            /** Messages */
+            messages: number;
         };
         /** EscalationOut */
         EscalationOut: {
@@ -33133,6 +33217,14 @@ export interface components {
              * @description Whether Refine can be pressed (the writer is switched on).
              */
             ready: boolean;
+        };
+        /** ProofLinkOut */
+        ProofLinkOut: {
+            /**
+             * Url
+             * @description A link to the copy, valid for five minutes.
+             */
+            url: string;
         };
         /** ProposalDecision */
         ProposalDecision: {
@@ -53576,6 +53668,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CrmSyncDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_erasures_api_v1_orgs__org_id__brands__brand_id__customer_erasures_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErasureOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_erasure_copy_api_v1_orgs__org_id__brands__brand_id__customer_erasures__erasure_id__copy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                erasure_id: string;
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProofLinkOut"];
                 };
             };
             /** @description Validation Error */

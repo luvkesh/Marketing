@@ -118,7 +118,9 @@ export default async function Chat({ params }: { params: Promise<{ org: string; 
           <Disclosure label="This customer's data">
             <p className="text-[0.875rem] text-fg-muted">
               Download everything kept from and to this customer on this account, or erase their words and name when
-              they ask you to. Erasing cannot be undone.
+              they ask you to. Erasing also clears their lead and the AI&apos;s records of their messages, and cannot be
+              undone. A copy of what was erased is kept for a year as proof, which only your Super Admin can download
+              (Export &amp; delete).
             </p>
             <div className="mt-3 flex flex-wrap items-end gap-3">
               <a className="text-accent hover:underline" href={`${base}/inbox/chats/${id}/customer`} download>

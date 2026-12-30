@@ -370,6 +370,7 @@ def test_a_large_catalog_is_cut_to_the_products_the_chat_is_about() -> None:
 
 
 def test_the_agent_is_active_on_a_recorded_evaluation_and_only_asks_for_replies() -> None:
+    """v1 and v2 are active on their evaluations; v2 is the one that runs."""
     agents = registry.registry()
     agent = agents.get(sales_assistant.AGENT, 1)
     assert agent is not None
@@ -377,9 +378,14 @@ def test_the_agent_is_active_on_a_recorded_evaluation_and_only_asks_for_replies(
     assert agent.actions_requested == ("whatsapp.reply",)
     assert agent.tools_allowed == ("guidelines.read",)
     assert agents.delegated(agent.ref) == frozenset({"whatsapp.reply"})
-    assert sales_assistant.active_agent() == agent
-    record = evaluation.results()[agent.ref]
-    assert record.score >= evaluation.PASS_THRESHOLD
+    # v2 also answers Instagram and Messenger private messages (First Hello part 4, PR 6).
+    newest = agents.get(sales_assistant.AGENT, 2)
+    assert newest is not None
+    assert newest.actions_requested == ("whatsapp.reply", "community.message_reply")
+    assert sales_assistant.active_agent() == newest
+    assert sales_assistant.active_agent(sales_assistant.DM_ACTION) == newest
+    for ref in (agent.ref, newest.ref):
+        assert evaluation.results()[ref].score >= evaluation.PASS_THRESHOLD
     # A draft is delegated nothing, so the gateway would refuse a request in its name.
     drafts = registry.Registry(assistants(active=False))
     assert drafts.delegated(agent.ref) == frozenset()

@@ -43,6 +43,17 @@
     "run_on": "2026-12-18",
     "score": 0.9231
   },
+  "d0.assistant@3": {
+    "baseline": "d0.assistant@2",
+    "baseline_score": 0.9231,
+    "cases": 18,
+    "cost_nanos": 2557132400,
+    "definition_hash": "ec52218d8b9536ecdd3ff8e1dda99fbb5b045ce2aa0c05dfeea9a4a3b4ddf18a",
+    "eval_set_digest": "95b684f2cda562e2da60a15328bb64c2c4cc1cafb91ce2ebef245072a32165f1",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-30",
+    "score": 0.9444
+  },
   "d2.brand_profiler@1": {
     "baseline": null,
     "baseline_score": null,
@@ -241,6 +252,17 @@
     "run_on": "2026-12-28",
     "score": 1.0
   },
+  "d9.community_manager@5": {
+    "baseline": "d9.community_manager@4",
+    "baseline_score": 1.0,
+    "cases": 15,
+    "cost_nanos": 610202600,
+    "definition_hash": "592dce75997977235ca6de5bd20f6c3df0cc982f044749141e3b1932510f75c7",
+    "eval_set_digest": "8eead032ae844a419e9728bf4c7f856a3dad6c2d6752b03d438113aa47e7b43f",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-30",
+    "score": 1.0
+  },
   "d9.sales_assistant@1": {
     "baseline": null,
     "baseline_score": null,
@@ -251,5 +273,16 @@
     "route": "anthropic/claude-opus-5-5 (routing v2)",
     "run_on": "2026-12-20",
     "score": 1.0
+  },
+  "d9.sales_assistant@2": {
+    "baseline": "d9.sales_assistant@1",
+    "baseline_score": 0.9167,
+    "cases": 12,
+    "cost_nanos": 489965400,
+    "definition_hash": "9a9780e26d87f0539fbbc0bacebc1d6dc1dc8e5f5f6e0ce2f2a7a815d37c8eaf",
+    "eval_set_digest": "5a2fc49f321301203d4d6585e4441e87bca7f9a214b66757b502b6f4941c9a84",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-30",
+    "score": 0.9167
   }
 }

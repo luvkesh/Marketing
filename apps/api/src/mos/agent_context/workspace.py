@@ -35,7 +35,7 @@ from mos.agents.tools import AgentTool, Handler, ToolAnswer, ToolContext
 from mos.budget import service as budgets
 from mos.core.errors import ProblemError
 from mos.core.money import to_decimal
-from mos.governance import approvals, autonomy
+from mos.governance import approvals, autonomy, catalog
 from mos.governance import service as governance
 from mos.measurement import service as measurement
 from mos.measurement.registry import registry as kpi_registry
@@ -313,6 +313,11 @@ async def _settings(tc: ToolContext, args: NoArgs) -> str:
                 str(n): BEHAVIOUR_WORDS[b] for n, b in enumerate(autonomy.BEHAVIOURS, start=1)
             },
             "settings": levels,
+            # What a level can be set for (the chat's autonomy.set takes one of them).
+            "can_be_set_for": {
+                "kinds_of_work": list(catalog.DEPARTMENTS),
+                "actions": sorted(catalog.ACTION_TYPES),
+            },
         },
         "budgets": [
             {

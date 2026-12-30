@@ -286,6 +286,12 @@ jobs:
             echo "$image runs as uid $uid"
             test "$uid" != "0"
           done
+      - name: Neither image carries Perl (its critical findings stop the deploy's scan)
+        run: |
+          for image in mos-api:ci mos-web:ci; do
+            docker run --rm --entrypoint dpkg-query "$image" -W base-files
+            if docker run --rm --entrypoint dpkg-query "$image" -W perl-base; then exit 1; fi
+          done
       - name: The API image shapes Hindi in brand templates (Pillow with Raqm)
         run: |
           docker run --rm mos-api:ci python -c "from PIL import features; assert features.check('raqm'), 'no Raqm, install libfribidi0'"

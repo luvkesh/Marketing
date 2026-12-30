@@ -198,7 +198,8 @@ describe("landing page search data", () => {
     expect(LEVELS[Math.max(...Object.keys(LEVELS).map(Number))]?.name).toBe("Act within limits");
     // These are the agents as they are drawn in the film (the three with their role and line, the others
     // with their role). When the team or a line changes, this fails: draw the film's team scene again,
-    // then change this list.
+    // then change this list. The film's "Assistant" is Chief MO, which the page now shows apart from the
+    // team, between you and it (CHIEF in lib/site-showcase.ts, owner 2026-12-30).
     expect(TEAM.map((agent) => `${agent.role}: ${agent.does}`)).toEqual([
       "Strategist: Turns your goals into a plan for the month.",
       "Market researcher: Studies your market, rivals and customers.",
@@ -210,7 +211,6 @@ describe("landing page search data", () => {
       "SEO strategist: Lines up the fixes your website needs.",
       "Community manager: Sorts every comment and drafts your reply.",
       "Data analyst: Explains your numbers in plain words.",
-      "Assistant: Answers anything. Takes jobs from you in chat.",
     ]);
     const starts = VIDEO_TOUR.parts.map((p) => p.start);
     expect(starts[0]).toBe(0);

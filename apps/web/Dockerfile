@@ -3,7 +3,8 @@
 #   docker build -f apps/web/Dockerfile -t mos-web .
 # All MOS_* settings are read at runtime, so one image serves every environment.
 
-FROM node:22-slim AS build
+# Debian 13 (trixie), the same Debian the API image stands on.
+FROM node:22-trixie-slim AS build
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     NEXT_TELEMETRY_DISABLED=1 \
@@ -29,11 +30,15 @@ RUN --mount=type=secret,id=actions_key \
     fi; \
     pnpm --filter @mos/web build
 
-FROM node:22-slim AS runtime
+FROM node:22-trixie-slim AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0
+# perl-base is only there for Debian's package tools; the web server never runs Perl. Like the
+# API image, this one goes without it: it has critical findings with no Debian fix yet
+# (CVE-2026-151128, CVE-2026-151129), and the deploy's scan refuses an image that has any.
+RUN dpkg --purge --force-remove-essential --force-depends perl-base
 WORKDIR /app
 COPY --from=build --chown=node:node /src/apps/web/.next/standalone ./
 COPY --from=build --chown=node:node /src/apps/web/.next/static ./apps/web/.next/static

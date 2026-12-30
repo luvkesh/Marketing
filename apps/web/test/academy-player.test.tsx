@@ -31,6 +31,7 @@ const video: Video = {
     video_url: `https://s3/${language}.mp4`,
     captions_url: `https://s3/${language}.vtt`,
     chapters_url: `https://s3/${language}.chapters.vtt`,
+    tall: null,
   })),
   chapters: [{ title: { en: "One", hi: "एक" }, start: { en: 0, hi: 0 } }],
 };
@@ -54,6 +55,41 @@ describe("The Academy player", () => {
     expect(code).toMatch(/<source[^>]*onError=\{loadFailed\}/);
     expect(code).toContain("router.refresh()");
     expect(code).toContain('role="alert"');
+  });
+
+  it("offers a phone held upright the tall copy first, in a frame of that shape", () => {
+    const wide = renderToStaticMarkup(<AcademyPlayer video={{ ...video, summary: { ...video.summary, poster_url: "https://s3/poster.jpg" } }} start="en" />);
+    expect(wide).toContain('poster="https://s3/poster.jpg"');
+    expect(wide).not.toContain("mos-frame-tall");
+    expect(wide.match(/<source/g)).toHaveLength(1);
+
+    const html = renderToStaticMarkup(
+      <AcademyPlayer
+        video={{
+          ...video,
+          summary: { ...video.summary, poster_url: "https://s3/poster.jpg" },
+          tracks: video.tracks.map((x) => ({
+            ...x,
+            tall: { video_url: `https://s3/${x.language}.tall.mp4`, poster_url: "https://s3/poster.tall.jpg" },
+          })),
+        }}
+        start="en"
+      />,
+    );
+    expect(html).toContain("mos-frame mos-frame-tall");
+    // The browser takes the first <source> whose media fits, so the tall one must come first.
+    const sources = [...html.matchAll(/<source[^>]*>/g)].map(([x]) => x);
+    expect(sources).toHaveLength(2);
+    expect(sources[0]).toContain("en.tall.mp4");
+    expect(sources[1]).toContain("https://s3/en.mp4");
+    expect(sources[1]).not.toContain("media=");
+    // The server cannot know the screen, so it names no poster: never the wrong shape first.
+    expect(html).not.toContain("poster=");
+    // The player and the library's frame ask the same question of the screen.
+    const query = /media="([^"]+)"/.exec(sources[0] ?? "")?.[1];
+    expect(query).toBeTruthy();
+    const css = readFileSync(join(__dirname, "../../../packages/ui/src/css/frame.css"), "utf8");
+    expect(css).toContain(`@media ${query} {\n  .mos-frame-tall {`);
   });
 
   it("carries on where the same film was left in the same language, not at its very start or end", () => {

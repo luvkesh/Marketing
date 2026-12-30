@@ -2,3 +2,5 @@ out/
 .cache/
 .venv/
 work/
+# The films themselves go to the bucket, not into the repository (finished.py).
+finished/**/*.mp4

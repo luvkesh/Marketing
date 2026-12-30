@@ -7,7 +7,8 @@
  * dark hairline showed between them on some sides and the corners looked uneven. One box has
  * one edge, so nothing can drift apart, and the picture always runs under the ring.
  *
- * Put the picture (or the poster image and its video) straight inside. Never tilt it in 3D
+ * Put the picture (or the poster image and its video) straight inside. Add `mos-frame-tall`
+ * when the video also has a tall copy for phones held upright. Never tilt it in 3D
  * while people look at it: a hairline that is almost upright is drawn as a staircase.
  * Part of the library (styles.css imports it); shown on /css-lib under "Picture and video frame".
  */
@@ -29,6 +30,28 @@
 }
 .mos-frame > img {
   display: block;
+}
+/* A film that also has a tall (9:16) copy: on a phone held upright the frame takes that shape,
+   and never more than most of the screen's height, so the whole picture is seen at once and
+   the page can still be scrolled beside it. Elsewhere it is the same 16:9 frame. On a phone
+   turned on its side while the tall copy plays, the picture stays whole, with room beside it.
+   The words of this query are the player's too (apps/web academy-player.tsx). */
+.mos-frame-tall > video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #000;
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .mos-frame-tall {
+    width: 100%;
+    max-width: calc(80svh * 9 / 16);
+    margin-inline: auto;
+  }
+  .mos-frame-tall > video {
+    aspect-ratio: 9 / 16;
+  }
 }
 /* The ring: a gradient shown only in a band along the edge, over the picture. */
 .mos-frame::after {

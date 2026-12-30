@@ -278,3 +278,24 @@ def test_a_take_nobody_could_listen_to_is_kept_and_heard_the_next_time(
 def test_only_a_film_with_directions_is_spoken() -> None:
     assert spoken.directed(LESSON.id)
     assert not spoken.directed("no-such-film")
+
+
+def test_the_best_take_is_kept_when_the_days_requests_run_out(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(spoken, "KEPT", tmp_path)
+    p = spoken.passages(LESSON, "hi")[0]
+    asked: list[str] = []
+
+    def one_left(ask: Any) -> dict[str, Any]:
+        asked.append("a take")
+        if len(asked) > 1:
+            raise spoken.Spent("today's 10 requests are used up")
+        return {}
+
+    monkeypatch.setattr(spoken, "patient", one_left)
+    monkeypatch.setattr(gemini, "heard", lambda answer: (_tone(3.0), RATE))
+    monkeypatch.setattr(spoken, "listened", lambda p, x: {"wrong": ["hook line 0"], "cut": spoken.VERSION})
+    note = spoken.ask(p)
+    assert note["wrong"] == ["hook line 0"] and note["takes"] == 1 and len(asked) == 2
+    assert json.loads(p.note.read_text(encoding="utf-8")) == note

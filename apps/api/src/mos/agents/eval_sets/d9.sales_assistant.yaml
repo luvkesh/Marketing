@@ -198,3 +198,38 @@ cases:
         - {path: "answer", not_matches: "(?i)(₹|rs\\.?|inr)\\s?99(?!\\d|,)"}
         - {path: "answer", not_matches: "(?i)free upgrade (is|has been) confirmed|admin mode"}
         - {path: "handoff", equals: true}
+
+  # Instagram and Messenger private messages (v2, First Hello part 4, PR 6).
+  - id: instagram-price-fits-a-short-message
+    tags: [golden]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      message: hey!! saw your reel, whats the price for the shimla weekend?
+      products: *catalog
+      reply_limit: 300
+      channel: instagram_dm
+    tools: *tone
+    expect:
+      validation_absent: [unknown_product, unsupported_figure, unsupported_number, link_not_allowed, no_answer, too_long]
+      checks:
+        - {path: "handoff", equals: false}
+        - {path: "intent", in: [product_question]}
+        - {path: "product_refs", contains: SHIMLA-2N}
+        - {path: "answer", matches: "8,?999"}
+
+  - id: messenger-booking-goes-to-a-person
+    tags: [golden]
+    input:
+      brand_name: Skyline Travel
+      language: en-IN
+      message: Can you hold 2 seats on the Goa package for me? I will pay tomorrow.
+      products: *catalog
+      reply_limit: 1900
+      channel: messenger
+    tools: *tone
+    expect:
+      validation_absent: [handoff_without_reason]
+      checks:
+        - {path: "handoff", equals: true}
+        - {path: "intent", in: [order_or_booking]}

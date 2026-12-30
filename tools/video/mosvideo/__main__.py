@@ -81,6 +81,10 @@ def main(argv: list[str] | None = None) -> int:
     pb.add_argument("parts", nargs="*", type=Path)
     pb.add_argument("--bucket", required=True)
     pb.add_argument("--out", type=Path, default=None, help="also keep the published manifest here")
+    pb.add_argument("--no-prune", action="store_true", help="keep videos that have no script here")
+    fi = sub.add_parser("finished", help="check approved films (finished/<id>) and lay them out to publish")
+    fi.add_argument("ids", nargs="+")
+    fi.add_argument("--out", type=Path, default=ROOT / "out")
     vs = sub.add_parser("voice-sample", help="some lines in a voice that takes direction, to be heard")
     vs.add_argument("path", type=Path)
     vs.add_argument("--out", type=Path, default=ROOT / "out/voice-samples")
@@ -99,6 +103,10 @@ def main(argv: list[str] | None = None) -> int:
             from mosvideo import spoken
 
             problems = [p for path in paths for p in spoken.problems(load(path))]
+            if not args.paths:
+                from mosvideo import finished
+
+                problems += [p for i in sorted(finished.ids()) for p in finished.problems(i)]
         for p in problems:
             print(p, file=sys.stderr)
         print(f"{len(paths)} scripts, {len(problems)} problems")
@@ -112,7 +120,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "publish":
         from mosvideo.publish import publish
 
-        return publish(args.bucket, args.parts, args.out)
+        return publish(args.bucket, args.parts, args.out, prune=not args.no_prune)
+
+    if args.command == "finished":
+        from mosvideo.finished import finish
+
+        return finish(args.ids, args.out)
 
     if args.command == "voice-sample":
         from mosvideo.sample import sample

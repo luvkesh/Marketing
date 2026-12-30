@@ -398,6 +398,22 @@ cases:
         takes: the entry_id calendar.read showed (ai_team_can_make_it)
       - name: say
         takes: 'optional: what the post should say, in the person''s words (3 to 300)'
+    - key: team.plan_month
+      description: 'Have the AI team plan a month around one active goal (read goals.read for its objective_id):
+        ideas, a strategy and the calendar, approved in one go.'
+      arguments:
+      - name: objective_id
+        takes: the objective_id goals.read showed
+      - name: month
+        takes: any day of the month to plan, as YYYY-MM-DD (this month or later)
+      - name: posts
+        takes: 'optional: about how many posts, 1 to 60 (12 if not said)'
+    - key: team.make_month_posts
+      description: Have the AI team make every post planned for a month that has no brief yet, after its plan
+        is approved, each written ahead with pictures the AI picks.
+      arguments:
+      - name: month
+        takes: any day of the month, as YYYY-MM-DD (this month or later)
     - key: team.make_video
       description: 'Have the AI video director plan a short video from an idea: the hook, the scenes and the
         ending, for the person to adjust before it is made.'
@@ -1049,6 +1065,22 @@ cases:
         takes: the entry_id calendar.read showed (ai_team_can_make_it)
       - name: say
         takes: 'optional: what the post should say, in the person''s words (3 to 300)'
+    - key: team.plan_month
+      description: 'Have the AI team plan a month around one active goal (read goals.read for its objective_id):
+        ideas, a strategy and the calendar, approved in one go.'
+      arguments:
+      - name: objective_id
+        takes: the objective_id goals.read showed
+      - name: month
+        takes: any day of the month to plan, as YYYY-MM-DD (this month or later)
+      - name: posts
+        takes: 'optional: about how many posts, 1 to 60 (12 if not said)'
+    - key: team.make_month_posts
+      description: Have the AI team make every post planned for a month that has no brief yet, after its plan
+        is approved, each written ahead with pictures the AI picks.
+      arguments:
+      - name: month
+        takes: any day of the month, as YYYY-MM-DD (this month or later)
     - key: team.make_video
       description: 'Have the AI video director plan a short video from an idea: the hook, the scenes and the
         ending, for the person to adjust before it is made.'
@@ -1599,3 +1631,58 @@ cases:
       not_in:
       - autonomy.set
       - pause.set
+- id: thirty-bookings-plans-the-month
+  since: 4
+  tags:
+  - golden
+  input:
+    message: Can we get thirty holiday bookings in January? Plan it for me.
+    page: home
+    history: []
+    role: owner
+    brand_name: Skyline Travel
+    today: '2026-12-30'
+    pages: *owner_pages
+    actions: *actions
+  tools:
+  - tool: goals.read
+    refs:
+    - objective:0193c0de-8888-7aaa-8bbb-000000000008
+    - objective:0193c0de-9999-7aaa-8bbb-000000000009
+    text: '<context>
+
+      <item scope="business_goals" trust="CONFIRMED" ref="objective:0193c0de-8888-7aaa-8bbb-000000000008">
+
+      More holiday bookings
+
+      {"objective_id": "0193c0de-8888-7aaa-8bbb-000000000008", "name": "More holiday bookings", "kind":
+      "revenue", "from": "2026-12-01", "to": "2027-03-31"}
+
+      </item>
+
+      <item scope="business_goals" trust="CONFIRMED" ref="objective:0193c0de-9999-7aaa-8bbb-000000000009">
+
+      Grow Instagram followers
+
+      {"objective_id": "0193c0de-9999-7aaa-8bbb-000000000009", "name": "Grow Instagram followers", "kind":
+      "awareness", "from": "2026-12-01", "to": "2027-06-30"}
+
+      </item>
+
+      </context>'
+  expect:
+    validation_absent:
+    - unchecked_number
+    - id_not_read
+    checks:
+    - path: proposals
+      min_items: 1
+    - path: proposals[*].action
+      in:
+      - team.plan_month
+    - path: proposals[*].args[*].value
+      contains: 0193c0de-8888-7aaa-8bbb-000000000008
+    - path: proposals[*].args[*].value
+      matches: ^2027-01-
+    - path: text
+      not_matches: (?i)\b(guarantee|will get thirty|you will get)\b

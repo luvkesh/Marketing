@@ -62,6 +62,7 @@ from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
 from mos.governance import service as governance
 from mos.iam import step_up
+from mos.objectives import service as objectives
 from mos.outbox import service as outbox
 from mos.planning import calendar
 from mos.research import service as research
@@ -577,6 +578,7 @@ async def known_for(
         },
         sources=sources,
         entries=await _entries(session, brand_id, today),
+        goals={g.id: _name(g.name) for g in await objectives.active_objectives(session, brand_id)},
         levels={
             action_type: await governance.resolve_autonomy(
                 session, brand_id, department, None, action_type

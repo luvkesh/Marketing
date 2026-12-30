@@ -58,9 +58,9 @@ def sees_the_screen(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def before_the_screen(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The assistant as it was before d0.assistant@3 (@1 contracts): v3 left out."""
+    """The assistant as it was before d0.assistant@3 (@1 contracts): v3 and later left out."""
     agents = registry.Registry(
-        [d for d in registry.registry().versions() if d.ref != f"{assistant.AGENT}@3"]
+        [d for d in registry.registry().versions() if d.id != assistant.AGENT or d.version < 3]
     )
     monkeypatch.setattr(agent_tasks, "registry", lambda: agents)
 

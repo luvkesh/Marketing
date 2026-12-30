@@ -1,4 +1,4 @@
-import { Badge, Card, PageHeader } from "@mos/ui";
+import { Badge, Card, Disclosure, Field, Input, PageHeader } from "@mos/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -9,9 +9,10 @@ import { ChannelLogo } from "@/components/channel-logo";
 import { api, data } from "@/lib/api";
 import { channelName, logoKey, metaWindow, PERSON_EXTRA_MS } from "@/lib/inbox";
 import { inZone } from "@/lib/publishing";
+import { can, rightsIn } from "@/lib/roles";
 import { zoneLabel } from "@/lib/when";
 
-import { takeOverChat } from "../../actions";
+import { eraseCustomer, takeOverChat } from "../../actions";
 
 type Line = components["schemas"]["ChatLineOut"];
 
@@ -31,8 +32,9 @@ export default async function Chat({ params }: { params: Promise<{ org: string; 
   const base = `/o/${org}/b/${brand}`;
   const client = await api(`${base}/inbox/chats/${id}`);
   const path = { org_id: org, brand_id: brand };
-  const [brandRow, found] = await Promise.all([
+  const [brandRow, me, found] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}", { params: { path } }).then(data),
+    client.GET("/api/v1/me").then(data),
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/inbox/chats/{comment_id}", {
       params: { path: { ...path, comment_id: id } },
     }),
@@ -40,6 +42,8 @@ export default async function Chat({ params }: { params: Promise<{ org: string; 
   if (!found.data) notFound();
   const chat = found.data;
   const zone = brandRow.timezone;
+  // People's details: owners and admins may download or erase one customer's data.
+  const people = can(rightsIn(me, org), "contacts.export");
   const state = chat.window_closes_at ? metaWindow(chat.window_closes_at, new Date().getTime()) : null;
   return (
     <>
@@ -109,6 +113,30 @@ export default async function Chat({ params }: { params: Promise<{ org: string; 
           ))}
         </ol>
       </Card>
+      {people ? (
+        <Card className="mt-4" data-testid="customer-data">
+          <Disclosure label="This customer's data">
+            <p className="text-[0.875rem] text-fg-muted">
+              Download everything kept from and to this customer on this account, or erase their words and name when
+              they ask you to. Erasing also clears their lead and the AI&apos;s records of their messages, and cannot be
+              undone. A copy of what was erased is kept for a year as proof, which only your Super Admin can download
+              (Export &amp; delete).
+            </p>
+            <div className="mt-3 flex flex-wrap items-end gap-3">
+              <a className="text-accent hover:underline" href={`${base}/inbox/chats/${id}/customer`} download>
+                Download their data
+              </a>
+            </div>
+            <div className="mt-3">
+              <ActionForm action={eraseCustomer.bind(null, org, brand, id)} submitLabel="Erase their data" variant="danger">
+                <Field id="erase-confirm" label='Type "erase" to confirm'>
+                  <Input id="erase-confirm" name="confirm" autoComplete="off" />
+                </Field>
+              </ActionForm>
+            </div>
+          </Disclosure>
+        </Card>
+      ) : null}
     </>
   );
 }

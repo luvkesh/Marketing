@@ -5,6 +5,7 @@ they wrote. A reply asked of the gateway starts with the disclosure in the brand
 name, goes only inside 24 hours, and answers the earlier messages too. Turning the switch off
 stops what has not gone."""
 
+from collections import Counter
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -80,9 +81,13 @@ async def one_chat(
     last minutes (oldest first), every other chat moved two days back."""
     account = await connect(t, "simulated_instagram", ref)
     dms = await read_messages(t, test_db, store, account["id"], days=20)
-    chat = max(dms, key=lambda c: c.commented_at).post_ref
+    # The newest chat with a message for each text. The practice chats differ for every new
+    # organization, and about one time in fifty the newest of all holds a single message.
+    sizes = Counter(c.post_ref for c in dms)
+    big_enough = [c for c in dms if sizes[c.post_ref] >= len(texts)]
+    assert big_enough, "the practice account had no chat with enough messages in 20 days"
+    chat = max(big_enough, key=lambda c: c.commented_at).post_ref
     mine = sorted((c for c in dms if c.post_ref == chat), key=lambda c: c.commented_at)
-    assert len(mine) >= len(texts)
     now = datetime.now(UTC)
     async with tenant_session(system(t), test_db.app_maker) as s:
         # The account was connected before these messages came in.

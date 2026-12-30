@@ -3,6 +3,7 @@ one before waits for its yes and picks the pictures itself, and people still app
 version, in order, never the person who asked."""
 
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -11,9 +12,10 @@ from httpx import AsyncClient
 from sqlalchemy import select
 
 from mos.core.db import OrgContext, tenant_session
-from mos.creative import auto_posts
+from mos.creative import ahead, auto_posts
 from mos.creative.models import AdaptationProduction, AutoPost, ContentProduction, QaTeamRun
 from mos.orchestration import qa_team as qa_team_steps
+from mos.planning.models import CalendarEntry
 from tests.conftest import DbHandles
 from tests.helpers import make_client, qa_team_reads
 from tests.test_calendar import Team, problem, team
@@ -95,6 +97,14 @@ async def test_a_post_written_ahead_is_finished_before_anyone_approves(
     assert (target["channel"], target["format"]) == ("instagram", "carousel")
     assert len(target["asset_version_ids"]) == 2
     assert set(target["asset_version_ids"]) <= set(pictures)
+    # The next post picked while this one is still being written starts with the picture
+    # nobody uses yet, so a month picked together does not repeat one picture.
+    async with tenant_session(system(t), test_db.app_maker) as s:
+        row = await s.get(CalendarEntry, UUID(post["calendar_entry_id"]))
+        assert row is not None
+        again = await ahead.pick_pictures(s, row, None, datetime.now(UTC).date())
+    [unused] = set(pictures) - set(target["asset_version_ids"])
+    assert str(again[0]) == unused
 
     # Approving keeps its order: the main version waits for the brief's yes.
     assert problem(await move_master(t, "approver", master, "approved")) == (

@@ -3,7 +3,10 @@
 #   docker build -f apps/web/Dockerfile -t mos-web .
 # All MOS_* settings are read at runtime, so one image serves every environment.
 
-FROM node:22-slim AS build
+# Debian 13 (trixie), the same Debian the API image stands on. The plain `22-slim` tag is still
+# Debian 12, whose perl package has two critical faults (CVE-2026-151128, CVE-2026-151129), so
+# the deploy's scan refused every web image from 29 December 2026.
+FROM node:22-trixie-slim AS build
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     NEXT_TELEMETRY_DISABLED=1 \
@@ -29,7 +32,7 @@ RUN --mount=type=secret,id=actions_key \
     fi; \
     pnpm --filter @mos/web build
 
-FROM node:22-slim AS runtime
+FROM node:22-trixie-slim AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \

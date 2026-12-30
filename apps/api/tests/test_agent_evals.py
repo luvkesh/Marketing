@@ -381,3 +381,12 @@ async def test_the_eval_command_records_a_version_s_result(
     # The fake model's answers are meaningless, so some cases fail and are listed.
     assert record.score < 1
     assert out["failed"]["d5.brand_guardian@1"]
+
+
+def test_a_case_for_a_later_version_is_only_for_that_version_and_later() -> None:
+    cases = {c.id: c for c in evaluation.eval_sets()["d0.assistant"].cases}
+    screen = cases["points-at-new-budget-on-screen"]
+    assert screen.since == 3
+    assert not screen.for_version(2)
+    assert screen.for_version(3)
+    assert cases["where-are-comments"].for_version(1)

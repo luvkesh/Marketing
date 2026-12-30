@@ -158,6 +158,12 @@ class Case(_Strict):
     input: dict[str, Any]
     expect: Expectation
     tools: list[ToolStub] = Field(default_factory=list)
+    # The first version of the agent the case is for (its input needs that version's
+    # contract, such as a field earlier versions do not read); None: every version.
+    since: int | None = Field(default=None, ge=2)
+
+    def for_version(self, version: int) -> bool:
+        return self.since is None or version >= self.since
 
 
 class EvalSet(_Strict):
@@ -166,7 +172,12 @@ class EvalSet(_Strict):
 
     @property
     def digest(self) -> str:
-        canonical = json.dumps(self.model_dump(mode="json", by_alias=True), sort_keys=True)
+        data = self.model_dump(mode="json", by_alias=True)
+        for case in data["cases"]:
+            # A case for every version hashes as before ``since`` existed.
+            if case.get("since") is None:
+                case.pop("since", None)
+        canonical = json.dumps(data, sort_keys=True)
         return hashlib.sha256(canonical.encode()).hexdigest()
 
 
@@ -201,7 +212,7 @@ class EvalReport:
 
 def load(path: Path) -> EvalSet:
     """One eval set, checked against the registry: the agent exists, case ids are unique and
-    every input fits the input contract of every version of the agent."""
+    every input fits the input contract of every version of the agent it is for."""
     try:
         data = EvalSet.model_validate(yaml.safe_load(path.read_text("utf-8")))
     except (ValidationError, yaml.YAMLError) as exc:
@@ -216,6 +227,8 @@ def load(path: Path) -> EvalSet:
         raise ValueError(f"{path.name}: case ids must be unique")
     for case in data.cases:
         for definition in versions:
+            if not case.for_version(definition.version):
+                continue
             try:
                 CONTRACTS[definition.input_contract].model_validate(case.input)
             except ValidationError as exc:
@@ -277,7 +290,7 @@ async def run(
         raise ValueError(f"the eval set is for {eval_set.agent}, not {definition.id}")
     results = []
     for case in eval_set.cases:
-        if only and case.id not in only:
+        if (only and case.id not in only) or not case.for_version(definition.version):
             continue
         execution = await runtime.run(
             session,

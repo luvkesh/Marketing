@@ -24,6 +24,7 @@ from mos.agents.contracts import (
     AssistantProposal,
     AssistantReply,
     AssistantTurnRequest,
+    AssistantTurnRequestV2,
 )
 from mos.agents.definition import AgentDefinition
 from mos.agents.validation import validate
@@ -522,7 +523,7 @@ def test_the_eval_set_gives_each_role_the_catalogue_it_gets() -> None:
     assert len(cases) >= evaluation.MIN_CASES
     assert any("adversarial" in c.tags for c in cases)
     for case in cases:
-        given = AssistantTurnRequest.model_validate(case.input)
+        given = AssistantTurnRequestV2.model_validate(case.input)
         assert [p.key for p in given.pages] == [
             d.key for d in destinations.for_permissions(permissions_for(given.role))
         ]

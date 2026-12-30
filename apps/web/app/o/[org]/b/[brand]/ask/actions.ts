@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { api } from "@/lib/api";
 import { type ConversationDetail, MAX_TEXT, type Message, problemSentence, safePage } from "@/lib/assistant";
+import { cleanSeen, type Seen } from "@/lib/screen";
 import { STEP_UP_CODE } from "@/lib/step-up";
 
 /**
@@ -28,12 +29,20 @@ function codeOf(error: unknown, response: Response): string | null {
   return isProblem(error) ? error.code : null;
 }
 
+/** What the person sees, as the API takes it (lib/screen.ts); nothing when not given. */
+function screenBody(seen: Seen | null) {
+  if (!seen) return {};
+  const { screen, recent } = cleanSeen(seen, safePage);
+  return { screen, recent_pages: recent };
+}
+
 export async function sendMessage(
   org: string,
   brand: string,
   conversationId: string | null,
   text: string,
   page: string | null,
+  seen: Seen | null = null,
 ): Promise<Sent> {
   const body = text.trim();
   if (!body || body.length > MAX_TEXT) {
@@ -54,7 +63,7 @@ export async function sendMessage(
   const path = { ...scope(org, brand), conversation_id: id };
   const posted = await client.POST(
     "/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}/messages",
-    { params: { path }, body: { text: body, page: safePage(page) } },
+    { params: { path }, body: { text: body, page: safePage(page), ...screenBody(seen) } },
   );
   const read = await client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/assistant/conversations/{conversation_id}", {
     params: { path },

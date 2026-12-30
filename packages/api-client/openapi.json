@@ -23564,7 +23564,8 @@
             "enum": [
               "destination",
               "proposal",
-              "source_ref"
+              "source_ref",
+              "highlight"
             ],
             "title": "Kind",
             "type": "string"
@@ -29201,6 +29202,31 @@
           "term"
         ],
         "title": "HeroReasonOut",
+        "type": "object"
+      },
+      "HighlightOut": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "ref": {
+            "description": "The element's reference in the screen the message sent.",
+            "title": "Ref",
+            "type": "string"
+          },
+          "text": {
+            "description": "The element's name on the page.",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "text"
+        ],
+        "title": "HighlightOut",
         "type": "object"
       },
       "HoldIn": {
@@ -35732,6 +35758,26 @@
             "description": "The page path the person is on, such as budgets or website/<site id>.",
             "title": "Page"
           },
+          "recent_pages": {
+            "description": "The pages the person opened before this one in the same tab, newest first.",
+            "items": {
+              "maxLength": 200,
+              "pattern": "^[a-z0-9][a-z0-9/_.-]*$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Recent Pages",
+            "type": "array"
+          },
+          "screen": {
+            "description": "The outline of the person's page: headings, buttons, links, tabs and field labels, each with a reference the app gave it; never what is typed in a field.",
+            "items": {
+              "$ref": "#/components/schemas/ScreenItem"
+            },
+            "maxItems": 80,
+            "title": "Screen",
+            "type": "array"
+          },
           "text": {
             "maxLength": 2000,
             "minLength": 1,
@@ -35781,6 +35827,17 @@
               }
             ],
             "title": "Finished At"
+          },
+          "highlight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HighlightOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Replies: the element of the person's screen to point at."
           },
           "id": {
             "format": "uuid",
@@ -56764,6 +56821,42 @@
           "latest"
         ],
         "title": "ScoutState",
+        "type": "object"
+      },
+      "ScreenItem": {
+        "additionalProperties": false,
+        "description": "One element of the page the person is on: its kind and its visible name (a heading,\na button's words, a field's label; never what is typed in a field).",
+        "properties": {
+          "kind": {
+            "enum": [
+              "heading",
+              "button",
+              "link",
+              "tab",
+              "field",
+              "section"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ref": {
+            "pattern": "^s[1-9][0-9]{0,2}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "text"
+        ],
+        "title": "ScreenItem",
         "type": "object"
       },
       "SearchHit": {

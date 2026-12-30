@@ -2,10 +2,11 @@
 hours, a lead's booking page with no sign-in, one call per start time, the lead moved to
 "Call booked" and back when the call is cancelled, kept apart by organization."""
 
+import json
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -23,7 +24,9 @@ from mos.leads import booking
 from tests.conftest import DbHandles
 from tests.helpers import auth, make_client
 from tests.test_calendar import Team, problem, team
-from tests.test_lead_hunter import system
+from tests.test_lead_hunter import comment_like, system
+from tests.test_publications import connect
+from tests.test_whatsapp_inbox import inbox_of, read
 
 
 @pytest.fixture
@@ -303,3 +306,88 @@ async def test_a_reply_may_offer_the_booking_link_to_a_lead_still_deciding(
     assert stranger is None
     await t.made("marketer", "PATCH", f"/lead-hunter/leads/{lead['id']}", {"stage": "lost"})
     assert await offered() is None
+
+
+@pytest.mark.integration
+async def test_erasing_a_person_leaves_nothing_of_them_in_lead_hunter(
+    t: Team, client: AsyncClient, test_db: DbHandles
+) -> None:
+    account = await connect(t, "simulated_whatsapp", f"waba-{uuid4().hex[:8]}")
+    await read(t, account)
+    like = (await inbox_of(t))["Do you have fares to Shimla this weekend?"]
+    await comment_like(
+        t, test_db, like, channel="instagram", author="ig-meera", text="How much for 2 people?"
+    )
+    await t.made("marketer", "POST", "/lead-hunter/hunts", None)
+    in_realm = f"/lead-hunter/leads?realm={like['data_realm']}"
+    leads = {
+        x["display_name"]: x for x in (await t.made("marketer", "GET", in_realm, None))["leads"]
+    }
+    meera, asha = leads["Meera"], leads["Asha"]
+    await t.made(
+        "marketer", "PATCH", f"/lead-hunter/leads/{meera['id']}", {"note": "Lives in Pune"}
+    )
+    await t.made(
+        "marketer",
+        "PUT",
+        "/lead-hunter/booking-times",
+        {"taking": True, "hours": EVERY_DAY, "notice_hours": 0, "days_ahead": 2},
+    )
+    link = await t.made("marketer", "GET", f"/lead-hunter/leads/{meera['id']}/booking", None)
+    page = "/api/v1/book/" + link["url"].rsplit("/", 1)[1]
+    free = (await client.get(page)).json()["free"][0]
+    body = {"starts_at": free, "name": "Meera Iyer", "phone": "+91 98100 00000"}
+    assert (await client.post(page, json=body)).status_code in (200, 201)
+
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        kept = await leads_api.person_record(
+            session, UUID(t.brand), channel="instagram", author_ref="ig-meera"
+        )
+    # The proof copy, taken first, has everything and is plain JSON.
+    assert json.loads(json.dumps(kept)) == kept
+    (record,) = kept["leads"]
+    assert (record["name"], record["note"]) == ("Meera", "Lives in Pune")
+    assert record["signals"][0]["excerpt"] == "How much for 2 people?"
+    assert [(c["status"], c["name"], c["phone"]) for c in record["calls"]] == [
+        ("booked", "Meera Iyer", "+91 98100 00000")
+    ]
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        erased = await leads_api.erase_person(
+            session, system(t), UUID(t.brand), channel="instagram", author_ref="ig-meera"
+        )
+    assert erased == 1
+
+    after = {x["id"]: x for x in (await t.made("marketer", "GET", in_realm, None))["leads"]}
+    gone = after[meera["id"]]
+    assert (gone["display_name"], gone["last_excerpt"]) == ("Erased", None)
+    detail = await t.made("marketer", "GET", f"/lead-hunter/leads/{meera['id']}", None)
+    assert detail["note"] is None
+    assert all(s["excerpt"] is None for s in detail["recent_signals"])
+    calls = (await t.made("marketer", "GET", f"/lead-hunter/leads/{meera['id']}/booking", None))[
+        "bookings"
+    ]
+    assert [(c["status"], c["name"], c["phone"], c["email"]) for c in calls] == [
+        ("cancelled", "Erased", "", None)
+    ]
+    # Someone else is untouched, and the time is free again.
+    assert after[asha["id"]]["display_name"] == "Asha"
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        events = list(
+            await session.scalars(
+                select(AuditEvent)
+                .where(AuditEvent.action == "lead.erased")
+                .order_by(AuditEvent.seq)
+            )
+        )
+        assert [e.entity_id for e in events] == [UUID(meera["id"])]
+        # Nothing left to match: a second erase finds no one.
+        again = await leads_api.erase_person(
+            session, system(t), UUID(t.brand), channel="instagram", author_ref="ig-meera"
+        )
+        assert again == 0
+        # Read again after the erase: only the blanked lead is left, under its new reference.
+        assert (
+            await leads_api.person_record(
+                session, UUID(t.brand), channel="instagram", author_ref="ig-meera"
+            )
+        )["leads"] == []

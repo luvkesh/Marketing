@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { approvedMessage, approveMonthLabel, monthOf, readyMonths, reviewMonth, splitMonth } from "../lib/month-review";
+import { approvedMessage, approveMonthLabel, monthOf, postKind, postWhen, readyMonths, reviewMonth, splitMonth } from "../lib/month-review";
 
 const post = (id: string, stage: string, planned: string | null, extra: object = {}) => ({
   id,
@@ -51,5 +51,22 @@ describe("month review", () => {
     expect(approveMonthLabel(27)).toBe("Approve 27 posts");
     expect(approvedMessage(3, 0)).toBe("3 posts approved.");
     expect(approvedMessage(0, 1)).toBe('No post was approved. 1 left out: it is listed under "Needs something first" with why.');
+  });
+});
+
+describe("post day and kind", () => {
+  it("writes the day as the calendar does, and the channel by its own name", () => {
+    expect(postWhen("2027-01-02T10:00:00")).toBe("Sat, 2 Jan, 10:00");
+    expect(postKind("instagram", "carousel")).toBe("Instagram carousel");
+    expect(postKind("facebook", null)).toBe("Facebook");
+  });
+});
+
+describe("approved posts", () => {
+  it("keeps approved posts out of the needs-something list", () => {
+    const split = splitMonth([post("a", "ready", "2027-01-02T10:00:00", { adaptation_id: "x" }), post("b", "brief_review", "2027-01-03T10:00:00")], "2027-01");
+    expect(split.approved.map((p) => p.id)).toEqual(["a"]);
+    expect(split.waiting.map((p) => p.id)).toEqual(["b"]);
+    expect(split.ready).toEqual([]);
   });
 });

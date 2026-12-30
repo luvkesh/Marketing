@@ -29395,6 +29395,11 @@ export interface components {
             };
             plan: components["schemas"]["KitPlanOut"] | null;
             /**
+             * Posts Started
+             * @description Set by approving: how many of its posts the AI team started writing ahead, as the person who asked for the month (they then wait in the month review).
+             */
+            posts_started?: number | null;
+            /**
              * Reason
              * @description Why the month plan failed.
              */

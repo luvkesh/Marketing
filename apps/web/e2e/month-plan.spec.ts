@@ -121,6 +121,10 @@ test("plan my month: one click drafts ideas, strategy and posts, one approval us
   await expect(page.getByRole("status")).toContainText(
     "8 posts are on your calendar and the strategy is approved.",
   );
+  // Its posts are written ahead at once, to approve together in the month review.
+  await expect(
+    page.getByRole("link", { name: "Review and approve its posts" }),
+  ).toHaveAttribute("href", /\/calendar\/month-review\/\d{4}-\d{2}$/);
   await expect(
     page.getByRole("region", { name: "Approve everything" }),
   ).toHaveCount(0);

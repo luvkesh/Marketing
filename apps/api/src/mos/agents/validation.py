@@ -1634,6 +1634,8 @@ def _is_uuid(value: str) -> bool:
 
 SAID_CHECKS: Final[dict[str, SaidCheck]] = {
     "assistant.reply@1": _assistant,
+    # @2 adds an element of the screen to point at; code checks it against the screen sent.
+    "assistant.reply@2": _assistant,
     "research.findings@1": _research,
     "brand_profile.proposals@1": _profile,
     "business_profile.proposal@1": _business_profile,

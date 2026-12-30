@@ -24197,7 +24197,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "destination" | "proposal" | "source_ref";
+            kind: "destination" | "proposal" | "source_ref" | "highlight";
             /** Reason */
             reason: string;
         };
@@ -26515,6 +26515,21 @@ export interface components {
             /** Term */
             term: string;
             /** Text */
+            text: string;
+        };
+        /** HighlightOut */
+        HighlightOut: {
+            /** Kind */
+            kind: string;
+            /**
+             * Ref
+             * @description The element's reference in the screen the message sent.
+             */
+            ref: string;
+            /**
+             * Text
+             * @description The element's name on the page.
+             */
             text: string;
         };
         /** HoldIn */
@@ -29160,6 +29175,16 @@ export interface components {
              * @description The page path the person is on, such as budgets or website/<site id>.
              */
             page?: string | null;
+            /**
+             * Recent Pages
+             * @description The pages the person opened before this one in the same tab, newest first.
+             */
+            recent_pages?: string[];
+            /**
+             * Screen
+             * @description The outline of the person's page: headings, buttons, links, tabs and field labels, each with a reference the app gave it; never what is typed in a field.
+             */
+            screen?: components["schemas"]["ScreenItem"][];
             /** Text */
             text: string;
         };
@@ -29178,6 +29203,8 @@ export interface components {
             dropped: components["schemas"]["DroppedOut"][];
             /** Finished At */
             finished_at: string | null;
+            /** @description Replies: the element of the person's screen to point at. */
+            highlight?: components["schemas"]["HighlightOut"] | null;
             /**
              * Id
              * Format: uuid
@@ -37669,6 +37696,22 @@ export interface components {
             latest: components["schemas"]["TrendScoutOut"] | null;
             /** Ready */
             ready: boolean;
+        };
+        /**
+         * ScreenItem
+         * @description One element of the page the person is on: its kind and its visible name (a heading,
+         *     a button's words, a field's label; never what is typed in a field).
+         */
+        ScreenItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "heading" | "button" | "link" | "tab" | "field" | "section";
+            /** Ref */
+            ref: string;
+            /** Text */
+            text: string;
         };
         /** SearchHit */
         SearchHit: {

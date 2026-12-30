@@ -46,7 +46,7 @@ import {
   TabsTrigger,
   Textarea,
 } from "@mos/ui";
-import { Check, CircleCheck, ImageOff, Inbox, Sparkles } from "lucide-react";
+import { Check, CircleCheck, Crosshair, ImageOff, Inbox, Sparkles, X } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -792,6 +792,23 @@ export default function CssLibrary() {
                     <span className="mos-chief-hint">your CMO · Ctrl J</span>
                   </span>
                 </button>
+                <p className="mt-6 text-sm text-fg-muted">
+                  Chief Mo&apos;s pointer (mos-pointer-ring, mos-pointer-note; ScreenPointer in apps/web): rings the element a reply points
+                  at, with a note under it. In a page both are fixed over the element.
+                </p>
+                <div className="mos-pointer-demo relative mt-3 mb-14 inline-block">
+                  <Button type="button" variant="secondary">
+                    New budget
+                  </Button>
+                  <span className="mos-pointer-ring -inset-1.5" aria-hidden="true" />
+                  <span className="mos-pointer-note top-full left-0 mt-3 whitespace-nowrap">
+                    <Crosshair aria-hidden="true" />
+                    <span>Here: New budget</span>
+                    <button type="button" aria-label="Stop pointing">
+                      <X aria-hidden="true" />
+                    </button>
+                  </span>
+                </div>
               </div>
               <Card className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[1fr_auto]">
                 <div>

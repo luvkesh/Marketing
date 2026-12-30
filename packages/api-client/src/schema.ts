@@ -2298,7 +2298,9 @@ export interface paths {
          * Confirm Proposal
          * @description Runs one proposed request of the caller's reply as the caller, once. The reply comes
          *     back with the result on the proposal (``confirmed`` with where to see it, or ``failed``
-         *     saying why). 409 ``proposal_used``, 409 ``proposal_expired`` (ask again).
+         *     saying why). 409 ``proposal_used``, 409 ``proposal_expired`` (ask again). A settings
+         *     change that gives the AI more room answers 401 ``insufficient_user_authentication``
+         *     until the person has signed in with their second factor recently; it then waits.
          */
         post: operations["confirm_proposal_api_v1_orgs__org_id__brands__brand_id__assistant_messages__message_id__proposals__index__confirm_post"];
         delete?: never;
@@ -48443,6 +48445,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MessageOut"];
                 };
+            };
+            /** @description A settings change needs a recent sign-in code (step-up). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The person lacks the request's permission now. */
             403: {

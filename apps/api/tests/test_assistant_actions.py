@@ -127,7 +127,8 @@ async def audited(test_db: DbHandles, t: Team, action: str) -> list[dict[str, An
 
 def test_every_request_the_chat_offers_has_an_executor() -> None:
     offered = {k for k, a in actions.ACTIONS.items() if not a.step_up}
-    assert set(executors.EXECUTORS) == offered
+    assert set(executors.EXECUTORS) | set(executors.SETTINGS) == offered
+    assert not set(executors.EXECUTORS) & set(executors.SETTINGS)
 
 
 @pytest.mark.integration

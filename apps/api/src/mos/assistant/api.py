@@ -57,6 +57,7 @@ from mos.audit import service as audit
 from mos.core.config import Settings
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, forbidden, not_found
+from mos.iam import step_up
 from mos.outbox import service as outbox
 from mos.research import service as research
 from mos.scheduled_tasks import api as schedules
@@ -419,9 +420,11 @@ def turn_request(
     permissions: frozenset[str],
     brand_name: str,
     today: date,
+    version: int | None = None,
 ) -> AssistantTurnRequest:
     """The agent's input: the message, the page the person is on, the last turns, and the
-    pages and offers their role allows, from the catalogues in code."""
+    pages and offers their role allows, from the catalogues in code (the offers the active
+    assistant ``version`` knows)."""
     assert turn.asked.text is not None  # noqa: S101 (person_has_text)
     return AssistantTurnRequest(
         message=turn.asked.text,
@@ -444,7 +447,7 @@ def turn_request(
                 description=a.description,
                 arguments=[AssistantArgument(name=n, takes=t) for n, t in a.takes.items()],
             )
-            for a in actions.offered(permissions)
+            for a in actions.offered(permissions, version)
         ],
     )
 
@@ -806,12 +809,18 @@ async def confirm(
     index: int,
     *,
     now: datetime,
+    sign_in: executors.SignIn | None = None,
 ) -> AssistantMessage:
     """Runs proposal ``index`` of the caller's reply ``message_id`` as the caller and records
     the result on it: ``confirmed`` with what it made and where to see it, or ``failed`` with
     the module's reason in a sentence. 404 for anyone else's reply; 403 when the caller lacks
     the action's permission now (for a scheduled task, its kind's, with the brand); 409
-    ``proposal_used`` once it ran or failed, 409 ``proposal_expired`` past ``PROPOSAL_TTL``."""
+    ``proposal_used`` once it ran or failed, 409 ``proposal_expired`` past ``PROPOSAL_TTL``.
+
+    A settings change (``executors.SETTINGS``) asks ``sign_in`` for a recent second factor
+    when it gives the AI more room, as its page does: the challenge (401) rolls the change
+    back and leaves the proposal waiting, so the person confirms it's them and presses
+    Confirm again."""
     who = _person(ctx)
     reply = await session.scalar(
         select(AssistantMessage)
@@ -839,8 +848,11 @@ async def confirm(
         raise ProblemError(409, "proposal_expired", "this request expired; ask again")
     action = actions.ACTIONS.get(proposal["action"])
     run = executors.EXECUTORS.get(proposal["action"])
-    if action is None or run is None or action.step_up:
+    setting = executors.SETTINGS.get(proposal["action"])
+    if action is None or (run is None and setting is None) or action.step_up:
         raise ProblemError(409, "proposal_not_runnable", "this request cannot run from the chat")
+    if setting is not None and sign_in is None:
+        raise ProblemError(409, "proposal_not_runnable", "this change needs the sign-in check")
     try:
         args = actions.parsed(action, proposal["args"])
     except ValidationError:
@@ -855,8 +867,15 @@ async def confirm(
     }
     try:
         async with session.begin_nested():
-            done = await run(session, ctx, brand_id, args, now.date())
+            if setting is not None:
+                assert sign_in is not None  # noqa: S101 (checked above)
+                done = await setting(session, ctx, brand_id, args, sign_in)
+            else:
+                assert run is not None  # noqa: S101 (checked above)
+                done = await run(session, ctx, brand_id, args, now.date())
     except ProblemError as problem:
+        if problem.code == step_up.CHALLENGE_ERROR:
+            raise  # nothing changed; the proposal waits for Confirm after the sign-in code
         updated = {
             **proposal,
             "status": "failed",

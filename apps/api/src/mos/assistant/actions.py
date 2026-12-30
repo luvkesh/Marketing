@@ -94,6 +94,52 @@ class AutonomyArgs(_Args):
         return value
 
 
+# The levels' names, as the AI permissions page shows them (apps/web lib/autonomy.ts LEVELS).
+LEVEL_NAMES: Final[dict[int, str]] = {
+    1: "Suggest only",
+    2: "Prepare for you",
+    3: "Ask first",
+    4: "Routine work alone",
+    5: "Act within limits",
+}
+
+
+class AutonomySetArgs(AutonomyArgs):
+    """One AI permission level for this brand: for one action, or for one kind of work (the
+    catalogue keys ``AutonomyArgs`` checks)."""
+
+    level: int = Field(ge=1, le=5)
+
+    @model_validator(mode="after")
+    def _one_scope(self) -> "AutonomySetArgs":
+        if (self.department is None) == (self.action_type is None):
+            raise ValueError("name one action type or one department, not both")
+        return self
+
+
+class PauseSetArgs(_Args):
+    """Pause the AI's outside actions for this brand or the whole organization, or start
+    them again (``paused`` false)."""
+
+    scope: Literal["org", "brand"]
+    paused: bool
+
+
+def _level(args: AutonomySetArgs) -> str:
+    what = f"the action {args.action_type}" if args.action_type else f"the {args.department} work"
+    return (
+        f"Set the AI permission for {what} in this brand to level {args.level}, "
+        f"\u201c{LEVEL_NAMES[args.level]}\u201d."
+    )
+
+
+def _pause(args: PauseSetArgs) -> str:
+    where = "the whole organization" if args.scope == "org" else "this brand"
+    if args.paused:
+        return f"Pause every outside action of the AI for {where}, until someone starts it again."
+    return f"Start the AI's outside actions again for {where}."
+
+
 class BudgetArgs(_Args):
     budget_id: UUID | None = None
 
@@ -318,6 +364,13 @@ class Action:
     # Names one of the brand's records (``Known.sites`` or ``Known.sources``, by the args'
     # one id): its summary renders from a ``Named``, so the card says which one.
     names: Literal["sites", "sources"] | None = None
+    # A settings change confirmed in the chat: it runs only after a recent sign-in with the
+    # second factor when it gives the AI more room (raising a level, starting it again),
+    # exactly as on its page (``executors.SETTINGS``).
+    settings: bool = False
+    # The assistant's first version that knows this action: older versions are not offered
+    # it (their evaluation did not cover it).
+    since: int = 1
 
     def __post_init__(self) -> None:
         if self.permission is not None and self.permission not in PERMISSIONS:
@@ -544,6 +597,33 @@ ACTIONS: Final[dict[str, Action]] = {
             on_task=_ACTIVE | _PAUSED,
         ),
         Action(
+            "autonomy.set",
+            "Set the AI permission level for one action or one kind of work in this brand. "
+            "Read settings.read first; the person confirms it, with their sign-in code when "
+            "it gives the AI more room.",
+            AutonomySetArgs,
+            {
+                "level": "the level, 1 (only suggests) to 5 (acts within limits)",
+                "department": "the kind of work (a department key), or",
+                "action_type": "the action (an action type key)",
+            },
+            "autonomy.manage",
+            _level,
+            settings=True,
+            since=3,
+        ),
+        Action(
+            "pause.set",
+            "Pause the AI's outside actions for this brand or the whole organization, or "
+            "start them again. Starting again asks for the sign-in code.",
+            PauseSetArgs,
+            {"scope": "org (everything) or brand (this brand)", "paused": "true or false"},
+            "governance.manage",
+            _pause,
+            settings=True,
+            since=3,
+        ),
+        Action(
             "autonomy.change",
             "Change how much the AI may do on its own.",
             AutonomyArgs,
@@ -606,9 +686,14 @@ def may_offer(action: Action, permissions: frozenset[str]) -> bool:
     return any(k.permission in permissions for k in schedules.catalogue())
 
 
-def offered(permissions: frozenset[str]) -> list[Action]:
-    """The actions a person may confirm in the chat (step-up ones are links, not offers)."""
-    return [a for a in ACTIONS.values() if not a.step_up and may_offer(a, permissions)]
+def offered(permissions: frozenset[str], version: int | None = None) -> list[Action]:
+    """The actions a person may confirm in the chat (step-up ones are links, not offers),
+    known to the assistant's ``version`` (None: every one)."""
+    return [
+        a
+        for a in ACTIONS.values()
+        if not a.step_up and may_offer(a, permissions) and (version is None or a.since <= version)
+    ]
 
 
 @dataclass(frozen=True)

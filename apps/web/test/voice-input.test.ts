@@ -29,3 +29,15 @@ describe("Chief Mo", () => {
     expect(micProblem("something-new")).toMatch(/type instead/);
   });
 });
+
+describe("settings in the chat", () => {
+  it("reads a level change in the AI permissions page's words", async () => {
+    const { proposalText, SETTING_ACTIONS } = await import("@/lib/assistant");
+    expect(
+      proposalText({ action: "autonomy.set", args: { level: 3, action_type: "content.publish" }, summary: "s" }),
+    ).toBe("Set “Publish content” in this brand to “Ask first”: It goes ahead once someone on your team says yes.");
+    expect(proposalText({ action: "autonomy.set", args: { level: 9, action_type: "content.publish" }, summary: "s" })).toBe("s");
+    expect(proposalText({ action: "pause.set", args: { scope: "brand", paused: true }, summary: "Pause it." })).toBe("Pause it.");
+    expect([...SETTING_ACTIONS].sort()).toEqual(["autonomy.set", "pause.set"]);
+  });
+});

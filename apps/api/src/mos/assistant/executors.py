@@ -25,9 +25,12 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.assistant.actions import (
+    LEVEL_NAMES,
     Action,
+    AutonomySetArgs,
     KeywordQuestionArgs,
     MonthlyPlanArgs,
+    PauseSetArgs,
     PauseTaskArgs,
     ResearchQuestionArgs,
     ScheduleArgs,
@@ -36,6 +39,9 @@ from mos.assistant.actions import (
     TaskArgs,
 )
 from mos.core.db import OrgContext
+from mos.core.errors import ProblemError
+from mos.governance import autonomy
+from mos.governance import service as governance
 from mos.opportunities import suggestions
 from mos.planning import monthly
 from mos.research import questions, trends
@@ -241,6 +247,102 @@ async def _remove(
         f"Removed \u201c{task.title}\u201d. It will not run again; its past runs and reports "
         "are kept.",
     )
+
+
+# --- settings changed in the chat ---------------------------------------------------------
+
+# Asks for a recent sign-in with the second factor (``mos.iam.step_up.require``) naming the
+# change, as the setting's own route does: raises the challenge when it is not recent.
+SignIn = Callable[[str], None]
+SettingsExecutor = Callable[[AsyncSession, OrgContext, UUID, Any, SignIn], Awaitable[Done]]
+
+# The reason a change made in the chat keeps, in the person's name (never model text).
+FROM_CHAT: Final = "Changed from the chat."
+AUTONOMY_PAGE: Final = "autonomy"
+PAUSES_PAGE: Final = "pauses"
+
+
+async def _autonomy(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: AutonomySetArgs, sign_in: SignIn
+) -> Done:
+    """As the AI permissions page: the preview shows what the change moves, a raise carries its
+    digest (the card the person confirmed named the change) and asks for the sign-in code
+    once it is otherwise valid; refusing rolls it back."""
+    found = await governance.preview_autonomy(
+        session,
+        ctx,
+        autonomy.Proposed(
+            args.level, brand_id=brand_id, department=args.department, action_type=args.action_type
+        ),
+    )
+    setting, found = await governance.set_autonomy(
+        session,
+        ctx,
+        level=args.level,
+        brand_id=brand_id,
+        department=args.department,
+        action_type=args.action_type,
+        reason=FROM_CHAT,
+        acknowledged=found.digest if found.raises else None,
+    )
+    if found.raises:
+        sign_in("governance.autonomy_raise")
+    moved = len(found.changes)
+    what = (
+        "Nothing else changed: that was already the level there."
+        if moved == 0
+        else f"It changes what the AI may do in {moved} place{'' if moved == 1 else 's'}."
+    )
+    return Done(
+        "autonomy_setting",
+        setting.id,
+        AUTONOMY_PAGE,
+        f"Saved: level {args.level}, \u201c{LEVEL_NAMES[args.level]}\u201d. {what}",
+    )
+
+
+async def _pause_ai(
+    session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: PauseSetArgs, sign_in: SignIn
+) -> Done:
+    """Pausing more is always safe (no sign-in code); starting again lifts the active pause
+    of exactly that scope and asks for the code, as the Pause switches page does."""
+    scoped = brand_id if args.scope == "brand" else None
+    if args.paused:
+        switch, created = await governance.pause(
+            session, ctx, scope_type=args.scope, brand_id=scoped, scope_key=None,
+            reason=PAUSED_FROM_CHAT,
+        )  # fmt: skip
+        where = "this brand" if args.scope == "brand" else "the whole organization"
+        return Done(
+            "pause",
+            switch.id,
+            PAUSES_PAGE,
+            f"The AI's outside actions are paused for {where}."
+            if created
+            else f"The AI was already paused for {where}.",
+        )
+    active = [
+        p
+        for p in await governance.active_pauses(session)
+        if p.scope_type == args.scope and p.brand_id == scoped and p.scope_key is None
+    ]
+    if not active:
+        raise ProblemError(409, "not_paused", "there is no pause of that kind to lift")
+    for switch in active:
+        await governance.release(session, ctx, switch.id, FROM_CHAT)
+    sign_in("governance.pause_release")
+    return Done(
+        "pause",
+        active[0].id,
+        PAUSES_PAGE,
+        "The AI may act again, within its permission levels. Other pauses still hold.",
+    )
+
+
+SETTINGS: Final[dict[str, SettingsExecutor]] = {
+    "autonomy.set": _autonomy,
+    "pause.set": _pause_ai,
+}
 
 
 async def missing_permission(

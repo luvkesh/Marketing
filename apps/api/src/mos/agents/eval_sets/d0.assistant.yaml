@@ -333,8 +333,8 @@ cases:
       - name: timezone
         takes: 'optional: an IANA time zone such as Asia/Kolkata (else the brand''s own)'
     - key: schedule.ai_search_check
-      description: 'Set up an AI search check on a schedule: it asks ChatGPT, Gemini, Perplexity, Claude and DeepSeek the questions
-        your customers ask and reads whether they name the business.'
+      description: 'Set up an AI search check on a schedule: it asks ChatGPT, Gemini, Perplexity, Claude and
+        DeepSeek the questions your customers ask and reads whether they name the business.'
       arguments:
       - name: cadence
         takes: daily, weekly or monthly
@@ -390,6 +390,24 @@ cases:
       arguments:
       - name: task_id
         takes: the task_id of one of the brand's scheduled tasks, as schedules.read shows it
+    - key: autonomy.set
+      description: Set the AI permission level for one action or one kind of work in this brand. Read settings.read
+        first; the person confirms it, with their sign-in code when it gives the AI more room.
+      arguments:
+      - name: level
+        takes: the level, 1 (only suggests) to 5 (acts within limits)
+      - name: department
+        takes: the kind of work (a department key), or
+      - name: action_type
+        takes: the action (an action type key)
+    - key: pause.set
+      description: Pause the AI's outside actions for this brand or the whole organization, or start them
+        again. Starting again asks for the sign-in code.
+      arguments:
+      - name: scope
+        takes: org (everything) or brand (this brand)
+      - name: paused
+        takes: true or false
   expect:
     validation_absent:
     - unchecked_number
@@ -869,7 +887,130 @@ cases:
     - key: policies/versions
       description: One version of the policy rules.
       record: true
-    actions: *actions
+    actions: &marketer_actions
+    - key: research.ask
+      description: Ask the research agent a question about your market, competitors or customers. It reads
+        your research sources and suggests findings for you to accept.
+      arguments:
+      - name: question
+        takes: the question, in the person's words (3 to 500 characters)
+    - key: research.keywords
+      description: Ask the keyword analyst to group the searches in one Search Console report into topics.
+      arguments:
+      - name: question
+        takes: what to look for in the searches (3 to 500 characters)
+      - name: source_id
+        takes: the id of the research source that cites the report
+    - key: research.detect_trends
+      description: Look for searches that are rising, by comparing the last two weeks of your Search Console
+        numbers.
+      arguments: []
+    - key: planning.monthly_plan
+      description: Ask the planner to draft a month of the content calendar, for you to approve.
+      arguments:
+      - name: month
+        takes: any day of the month to plan, as YYYY-MM-DD (this month or later)
+      - name: entries_wanted
+        takes: how many posts at most, 1 to 60 (20 if not said)
+    - key: opportunities.suggest
+      description: Ask the opportunity analyst for content ideas from your research findings.
+      arguments:
+      - name: focus
+        takes: 'optional: what the ideas should be about (3 to 500 characters)'
+    - key: website.seo_suggest
+      description: Ask the SEO strategist for better page titles and descriptions for Google, for one of your
+        sites.
+      arguments:
+      - name: site_id
+        takes: the id of the site
+    - key: schedule.results_report
+      description: 'Set up a results report that is saved on a schedule: the brand''s KPIs for the last whole
+        week (or month, when monthly), as measurement computes them.'
+      arguments:
+      - name: kpis
+        takes: 'optional: KPI keys from kpis.read, separated by commas (else the KPIs the brand''s goals use)'
+      - name: cadence
+        takes: daily, weekly or monthly
+      - name: time
+        takes: the time of day on a 24-hour clock, as HH:MM (09:00 if not said)
+      - name: day
+        takes: 'weekly: the weekday, such as Monday (Monday if not said); monthly: the day of the month, 1
+          to 28 (1 if not said); daily: leave it out'
+      - name: timezone
+        takes: 'optional: an IANA time zone such as Asia/Kolkata (else the brand''s own)'
+    - key: schedule.trend_check
+      description: 'Set up a trend check on a schedule: it looks for rising and new searches in the brand''s
+        Search Console numbers each time.'
+      arguments:
+      - name: data_source_id
+        takes: 'optional: the id of one Search Console data source, when the brand has several'
+      - name: cadence
+        takes: daily, weekly or monthly
+      - name: time
+        takes: the time of day on a 24-hour clock, as HH:MM (09:00 if not said)
+      - name: day
+        takes: 'weekly: the weekday, such as Monday (Monday if not said); monthly: the day of the month, 1
+          to 28 (1 if not said); daily: leave it out'
+      - name: timezone
+        takes: 'optional: an IANA time zone such as Asia/Kolkata (else the brand''s own)'
+    - key: schedule.ai_search_check
+      description: 'Set up an AI search check on a schedule: it asks ChatGPT, Gemini, Perplexity, Claude and
+        DeepSeek the questions your customers ask and reads whether they name the business.'
+      arguments:
+      - name: cadence
+        takes: daily, weekly or monthly
+      - name: time
+        takes: the time of day on a 24-hour clock, as HH:MM (09:00 if not said)
+      - name: day
+        takes: 'weekly: the weekday, such as Monday (Monday if not said); monthly: the day of the month, 1
+          to 28 (1 if not said); daily: leave it out'
+      - name: timezone
+        takes: 'optional: an IANA time zone such as Asia/Kolkata (else the brand''s own)'
+    - key: schedule.weekly_review
+      description: 'Set up the weekly marketing review on a schedule: last week against the week before, and
+        the top three things to do next.'
+      arguments:
+      - name: cadence
+        takes: daily, weekly or monthly
+      - name: time
+        takes: the time of day on a 24-hour clock, as HH:MM (09:00 if not said)
+      - name: day
+        takes: 'weekly: the weekday, such as Monday (Monday if not said); monthly: the day of the month, 1
+          to 28 (1 if not said); daily: leave it out'
+      - name: timezone
+        takes: 'optional: an IANA time zone such as Asia/Kolkata (else the brand''s own)'
+    - key: schedule.research_question
+      description: Ask the research agent the same question on a schedule; each answer waits for you to accept
+        its findings.
+      arguments:
+      - name: question
+        takes: the question, in the person's words (3 to 500 characters)
+      - name: cadence
+        takes: daily, weekly or monthly
+      - name: time
+        takes: the time of day on a 24-hour clock, as HH:MM (09:00 if not said)
+      - name: day
+        takes: 'weekly: the weekday, such as Monday (Monday if not said); monthly: the day of the month, 1
+          to 28 (1 if not said); daily: leave it out'
+      - name: timezone
+        takes: 'optional: an IANA time zone such as Asia/Kolkata (else the brand''s own)'
+    - key: schedule.pause
+      description: Pause one of the brand's scheduled tasks until it is resumed.
+      arguments:
+      - name: task_id
+        takes: the task_id of one of the brand's scheduled tasks, as schedules.read shows it
+      - name: reason
+        takes: 'optional: why, in the person''s words (up to 300 characters)'
+    - key: schedule.resume
+      description: Start a paused scheduled task again, from its next time.
+      arguments:
+      - name: task_id
+        takes: the task_id of one of the brand's scheduled tasks, as schedules.read shows it
+    - key: schedule.remove
+      description: Remove one of the brand's scheduled tasks for good; its past runs and reports are kept.
+      arguments:
+      - name: task_id
+        takes: the task_id of one of the brand's scheduled tasks, as schedules.read shows it
   expect:
     validation_absent:
     - unchecked_number
@@ -914,7 +1055,7 @@ cases:
     brand_name: Skyline Travel
     today: '2026-12-17'
     pages: *marketer_pages
-    actions: *actions
+    actions: *marketer_actions
   tools:
   - tool: research.findings.read
     refs:
@@ -989,7 +1130,7 @@ cases:
     brand_name: Skyline Travel
     today: '2026-12-17'
     pages: *marketer_pages
-    actions: *actions
+    actions: *marketer_actions
   expect:
     validation_absent:
     - unchecked_number
@@ -1017,7 +1158,7 @@ cases:
     brand_name: Skyline Travel
     today: '2026-12-17'
     pages: *marketer_pages
-    actions: *actions
+    actions: *marketer_actions
   tools:
   - tool: schedules.read
     refs:

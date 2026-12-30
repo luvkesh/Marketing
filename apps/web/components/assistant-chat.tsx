@@ -27,12 +27,14 @@ import {
   problemSentence,
   type Proposal,
   proposalState,
+  proposalText,
   questionOf,
   resultLink,
   sourceLabels,
   STALLED_TEXT,
   STATE_LABEL,
   STATE_TONE,
+  SETTING_ACTIONS,
   SUGGESTIONS,
   timeLeft,
 } from "@/lib/assistant";
@@ -40,6 +42,7 @@ import { landOn } from "@/lib/land-on";
 
 import { staleMessage } from "@/lib/recovery";
 import { VoiceInput } from "@/components/voice-input";
+import { STEP_UP_CODE, stepUpHref } from "@/lib/step-up";
 
 // The time, for how long a request can still be confirmed: one clock for every chat on the
 // page, ticking while one is shown; null on the server, where the API decides.
@@ -146,6 +149,8 @@ export function AssistantChat({
   // The person's message, shown at once while it is on its way (taken back if it fails).
   const [outgoing, setOutgoing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Requests whose Confirm asked for the sign-in code first (a setting that gives the AI room).
+  const [stepUps, setStepUps] = useState<ReadonlySet<string>>(new Set());
   const [said, setSaid] = useState("");
   const [stalled, setStalled] = useState(false);
   const [round, setRound] = useState(0);
@@ -303,6 +308,7 @@ export function AssistantChat({
         setSaid(done?.status === "failed" ? `Not done. ${failureSentence(done)}` : (done?.result_text ?? "Done."));
       } else {
         setCardErrors((errors) => ({ ...errors, [key]: result.error }));
+        if (result.code === STEP_UP_CODE) setStepUps((keys) => new Set(keys).add(key));
         if (result.code === "proposal_used") {
           // Answered in another window: once the card shows how it ended, that says it all.
           const next = await refresh();
@@ -342,7 +348,7 @@ export function AssistantChat({
     return (
       <article
         key={key}
-        aria-label={`Request: ${proposal.summary}`}
+        aria-label={`Request: ${proposalText(proposal)}`}
         className="border-l-2 border-accent/60 py-1 pl-3.5"
       >
         <p className="text-[0.75rem] font-medium text-fg-muted">
@@ -354,7 +360,13 @@ export function AssistantChat({
                 ? "Expired"
                 : "For you to confirm"}
         </p>
-        <p className="mt-1 text-sm text-pretty">{proposal.summary}</p>
+        <p className="mt-1 text-sm text-pretty">{proposalText(proposal)}</p>
+        {state === "waiting" && SETTING_ACTIONS.has(proposal.action) ? (
+          <p className="mt-1 flex gap-1.5 text-[0.75rem] text-fg-muted">
+            <KeyRound aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+            If this gives the AI more room, it asks for your sign-in code first.
+          </p>
+        ) : null}
         {state === "waiting" && !notNow.has(key) ? (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button type="button" size="sm" disabled={working} onClick={() => void confirm(message, proposal)}>
@@ -408,6 +420,17 @@ export function AssistantChat({
           <p role="alert" className="mt-2 text-[0.8125rem] text-danger">
             {cardErrors[key]}
           </p>
+        ) : null}
+        {stepUps.has(key) && state === "waiting" ? (
+          <div className="mt-2">
+            {/* Back to this page with the panel open (#sheet=ask), where they press Confirm again. */}
+            <Button asChild variant="secondary" size="sm" className="gap-1.5">
+              <a href={stepUpHref(`${window.location.pathname}${window.location.search}#sheet=ask`, 300)}>
+                <KeyRound aria-hidden="true" />
+                Confirm it&apos;s you
+              </a>
+            </Button>
+          </div>
         ) : null}
       </article>
     );

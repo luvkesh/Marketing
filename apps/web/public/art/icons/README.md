@@ -32,3 +32,8 @@ and a grey smudge. `cut2.py` (next to the source sheets) removes the painted sha
 how much of each edge pixel is object, gives it the object's colour, and resizes with colour
 premultiplied by alpha. The gear's centre and the key's ring are see-through. Shadows are now
 drawn only by CSS (`drop-shadow`), so they suit the background they sit on.
+
+`chief-mo.webp` (and `sm/chief-mo.webp`) is Chief MO's face, drawn as code on 2026-12-30
+(owner: "give it like a AI Avatar, rather than stars image"), not generated: its source is
+`public/art/chief-mo.svg`, rendered at 256 and 64 px. The floating button uses the SVG itself,
+which blinks.

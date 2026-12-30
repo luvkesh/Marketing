@@ -13,7 +13,7 @@ import {
   SheetTrigger,
   writePlace,
 } from "@mos/ui";
-import { MessagesSquare, Plus, Sparkles } from "lucide-react";
+import { MessagesSquare, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -158,11 +158,16 @@ export function AssistantDrawer({
       <SheetTrigger asChild ref={askButton}>
         {/* Floats at the bottom right of every brand page (owner, 2026-12-29: "a floating
             Chatbot available on every screen"); library part mos-chief-fab. */}
-        <button type="button" className="mos-chief-fab" aria-keyshortcuts="Control+J Meta+J" aria-label={`${label}, ${role}`}>
-          <span className="mos-chief-mark" aria-hidden="true">
-            <Sparkles />
-          </span>
-          <span className="flex flex-col items-start leading-tight">
+        <button
+          type="button"
+          className="mos-chief-fab"
+          aria-keyshortcuts="Control+J Meta+J"
+          aria-label={`${label}, ${role}`}
+          title={`${label}, ${role} · ${shortcut}`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small static picture, like the menu's */}
+          <img className="mos-chief-mark" src="/art/chief-mo.svg" alt="" aria-hidden="true" />
+          <span>
             <span className="mos-chief-name">{label}</span>
             <span className="mos-chief-hint" aria-hidden="true">
               {role} · {shortcut}

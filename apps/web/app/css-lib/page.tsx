@@ -46,7 +46,7 @@ import {
   TabsTrigger,
   Textarea,
 } from "@mos/ui";
-import { Check, CircleCheck, Crosshair, ImageOff, Inbox, Sparkles, X } from "lucide-react";
+import { Check, CircleCheck, Crosshair, ImageOff, Inbox, X } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -780,20 +780,19 @@ export default function CssLibrary() {
                 </div>
                 {/* Shown in place here; in a page it floats at the bottom right of the screen. */}
                 <p className="mt-4 text-sm text-fg-muted">
-                  Chief Mo (mos-chief-fab, mos-chief-mark, mos-chief-name, mos-chief-hint; AssistantDrawer in apps/web): the assistant&apos;s
-                  floating button on every brand page. Phones show the mark only; it rises above mos-ticked-float.
+                  Chief MO (mos-chief-fab, mos-chief-mark, mos-chief-name, mos-chief-hint; AssistantDrawer in apps/web): the assistant&apos;s
+                  floating button on every brand page: Chief MO&apos;s 3D face (public/art/chief-mo.svg) alone, its name in the tooltip; it rises above mos-ticked-float.
                 </p>
-                <button type="button" className="mos-chief-fab relative! right-auto! bottom-auto! mt-2">
-                  <span className="mos-chief-mark" aria-hidden="true">
-                    <Sparkles />
-                  </span>
-                  <span className="flex flex-col items-start leading-tight">
-                    <span className="mos-chief-name">Chief Mo</span>
+                <button type="button" className="mos-chief-fab relative! right-auto! bottom-auto! mt-2" title="Chief MO, your CMO · Ctrl J">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a static picture */}
+                  <img className="mos-chief-mark" src="/art/chief-mo.svg" alt="" aria-hidden="true" />
+                  <span>
+                    <span className="mos-chief-name">Chief MO</span>
                     <span className="mos-chief-hint">your CMO · Ctrl J</span>
                   </span>
                 </button>
                 <p className="mt-6 text-sm text-fg-muted">
-                  Chief Mo&apos;s pointer (mos-pointer-ring, mos-pointer-note; ScreenPointer in apps/web): rings the element a reply points
+                  Chief MO&apos;s pointer (mos-pointer-ring, mos-pointer-note; ScreenPointer in apps/web): rings the element a reply points
                   at, with a note under it. In a page both are fixed over the element.
                 </p>
                 <div className="mos-pointer-demo relative mt-3 mb-14 inline-block">

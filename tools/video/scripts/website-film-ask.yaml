@@ -1,0 +1,28 @@
+format: 1
+id: website-film-ask
+kind: explainer
+title:
+  en: A tired shop owner
+summary:
+  en: The website film's lines (owner, 30 Dec 2026), to be joined with the approved ones.
+languages:
+- en
+fixture: none
+music: upbeat
+icon: rocket
+narrator: michael
+chapters:
+- id: film
+  title:
+    en: The film
+  scenes:
+  - id: ask
+    type: card
+    card:
+      title:
+        en: The ask
+      points:
+      - en: The ask
+        line: 0
+    say:
+    - en: Sayyy… thirty holiday bookings in a month?

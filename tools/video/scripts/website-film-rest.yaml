@@ -1,0 +1,151 @@
+format: 1
+id: website-film-rest
+kind: explainer
+title:
+  en: One ask, one yes
+summary:
+  en: The website film's lines (owner, 30 Dec 2026), to be joined with the approved ones.
+languages:
+- en
+fixture: none
+music: upbeat
+icon: rocket
+chapters:
+- id: film
+  title:
+    en: The film
+  scenes:
+  - id: mo
+    type: card
+    card:
+      title:
+        en: Chief Mo
+      points:
+      - en: Chief Mo
+        line: 0
+    say:
+    - en: Not any more.
+    - en: Say hello to Chief Mo, your new head of marketing, with a whole AI team to do the work.
+    - en: You just talk, the way you'd message a friend.
+  - id: ask
+    type: card
+    card:
+      title:
+        en: The ask
+      points:
+      - en: The ask
+        line: 0
+    say:
+    - en: That's it. That was the hard part. Now watch.
+  - id: finds
+    type: card
+    card:
+      title:
+        en: It finds out
+      points:
+      - en: It finds out
+        line: 0
+    say:
+    - en: First, Mo's team does the homework.
+    - en: What your rivals charge, and what they just changed. What people type into Google to find you. Which festivals are coming up.
+  - id: makes
+    type: card
+    card:
+      title:
+        en: It makes
+      points:
+      - en: It makes
+        line: 0
+    say:
+    - en: Then it plans your whole month, with a reason for every post.
+    - en: It writes them in your voice. It makes the pictures. It makes the videos. It plans your ads, inside your budget.
+    - en: And a photo from your phone? That's a post too.
+  - id: score
+    type: card
+    card:
+      title:
+        en: The score
+      points:
+      - en: The score
+        line: 0
+    say:
+    - en: Then every post gets a score out of a hundred, and if one is weak, it shows you the fix.
+  - id: brings
+    type: card
+    card:
+      title:
+        en: It brings people in
+      points:
+      - en: It brings people in
+        line: 0
+    say:
+    - en: And then, it brings people IN.
+    - en: A review request after every order. Where you show up on Google Maps, street by street.
+    - en: And when enquiries come in, it tells you who to call FIRST.
+  - id: blueprint
+    type: card
+    card:
+      title:
+        en: The blueprint
+      points:
+      - en: The blueprint
+        line: 0
+    say:
+    - en: And that was just a glimpse.
+    - en: This is the whole team. Twenty-two AI agents. Over FOUR HUNDRED things they can help you do.
+    - en: And we keep adding more.
+  - id: 'yes'
+    type: card
+    card:
+      title:
+        en: The yes
+      points:
+      - en: The yes
+        line: 0
+    say:
+    - en: So what's left for you?
+    - en: Have a look. Change anything you like. And say YES.
+    - en: Nothing goes out until you do.
+  - id: evening
+    type: card
+    card:
+      title:
+        en: The evening
+      points:
+      - en: The evening
+        line: 0
+    say:
+    - en: Six in the evening. You've gone home. Your marketing hasn't.
+    - en: And over your morning tea, one page tells you what worked, and what to do next.
+  - id: anyone
+    type: card
+    card:
+      title:
+        en: Anyone
+      points:
+      - en: Anyone
+        line: 0
+    say:
+    - en: You don't need to know marketing. You don't need to know AI.
+    - en: If you can send a message, YOU can do this.
+  - id: academy
+    type: card
+    card:
+      title:
+        en: Academy
+      points:
+      - en: Academy
+        line: 0
+    say:
+    - en: And if you want to master it all, our Academy takes just a week.
+  - id: name
+    type: card
+    card:
+      title:
+        en: AutoGrow X
+      points:
+      - en: AutoGrow X
+        line: 0
+    say:
+    - en: You run your business. Your marketing runs itself.
+    - en: AutoGrow X! Start growing today.

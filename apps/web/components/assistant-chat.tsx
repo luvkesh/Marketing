@@ -39,6 +39,7 @@ import {
 import { landOn } from "@/lib/land-on";
 
 import { staleMessage } from "@/lib/recovery";
+import { VoiceInput } from "@/components/voice-input";
 
 // The time, for how long a request can still be confirmed: one clock for every chat on the
 // page, ticking while one is shown; null on the server, where the API decides.
@@ -636,6 +637,15 @@ export function AssistantChat({
                 void send(draft, true);
               }
             }}
+          />
+          <VoiceInput
+            lang={typeof document === "undefined" ? "en-IN" : document.documentElement.lang || "en-IN"}
+            disabled={sending || waiting || aiOff}
+            onText={setDraft}
+            onDone={(heard) => {
+              if (heard) void send(heard, true);
+            }}
+            onProblem={setError}
           />
           <Button
             type="submit"

@@ -22,6 +22,10 @@ test("data export: an owner confirms a second factor, the export is made, and do
   await openPage(page, "Export & delete");
   await expect(page.getByRole("heading", { name: "Export & delete", exact: true })).toBeVisible();
   await expect(page.getByText("No exports yet.")).toBeVisible();
+  // Customers erased at their request are listed here, with their year-long proof copy.
+  await expect(
+    page.getByRole("region", { name: "Erased customers" }).getByText("No customer has been erased."),
+  ).toBeVisible();
 
   // Asking needs a recent sign-in with a second factor; nothing is queued without one.
   const card = page.getByRole("region", { name: "New export" });

@@ -90,6 +90,7 @@ jobs:
       TF_VAR_google_ads_enabled: ${{ vars.GOOGLE_ADS_ENABLED || 'false' }}
       TF_VAR_meta_app_id: ${{ vars.META_APP_ID }}
       TF_VAR_meta_app_secret: ${{ secrets.META_APP_SECRET }}
+      TF_VAR_meta_webhook_verify_token: ${{ secrets.META_WEBHOOK_VERIFY_TOKEN }}
       TF_VAR_meta_login_config_id: ${{ vars.META_LOGIN_CONFIG_ID }}
     steps:
       - uses: actions/checkout@v7

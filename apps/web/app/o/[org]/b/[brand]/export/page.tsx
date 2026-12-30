@@ -8,7 +8,7 @@ import { DownloadButton } from "@/components/download-button";
 import { api, data } from "@/lib/api";
 import { dataMessage, deletionNotice, fileSize, inProgress, rowCount, stalled, STATUS } from "@/lib/exports";
 
-import { cancelDeletion, downloadExport, requestExport, scheduleDeletion } from "./actions";
+import { cancelDeletion, downloadErasureCopy, downloadExport, requestExport, scheduleDeletion } from "./actions";
 import { brandTimeZone } from "@/lib/brand-time";
 import { dateTime } from "@/lib/when";
 import { count } from "@/lib/numbers";
@@ -56,10 +56,16 @@ export default async function DataExportPage({
     );
   }
   const orgPath = { params: { path: { org_id: org } } };
-  const [exports, organization, deletion] = await Promise.all([
+  const [exports, organization, deletion, erasures] = await Promise.all([
     client.GET("/api/v1/orgs/{org_id}/exports", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}", orgPath).then((r) => data(r, base)),
     client.GET("/api/v1/orgs/{org_id}/deletion", orgPath).then((r) => data(r, base)),
+    // Customers erased at their request on this brand (soft: the page shows without it).
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/customer-erasures", {
+        params: { path: { org_id: org, brand_id: brand } },
+      })
+      .then((r) => r.data ?? []),
   ]);
   // A stuck export (queued or being made far longer than usual) stops the polling and lets
   // the owner start again, which stops it.
@@ -169,6 +175,36 @@ export default async function DataExportPage({
                 ))}
               </tbody>
             </table>
+          )}
+        </Card>
+        <Card role="region" aria-label="Erased customers" className="flex flex-col gap-3" data-testid="erased-customers">
+          <h2 className="font-medium">Erased customers</h2>
+          <p className="text-sm">
+            Customers whose comments and messages were erased at their request, on this brand. A copy of what was erased
+            is kept for a year as proof, then deleted; only your Super Admin can download it. The short record of each
+            erase (who, when, how many items) is kept for good.
+          </p>
+          {erasures.length === 0 ? (
+            <EmptyState title="No customer has been erased." />
+          ) : (
+            <ul className="divide-y divide-border text-sm">
+              {erasures.map((e) => (
+                <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+                  <div>
+                    <p>{when(e.at)}</p>
+                    <p className="text-[0.8125rem] text-fg-muted">
+                      {count(e.messages)} messages{e.leads ? `, ${count(e.leads)} leads` : ""}
+                      {e.keep_until ? ` · copy kept until ${when(e.keep_until)}` : ""}
+                    </p>
+                  </div>
+                  {e.has_copy ? (
+                    <DownloadButton label="Download the copy" getLink={downloadErasureCopy.bind(null, org, brand, e.id)} />
+                  ) : (
+                    <span className="text-[0.8125rem] text-fg-muted">The copy has been deleted.</span>
+                  )}
+                </li>
+              ))}
+            </ul>
           )}
         </Card>
         <Card role="region" aria-label="Delete this business" className="flex flex-col gap-3 border-danger/40">

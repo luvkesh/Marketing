@@ -274,7 +274,8 @@ def test_the_new_version_reads_tasks_and_reports_and_is_active_after_its_evals()
     assert evaluation.promotion_problems(reg, evaluation.results()) == []
     # Active since its live eval of 2026-12-18 (0.92, v1 0.69 on the same set).
     assert two.status == "active"
-    assert active.ref == two.ref
+    # d0.assistant@3 replaced it on 2026-12-30 (live eval 0.94, v2 0.92 on the same set).
+    assert active.ref == f"{assistant.AGENT}@3"
     cases = {c.id: c for c in evaluation.eval_sets()[assistant.AGENT].cases}
     asked = [
         c

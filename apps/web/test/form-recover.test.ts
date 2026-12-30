@@ -4,7 +4,17 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { putBackAll, type Restorable } from "@/lib/form-put-back";
-import { ARRIVAL_MS, SIGN_IN_AGAIN, UPDATED_RELOADING_KEPT, onArrival, recoverFrom, sinceArrival } from "@/lib/form-recover";
+import {
+  ARRIVAL_MS,
+  SIGN_IN_AGAIN,
+  UPDATED_RELOADING_KEPT,
+  forgetForRefresh,
+  keepForRefresh,
+  keepTyped,
+  onArrival,
+  recoverFrom,
+  sinceArrival,
+} from "@/lib/form-recover";
 import { NOT_KEPT, type ResumeEntry } from "@/lib/form-resume";
 import { arrive, arrivedAt } from "@/lib/page-arrival";
 
@@ -63,6 +73,36 @@ describe("a save whose sign-in ended, outside ActionForm too (r6-03)", () => {
     expect(await recoverFrom(new TypeError("Failed to fetch"), { entryOf: entry, here: "/x", go })).toBeNull();
     await expect(recoverFrom(redirect("/o/o1/suspended"), { entryOf: entry, here: "/x", go })).rejects.toThrow();
     expect(go.assign).not.toHaveBeenCalled();
+  });
+});
+
+describe("what is kept changes one request at a time (30 Dec 2026)", () => {
+  /** The web server as it is: whichever answer lands last is what the browser holds. */
+  function server(slow: (body: string) => number) {
+    const held: { reason: string | null } = { reason: null };
+    vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
+      const body = JSON.parse(init.body) as { keep?: { reason: string } };
+      await new Promise((r) => setTimeout(r, slow(init.body)));
+      held.reason = body.keep?.reason ?? null;
+      return new Response(JSON.stringify({ kept: true }), { status: 200 });
+    });
+    return held;
+  }
+
+  it("a save on its way to be confirmed is not lost to words kept for a Refresh just before it", async () => {
+    const held = server((body) => (body.includes('"refresh"') ? 40 : 1));
+    await Promise.all([keepForRefresh(entry("refresh")), keepTyped(entry("step_up"))]);
+    expect(held.reason).toBe("step_up");
+  });
+
+  it("nor to forgetting them just before it, and one that fails does not hold up the next", async () => {
+    const held = server((body) => (body.includes('"forget"') ? 40 : 1));
+    await Promise.all([forgetForRefresh("/x", "box"), keepTyped(entry("step_up"))]);
+    expect(held.reason).toBe("step_up");
+    vi.stubGlobal("fetch", async () => Promise.reject(new TypeError("Failed to fetch")));
+    expect(await keepForRefresh(entry("refresh"))).toBe(false);
+    server(() => 1);
+    expect(await keepTyped(entry("step_up"))).toBe(true);
   });
 });
 

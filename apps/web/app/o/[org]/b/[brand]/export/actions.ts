@@ -56,3 +56,18 @@ export async function cancelDeletion(org: string, brand: string, _prev: FormStat
   revalidatePath(`/o/${org}/b/${brand}`, "layout");
   redirect(`${path(org, brand)}?done=deletion_cancelled`);
 }
+
+/** A short-lived link to an erased customer's proof copy (owners only; the API asks for a
+ * recent second step and records the download). */
+export async function downloadErasureCopy(
+  org: string,
+  brand: string,
+  erasureId: string,
+): Promise<{ url: string } | { error: string }> {
+  const client = await api(path(org, brand));
+  const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/customer-erasures/{erasure_id}/copy", {
+    params: { path: { org_id: org, brand_id: brand, erasure_id: erasureId } },
+  });
+  if (result.error) return { error: problemState(result.error).error ?? "That did not work. Try again." };
+  return { url: result.data.url };
+}

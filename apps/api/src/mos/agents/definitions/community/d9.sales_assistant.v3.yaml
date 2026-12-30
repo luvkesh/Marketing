@@ -3,8 +3,9 @@ version: 3
 # Draft: it is not run until a live eval scores at least 80% (eval_results.json).
 # v2 (First Hello part 4, PR 6): also answers Instagram and Messenger private messages about
 # the brand's products (community.message_reply); the rules are the same.
-# v3: writes a holding message when it hands an Instagram or Messenger chat to a person.
-status: draft
+# v3: writes a holding message when it hands an Instagram or Messenger chat to a person
+# (live eval run 52754097379: 0.92 on 13 cases; v2 0.77 on the same set).
+status: active
 department: community
 role: Answers customers who write to the brand on WhatsApp or in an Instagram or Messenger private message, from the product catalog only, and hands the chat to a person whenever it is not sure.
 responsibilities:

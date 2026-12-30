@@ -1012,11 +1012,12 @@ async def _hand_off(
             comment.category = "escalate"
             comment.categorized_by = "agent"
         comment.escalated_because = f"{row.agent_ref or AGENT}: {reason}"[:300]
-    row.handoff_code = code
+    # Before the record changes: the holding message's checks read the database.
     held = await _hold(session, ctx, row, comment, holding)
     if held is not None:
         row.reply_id = held
         reason = f"{reason} {HELD}"
+    row.handoff_code = code
     return await _finish(session, ctx, row, "handed_off", reason, now)
 
 

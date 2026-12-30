@@ -34,7 +34,7 @@ export const TEAM: Specialist[] = [
  * Chief MO, the assistant you talk to (agent d0.assistant), who hands the work to the team
  * (owner, 2026-12-30: "You, Chief MO, AI Team"). The owner wants Chief MO drawn as a full 3D
  * character like the rest of the team ("like a AI Model, similar to these guys"); the owner
- * picked this one (long emerald coat, headset), drawn in the Chief MO thread (PR 694), same file.
+ * picked a woman (gold bob, emerald blazer dress, gold tablet) to match the narrator, drawn in the Chief MO thread (PR 696), same file.
  * The home page takes her picture only from `hero` (heroes/<hero>.webp), so the woman's
  * redraw (owner, 2026-12-30) is one file swap.
  */

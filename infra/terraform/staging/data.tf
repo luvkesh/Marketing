@@ -243,7 +243,8 @@ locals {
     local.higgsfield_on ? { "media-higgsfield-api-key" = var.media_higgsfield_api_key } : {},
     local.elevenlabs_on ? { "media-elevenlabs-api-key" = var.media_elevenlabs_api_key } : {},
     local.google_sign_in ? { "google-oauth-client-secret" = var.google_oauth_client_secret } : {},
-    local.meta_sign_in ? { "meta-app-secret" = var.meta_app_secret } : {}
+    local.meta_sign_in ? { "meta-app-secret" = var.meta_app_secret } : {},
+    local.meta_webhook ? { "meta-webhook-verify-token" = var.meta_webhook_verify_token } : {}
   )
 }
 
@@ -269,6 +270,7 @@ locals {
     local.elevenlabs_on ? ["media-elevenlabs-api-key"] : [],
     local.google_sign_in ? ["google-oauth-client-secret"] : [],
     local.meta_sign_in ? ["meta-app-secret"] : [],
+    local.meta_webhook ? ["meta-webhook-verify-token"] : [],
     local.ai_search_key_names,
   ))
   # Whether a key is set is not itself secret; for_each and count need it in the clear.
@@ -278,6 +280,9 @@ locals {
   # Platform sign-in opens only with both halves of a provider's client.
   google_sign_in = var.google_oauth_client_id != "" && nonsensitive(var.google_oauth_client_secret != "")
   meta_sign_in   = var.meta_app_id != "" && nonsensitive(var.meta_app_secret != "")
+  # Meta's webhook (comments and private messages at once) needs the app secret too: it
+  # checks each delivery's signature with it.
+  meta_webhook = local.meta_sign_in && nonsensitive(var.meta_webhook_verify_token != "")
 }
 
 # One secret holds every value as a JSON key: Secrets Manager charges per secret, and the one

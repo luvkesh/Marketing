@@ -926,8 +926,11 @@ async def test_a_reply_keeps_only_what_passes_the_catalogues(
     assert "contacts" in keys
     assert "export" not in keys
     assert "audit" not in keys
+    # Only what the active version knows (Action.since): newer requests wait for its eval.
+    active = registry.registry().get(assistant.AGENT)
+    assert active is not None
     assert [a["key"] for a in given["actions"]] == [
-        a.key for a in actions.offered(permissions_for("marketer"))
+        a.key for a in actions.offered(permissions_for("marketer"), active.version)
     ]
     # The read tools ran against the brand's data: no KPI numbers yet, nothing paused.
     results = "\n".join(provider.results)

@@ -22,7 +22,7 @@ export const HI_PAGES: Record<string, string> = {
   home: "होम",
   daily: "द डेली ग्रो",
   approvals: "मंज़ूरियाँ",
-  ask: "पूछें",
+  ask: "चीफ़ मो",
   academy: "अकादमी",
   objectives: "लक्ष्य",
   opportunities: "आइडिया",

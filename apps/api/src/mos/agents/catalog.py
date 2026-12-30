@@ -24,6 +24,9 @@ MEMORY_SCOPES: Final[frozenset[str]] = frozenset(
         # Routine work people set up for the brand: scheduled tasks and their last runs
         # (mos.scheduled_tasks; read only).
         "scheduled_tasks",
+        # The content calendar: planned posts and how far their work has come
+        # (mos.planning; read only).
+        "content_calendar",
     }
 )
 
@@ -76,6 +79,10 @@ TOOLS: Final[dict[str, str]] = {
         "Read the results reports scheduled tasks saved (the latest, or one by id): each KPI"
         " as measurement computed it for the report's period, or unavailable with the reason."
     ),
+    "calendar.read": (
+        "Read what is planned on the content calendar from today (default two weeks): each"
+        " entry's id, day, channel, format, topic, status, and whether the AI team can make it."
+    ),
 }
 TOOL_SCOPES: Final[dict[str, str | None]] = {
     "knowledge.search": "company_documents",
@@ -97,4 +104,5 @@ TOOL_SCOPES: Final[dict[str, str | None]] = {
     "approvals.read": "governance_settings",
     "schedules.read": "scheduled_tasks",
     "reports.read": "performance_history",
+    "calendar.read": "content_calendar",
 }

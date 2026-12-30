@@ -69,7 +69,8 @@ export const NAV: readonly NavItem[] = [
     aliases: ["morning page", "newspaper", "today", "daily summary", "yesterday", "brief"],
   },
   { segment: "approvals", label: "Approvals", icon: "approvals", aliases: ["waiting", "review", "decide"] },
-  { segment: "ask", label: "Ask", icon: "ask", aliases: ["assistant", "chat", "help", "conversations"] },
+  // lib/assistant.ts ASSISTANT_NAME: the assistant's name (owner, 2026-12-29).
+  { segment: "ask", label: "Chief Mo", icon: "ask", aliases: ["ask", "cmo", "assistant", "chat", "help", "conversations"] },
   {
     segment: "academy",
     label: "Academy",

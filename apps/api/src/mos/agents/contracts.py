@@ -1181,7 +1181,7 @@ class AssistantTurnRequest(_Contract):
     brand_name: str = Field(min_length=1, max_length=200)
     today: date
     pages: list[AssistantPage] = Field(min_length=1, max_length=80)
-    actions: list[AssistantOffer] = Field(default_factory=list, max_length=20)
+    actions: list[AssistantOffer] = Field(default_factory=list, max_length=40)
 
 
 class AssistantDestination(_Contract):

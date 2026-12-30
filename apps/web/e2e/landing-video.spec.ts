@@ -39,7 +39,7 @@ test("landing page video: nothing is fetched or played for a visitor who asked f
   await page.waitForLoadState("load");
 
   // The first picture is an ordinary image, and the words are there for a screen reader.
-  await expect(page.getByRole("img", { name: /^AutoGrow X plans your month/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^AutoGrow X guided setup on a demo business/ })).toBeVisible();
   for (const part of VIDEO_TOUR.parts) {
     await expect(page.getByRole("listitem").filter({ hasText: part.say })).toHaveCount(1);
   }
@@ -127,9 +127,9 @@ test("landing page video: the browser's own player works by pointer and keyboard
 
   // Moving to any moment keeps it playing from there.
   await video(page).evaluate((el) => {
-    (el as HTMLVideoElement).currentTime = 20;
+    (el as HTMLVideoElement).currentTime = 60;
   });
-  await expect.poll(() => seconds(page)).toBeGreaterThan(20);
+  await expect.poll(() => seconds(page)).toBeGreaterThan(60);
   expect(await paused(page)).toBe(false);
 
   // Full screen is the video's own, and it goes on playing there.

@@ -19,8 +19,10 @@ function wantsCalm(): boolean {
 }
 
 /**
- * The product video at the top of the landing page (lib/site.ts VIDEO_TOUR): a minute and a half,
- * saying one thing at a time in a few large words, as a warm voice says them over quiet music.
+ * The product video at the top of the landing page (lib/site.ts VIDEO_TOUR): under two
+ * minutes, telling the problem, introducing the AI team, then the steps and the result, with
+ * real actions recorded in the app itself. A warm voice talks over quiet music, and each part's short words are written
+ * on the picture.
  *
  * It is built to cost the page nothing until it is watched. The first picture is an ordinary
  * image, so the page paints as fast as it did with the screenshot. The video file is not
@@ -169,11 +171,11 @@ export function LandingVideo() {
   return (
     <figure>
       {/* One rounded box from the library; its ring is drawn over the picture's own edge. On a
-          phone held sideways it is narrowed so the whole 16:9 picture fits under the header. */}
-      <div className="mos-frame sg-video [@media(orientation:landscape)_and_(max-height:500px)]:mx-auto [@media(orientation:landscape)_and_(max-height:500px)]:max-w-[calc((100svh_-_5rem)*16/9)]">
+          phone held sideways it is narrowed so the whole 16:10 picture fits under the header. */}
+      <div className="mos-frame sg-video [@media(orientation:landscape)_and_(max-height:500px)]:mx-auto [@media(orientation:landscape)_and_(max-height:500px)]:max-w-[calc((100svh_-_5rem)*1.6)]">
         <Image
           src={VIDEO_TOUR.poster}
-          alt="AutoGrow X plans your month: a calendar of an example travel business, with a picture and its channel on each day that has a post"
+          alt="AutoGrow X guided setup on a demo business: choosing marketing goals such as more sales, more website visitors and showing up in Google search"
           width={VIDEO_TOUR.width}
           height={VIDEO_TOUR.height}
           unoptimized
@@ -241,8 +243,9 @@ export function LandingVideo() {
         </p>
         <div className="sr-only">
           <p>
-            {VIDEO_TOUR.title}: a video of a minute and a half, with a voice and music. It shows what the product does, on
-            an example travel business. What the voice says:
+            {VIDEO_TOUR.title}: a video of under two minutes, with a voice and music. It tells the problem, introduces
+            the AI team, then shows the steps and the result. Its app scenes are real actions on a demo business. What
+            the voice says:
           </p>
           <ol>
             {VIDEO_TOUR.parts.map((item) => (

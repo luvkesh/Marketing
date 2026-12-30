@@ -388,6 +388,25 @@
   background: #000000;
   color: #f5f5f7;
 }
+/* The bar on top stays dark in both modes, so it sits on the black stage like one piece
+   (coordinator, 2026-12-30: no white bar over the black hero). Its links, theme switch and
+   wordmark take the dark colours. */
+.sgt-mc-bar {
+  /* Nearly solid: at the very top a white page sits behind the bar, not the stage. */
+  --sg-header: rgb(0 0 0 / 0.9);
+  --sg-fg: #f5f5f7;
+  --sg-fg-strong: #ffffff;
+  --sg-on-fg: #000000;
+  --sg-muted: #c3c6d1;
+  --sg-dim: #a1a1a6;
+  --sg-line: #23242b;
+  --sg-soft: #1c1d23;
+  --sg-soft-2: #2a2c35;
+  --sg-surface: #2a2c35;
+  --mos-logo-ink: #3ccf8e;
+  --mos-logo-gold: #f0b545;
+  color: #f5f5f7;
+}
 .sgt-mc .sgt-eyebrow,
 .sgt-mc-team .sgt-eyebrow,
 .sgt-day .sgt-eyebrow {

@@ -129,7 +129,7 @@ export default async function Landing({
         Skip to content
       </a>
 
-      <header className="sg-line sg-header sticky top-0 z-20 border-b backdrop-blur-xl">
+      <header className="sgt-mc-bar sg-line sg-header sticky top-0 z-20 border-b backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
           <Logo id="sg-logo-top" />
           {/* The five links fit beside the full logo and the buttons from xl (1280 px) up. Below that

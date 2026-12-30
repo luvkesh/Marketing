@@ -101,3 +101,89 @@
 :root:has(.mos-ticked-float):has(.mos-chief-fab) {
   scroll-padding-bottom: 8.5rem;
 }
+
+/* --- Chief Mo's pointer: a ring around one element of the page, and a note beside it --------
+ * Owner 2026-12-29: "highlights, pointers or markings on the screen". mos-pointer-ring is
+ * placed over the element by the app (its box, computed at run time, is the only inline
+ * style), glows in the accent and pulses twice; mos-pointer-note is a small glass card under
+ * it ("Here: New budget") with a close button. Neither takes the element's clicks.
+ */
+.mos-pointer-ring {
+  position: fixed;
+  z-index: 45;
+  border-radius: 0.875rem;
+  border: 2px solid var(--mos-accent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--mos-accent) 22%, transparent),
+    0 0 24px color-mix(in srgb, var(--mos-accent) 35%, transparent);
+  pointer-events: none;
+  animation: mos-pointer-pulse 900ms ease-in-out 2;
+}
+@keyframes mos-pointer-pulse {
+  50% {
+    box-shadow:
+      0 0 0 10px color-mix(in srgb, var(--mos-accent) 12%, transparent),
+      0 0 32px color-mix(in srgb, var(--mos-accent) 45%, transparent);
+  }
+}
+.mos-pointer-note {
+  position: fixed;
+  z-index: 46;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: min(20rem, calc(100vw - 2rem));
+  padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--mos-border) 80%, transparent);
+  background: color-mix(in srgb, var(--mos-surface-raised) 90%, transparent);
+  -webkit-backdrop-filter: saturate(200%) blur(28px);
+  backdrop-filter: saturate(200%) blur(28px);
+  box-shadow: var(--mos-shadow-md), var(--mos-liquid-shine);
+  color: var(--mos-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.mos-pointer-note > svg:first-child {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--mos-accent);
+}
+.mos-pointer-note button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  color: var(--mos-text-muted);
+  cursor: pointer;
+}
+.mos-pointer-note button:hover {
+  background: color-mix(in srgb, var(--mos-text) 8%, transparent);
+}
+.mos-pointer-note button:focus-visible {
+  outline: 2px solid var(--mos-accent);
+  outline-offset: 1px;
+}
+.mos-pointer-note button svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+/* In the library page, the ring and note sit in the flow of the demo. */
+.mos-pointer-demo .mos-pointer-ring,
+.mos-pointer-demo .mos-pointer-note {
+  position: absolute;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mos-pointer-ring {
+    animation: none;
+  }
+}
+@media print {
+  .mos-pointer-ring,
+  .mos-pointer-note {
+    display: none;
+  }
+}

@@ -27,6 +27,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from mos.creative import formats, licences, media, qa
 from mos.creative.models import (
+    OPEN_PRODUCTION,
+    AdaptationProduction,
     AssetVersion,
     AutoPost,
     ChannelAdaptation,
@@ -90,7 +92,7 @@ async def pick_pictures(
     Each is the newest stored version of an active picture or video of the brand, in the
     entry's realm, that fits the format on its own and is licensed on ``on``. Pictures that
     share words with the post (its topic, ``about``) come first, then ones no post shows
-    yet, then the newest."""
+    yet (nor is being written with), then the newest."""
     limits = formats.limits(entry.channel, entry.format)
     if limits is None or limits.min_media <= 0:
         return ()
@@ -118,14 +120,24 @@ async def pick_pictures(
     if not newest:
         return ()
     ids = [v.id for v, _ in newest.values()]
+    # Pictures another post already shows or is being written with (a draft, or a request
+    # still open), so a month of posts picked together does not show one picture each time.
     shown_ids: set[UUID] = set()
     for row in await session.scalars(
         select(ChannelAdaptation.asset_version_ids).where(
             ChannelAdaptation.brand_id == entry.brand_id,
-            ChannelAdaptation.status.in_(("in_qa", "approved")),
+            ChannelAdaptation.status.in_(("draft", "in_qa", "approved")),
         )
     ):
         shown_ids.update(row or ())
+    for targets in await session.scalars(
+        select(AdaptationProduction.targets).where(
+            AdaptationProduction.brand_id == entry.brand_id,
+            AdaptationProduction.status.in_(OPEN_PRODUCTION),
+        )
+    ):
+        for target in targets or ():
+            shown_ids.update(UUID(str(i)) for i in target.get("asset_version_ids") or ())
     states = {
         ids[s.position]: s.state for s in await licences.shown(session, entry.brand_id, ids, on)
     }

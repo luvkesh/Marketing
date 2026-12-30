@@ -28,7 +28,43 @@ export const TEAM: Specialist[] = [
   { role: "SEO strategist", does: "Lines up the fixes your website needs.", icon: "globe", hero: "seo" },
   { role: "Community manager", does: "Sorts every comment and drafts your reply.", icon: "messages-square", hero: "community" },
   { role: "Data analyst", does: "Explains your numbers in plain words.", icon: "chart-column", hero: "data" },
-  { role: "Assistant", does: "Answers anything. Takes jobs from you in chat.", icon: "bot", hero: "assistant" },
+];
+
+/**
+ * Chief MO, the assistant you talk to (agent d0.assistant), who hands the work to the team
+ * (owner, 2026-12-30: "You, Chief MO, AI Team"). Its picture is the app's own Chief MO face
+ * (public/art/icons/chief-mo.webp), the same one as in the chat button.
+ */
+export const CHIEF = {
+  role: "Chief MO",
+  does: "Your chief marketing officer. Takes your asks in chat and runs the team.",
+  icon: "chief-mo",
+} as const;
+
+/**
+ * How many AI agents are switched on in the product: every active agent definition in
+ * apps/api/src/mos/agents/definitions, Chief MO included. test/site-showcase.test.ts counts
+ * them and fails when this differs. The page pictures the best known of them (TEAM).
+ */
+export const AGENT_COUNT = 22;
+
+/**
+ * The rest of the active agents, which have no character drawn yet: named on the page so the
+ * count adds up (owner, 2026-12-30: "why 11 when as per last message it was 22?!"). `id` is
+ * the agent definition; `soon` marks one that waits for a channel that is not live yet.
+ */
+export const MORE_AGENTS: { id: string; name: string; soon?: string }[] = [
+  { id: "cmo.strategist", name: "Strategy writer" },
+  { id: "cmo.monthly_planner", name: "Month planner" },
+  { id: "d2.business_profiler", name: "Setup helper" },
+  { id: "d2.brand_profiler", name: "Brand reader" },
+  { id: "d2.trend_scout", name: "Trend scout" },
+  { id: "d4.translator", name: "Translator" },
+  { id: "d4.video_director", name: "Video director" },
+  { id: "d4.clip_finder", name: "Clip finder" },
+  { id: "d4.note_editor", name: "Note editor" },
+  { id: "d5.content_critic", name: "Content critic" },
+  { id: "d9.sales_assistant", name: "Sales assistant", soon: "on WhatsApp, soon" },
 ];
 
 /** Under the team: what the whole system promises (owner's words, 2026-12-20). */
@@ -103,7 +139,7 @@ export type Stat = { value: string; label: string };
 export function stats(): Stat[] {
   const tools = Math.floor(NAV.length / 10) * 10;
   return [
-    { value: String(TEAM.length), label: "AI specialists on your team" },
+    { value: String(AGENT_COUNT), label: "AI agents on your team" },
     { value: `${tools}+`, label: "tools in one app" },
     { value: "24/7", label: "always working" },
     { value: "1", label: "tap pauses everything" },

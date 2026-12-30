@@ -400,3 +400,87 @@
 .sgt-dark .sgt-note a {
   color: #2997ff;
 }
+
+/* ---------- The AI team in order: you, then Chief MO, then the team (owner, 2026-12-30) ---------- */
+.sgt-chain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 64rem;
+  margin-top: 3.5rem;
+}
+.sgt-chain-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+}
+/* A thin gold line from each step down to the next. */
+.sgt-chain-step + .sgt-chain-step {
+  margin-top: 1rem;
+  padding-top: 3rem;
+}
+.sgt-chain-step + .sgt-chain-step::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 2.25rem;
+  background: linear-gradient(#d4af3700, #d4af37);
+}
+.sgt-chain-art {
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+}
+.sgt-chain-art img {
+  width: 100%;
+  height: auto;
+}
+/* Chief MO leads: a little larger, with a soft gold glow behind. */
+.sgt-chain-lead {
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(212 175 55 / 0.28), transparent);
+}
+.sgt-chain-name {
+  font-size: 1.3125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sgt-chain-job {
+  font-size: 1rem;
+  color: #a1a1a6;
+}
+.sgt-chain-team .sgt-cast {
+  margin-top: 1.75rem;
+}
+/* Names on a dark tile, for team members with no picture yet. */
+.sgt-tools-dark li {
+  background: rgb(255 255 255 / 0.08);
+  color: #f5f5f7;
+  padding: 0.5rem 1rem;
+}
+.sgt-tools-dark .sgt-chain-job {
+  font-size: 0.8125rem;
+}
+/* A last row that is not full sits in the middle. */
+.sgt-chain-team .sgt-cast {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.sgt-chain-team .sgt-cast li {
+  width: calc((100% - 2rem) / 3);
+}
+@media (min-width: 48rem) {
+  .sgt-chain-team .sgt-cast li {
+    width: calc((100% - 5rem) / 6);
+  }
+}

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Icon3D } from "@/components/landing-art";
 import type { Art } from "@/lib/site";
-import { POWERS, TEAM, VERSUS, stats, type Versus } from "@/lib/site-showcase";
+import { AGENT_COUNT, CHIEF, MORE_AGENTS, POWERS, TEAM, VERSUS, stats, type Versus } from "@/lib/site-showcase";
 import { JOURNEY, type JourneyStep } from "@/lib/site-story";
 
 /**
@@ -14,8 +14,9 @@ import { JOURNEY, type JourneyStep } from "@/lib/site-story";
  */
 
 /**
- * The AI team as one black tile (2026-12-29, Apple-style redo): the headline, one line, and the
- * whole cast, a picture and a name each. What each one does is in the picture's alt text.
+ * The AI team as one black tile, in the order the work flows (owner, 2026-12-30: "You, Chief
+ * MO, AI Team"): you at the top, Chief MO under you, and the team Chief MO runs under that,
+ * a picture and a name each. What each one does is in the picture's alt text.
  */
 export function TeamBand() {
   return (
@@ -25,30 +26,52 @@ export function TeamBand() {
         An army of experts.
       </h2>
       <p className="sgt-sub">
-        {TEAM.length} AI specialists, each a master of its craft, working together around the clock.
+        {AGENT_COUNT} AI agents, led by {CHIEF.role}. Each a master of its craft, working around the clock.
       </p>
-      <ul className="sgt-cast" aria-label="Your AI team">
-        {TEAM.map((t) => (
-          <li key={t.role}>
-            <Image
-              src={`/art/heroes/${t.hero}.webp`}
-              alt={`${t.role}: ${t.does}`}
-              width={280}
-              height={280}
-              unoptimized
-              loading="lazy"
-              className="sgt-cast-art"
-            />
-            <span aria-hidden="true">{t.role}</span>
-          </li>
-        ))}
-        <li>
-          <span className="sgt-cast-art grid place-items-center">
+      <ol className="sgt-chain" aria-label="Who does what">
+        <li className="sgt-chain-step">
+          <span className="sgt-chain-art">
             <Icon3D name="badge-check" size={96} />
           </span>
-          And you, the boss
+          <span className="sgt-chain-name">You</span>
+          <span className="sgt-chain-job">Set the goals and approve.</span>
         </li>
-      </ul>
+        <li className="sgt-chain-step">
+          <span className="sgt-chain-art sgt-chain-lead">
+            <Image src={`/art/icons/${CHIEF.icon}.webp`} alt="" width={256} height={256} unoptimized loading="lazy" />
+          </span>
+          <span className="sgt-chain-name">{CHIEF.role}</span>
+          <span className="sgt-chain-job">Takes your asks and runs the team.</span>
+        </li>
+        <li className="sgt-chain-step sgt-chain-team">
+          <span className="sgt-chain-name">The AI team</span>
+          <ul className="sgt-cast" aria-label="The AI team">
+            {TEAM.map((t) => (
+              <li key={t.role}>
+                <Image
+                  src={`/art/heroes/${t.hero}.webp`}
+                  alt={`${t.role}: ${t.does}`}
+                  width={280}
+                  height={280}
+                  unoptimized
+                  loading="lazy"
+                  className="sgt-cast-art"
+                />
+                <span aria-hidden="true">{t.role}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="sgt-chain-name mt-10 text-base">And {MORE_AGENTS.length} more</p>
+          <ul className="sgt-tools sgt-tools-dark mt-4" aria-label={`And ${MORE_AGENTS.length} more`}>
+            {MORE_AGENTS.map((m) => (
+              <li key={m.id}>
+                {m.name}
+                {m.soon ? <span className="sgt-chain-job">{m.soon}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </li>
+      </ol>
     </section>
   );
 }

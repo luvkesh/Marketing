@@ -486,18 +486,18 @@ chapters:
           template: story
           data:
             set: office
-            tag: { en: "Example chat on Ask · Monday, 9:10 am", hi: "Ask पर एक उदाहरण · सोमवार, सुबह 9:10" }
+            tag: { en: "Example chat with Chief MO · Monday, 9:10 am", hi: "Chief MO से एक उदाहरण · सोमवार, सुबह 9:10" }
             camera:
               - { x: 50, y: 56, zoom: 1.06, narrow: { x: 50, y: 54, zoom: 1.04 } }
               - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
             cast:
-              - { art: director-chair, x: 16, y: 96, h: 48, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: Ask what, hi: Ask से }, amt: 5 }],
+              - { art: director-chair, x: 16, y: 96, h: 48, enter: fade, idle: none, acts: [{ do: hop, line: 0, word: { en: Ask what, hi: Chief MO से }, amt: 5 }],
                   tall: { x: 22, y: 85, h: 34 }, square: { x: 18, y: 98, h: 36 } }
               - { art: tea, x: 35, y: 95, h: 18, enter: fade, idle: none, shadow: 0.7, tall: { x: 44, y: 85, h: 13 }, square: { x: 40, y: 97, h: 13 } }
               - { art: hero-assistant, x: 86, y: 96, h: 58, line: 0, after: 0.4, enter: pop, acts: [{ do: hop, line: 1, amt: 6 }, { do: shake, line: 1, word: { en: still needs, hi: अब भी कोई }, amt: 1.4 }],
                   tall: { x: 78, y: 85, h: 40 }, square: { x: 82, y: 98, h: 42 } }
             words:
-              - { kind: bubble, line: 0, word: { en: Ask what, hi: Ask से }, after: -0.2, side: left, text: { en: "What waits for approval? Who asked, and since when? Change nothing.", hi: "मंज़ूरी के लिए क्या रुका है? किसने माँगा, और कब से? कुछ बदलो मत।" }, accent: { en: Change nothing, hi: कुछ बदलो मत }, x: 43, y: 28, w: 98, size: 5.4, dur: 2.6, dots: 0.05,
+              - { kind: bubble, line: 0, word: { en: Ask what, hi: Chief MO से }, after: -0.2, side: left, text: { en: "What waits for approval? Who asked, and since when? Change nothing.", hi: "मंज़ूरी के लिए क्या रुका है? किसने माँगा, और कब से? कुछ बदलो मत।" }, accent: { en: Change nothing, hi: कुछ बदलो मत }, x: 43, y: 28, w: 98, size: 5.4, dur: 2.6, dots: 0.05,
                   tall: { x: 45, y: 23, w: 78, size: 5.2 }, square: { x: 43, y: 23, w: 76, size: 4.6 } }
               - { kind: bubble, line: 0, word: { en: who asked, hi: किसने माँगा }, after: 0.0, side: right, text: { en: "Two: a WhatsApp reply, AI team, 6:10 pm. A Facebook post, a person, 9:02 am.", hi: "दो चीज़ें: WhatsApp जवाब, AI टीम ने, कल 6:10। Facebook पोस्ट, एक व्यक्ति ने, आज 9:02।" }, accent: { en: Two, hi: दो चीज़ें }, x: 53, y: 56, w: 90, size: 5.2, dur: 2.4, dots: 0.3, until: { line: 1, word: { en: And anything, hi: और जो }, after: 0.0 },
                   tall: { x: 50, y: 41, w: 80, size: 5 }, square: { x: 50, y: 46, w: 76, size: 4.4 } }
@@ -510,8 +510,8 @@ chapters:
               - { side: top, line: 0, after: -2, amt: 0.4, reach: 62 }
         say:
           - en: One question keeps you honest. Ask what is waiting for approval, who asked for it, and since when.
-            hi: एक सवाल आपको चौकन्ना रखता है। Ask से पूछिए कि मंज़ूरी के इंतज़ार में क्या है, किसने माँगा, और कब से।
-            speak: { hi: "एक सवाल आपको चौकन्ना रखता है। आस्क से पूछिए कि मंज़ूरी के इंतज़ार में क्या है, किसने माँगा, और कब से।" }
+            hi: एक सवाल आपको चौकन्ना रखता है। Chief MO से पूछिए कि मंज़ूरी के इंतज़ार में क्या है, किसने माँगा, और कब से।
+            speak: { hi: "एक सवाल आपको चौकन्ना रखता है। चीफ़ मो से पूछिए कि मंज़ूरी के इंतज़ार में क्या है, किसने माँगा, और कब से।" }
           - en: An answer like this is an example. And anything you asked for yourself still needs someone else.
             hi: ऐसा जवाब एक उदाहरण है। और जो आपने ख़ुद माँगा हो, उसके लिए अब भी कोई और चाहिए।
       - id: this-week

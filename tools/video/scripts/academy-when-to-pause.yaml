@@ -426,7 +426,7 @@ chapters:
           data:
             set: night-desk
             set_at: { y: 78 }
-            tag: { en: "Example chat on Ask · 9:20 pm", hi: "Ask पर एक उदाहरण · रात 9:20" }
+            tag: { en: "Example chat with Chief MO · 9:20 pm", hi: "Chief MO से एक उदाहरण · रात 9:20" }
             camera:
               - { x: 50, y: 56, zoom: 1.06, narrow: { x: 50, y: 54, zoom: 1.04 } }
               - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
@@ -447,9 +447,9 @@ chapters:
             shade:
               - { side: top, line: 0, after: -2, amt: 0.42, reach: 66 }
         say:
-          - en: Now use the quiet. Open Ask, and ask what is paused, and what is still waiting for you.
-            hi: अब इस शांति का फ़ायदा उठाइए। Ask खोलिए, और पूछिए कि क्या रुका है, और क्या अब भी आपके इंतज़ार में है।
-            speak: { hi: "अब इस शांति का फ़ायदा उठाइए। आस्क खोलिए, और पूछिए कि क्या रुका है, और क्या अब भी आपके इंतज़ार में है।" }
+          - en: Now use the quiet. Open Chief MO, and ask what is paused, and what is still waiting for you.
+            hi: अब इस शांति का फ़ायदा उठाइए। Chief MO खोलिए, और पूछिए कि क्या रुका है, और क्या अब भी आपके इंतज़ार में है।
+            speak: { en: "Now use the quiet. Open Chief [Mo](/mˈO/), and ask what is paused, and what is still waiting for you.", hi: "अब इस शांति का फ़ायदा उठाइए। चीफ़ मो खोलिए, और पूछिए कि क्या रुका है, और क्या अब भी आपके इंतज़ार में है।" }
             say_as: { use: verb }
           - en: An answer like this gives you the pause, its reason, and the two items waiting for your approval. It is an example.
             hi: ऐसा जवाब आपको पॉज़, उसकी वजह, और मंज़ूरी के इंतज़ार में रुकी दो चीज़ें बताता है। यह एक उदाहरण है।

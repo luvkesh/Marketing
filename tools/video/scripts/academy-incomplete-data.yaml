@@ -440,7 +440,7 @@ chapters:
           data:
             set: night-desk
             set_at: { y: 78 }
-            tag: { en: "Example chat on Ask", hi: "Ask पर एक उदाहरण" }
+            tag: { en: "Example chat with Chief MO", hi: "Chief MO से एक उदाहरण" }
             camera:
               - { x: 50, y: 56, zoom: 1.06, narrow: { x: 50, y: 54, zoom: 1.04 } }
               - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }

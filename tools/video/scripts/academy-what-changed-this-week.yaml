@@ -277,16 +277,16 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: write the brief in your own words", hi: "Ask: ब्रीफ़ अपने शब्दों में लिखिए" }
+        caption: { en: "Chief MO: write the brief in your own words", hi: "Chief MO: ब्रीफ़ अपने शब्दों में लिखिए" }
         say:
-          - en: Open Ask. There is a ready question, How did we do last week.
-            hi: Ask खोलिए। वहाँ एक तैयार सवाल है, How did we do last week।
-            speak: { hi: "आस्क खोलिए। वहाँ एक तैयार सवाल है, हाउ डिड वी डू लास्ट वीक।" }
+          - en: Open Chief MO. There is a ready question, How did we do last week.
+            hi: Chief MO खोलिए। वहाँ एक तैयार सवाल है, How did we do last week।
+            speak: { en: "Open Chief [Mo](/mˈO/). There is a ready question, How did we do last week.", hi: "चीफ़ मो खोलिए। वहाँ एक तैयार सवाल है, हाउ डिड वी डू लास्ट वीक।" }
           - en: Better still, type your own brief, with the period and the proof you want.
             hi: उससे भी अच्छा, अपना ब्रीफ़ ख़ुद लिखिए, जिसमें अवधि भी हो, और वह सबूत भी जो आपको चाहिए।
-          - en: Ask answers from your brand's own numbers.
-            hi: Ask आपके ब्रांड के अपने आँकड़ों से जवाब देता है।
-            speak: { hi: "आस्क आपके ब्रांड के अपने आँकड़ों से जवाब देता है।" }
+          - en: Chief MO answers from your brand's own numbers.
+            hi: Chief MO आपके ब्रांड के अपने आँकड़ों से जवाब देती हैं।
+            speak: { en: "Chief [Mo](/mˈO/) answers from your brand's own numbers.", hi: "चीफ़ मो आपके ब्रांड के अपने आँकड़ों से जवाब देती हैं।" }
           - en: And as the page says, nothing happens until you confirm.
             hi: और जैसा पेज पर लिखा है, जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।
         steps:

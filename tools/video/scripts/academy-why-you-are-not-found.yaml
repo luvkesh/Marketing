@@ -317,15 +317,15 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: the page, the search, the stages, the evidence", hi: "Ask: पेज, सर्च, पड़ाव, सबूत" }
+        caption: { en: "Chief MO: the page, the search, the stages, the evidence", hi: "Chief MO: पेज, सर्च, पड़ाव, सबूत" }
         say:
-          - en: In AutoGrow X, open Ask. Ask anything, find any page, or hand your AI team a job.
-            hi: AutoGrow X में Ask खोलिए। यहाँ कुछ भी पूछिए, कोई भी पेज ढूँढिए, या अपनी AI टीम को कोई काम सौंपिए।
-            speak: { hi: "ऑटोग्रो एक्स में आस्क खोलिए। यहाँ कुछ भी पूछिए, कोई भी पेज ढूँढिए, या अपनी ए आई टीम को कोई काम सौंपिए।" }
+          - en: "In AutoGrow X, open Chief MO. Say anything: find any page, get a report, or hand your AI team a job."
+            hi: "AutoGrow X में Chief MO खोलिए। कुछ भी कहिए: कोई भी पेज ढूँढिए, रिपोर्ट लीजिए, या अपनी AI टीम को कोई काम सौंपिए।"
+            speak: { en: "In AutoGrow X, open Chief [Mo](/mˈO/). Say anything: find any page, get a report, or hand your AI team a job.", hi: "ऑटोग्रो एक्स में चीफ़ मो खोलिए। कुछ भी कहिए: कोई भी पेज ढूँढिए, रिपोर्ट लीजिए, या अपनी ए आई टीम को कोई काम सौंपिए।" }
           - en: Type the question the way you would put it to an expert. The page, the search, the three stages, and the evidence.
             hi: सवाल वैसे टाइप कीजिए जैसे किसी एक्सपर्ट से पूछते। पेज, सर्च, तीनों पड़ाव, और सबूत।
         steps:
-          - { do: ring, target: { text: "Ask anything, find any page, or hand your AI team a job." }, line: 0 }
+          - { do: ring, target: { text: "Say anything: find any page, get a report, change a setting or hand your AI team a job." }, line: 0 }
           - { do: zoom, target: { label: Message the assistant }, scale: 1.5, line: 1 }
           - { do: type, target: { label: Message the assistant }, text: "Our May family trips page went up three weeks ago. It does not show for 'goa family holiday in may'. Go stage by stage: crawl, index, serve. What could stop it at each, and what evidence would prove it?", line: 1 }
 

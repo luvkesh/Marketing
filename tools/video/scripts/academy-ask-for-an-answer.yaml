@@ -211,11 +211,11 @@ chapters:
           - { do: wait, ms: 2500 }
           - { do: py, script: tests/e2e_assistant_turn.py, args: ["{org}", "{brand}", held] }
           - { do: wait, target: { text: "Held back", exact: true } }
-        caption: { en: "Ask: a reply the app held back", hi: "Ask: वह जवाब जो ऐप ने रोक लिया" }
+        caption: { en: "Chief MO: a reply the app held back", hi: "Chief MO: वह जवाब जो ऐप ने रोक लिया" }
         say:
-          - en: AutoGrow X is built the other way. Here, on Ask, the owner of Sunrise Holidays asked how many enquiries came in.
-            hi: AutoGrow X ठीक उलटे ढंग से बना है। यहाँ Ask पर, Sunrise Holidays के मालिक ने पूछा था कि कितनी पूछताछ आई।
-            speak: { hi: "ऑटोग्रो एक्स ठीक उलटे ढंग से बना है। यहाँ आस्क पर, सनराइज़ हॉलिडेज़ के मालिक ने पूछा था कि कितनी पूछताछ आई।" }
+          - en: AutoGrow X is built the other way. Here, the owner of Sunrise Holidays asked Chief MO how many enquiries came in.
+            hi: AutoGrow X ठीक उलटे ढंग से बना है। यहाँ Sunrise Holidays के मालिक ने Chief MO से पूछा था कि कितनी पूछताछ आई।
+            speak: { en: "AutoGrow X is built the other way. Here, the owner of Sunrise Holidays asked Chief [Mo](/mˈO/) how many enquiries came in.", hi: "ऑटोग्रो एक्स ठीक उलटे ढंग से बना है। यहाँ सनराइज़ हॉलिडेज़ के मालिक ने चीफ़ मो से पूछा था कि कितनी पूछताछ आई।" }
           - en: The reply had a number the app could not check against the business's own data. So it held the whole reply back, and said so.
             hi: जवाब में एक ऐसा आँकड़ा था जिसे ऐप बिज़नेस के अपने डेटा से जाँच नहीं सका। तो उसने पूरा जवाब रोक लिया, और साफ़ बता भी दिया।
           - en: No guess dressed up as a fact. That is the kind of assistant you can direct.
@@ -410,11 +410,11 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: your question, in your words", hi: "Ask: आपका सवाल, आपके शब्दों में" }
+        caption: { en: "Chief MO: your question, in your words", hi: "Chief MO: आपका सवाल, आपके शब्दों में" }
         say:
-          - en: In AutoGrow X, you ask on Ask. Its promise is at the top. Nothing happens until you confirm.
-            hi: AutoGrow X में सवाल Ask पर पूछे जाते हैं। इसका वादा सबसे ऊपर लिखा है। जब तक आप Confirm न करें, कुछ नहीं होता।
-            speak: { hi: "ऑटोग्रो एक्स में सवाल आस्क पर पूछे जाते हैं। इसका वादा सबसे ऊपर लिखा है। जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।" }
+          - en: In AutoGrow X, you ask Chief MO. The promise is at the top. Nothing happens until you confirm.
+            hi: AutoGrow X में सवाल Chief MO से पूछे जाते हैं। वादा सबसे ऊपर लिखा है। जब तक आप Confirm न करें, कुछ नहीं होता।
+            speak: { en: "In AutoGrow X, you ask Chief [Mo](/mˈO/). The promise is at the top. Nothing happens until you confirm.", hi: "ऑटोग्रो एक्स में सवाल चीफ़ मो से पूछे जाते हैं। वादा सबसे ऊपर लिखा है। जब तक आप कन्फ़र्म न करें, कुछ नहीं होता।" }
           - en: It answers from your brand's own data, and it can pass a job to the AI team, for you to confirm.
             hi: यह आपके ब्रांड के अपने डेटा से जवाब देता है, और AI टीम को काम भी दे सकता है, आपके Confirm के बाद।
             speak: { hi: "यह आपके ब्रांड के अपने डेटा से जवाब देता है, और ए आई टीम को काम भी दे सकता है, आपके कन्फ़र्म के बाद।" }

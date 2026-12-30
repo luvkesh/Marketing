@@ -246,11 +246,11 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: answers from your brand's own numbers", hi: "Ask: जवाब आपके ब्रांड के अपने आँकड़ों से" }
+        caption: { en: "Chief MO: answers from your brand's own numbers", hi: "Chief MO: जवाब आपके ब्रांड के अपने आँकड़ों से" }
         say:
-          - en: Now open Ask, and type the checkable question, word for word.
-            speak: { hi: "अब आस्क खोलिए, और वही जाँचने लायक़ सवाल हूबहू लिखिए।" }
-            hi: अब Ask खोलिए, और वही जाँचने लायक़ सवाल हूबहू लिखिए।
+          - en: Now open Chief MO, and type the checkable question, word for word.
+            speak: { en: "Now open Chief [Mo](/mˈO/), and type the checkable question, word for word.", hi: "अब चीफ़ मो खोलिए, और वही जाँचने लायक़ सवाल हूबहू लिखिए।" }
+            hi: अब Chief MO खोलिए, और वही जाँचने लायक़ सवाल हूबहू लिखिए।
           - en: The assistant answers from your brand's own numbers. It writes a number only when one of its tools showed that exact number, and says plainly when data is missing.
             hi: असिस्टेंट आपके ब्रांड के अपने आँकड़ों से जवाब देता है। वह कोई आँकड़ा तभी लिखता है जब उसके किसी टूल ने ठीक वही आँकड़ा दिखाया हो, और डेटा न हो तो साफ़ कह देता है।
         steps:

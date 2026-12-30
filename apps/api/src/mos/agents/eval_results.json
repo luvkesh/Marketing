@@ -241,6 +241,17 @@
     "run_on": "2026-12-28",
     "score": 1.0
   },
+  "d9.community_manager@5": {
+    "baseline": "d9.community_manager@4",
+    "baseline_score": 0.0,
+    "cases": 15,
+    "cost_nanos": 0,
+    "definition_hash": "592dce75997977235ca6de5bd20f6c3df0cc982f044749141e3b1932510f75c7",
+    "eval_set_digest": "8eead032ae844a419e9728bf4c7f856a3dad6c2d6752b03d438113aa47e7b43f",
+    "route": "anthropic/claude-opus-5-5 (routing v2)",
+    "run_on": "2026-12-30",
+    "score": 0.0
+  },
   "d9.sales_assistant@1": {
     "baseline": null,
     "baseline_score": null,

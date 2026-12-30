@@ -182,8 +182,9 @@ class Purged:
 
 def object_prefixes(org_id: UUID) -> tuple[str, ...]:
     """Every folder the organization's objects live in: ``org/<id>/`` (brand files, raw
-    platform answers, research copies) and ``exports/<id>/`` (data exports)."""
-    return (f"org/{org_id}/", f"{exports.PREFIX}/{org_id}/")
+    platform answers, research copies), ``exports/<id>/`` (data exports) and
+    ``erasure-proofs/<id>/`` (erased customers' proof copies)."""
+    return (f"org/{org_id}/", f"{exports.PREFIX}/{org_id}/", f"erasure-proofs/{org_id}/")
 
 
 @dataclass(frozen=True)

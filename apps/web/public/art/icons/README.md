@@ -36,5 +36,5 @@ drawn only by CSS (`drop-shadow`), so they suit the background they sit on.
 `chief-mo.webp` (and `sm/chief-mo.webp`) is Chief MO's face: the head of its character
 (`../heroes/chief-mo.webp`), drawn 2026-12-30 with Figma's `generate_image` (gpt-image-2.5-flare) after
 the owner asked for "an AI Model, similar to these guys" (the AI team heroes) and picked the long-coat,
-headset version. Cut with the heroes' `cut-heroes-strict.py ... 247 6 100000000`, head cropped and
-faded at the shoulders. Sources: project files `chief-mo-avatar/3d-choices/`.
+headset version. Cut with the heroes' `cut-heroes-strict.py ... 247 6 100000000`, head cut out at the jaw
+(no fade; owner: "remove the gradient blur"). Sources: project files `chief-mo-avatar/3d-choices/`.

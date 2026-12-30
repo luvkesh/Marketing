@@ -10,8 +10,9 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from mos.agents.contracts import ScreenItem
 from mos.api.deps import BrandScope, Maker, RecentSignIn, brand_scope
 from mos.assistant import api as assistant
 from mos.assistant.models import AssistantConversation, AssistantMessage
@@ -79,8 +80,14 @@ class ProposalOut(BaseModel):
     decided_at: datetime | None = None
 
 
+class HighlightOut(BaseModel):
+    ref: str = Field(description="The element's reference in the screen the message sent.")
+    kind: str
+    text: str = Field(description="The element's name on the page.")
+
+
 class DroppedOut(BaseModel):
-    kind: Literal["destination", "proposal", "source_ref"]
+    kind: Literal["destination", "proposal", "source_ref", "highlight"]
     key: str
     reason: str
 
@@ -94,6 +101,9 @@ class MessageOut(BaseModel):
     page: str | None = Field(description="The page the person was on.")
     reply_to_id: UUID | None
     destination: DestinationOut | None
+    highlight: HighlightOut | None = Field(
+        default=None, description="Replies: the element of the person's screen to point at."
+    )
     proposals: list[ProposalOut]
     dropped: list[DroppedOut] = Field(description="What the checks took out of the reply.")
     source_refs: list[str]
@@ -109,14 +119,33 @@ class ConversationDetailOut(ConversationOut):
     )
 
 
+# A page path of the app, such as budgets or website/<site id>.
+PAGE = r"^[a-z0-9][a-z0-9/_.-]*$"
+
+PagePath = Annotated[str, StringConstraints(max_length=assistant.MAX_PAGE, pattern=PAGE)]
+
+
 class MessageIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(min_length=1, max_length=assistant.MAX_TEXT)
     page: str | None = Field(
         default=None,
         max_length=assistant.MAX_PAGE,
-        pattern=r"^[a-z0-9][a-z0-9/_.-]*$",
+        pattern=PAGE,
         description="The page path the person is on, such as budgets or website/<site id>.",
+    )
+    screen: list[ScreenItem] = Field(
+        default_factory=list,
+        max_length=assistant.MAX_SCREEN,
+        description="The outline of the person's page: headings, buttons, links, tabs and "
+        "field labels, each with a reference the app gave it; never what is typed in a field.",
+    )
+    recent_pages: list[
+        Annotated[str, StringConstraints(max_length=assistant.MAX_PAGE, pattern=PAGE)]
+    ] = Field(
+        default_factory=list,
+        max_length=assistant.MAX_RECENT,
+        description="The pages the person opened before this one in the same tab, newest first.",
     )
 
 
@@ -135,6 +164,7 @@ def _message(row: AssistantMessage) -> MessageOut:
         {
             **{k: getattr(row, k) for k in MessageOut.model_fields if hasattr(row, k)},
             "destination": row.destination,
+            "highlight": row.highlight,
             "proposals": [
                 {**p, "expires_at": ends if p["status"] == "proposed" else None}
                 for p in row.proposals
@@ -202,6 +232,8 @@ async def post_message(
             conversation_id,
             text=body.text,
             page=body.page,
+            screen=body.screen,
+            recent=body.recent_pages,
             now=datetime.now(UTC),
             ready=assistant.ai_ready(get_settings()),
         )

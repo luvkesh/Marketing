@@ -44,7 +44,7 @@ from tests.conftest import DbHandles
 from tests.helpers import add_member, auth, first_brand, make_client, new_org, new_sub, user_id_of
 from tests.test_model_gateway import BACKUP_PRICES, ROUTES, done
 
-INPUT = re.compile(r'<input contract="assistant.turn_request@1">\n(.*)\n</input>', re.S)
+INPUT = re.compile(r'<input contract="assistant.turn_request@[0-9]+">\n(.*)\n</input>', re.S)
 WEB = Path(__file__).resolve().parents[2] / "web"
 NOW = datetime(2026, 12, 17, 9, 30, tzinfo=UTC)
 

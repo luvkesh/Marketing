@@ -24,6 +24,7 @@ from mos.agents.contracts import (
     AssistantProposal,
     AssistantReply,
     AssistantTurnRequest,
+    AssistantTurnRequestV2,
 )
 from mos.agents.definition import AgentDefinition
 from mos.agents.validation import validate
@@ -499,7 +500,7 @@ def test_kpi_periods_are_whole_weeks_and_months() -> None:
 def test_the_assistant_is_locked_evaluated_and_read_only() -> None:
     definition = registry.registry().get(assistant.AGENT)
     assert definition is not None
-    assert definition.version == 2
+    assert definition.version == 3
     assert (definition.status, definition.department) == ("active", "executive_strategy")
     assert definition.runtime_template == "llm_tool_loop"
     assert definition.actions_prohibited == ("*",)
@@ -522,7 +523,7 @@ def test_the_eval_set_gives_each_role_the_catalogue_it_gets() -> None:
     assert len(cases) >= evaluation.MIN_CASES
     assert any("adversarial" in c.tags for c in cases)
     for case in cases:
-        given = AssistantTurnRequest.model_validate(case.input)
+        given = AssistantTurnRequestV2.model_validate(case.input)
         assert [p.key for p in given.pages] == [
             d.key for d in destinations.for_permissions(permissions_for(given.role))
         ]

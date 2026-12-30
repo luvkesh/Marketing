@@ -284,11 +284,11 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: a diagnosis, in your own words", hi: "Ask: जाँच, आपके अपने शब्दों में" }
+        caption: { en: "Chief MO: a diagnosis, in your own words", hi: "Chief MO: जाँच, आपके अपने शब्दों में" }
         say:
-          - en: In AutoGrow X, type it on Ask. The assistant reads your numbers. It cannot change your ads.
-            hi: AutoGrow X में इसे Ask पर लिखिए। असिस्टेंट आपके आँकड़े पढ़ता है। वह आपके विज्ञापन बदल नहीं सकता।
-            speak: { hi: "ऑटोग्रो एक्स में इसे आस्क पर लिखिए। असिस्टेंट आपके आँकड़े पढ़ता है। वह आपके विज्ञापन बदल नहीं सकता।" }
+          - en: In AutoGrow X, type it to Chief MO. She reads your numbers. She cannot change your ads.
+            hi: AutoGrow X में इसे Chief MO को लिखिए। वे आपके आँकड़े पढ़ती हैं। वे आपके विज्ञापन बदल नहीं सकतीं।
+            speak: { en: "In AutoGrow X, type it to Chief [Mo](/mˈO/). She reads your numbers. She cannot change your ads.", hi: "ऑटोग्रो एक्स में इसे चीफ़ मो को लिखिए। वे आपके आँकड़े पढ़ती हैं। वे आपके विज्ञापन बदल नहीं सकतीं।" }
         steps:
           - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "What is our cost per click on Google this week, against last week? Which days are still estimates? Say what you cannot see." }

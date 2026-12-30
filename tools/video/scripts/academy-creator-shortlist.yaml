@@ -250,11 +250,11 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: what proof should a creator send?", hi: "Ask: क्रिएटर से कौन-सा सबूत माँगें?" }
+        caption: { en: "Chief MO: what proof should a creator send?", hi: "Chief MO: क्रिएटर से कौन-सा सबूत माँगें?" }
         say:
-          - en: Now use AI for what it is good at. Open Ask, and ask what proof to request before you pay.
-            hi: अब AI से वह काम लीजिए जिसमें वह अच्छा है। Ask खोलिए, और पूछिए कि पैसे देने से पहले कौन-सा सबूत माँगना चाहिए।
-            speak: { hi: "अब ए आई से वह काम लीजिए जिसमें वह अच्छा है। आस्क खोलिए, और पूछिए कि पैसे देने से पहले कौन-सा सबूत माँगना चाहिए।" }
+          - en: Now use AI for what it is good at. Open Chief MO, and ask what proof to request before you pay.
+            hi: अब AI से वह काम लीजिए जिसमें वह अच्छा है। Chief MO खोलिए, और पूछिए कि पैसे देने से पहले कौन-सा सबूत माँगना चाहिए।
+            speak: { en: "Now use AI for what it is good at. Open Chief [Mo](/mˈO/), and ask what proof to request before you pay.", hi: "अब ए आई से वह काम लीजिए जिसमें वह अच्छा है। चीफ़ मो खोलिए, और पूछिए कि पैसे देने से पहले कौन-सा सबूत माँगना चाहिए।" }
             say_as: { use: verb }
         steps:
           - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }

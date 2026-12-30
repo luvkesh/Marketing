@@ -27,7 +27,7 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
-from mos.creative import claims, own_work, qa
+from mos.creative import ahead, claims, own_work, qa
 from mos.creative.models import ContentBrief, MasterContent
 from mos.planning import api as planning
 from mos.planning.calendar import local_of
@@ -153,7 +153,7 @@ async def create(
     brief = await session.get(ContentBrief, brief_id, with_for_update=True)
     if brief is None or brief.brand_id != brand_id:
         raise not_found("brief")
-    if brief.status != "approved":
+    if not await ahead.brief_written_from(session, brief):
         raise ProblemError(
             409, "brief_not_approved", "master content is written for an approved brief"
         )

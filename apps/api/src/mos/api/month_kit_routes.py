@@ -4,7 +4,7 @@ approve or reject it all once. Reading needs ``knowledge.read``; asking and deci
 ``planning.write``; approving a kit that drafted a strategy also needs ``strategy.approve``."""
 
 from datetime import date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends
@@ -14,6 +14,7 @@ from mos.api.deps import BrandScope, Maker, brand_scope
 from mos.api.monthly_plan_routes import PlannedItemOut
 from mos.api.strategy_routes import PillarOut
 from mos.core.db import tenant_session
+from mos.creative import auto_posts
 from mos.planning import month_kits as svc
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/brands/{brand_id}", tags=["calendar"])
@@ -111,6 +112,11 @@ class MonthKitOut(BaseModel):
     decided_at: datetime | None
     note: str | None
     outcome: KitOutcomeOut | None = Field(description="What the decision did.")
+    posts_started: int | None = Field(
+        default=None,
+        description="Set by approving: how many of its posts the AI team started writing "
+        "ahead, as the person who asked for the month (they then wait in the month review).",
+    )
     data_realm: str
     created_at: datetime
     updated_at: datetime
@@ -237,7 +243,18 @@ async def approve_kit(
         kit = await svc.approve(
             session, s.ctx, s.brand_id, kit_id, note=body.note if body else None
         )
-        return MonthKitOut.of(await svc.view(session, kit))
+        view = await svc.view(session, kit)
+        # Its posts are written ahead at once, as the person who asked for the month, so
+        # the month review has them all to approve in one click (mos.creative.ahead).
+        entries = [] if view.plan is None else _entry_ids(view.plan.items)
+        started = await auto_posts.start_ahead(
+            session, kit.organization_id, kit.requested_by, s.brand_id, entries
+        )
+        return MonthKitOut.of(view).model_copy(update={"posts_started": started})
+
+
+def _entry_ids(items: list[dict[str, Any]]) -> list[UUID]:
+    return [UUID(str(i["entry_id"])) for i in items if i.get("entry_id")]
 
 
 @router.post("/month-kits/{kit_id}/reject", response_model=MonthKitOut)

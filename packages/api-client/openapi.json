@@ -2035,7 +2035,7 @@
           },
           "self_approved": {
             "default": false,
-            "description": "Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).",
+            "description": "Approved by the person who wrote it or sent it on, which their role allowed (ADR-030, ADR-047).",
             "title": "Self Approved",
             "type": "boolean"
           },
@@ -2109,7 +2109,7 @@
           },
           "you_may_self_approve": {
             "default": false,
-            "description": "Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.",
+            "description": "Waiting, yours, and your role lets you approve your own: a Super Admin, an approver when the business does not ask for a second person, or the only approver: approve it yourself with self_approve (ADR-030, ADR-047). Checked in code.",
             "title": "You May Self Approve",
             "type": "boolean"
           }
@@ -4890,6 +4890,41 @@
         "title": "ApprovalOutcomeOut",
         "type": "object"
       },
+      "ApprovePostsIn": {
+        "properties": {
+          "month": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "YYYY-MM, the brand's own calendar month: approve every post of it that is ready for its yes.",
+            "title": "Month"
+          },
+          "post_ids": {
+            "description": "The AI team's posts to approve. Leave empty with ``month`` set to approve every post of that month that is ready.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Post Ids",
+            "type": "array"
+          },
+          "self_approve": {
+            "default": false,
+            "description": "The tick for posts you asked for yourself, which your role must allow (ADR-047).",
+            "title": "Self Approve",
+            "type": "boolean"
+          }
+        },
+        "title": "ApprovePostsIn",
+        "type": "object"
+      },
       "ApproveTogetherIn": {
         "additionalProperties": false,
         "properties": {
@@ -5042,6 +5077,33 @@
           "created_at"
         ],
         "title": "ApprovedActionOut",
+        "type": "object"
+      },
+      "ApprovedPostsOut": {
+        "properties": {
+          "approved": {
+            "description": "Posts approved: brief, main version and post.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Approved",
+            "type": "array"
+          },
+          "left_out": {
+            "description": "Posts not approved, each with why.",
+            "items": {
+              "$ref": "#/components/schemas/LeftOutOut"
+            },
+            "title": "Left Out",
+            "type": "array"
+          }
+        },
+        "required": [
+          "approved",
+          "left_out"
+        ],
+        "title": "ApprovedPostsOut",
         "type": "object"
       },
       "ArmIn": {
@@ -6786,6 +6848,12 @@
       },
       "AutoPostIn": {
         "properties": {
+          "ahead": {
+            "default": false,
+            "description": "Write it to the end before anyone is asked: each next version is written while the one before waits for its yes, and the AI picks the pictures. Every version is still checked and approved by a person, in order.",
+            "title": "Ahead",
+            "type": "boolean"
+          },
           "calendar_entry_id": {
             "format": "uuid",
             "title": "Calendar Entry Id",
@@ -6844,6 +6912,12 @@
               }
             ],
             "title": "Adaptation Status"
+          },
+          "ahead": {
+            "default": false,
+            "description": "Written ahead (see AutoPostIn.ahead).",
+            "title": "Ahead",
+            "type": "boolean"
           },
           "brief_id": {
             "anyOf": [
@@ -10248,7 +10322,7 @@
           },
           "self_approved": {
             "default": false,
-            "description": "Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).",
+            "description": "Approved by the person who wrote it or sent it on, which their role allowed (ADR-030, ADR-047).",
             "title": "Self Approved",
             "type": "boolean"
           },
@@ -10326,7 +10400,7 @@
           },
           "you_may_self_approve": {
             "default": false,
-            "description": "Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.",
+            "description": "Waiting, yours, and your role lets you approve your own: a Super Admin, an approver when the business does not ask for a second person, or the only approver: approve it yourself with self_approve (ADR-030, ADR-047). Checked in code.",
             "title": "You May Self Approve",
             "type": "boolean"
           }
@@ -32842,6 +32916,30 @@
         "title": "LedgerOut",
         "type": "object"
       },
+      "LeftOutOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "reason"
+        ],
+        "title": "LeftOutOut",
+        "type": "object"
+      },
       "LessonOut": {
         "properties": {
           "finished_at": {
@@ -35230,7 +35328,7 @@
           },
           "self_approved": {
             "default": false,
-            "description": "Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).",
+            "description": "Approved by the person who wrote it or sent it on, which their role allowed (ADR-030, ADR-047).",
             "title": "Self Approved",
             "type": "boolean"
           },
@@ -35304,7 +35402,7 @@
           },
           "you_may_self_approve": {
             "default": false,
-            "description": "Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.",
+            "description": "Waiting, yours, and your role lets you approve your own: a Super Admin, an approver when the business does not ask for a second person, or the only approver: approve it yourself with self_approve (ADR-030, ADR-047). Checked in code.",
             "title": "You May Self Approve",
             "type": "boolean"
           }
@@ -36770,6 +36868,18 @@
                 "type": "null"
               }
             ]
+          },
+          "posts_started": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set by approving: how many of its posts the AI team started writing ahead, as the person who asked for the month (they then wait in the month review).",
+            "title": "Posts Started"
           },
           "reason": {
             "anyOf": [
@@ -39878,6 +39988,12 @@
           "region": {
             "title": "Region",
             "type": "string"
+          },
+          "second_approver": {
+            "default": false,
+            "description": "Someone other than the writer approves content, except a Super Admin (ADR-047).",
+            "title": "Second Approver",
+            "type": "boolean"
           },
           "status": {
             "title": "Status",
@@ -57744,6 +57860,20 @@
         "title": "SeasonalPattern",
         "type": "object"
       },
+      "SecondApproverIn": {
+        "properties": {
+          "required": {
+            "description": "Ask for someone other than the writer to approve content (briefs, main versions, posts), except a Super Admin. Turning it off asks for a recent sign-in code.",
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "required"
+        ],
+        "title": "SecondApproverIn",
+        "type": "object"
+      },
       "SendingDomainOut": {
         "properties": {
           "detail": {
@@ -61957,6 +62087,32 @@
         "title": "TakeOverIn",
         "type": "object"
       },
+      "TallOut": {
+        "description": "The same film drawn 9:16, for a phone held upright: the same words at the same times,\nso the subtitles and chapters are the track's.",
+        "properties": {
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "video_url": {
+            "title": "Video Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "video_url",
+          "poster_url"
+        ],
+        "title": "TallOut",
+        "type": "object"
+      },
       "TapIn": {
         "additionalProperties": false,
         "properties": {
@@ -63291,6 +63447,16 @@
             "title": "Seconds",
             "type": "number"
           },
+          "tall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TallOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "video_url": {
             "title": "Video Url",
             "type": "string"
@@ -63302,7 +63468,8 @@
           "video_url",
           "captions_url",
           "chapters_url",
-          "seconds"
+          "seconds",
+          "tall"
         ],
         "title": "TrackOut",
         "type": "object"
@@ -83565,6 +83732,75 @@
           }
         ],
         "summary": "Start Auto Post",
+        "tags": [
+          "creative"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/approve": {
+      "post": {
+        "description": "Approves one post, several, or every ready post of a month, in one click: for each, in\nthe order they go out, its brief, its main version and its post, with the same rules as\napproving each alone (``content.approve``, checks passed, who may approve their own). A\npost that fails a rule is left out with its reason; the rest go through. Nothing is\npublished.",
+        "operationId": "approve_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "brand_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovePostsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovedPostsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Auto Posts",
         "tags": [
           "creative"
         ]
@@ -137774,6 +138010,65 @@
         "summary": "Archive Role",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/second-approver": {
+      "put": {
+        "description": "Whether someone other than the writer approves content (ADR-047): a member whose\nrole holds the approve right may otherwise approve their own, with a tick. A Super Admin\nalways may. Turning it off loosens a safeguard, so it asks for a recent sign-in code.",
+        "operationId": "set_second_approver_api_v1_orgs__org_id__second_approver_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondApproverIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Second Approver",
+        "tags": [
+          "orgs"
         ]
       }
     },

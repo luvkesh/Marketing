@@ -386,7 +386,7 @@ chapters:
           template: story
           data:
             set: airport
-            tag: { en: "An example answer on Ask", hi: "Ask पर एक उदाहरण जवाब" }
+            tag: { en: "An example answer from Chief MO", hi: "Chief MO का एक उदाहरण जवाब" }
             camera:
               - { x: 50, y: 50, zoom: 1.0 }
             drift: 0.02
@@ -407,9 +407,9 @@ chapters:
             shade:
               - { side: left, amt: 0.5, reach: 75, tall: { side: top, reach: 65 } }
         say:
-          - en: Ask the AI which kind, and why. On Ask, for example.
-            speak: { hi: "ए आई से पूछिए कि कौन-सी क़िस्म, और क्यों। जैसे आस्क पर।" }
-            hi: AI से पूछिए कि कौन-सी क़िस्म, और क्यों। जैसे Ask पर।
+          - en: Ask the AI which kind, and why. Chief MO, for example.
+            speak: { en: "Ask the AI which kind, and why. Chief [Mo](/mˈO/), for example.", hi: "ए आई से पूछिए कि कौन-सी क़िस्म, और क्यों। जैसे चीफ़ मो से।" }
+            hi: AI से पूछिए कि कौन-सी क़िस्म, और क्यों। जैसे Chief MO से।
           - en: A good answer ties the choice to your goal and your date. One action by a deadline, so a campaign email.
             hi: अच्छा जवाब चुनाव को आपके लक्ष्य और तारीख़ से जोड़ता है। एक तारीख़ तक एक क़दम, इसलिए कैंपेन ईमेल।
           - en: And it names a number you can really find. A measure that does not exist cannot judge anything.

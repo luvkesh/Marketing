@@ -46,7 +46,7 @@ import {
   TabsTrigger,
   Textarea,
 } from "@mos/ui";
-import { Check, CircleCheck, Crosshair, ImageOff, Inbox, Sparkles, X } from "lucide-react";
+import { Check, CircleCheck, Crosshair, ImageOff, Inbox, X } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -61,7 +61,7 @@ import { LibraryRange } from "@/components/library-range";
 import { SignInLink, SignInPanel } from "@/components/sign-in";
 import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { Explainer } from "@/components/landing-explainer";
-import { StoryStepHead } from "@/components/landing-showcase";
+import { DayBand, StoryStepHead, TeamBand, TeamOrbit } from "@/components/landing-showcase";
 import { HubSection, ProblemSection, ProofSection } from "@/components/landing-story";
 import { EXPLAIN } from "@/lib/site-explainers";
 import { JOURNEY } from "@/lib/site-story";
@@ -780,20 +780,19 @@ export default function CssLibrary() {
                 </div>
                 {/* Shown in place here; in a page it floats at the bottom right of the screen. */}
                 <p className="mt-4 text-sm text-fg-muted">
-                  Chief Mo (mos-chief-fab, mos-chief-mark, mos-chief-name, mos-chief-hint; AssistantDrawer in apps/web): the assistant&apos;s
-                  floating button on every brand page. Phones show the mark only; it rises above mos-ticked-float.
+                  Chief MO (mos-chief-fab, mos-chief-mark, mos-chief-name, mos-chief-hint; AssistantDrawer in apps/web): the assistant&apos;s
+                  floating button on every brand page: Chief MO&apos;s 3D face (public/art/icons/chief-mo.webp) alone, its name in the tooltip; it rises above mos-ticked-float.
                 </p>
-                <button type="button" className="mos-chief-fab relative! right-auto! bottom-auto! mt-2">
-                  <span className="mos-chief-mark" aria-hidden="true">
-                    <Sparkles />
-                  </span>
-                  <span className="flex flex-col items-start leading-tight">
-                    <span className="mos-chief-name">Chief Mo</span>
+                <button type="button" className="mos-chief-fab relative! right-auto! bottom-auto! mt-2" title="Chief MO, your CMO · Ctrl J">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a static picture */}
+                  <img className="mos-chief-mark" src="/art/icons/chief-mo.webp" alt="" aria-hidden="true" />
+                  <span>
+                    <span className="mos-chief-name">Chief MO</span>
                     <span className="mos-chief-hint">your CMO · Ctrl J</span>
                   </span>
                 </button>
                 <p className="mt-6 text-sm text-fg-muted">
-                  Chief Mo&apos;s pointer (mos-pointer-ring, mos-pointer-note; ScreenPointer in apps/web): rings the element a reply points
+                  Chief MO&apos;s pointer (mos-pointer-ring, mos-pointer-note; ScreenPointer in apps/web): rings the element a reply points
                   at, with a note under it. In a page both are fixed over the element.
                 </p>
                 <div className="mos-pointer-demo relative mt-3 mb-14 inline-block">
@@ -1094,7 +1093,7 @@ export default function CssLibrary() {
             </div>
           </div>
           <p className="mt-3 text-[0.8125rem] text-fg-muted">
-            mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius
+            mos-frame: put the picture, or a poster image and its video, straight inside. Colours: --mos-frame-ring, --mos-frame-glow; corner: --mos-frame-radius. Add mos-frame-tall when the video also has a tall copy: on a phone held upright the frame is 9:16, everywhere else 16:9.
           </p>
           <Code>{`<div className="mos-frame">\n  <Image src="…" alt="…" width={1920} height={1200} className="h-auto w-full" />\n</div>`}</Code>
         </Section>
@@ -1984,7 +1983,17 @@ export default function CssLibrary() {
                 </div>
               </section>
               <section className="mos-panel">
-                <span className="mos-figure-label">mos-thumb-row · mos-thumb (data-channel) · mos-thumb-title · mos-thumb-meta</span>
+                <span className="mos-figure-label">mos-thumb-row · mos-thumb (data-channel, data-size=&quot;lg&quot;) · mos-thumb-title · mos-thumb-meta</span>
+                <div className="mos-thumb-row">
+                  <span className="mos-thumb" data-size="lg" data-channel="instagram">
+                    <Inbox aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="mos-thumb-title">Five hill stations under three hours away</span>
+                    <span className="mos-thumb-meta">Sat, 2 Jan, 10:00 · Instagram post</span>
+                  </span>
+                  <span className="mos-lines-num">Ready</span>
+                </div>
                 <div className="mos-thumb-row">
                   <span className="mos-thumb" data-channel="instagram">
                     <Inbox aria-hidden="true" />
@@ -2277,10 +2286,19 @@ export default function CssLibrary() {
                 </Explainer>
               </div>
               <div className="sgt sgt-art-plan sgt-art-publish sgt-art-ads sgt-art-results">
-                <ul className="sgt-cast sgt-cast-art sgt-gets sgt-tools sgt-visual">
-                  <li>sgt-cast · sgt-gets · sgt-tools</li>
+                <ul className="sgt-gets sgt-tools sgt-visual">
+                  <li>sgt-gets · sgt-tools · sgt-visual</li>
                 </ul>
               </div>
+              {/* Mission control: the hero's black stage and orbit, the team band, the day row. */}
+              <div className="sgt-mc sgt px-5 py-12">
+                <p className="sgt-eyebrow">sgt-mc · sgt-mc-bar · sgt-mc-gold · sgt-mc-orbit · sgt-mc-core · sgt-mc-ring · sgt-mc-spot</p>
+                <TeamOrbit />
+              </div>
+              <TeamBand />
+              <p className="sgt-note mx-auto">sgt-mc-team · sgt-mc-count · sgt-mc-you · sgt-mc-flow · sgt-mc-flow-chief · sgt-mc-faces · sgt-mc-names · sgt-mc-num</p>
+              <DayBand />
+              <p className="sgt-note mx-auto">sgt-day · sgt-day-row · sgt-day-card · sgt-day-time · sgt-day-line · sgt-day-dawn · sgt-day-morning · sgt-day-noon · sgt-day-day · sgt-day-evening · sgt-day-night</p>
               <div className="sgt-faq">
                 <details>
                   <summary>A question in one line (sgt-faq)</summary>

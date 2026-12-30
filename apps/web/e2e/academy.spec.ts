@@ -16,10 +16,10 @@ test("Academy: a course to follow from lesson 1, with a class to do and progress
   // Two courses. The new one leads with its progress and one button.
   await expect(page.getByRole("heading", { name: "The AI marketing director course" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Channel crash course" })).toBeVisible();
-  await expect(page.getByText("0 of 48 finished")).toBeVisible();
+  await expect(page.getByText("0 of 49 finished")).toBeVisible();
   const path = page.getByRole("region", { name: "Your path through the course" });
   await expect(path.locator(".mos-path-step")).toHaveCount(24);
-  await expect(path.locator(".mos-lesson")).toHaveCount(48);
+  await expect(path.locator(".mos-lesson")).toHaveCount(49);
   await expect(path.locator('.mos-lesson[data-state="next"]')).toHaveCount(1);
   await expect(path.locator('.mos-lesson[data-state="next"]')).toContainText("Lesson 1");
 
@@ -27,7 +27,7 @@ test("Academy: a course to follow from lesson 1, with a class to do and progress
   await page.waitForURL(/\/academy\/academy-director-mindset$/);
   const place = page.getByTestId("lesson-place");
   await expect(place).toContainText("Chapter 1 of 24");
-  await expect(place).toContainText("Lesson 1 of 48");
+  await expect(place).toContainText("Lesson 1 of 49");
   // The video is not made yet: the page says so and shows no dead player.
   await expect(page.getByTestId("video-coming-soon")).toContainText("The video for this lesson is being made");
   await expect(page.locator("video")).toHaveCount(0);
@@ -55,7 +55,7 @@ test("Academy: a course to follow from lesson 1, with a class to do and progress
   await expect(place).toContainText("1 finished");
   await page.getByRole("link", { name: /^Next: Meet your AI team/ }).click();
   await page.waitForURL(/\/academy\/academy-meet-your-ai-team$/);
-  await expect(page.getByTestId("lesson-place")).toContainText("Lesson 2 of 48");
+  await expect(page.getByTestId("lesson-place")).toContainText("Lesson 2 of 49");
   await expect(page.getByRole("link", { name: "Lesson 1", exact: true })).toBeVisible();
 
   // The same class in Hindi, headings and all.
@@ -66,7 +66,7 @@ test("Academy: a course to follow from lesson 1, with a class to do and progress
 
   // Back in the Academy the course remembers: one done, lesson 2 next.
   await openPage(page, "Academy");
-  await expect(page.getByText("1 of 48 finished")).toBeVisible();
+  await expect(page.getByText("1 of 49 finished")).toBeVisible();
   await expect(page.getByRole("link", { name: "Continue learning", exact: true })).toHaveAttribute(
     "href",
     /\/academy\/academy-meet-your-ai-team$/,
@@ -80,6 +80,6 @@ test("Academy: a course to follow from lesson 1, with a class to do and progress
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.waitForURL(/[?&]q=whatsapp/);
   await expect(page.getByRole("heading", { name: /^\d+ lessons?$/ })).toBeVisible();
-  await expect(page.getByText(/The AI marketing director course · Lesson \d+ of 48/).first()).toBeVisible();
+  await expect(page.getByText(/The AI marketing director course · Lesson \d+ of 49/).first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Your path through the course" })).toHaveCount(0);
 });

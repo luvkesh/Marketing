@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mos.core.db import Base, IdMixin, TimestampMixin
@@ -25,6 +25,9 @@ class Organization(IdMixin, TimestampMixin, Base):
     region: Mapped[str] = mapped_column(String(40), default="ap-south-1")
     status: Mapped[str] = mapped_column(String(20), default="active")
     data_realm: Mapped[str] = mapped_column(String(10), default="live")
+    # Someone other than the writer approves content, whatever their role, except a Super
+    # Admin (ADR-047, mos.creative.own_work).
+    second_approver: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
 
 
 class Brand(IdMixin, TimestampMixin, Base):

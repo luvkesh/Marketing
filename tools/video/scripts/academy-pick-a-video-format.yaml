@@ -278,11 +278,11 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: put the question to your AI", hi: "Ask: अपने AI से सवाल पूछिए" }
+        caption: { en: "Chief MO: put the question to your AI", hi: "Chief MO: अपने AI से सवाल पूछिए" }
         say:
-          - en: In AutoGrow X, open Ask. You can ask anything about your marketing, and nothing happens until you confirm.
-            hi: AutoGrow X में Ask खोलिए। यहाँ आप अपनी मार्केटिंग के बारे में कुछ भी पूछ सकते हैं, और जब तक आप हाँ न कहें, कुछ नहीं होता।
-            speak: { hi: "ऑटोग्रो एक्स में आस्क खोलिए। यहाँ आप अपनी मार्केटिंग के बारे में कुछ भी पूछ सकते हैं, और जब तक आप हाँ न कहें, कुछ नहीं होता।" }
+          - en: In AutoGrow X, open Chief MO. You can ask anything about your marketing, and nothing happens until you confirm.
+            hi: AutoGrow X में Chief MO खोलिए। यहाँ आप अपनी मार्केटिंग के बारे में कुछ भी पूछ सकते हैं, और जब तक आप हाँ न कहें, कुछ नहीं होता।
+            speak: { en: "In AutoGrow X, open Chief [Mo](/mˈO/). You can ask anything about your marketing, and nothing happens until you confirm.", hi: "ऑटोग्रो एक्स में चीफ़ मो खोलिए। यहाँ आप अपनी मार्केटिंग के बारे में कुछ भी पूछ सकते हैं, और जब तक आप हाँ न कहें, कुछ नहीं होता।" }
           - en: Type the question the way a director would. Goal, viewer, next step, and why.
             hi: सवाल वैसे लिखिए जैसे एक डायरेक्टर लिखता। लक्ष्य, दर्शक, अगला क़दम, और क्यों।
         steps:

@@ -13,6 +13,7 @@ from uuid import UUID
 import pytest
 import yaml
 from httpx import AsyncClient
+from sqlalchemy import select
 
 from mos.agents import registry
 from mos.agents.definition import AgentDefinition
@@ -20,6 +21,7 @@ from mos.assistant import actions
 from mos.assistant import api as assistant
 from mos.core.db import tenant_session
 from mos.core.storage import S3ObjectStore
+from mos.creative.models import AutoPost
 from mos.iam.permissions import permissions_for
 from mos.orchestration import agent_tasks, assistant_turn
 from tests.conftest import DbHandles
@@ -39,12 +41,12 @@ async def client(test_db: DbHandles, s3_store: S3ObjectStore) -> AsyncIterator[A
 
 @pytest.fixture
 def chief_mo(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The assistant as its next version will be: v2 with the calendar tool, active, so a
-    turn is offered the team requests and may read the calendar."""
+    """The assistant as its next version will be: v2 with the calendar and goals tools,
+    active as version 4, so a turn is offered every team request and may read both."""
     source = registry.DEFINITIONS_DIR / "executive_strategy" / "d0.assistant.v2.yaml"
     base = yaml.safe_load(source.read_text())
     base.update(
-        version=3,
+        version=4,
         tools_allowed=[*base["tools_allowed"], "calendar.read", "goals.read"],
         memory_scopes=[*base["memory_scopes"], "content_calendar", "business_goals"],
     )
@@ -73,7 +75,10 @@ def test_the_team_requests_are_for_the_version_that_knows_them() -> None:
         "team.make_month_posts",
     }
     owner = permissions_for("owner")
-    assert team_keys <= {a.key for a in actions.offered(owner, 3)}
+    month = {"team.plan_month", "team.make_month_posts"}
+    assert team_keys <= {a.key for a in actions.offered(owner, 4)}
+    assert team_keys - month <= {a.key for a in actions.offered(owner, 3)}
+    assert not month & {a.key for a in actions.offered(owner, 3)}
     assert not team_keys & {a.key for a in actions.offered(owner, 2)}
     assert "team.ad_review" not in {a.key for a in actions.offered(permissions_for("viewer"), 3)}
     for level in range(1, 6):
@@ -295,9 +300,14 @@ async def test_one_ask_plans_the_month_and_another_starts_every_post_of_it(
         t, "owner", await proposed(t, test_db, "owner", "team.make_month_posts", [("month", month)])
     )
     assert made["status"] == "confirmed", (made["failure"], made["result_text"])
-    assert made["result_text"].startswith(f"Your AI team started 3 posts for {nxt:%B %Y}.")
+    assert made["result_text"].startswith(f"Your AI team started 3 posts for {nxt:%B %Y},")
+    assert made["result"]["path"] == f"calendar/month-review/{nxt:%Y-%m}"
     posts: list[dict[str, Any]] = (await t.call("owner", "GET", "/auto-posts")).json()
     assert len(posts) == 3
+    # Written ahead (mos.creative.ahead): the AI picks the pictures, the month review shows them.
+    async with tenant_session(system(t), test_db.app_maker) as session:
+        flags = list(await session.scalars(select(AutoPost.ahead)))
+    assert flags == [True, True, True]
     again = await confirmed(
         t, "owner", await proposed(t, test_db, "owner", "team.make_month_posts", [("month", month)])
     )

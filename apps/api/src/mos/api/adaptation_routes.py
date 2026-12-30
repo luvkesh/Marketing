@@ -94,13 +94,15 @@ class AdaptationOut(BaseModel):
     updated_at: datetime
     self_approved: bool = Field(
         default=False,
-        description="Approved by the person who wrote it or sent it on, which is allowed only"
-        " when nobody else on the team could approve content (ADR-030).",
+        description="Approved by the person who wrote it or sent it on, which their role"
+        " allowed (ADR-030, ADR-047).",
     )
     you_may_self_approve: bool = Field(
         default=False,
-        description="Waiting, yours, and nobody else who can see the brand may approve"
-        " content: approve it yourself with self_approve (ADR-030). Checked in code.",
+        description="Waiting, yours, and your role lets you approve your own: a Super Admin,"
+        " an approver when the business does not ask for a second person, or the only"
+        " approver: approve it yourself with self_approve (ADR-030, ADR-047). Checked in"
+        " code.",
     )
     checks_passed: bool = Field(
         default=False,
@@ -118,9 +120,7 @@ _SHOWN = {"claims", "self_approved", "you_may_self_approve", "checks_passed"}
 
 
 async def _alone(session: AsyncSession, ctx: OrgContext, brand_id: UUID) -> bool:
-    return own_work.APPROVE in ctx.permissions and await own_work.nobody_else(
-        session, ctx, brand_id
-    )
+    return await own_work.may_approve_own(session, ctx, brand_id)
 
 
 def _own(out: AdaptationOut, ctx: OrgContext, alone: bool, passed: bool = False) -> AdaptationOut:

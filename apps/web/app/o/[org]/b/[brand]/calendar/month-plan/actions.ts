@@ -78,7 +78,7 @@ export async function makeAllPosts(
   for (const entry of entries) {
     const result = await client.POST("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", {
       params: { path: path(org, brand) },
-      body: { calendar_entry_id: entry, inspiration_ids: [] },
+      body: { calendar_entry_id: entry, inspiration_ids: [], ahead: true },
     });
     if (!result.error) started += 1;
     else if (result.response.status === 409) skipped += 1;

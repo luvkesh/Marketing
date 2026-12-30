@@ -402,11 +402,11 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: brief your AI", hi: "Ask: अपने AI को ब्रीफ़ दीजिए" }
+        caption: { en: "Chief MO: brief your AI", hi: "Chief MO: अपने AI को ब्रीफ़ दीजिए" }
         say:
-          - en: In AutoGrow X, open Ask. It can take you to any page, explain your results, and pass requests to the AI team. Nothing is done until you confirm it.
-            hi: AutoGrow X में Ask खोलिए। यह आपको किसी भी पेज पर ले जा सकता है, आपके नतीजे समझा सकता है, और आपकी बात AI टीम तक पहुँचा सकता है। जब तक आप हाँ न कहें, कुछ नहीं होता।
-            speak: { hi: "ऑटोग्रो एक्स में आस्क खोलिए। यह आपको किसी भी पेज पर ले जा सकता है, आपके नतीजे समझा सकता है, और आपकी बात ए आई टीम तक पहुँचा सकता है। जब तक आप हाँ न कहें, कुछ नहीं होता।" }
+          - en: In AutoGrow X, open Chief MO. She can take you to any page, explain your results, and pass requests to the AI team. Nothing is done until you confirm it.
+            hi: AutoGrow X में Chief MO खोलिए। वे आपको किसी भी पेज पर ले जा सकती हैं, आपके नतीजे समझा सकती हैं, और आपकी बात AI टीम तक पहुँचा सकती हैं। जब तक आप हाँ न कहें, कुछ नहीं होता।
+            speak: { en: "In AutoGrow X, open Chief [Mo](/mˈO/). She can take you to any page, explain your results, and pass requests to the AI team. Nothing is done until you confirm it.", hi: "ऑटोग्रो एक्स में चीफ़ मो खोलिए। वे आपको किसी भी पेज पर ले जा सकती हैं, आपके नतीजे समझा सकती हैं, और आपकी बात ए आई टीम तक पहुँचा सकती हैं। जब तक आप हाँ न कहें, कुछ नहीं होता।" }
           - en: Type it the way a director would. Customer, goal, hours, a limit, and the skip list.
             hi: इसे वैसे लिखिए जैसे एक डायरेक्टर लिखता। ग्राहक, लक्ष्य, समय, एक सीमा, और छोड़ने की सूची।
         steps:

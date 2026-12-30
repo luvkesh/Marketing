@@ -405,7 +405,7 @@ chapters:
           template: story
           data:
             set: office
-            tag: { en: "Example chat on Ask", hi: "Ask पर एक उदाहरण" }
+            tag: { en: "Example chat with Chief MO", hi: "Chief MO से एक उदाहरण" }
             camera:
               - { x: 50, y: 56, zoom: 1.06, narrow: { x: 50, y: 54, zoom: 1.04 } }
               - { line: 1, after: -0.3, x: 50, y: 50, zoom: 1.0, dur: 1.2 }
@@ -433,9 +433,9 @@ chapters:
           - en: Before the first Dubai post, ask the AI for facts.
             hi: दुबई की पहली पोस्ट से पहले AI से तथ्य माँगिए।
             speak: { hi: "दुबई की पहली पोस्ट से पहले ए आई से तथ्य माँगिए।" }
-          - en: On Ask, type this. List our approved statements that state a price, word for word, with the currency of each.
-            hi: Ask पर यह लिखिए। हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।
-            speak: { hi: "आस्क पर यह लिखिए। हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।" }
+          - en: Type this to Chief MO. List our approved statements that state a price, word for word, with the currency of each.
+            hi: Chief MO को यह लिखिए। हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।
+            speak: { en: "Type this to Chief [Mo](/mˈO/). List our approved statements that state a price, word for word, with the currency of each.", hi: "चीफ़ मो को यह लिखिए। हमारे वे मंज़ूर बयान हूबहू बताओ जिनमें कोई दाम है, और हर एक की करेंसी।" }
           - en: And which brand guideline sections are confirmed?
             hi: और ब्रांड गाइडलाइन के कौन-से सेक्शन कन्फ़र्म हैं?
           - en: In this example answer, the gap is plain. There is one price, in rupees, and none in dirhams.

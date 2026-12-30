@@ -2438,6 +2438,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Auto Posts
+         * @description Approves one post, several, or every ready post of a month, in one click: for each, in
+         *     the order they go out, its brief, its main version and its post, with the same rules as
+         *     approving each alone (``content.approve``, checks passed, who may approve their own). A
+         *     post that fails a rule is left out with its reason; the rest go through. Nothing is
+         *     published.
+         */
+        post: operations["approve_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts/{auto_post_id}": {
         parameters: {
             query?: never;
@@ -14176,6 +14200,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/second-approver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Second Approver
+         * @description Whether someone other than the writer approves content (ADR-047): a member whose
+         *     role holds the approve right may otherwise approve their own, with a tick. A Super Admin
+         *     always may. Turning it off loosens a safeguard, so it asks for a recent sign-in code.
+         */
+        put: operations["set_second_approver_api_v1_orgs__org_id__second_approver_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/spend-alert-thresholds": {
         parameters: {
             query?: never;
@@ -15570,7 +15616,7 @@ export interface components {
             mode: "reuse" | "minor" | "convert" | "redevelop" | "original";
             /**
              * Self Approved
-             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @description Approved by the person who wrote it or sent it on, which their role allowed (ADR-030, ADR-047).
              * @default false
              */
             self_approved: boolean;
@@ -15596,7 +15642,7 @@ export interface components {
             version: number;
             /**
              * You May Self Approve
-             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @description Waiting, yours, and your role lets you approve your own: a Super Admin, an approver when the business does not ask for a second person, or the only approver: approve it yourself with self_approve (ADR-030, ADR-047). Checked in code.
              * @default false
              */
             you_may_self_approve: boolean;
@@ -16790,6 +16836,25 @@ export interface components {
              */
             state: "waiting" | "running" | "done" | "done_unverified" | "failed" | "unknown";
         };
+        /** ApprovePostsIn */
+        ApprovePostsIn: {
+            /**
+             * Month
+             * @description YYYY-MM, the brand's own calendar month: approve every post of it that is ready for its yes.
+             */
+            month?: string | null;
+            /**
+             * Post Ids
+             * @description The AI team's posts to approve. Leave empty with ``month`` set to approve every post of that month that is ready.
+             */
+            post_ids?: string[];
+            /**
+             * Self Approve
+             * @description The tick for posts you asked for yourself, which your role must allow (ADR-047).
+             * @default false
+             */
+            self_approve: boolean;
+        };
         /** ApproveTogetherIn */
         ApproveTogetherIn: {
             /**
@@ -16843,6 +16908,19 @@ export interface components {
             task_id: string | null;
             /** Workflow Id */
             workflow_id: string | null;
+        };
+        /** ApprovedPostsOut */
+        ApprovedPostsOut: {
+            /**
+             * Approved
+             * @description Posts approved: brief, main version and post.
+             */
+            approved: string[];
+            /**
+             * Left Out
+             * @description Posts not approved, each with why.
+             */
+            left_out: components["schemas"]["LeftOutOut"][];
         };
         /** ArmIn */
         ArmIn: {
@@ -17493,6 +17571,12 @@ export interface components {
         /** AutoPostIn */
         AutoPostIn: {
             /**
+             * Ahead
+             * @description Write it to the end before anyone is asked: each next version is written while the one before waits for its yes, and the AI picks the pictures. Every version is still checked and approved by a person, in order.
+             * @default false
+             */
+            ahead: boolean;
+            /**
              * Calendar Entry Id
              * Format: uuid
              */
@@ -17511,6 +17595,12 @@ export interface components {
             adaptation_id: string | null;
             /** Adaptation Status */
             adaptation_status: string | null;
+            /**
+             * Ahead
+             * @description Written ahead (see AutoPostIn.ahead).
+             * @default false
+             */
+            ahead: boolean;
             /** Brief Id */
             brief_id: string | null;
             /** Brief Status */
@@ -18917,7 +19007,7 @@ export interface components {
             objective_id: string;
             /**
              * Self Approved
-             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @description Approved by the person who wrote it or sent it on, which their role allowed (ADR-030, ADR-047).
              * @default false
              */
             self_approved: boolean;
@@ -18945,7 +19035,7 @@ export interface components {
             version: number;
             /**
              * You May Self Approve
-             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @description Waiting, yours, and your role lets you approve your own: a Super Admin, an approver when the business does not ask for a second person, or the only approver: approve it yourself with self_approve (ADR-030, ADR-047). Checked in code.
              * @default false
              */
             you_may_self_approve: boolean;
@@ -27930,6 +28020,18 @@ export interface components {
              */
             rows: number;
         };
+        /** LeftOutOut */
+        LeftOutOut: {
+            /** Code */
+            code: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+        };
         /** LessonOut */
         LessonOut: {
             /** Finished At */
@@ -28968,7 +29070,7 @@ export interface components {
             id: string;
             /**
              * Self Approved
-             * @description Approved by the person who wrote it or sent it on, which is allowed only when nobody else on the team could approve content (ADR-030).
+             * @description Approved by the person who wrote it or sent it on, which their role allowed (ADR-030, ADR-047).
              * @default false
              */
             self_approved: boolean;
@@ -28994,7 +29096,7 @@ export interface components {
             version: number;
             /**
              * You May Self Approve
-             * @description Waiting, yours, and nobody else who can see the brand may approve content: approve it yourself with self_approve (ADR-030). Checked in code.
+             * @description Waiting, yours, and your role lets you approve your own: a Super Admin, an approver when the business does not ask for a second person, or the only approver: approve it yourself with self_approve (ADR-030, ADR-047). Checked in code.
              * @default false
              */
             you_may_self_approve: boolean;
@@ -29534,6 +29636,11 @@ export interface components {
                 [key: string]: string;
             };
             plan: components["schemas"]["KitPlanOut"] | null;
+            /**
+             * Posts Started
+             * @description Set by approving: how many of its posts the AI team started writing ahead, as the person who asked for the month (they then wait in the month review).
+             */
+            posts_started?: number | null;
             /**
              * Reason
              * @description Why the month plan failed.
@@ -30716,6 +30823,12 @@ export interface components {
             name: string;
             /** Region */
             region: string;
+            /**
+             * Second Approver
+             * @description Someone other than the writer approves content, except a Super Admin (ADR-047).
+             * @default false
+             */
+            second_approver: boolean;
             /** Status */
             status: string;
         };
@@ -38067,6 +38180,14 @@ export interface components {
              */
             period: string;
         };
+        /** SecondApproverIn */
+        SecondApproverIn: {
+            /**
+             * Required
+             * @description Ask for someone other than the writer to approve content (briefs, main versions, posts), except a Super Admin. Turning it off asks for a recent sign-in code.
+             */
+            required: boolean;
+        };
         /** SendingDomainOut */
         SendingDomainOut: {
             /** Detail */
@@ -39761,6 +39882,17 @@ export interface components {
              */
             taken_over: boolean;
         };
+        /**
+         * TallOut
+         * @description The same film drawn 9:16, for a phone held upright: the same words at the same times,
+         *     so the subtitles and chapters are the track's.
+         */
+        TallOut: {
+            /** Poster Url */
+            poster_url: string | null;
+            /** Video Url */
+            video_url: string;
+        };
         /** TapIn */
         TapIn: {
             /**
@@ -40292,6 +40424,7 @@ export interface components {
             name: string;
             /** Seconds */
             seconds: number;
+            tall: components["schemas"]["TallOut"] | null;
             /** Video Url */
             video_url: string;
         };
@@ -49092,6 +49225,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AutoPostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_auto_posts_api_v1_orgs__org_id__brands__brand_id__auto_posts_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+                brand_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovePostsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovedPostsOut"];
                 };
             };
             /** @description Validation Error */
@@ -74108,6 +74277,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomRoleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_second_approver_api_v1_orgs__org_id__second_approver_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecondApproverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrganizationOut"];
                 };
             };
             /** @description Validation Error */

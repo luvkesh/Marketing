@@ -29,7 +29,7 @@ from mos.audit import service as audit
 from mos.core.db import OrgContext
 from mos.core.errors import ProblemError, not_found
 from mos.core.ids import uuid7
-from mos.creative import formats, media, own_work, qa
+from mos.creative import ahead, formats, media, own_work, qa
 from mos.creative.models import (
     ADAPTATION_MODES,
     MAX_ADAPTATION_ASSETS,
@@ -213,7 +213,7 @@ async def create(
     master = await session.get(MasterContent, master_content_id)
     if master is None or master.brand_id != brand_id:
         raise not_found("master content")
-    if master.status != "approved":
+    if not await ahead.master_written_from(session, master):
         raise ProblemError(
             409, "master_not_approved", "adaptations are made from approved master content"
         )

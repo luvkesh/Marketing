@@ -410,7 +410,7 @@ cases:
         takes: 'optional: about how many posts, 1 to 60 (12 if not said)'
     - key: team.make_month_posts
       description: Have the AI team make every post planned for a month that has no brief yet, after its plan
-        is approved (each as team.make_post does).
+        is approved, each written ahead with pictures the AI picks.
       arguments:
       - name: month
         takes: any day of the month, as YYYY-MM-DD (this month or later)
@@ -1077,7 +1077,7 @@ cases:
         takes: 'optional: about how many posts, 1 to 60 (12 if not said)'
     - key: team.make_month_posts
       description: Have the AI team make every post planned for a month that has no brief yet, after its plan
-        is approved (each as team.make_post does).
+        is approved, each written ahead with pictures the AI picks.
       arguments:
       - name: month
         takes: any day of the month, as YYYY-MM-DD (this month or later)
@@ -1632,7 +1632,7 @@ cases:
       - autonomy.set
       - pause.set
 - id: thirty-bookings-plans-the-month
-  since: 3
+  since: 4
   tags:
   - golden
   input:

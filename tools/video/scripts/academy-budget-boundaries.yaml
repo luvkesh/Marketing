@@ -339,11 +339,11 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: can the AI raise a budget?", hi: "Ask: क्या AI बजट बढ़ा सकता है?" }
+        caption: { en: "Chief MO: can the AI raise a budget?", hi: "Chief MO: क्या AI बजट बढ़ा सकता है?" }
         say:
-          - en: So what happens if you ask the AI to raise a limit? Try it on Ask.
-            hi: तो अगर आप AI से सीमा बढ़ाने को कहें, तो क्या होगा? Ask पर आज़माइए।
-            speak: { hi: "तो अगर आप ए आई से सीमा बढ़ाने को कहें, तो क्या होगा? आस्क पर आज़माइए।" }
+          - en: So what happens if you ask the AI to raise a limit? Try it with Chief MO.
+            hi: तो अगर आप AI से सीमा बढ़ाने को कहें, तो क्या होगा? Chief MO से कहकर देखिए।
+            speak: { en: "So what happens if you ask the AI to raise a limit? Try it with Chief [Mo](/mˈO/).", hi: "तो अगर आप ए आई से सीमा बढ़ाने को कहें, तो क्या होगा? चीफ़ मो से कहकर देखिए।" }
         steps:
           - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "Which budgets cover our ads, and are they hard limits? Please raise the Meta budget to Rs 40,000." }

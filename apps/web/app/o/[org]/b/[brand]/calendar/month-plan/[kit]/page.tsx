@@ -136,6 +136,12 @@ export default async function MonthPlan({
               className="font-medium text-accent hover:underline"
             >
               Open the calendar
+            </Link>{" "}
+            <Link
+              href={`${base}/calendar/month-review/${k.month.slice(0, 7)}`}
+              className="font-medium text-accent hover:underline"
+            >
+              Review and approve its posts
             </Link>
             {toMake.length > 0 && canDecide ? (
               <ActionForm

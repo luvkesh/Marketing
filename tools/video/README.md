@@ -2,7 +2,9 @@
 
 Every video in the app (the explainers and the Academy lessons) is made here from a script,
 by recording the real app. Nobody edits a finished video: change the script or the app, and
-the pipeline makes the video again. The format of a script is in [FORMAT.md](FORMAT.md).
+the pipeline makes the video again. The format of a script is in [FORMAT.md](FORMAT.md). A film
+a person approved as it is has no script and is published as it is: see "Films approved by
+hand" below.
 
 ## What it does
 
@@ -115,6 +117,32 @@ app. They stay listed in the manifest under the path they were made in until the
 again. Runs wait for each other, and none takes another's place. A push whose turn comes while
 a newer push is waiting makes nothing, because the newer one makes its videos too.
 Without the bucket's settings the files are kept as workflow artifacts instead.
+
+## Films approved by hand
+
+The lessons in the simple look (big words that arrive with the voice; from 30 December 2026)
+are not made by this pipeline yet: they are drawn elsewhere, and a person says yes to the very
+file. `finished/<id>/` holds what goes with such a film: `about.yaml` (who approved it and when,
+title, summary, chapters, length and the SHA-256 of each file), its subtitles (`<lang>.vtt`) and
+its posters. The films are too large for `main`, and `.gitignore` keeps them out:
+
+| File | What it is |
+|---|---|
+| `<lang>.mp4` | 1920x1080, for computers and tablets |
+| `<lang>.tall.mp4` | 1080x1920, for a phone held upright: the same words at the same times |
+| `poster.jpg`, `poster.tall.jpg` | One frame of each, under 200 kB |
+
+To publish one:
+
+1. Merge its `finished/<id>/` and its lesson in `course.yaml`. `mosvideo check` and the tests
+   read the subtitles, chapters and posters.
+2. On a branch of `main`, `git add -f` the films into `finished/<id>/` and push. Start the
+   **Films** workflow on that branch with the id. It refuses any file whose SHA-256, size,
+   length or shape is not the approved one (`mosvideo finished <id>`), uploads the rest, and
+   puts the film in the manifest. The branch is not merged.
+
+A film published this way is never drawn over: an id may not have a script as well, and the
+manifest keeps it although no script exists (`finished: true`).
 
 ## Not checked here
 

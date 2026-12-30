@@ -585,6 +585,12 @@
     color: #fff;
     background: linear-gradient(150deg, #0d6b4b, #2fae7a 60%, #f2c14e);
   }
+  /* A bigger picture, for a post to check before a bulk approval (the month review). */
+  .mos-thumb[data-size="lg"] {
+    width: 5.5rem;
+    height: 5.5rem;
+    border-radius: 14px;
+  }
   .mos-thumb > img {
     position: absolute;
     inset: 0;

@@ -2,7 +2,7 @@
 
 import { Button, Card, Segmented } from "@mos/ui";
 import { useRouter } from "next/navigation";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { clock, RESUME_COOKIE, resumeAt, resumeValue, said, UP_NEXT_SECONDS, type Video } from "@/lib/academy";
 import { DEFAULT_LOCALE, type Locale, translator } from "@/lib/i18n";
@@ -11,7 +11,7 @@ import { cookieValue, writeCookie } from "@/lib/nav-state";
 /** What a video offers when it ends: the next lesson, or the way back after the last one. */
 export interface UpNext {
   href: string;
-  /** "Up next · Lesson 8 of 48". */
+  /** "Up next · Lesson 8 of 49". */
   kicker: string;
   title: string;
   /** What the button that opens it says. */
@@ -29,6 +29,10 @@ export interface UpNext {
  * forward to finish all of them in 1 go"): when the film ends the lesson is marked finished
  * (`onWatched`), and the next lesson is offered over the frame and opens after a short count
  * unless the person cancels.
+ *
+ * A film may come in two shapes: wide, and tall for a phone held upright (owner, 2026-12-29:
+ * lessons "like YouTube shots"). Both say the same words at the same times, so the subtitles,
+ * the chapters and the place kept are the same.
  *
  * A film that cannot be loaded (its link has expired, or the file is not there) is asked for
  * again once with fresh links; if it still fails the player says so instead of showing a dead
@@ -49,6 +53,24 @@ type FullscreenVideo = HTMLVideoElement & {
 };
 
 const SAVE_EVERY_SECONDS = 5;
+
+/** A phone held upright: a film with a tall copy plays that one there (packages/ui frame.css
+ * gives its frame the same shape under the same words). */
+const UPRIGHT_PHONE = "(max-width: 640px) and (orientation: portrait)";
+
+/** Whether this is a phone held upright; null while the server draws the page and cannot know. */
+function useUprightPhone(): boolean | null {
+  return useSyncExternalStore(
+    (changed) => {
+      const media = window.matchMedia(UPRIGHT_PHONE);
+      media.addEventListener("change", changed);
+      return () => media.removeEventListener("change", changed);
+    },
+    () => window.matchMedia(UPRIGHT_PHONE).matches,
+    () => null,
+  );
+}
+
 export function AcademyPlayer({
   video,
   start,
@@ -101,6 +123,7 @@ export function AcademyPlayer({
   const marking = useRef<Promise<void> | null>(null);
   const leaving = useRef(false);
   const track = film.tracks.find((t) => t.language === lang) ?? film.tracks[0];
+  const upright = useUprightPhone();
 
   function open() {
     if (!next || leaving.current) return;
@@ -153,6 +176,11 @@ export function AcademyPlayer({
 
   if (!track) return null;
   const playing = track.language;
+  const tall = track.tall;
+  // The browser picks the film by the screen (<source media>), but a poster has no such choice:
+  // with a tall copy it waits until the screen is known, so the wrong shape never shows first.
+  const wide = film.summary.poster_url;
+  const poster = !tall ? wide : upright === null ? null : upright ? (tall.poster_url ?? wide) : wide;
 
   function settingsOf(v: HTMLVideoElement): Settings {
     const subtitles = [...v.textTracks].find((x) => x.kind === "subtitles");
@@ -262,7 +290,7 @@ export function AcademyPlayer({
   return (
     <div className="flex flex-col gap-6 @[52rem]/main:flex-row @[52rem]/main:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-4">
-        <div className="mos-frame">
+        <div className={tall ? "mos-frame mos-frame-tall" : "mos-frame"}>
           <video
             key={`${track.language}-${load}`}
             ref={el}
@@ -270,7 +298,7 @@ export function AcademyPlayer({
             playsInline
             preload="metadata"
             crossOrigin="anonymous"
-            poster={film.summary.poster_url ?? undefined}
+            poster={poster ?? undefined}
             controlsList="nodownload"
             aria-label={said(film.summary.title, track.language)}
             onLoadedMetadata={(event) => {
@@ -315,6 +343,7 @@ export function AcademyPlayer({
             onError={loadFailed}
           >
             {/* With a <source>, a film that cannot be fetched reports it here, not on <video>. */}
+            {tall && <source src={tall.video_url} type="video/mp4" media={UPRIGHT_PHONE} onError={loadFailed} />}
             <source src={track.video_url} type="video/mp4" onError={loadFailed} />
             <track kind="subtitles" src={track.captions_url} srcLang={track.language} label={track.name} />
             <track kind="chapters" src={track.chapters_url} srcLang={track.language} label={track.name} />

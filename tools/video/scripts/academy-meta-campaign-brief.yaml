@@ -321,11 +321,11 @@ chapters:
       - id: ask-page
         type: app
         route: /ask
-        caption: { en: "Ask: the six parts, in your own words", hi: "Ask: छह हिस्से, आपके अपने शब्दों में" }
+        caption: { en: "Chief MO: the six parts, in your own words", hi: "Chief MO: छह हिस्से, आपके अपने शब्दों में" }
         say:
-          - en: Type it on Ask, in your own words.
-            hi: इसे Ask पर लिखिए, अपने शब्दों में।
-            speak: { hi: "इसे आस्क पर लिखिए, अपने शब्दों में।" }
+          - en: Type it to Chief MO, in your own words.
+            hi: इसे Chief MO को लिखिए, अपने शब्दों में।
+            speak: { en: "Type it to Chief [Mo](/mˈO/), in your own words.", hi: "इसे चीफ़ मो को लिखिए, अपने शब्दों में।" }
         steps:
           - { do: zoom, target: { label: "Message the assistant" }, scale: 1.5 }
           - { do: type, target: { label: "Message the assistant" }, text: "Result: 30 family bookings for May trips by 15 April. Who: parents in Pune and Mumbai, 28 to 50. Money: Rs 35,000 over 28 days on Meta. Which aim fits, which number judges it, and what is the idea in one sentence?" }

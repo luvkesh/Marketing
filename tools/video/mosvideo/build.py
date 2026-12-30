@@ -755,11 +755,17 @@ def build_one(
     return entry
 
 
-def merged(manifests: list[dict[str, Any]]) -> dict[str, Any]:
-    """One manifest from several (later ones win): every video whose script still exists.
-    A job that failed leaves its videos as they were."""
+def merged(manifests: list[dict[str, Any]], prune: bool = True) -> dict[str, Any]:
+    """One manifest from several (later ones win): every video whose script still exists, and
+    every film that never had one (finished.py). A job that failed leaves its videos as they
+    were. Without `prune`, videos with no script in this checkout stay too."""
     known = {p.stem for p in (HERE / "scripts").glob("*.yaml")}
-    by_id = {v["id"]: v for m in manifests for v in m.get("videos", []) if v["id"] in known}
+    by_id = {
+        v["id"]: v
+        for m in manifests
+        for v in m.get("videos", [])
+        if not prune or v["id"] in known or v.get("finished")
+    }
     missing = sorted(known - set(by_id))
     log(f"manifest: {len(by_id)} videos; not built yet: {', '.join(missing) or 'none'}")
     return {

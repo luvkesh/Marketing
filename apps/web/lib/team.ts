@@ -122,6 +122,10 @@ export function teamMessage(done: string | string[] | undefined): string | null 
       return "Role saved. Everyone who has it gets the change from their next click.";
     case "role-archived":
       return "Role retired. Nobody can be given it any more.";
+    case "second-person-on":
+      return "Saved. Someone other than the writer now approves content.";
+    case "second-person-off":
+      return "Saved. Approvers may now approve their own content, with a tick.";
     default:
       return null;
   }

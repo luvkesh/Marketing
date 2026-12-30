@@ -190,8 +190,8 @@ def _plan_month(named: "Named") -> str:
 def _month_posts(args: MonthPostsArgs) -> str:
     return (
         f"Your AI team makes every post planned for {month_words(args.month)} that has no "
-        "brief yet: each brief waits for your yes, then the writer drafts the post and the "
-        "checkers review it, and you pick its pictures. Each post waits for your team's yes."
+        "brief yet, each written ahead with pictures the AI picks. You see them all on the "
+        "month's review page and approve one, several or the whole month."
     )
 
 
@@ -733,18 +733,18 @@ ACTIONS: Final[dict[str, Action]] = {
             "planning.write",
             _plan_month,
             names="goals",
-            since=3,
+            since=4,
         ),
         Action(
             "team.make_month_posts",
             "Have the AI team make every post planned for a month that has no brief yet, "
-            "after its plan is approved (each as team.make_post does).",
+            "after its plan is approved, each written ahead with pictures the AI picks.",
             MonthPostsArgs,
             {"month": "any day of the month, as YYYY-MM-DD (this month or later)"},
             "creative.write",
             _month_posts,
             follows=("organic_social", "content.publish"),
-            since=3,
+            since=4,
         ),
         Action(
             "team.make_video",

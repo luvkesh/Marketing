@@ -30,6 +30,9 @@ LESSON = "goals-and-funnel"
 # The first two lessons of the AI marketing director course; only the second has a video.
 FIRST, SECOND, THIRD = "director-mindset", "meet-your-ai-team", "ask-for-an-answer"
 REPO = Path(__file__).resolve().parents[3]
+# Lessons the owner added to the plan's 48.
+ADDED = ["06.11"]
+LESSONS = 48 + len(ADDED)
 
 MANIFEST: dict[str, Any] = {
     "videos": [
@@ -44,6 +47,8 @@ MANIFEST: dict[str, Any] = {
             "chapters": [
                 {"id": "one", "title": {"en": "One", "hi": "एक"}, "start": {"en": 0, "hi": 0}}
             ],
+            # Copies for phones held upright: the Hindi one was never uploaded.
+            "tall": ["en", "hi"],
             "path": f"academy-{LESSON}/abc123",
             "fingerprint": "abc123",
             "built_at": "2026-12-20T20:00:00Z",
@@ -107,6 +112,7 @@ def published(s3_store: S3ObjectStore) -> str:
         if v["id"] == f"academy-{THIRD}":
             continue
         names = [f"{lang}.mp4" for lang in v["languages"]]
+        names += [f"{lang}.tall.mp4" for lang in v.get("tall", []) if lang == "en"]
         if v["id"] != f"academy-{SECOND}":
             names.append("poster.jpg")
         for name in names:
@@ -128,31 +134,46 @@ async def t(client: AsyncClient, test_db: DbHandles) -> Team:
 
 
 def test_every_lesson_has_its_video_script_with_the_same_title_and_a_real_page() -> None:
-    scripts = REPO / "tools" / "video" / "scripts"
+    # Drawn from a script by the pipeline, or a film approved by hand (tools/video/finished).
+    video = REPO / "tools" / "video"
     ids = course.lesson_ids()
     assert len(ids) == sum(len(m.lessons) for m in course.modules()), "lesson ids repeat"
-    missing = sorted(i for i in ids if not (scripts / f"academy-{i}.yaml").exists())
-    assert not missing, missing
+    about = {
+        i: [
+            f
+            for f in (
+                video / "scripts" / f"academy-{i}.yaml",
+                video / "finished" / f"academy-{i}" / "about.yaml",
+            )
+            if f.exists()
+        ]
+        for i in ids
+    }
+    assert {i: found for i, found in about.items() if len(found) != 1} == {}
     # The tile and the film's title card say the same words; "try" opens a page of the menu.
     nav = (REPO / "apps" / "web" / "lib" / "nav.ts").read_text(encoding="utf-8")
     pages = set(re.findall(r'segment:\s*"([^"]+)"', nav))
     for m in course.modules():
         for lesson in m.lessons:
-            script = yaml.safe_load((scripts / f"academy-{lesson.id}.yaml").read_text("utf-8"))
-            assert script["title"]["en"] == lesson.title, lesson.id
+            film = yaml.safe_load(about[lesson.id][0].read_text("utf-8"))
+            assert film["title"]["en"] == lesson.title, lesson.id
             assert lesson.try_segment in pages, (lesson.id, lesson.try_segment)
 
 
-def test_the_ai_director_course_leads_with_24_chapters_of_two_lessons_each() -> None:
+def test_the_ai_director_course_leads_with_24_chapters_of_the_plans_lessons() -> None:
     lead, channels = course.courses()
     assert (lead.id, channels.id) == ("ai-director", "channels")
     assert len(lead.modules) == 24
-    assert all(len(m.lessons) == 2 for m in lead.modules)
-    # The path is the plan's order: 01.01, 01.02, 02.01 ... 24.02, numbered 1 to 48.
+    # The path is the plan's order, two lessons a chapter: 01.01, 01.02, 02.01 ... 24.02. The
+    # owner's own lessons are numbered above the plan's ten, at the end of their chapter.
     refs = [p.lesson.workbook.ref for p in lead.places if p.lesson.workbook]
-    assert refs == [f"{n:02d}.{k:02d}" for n in range(1, 25) for k in (1, 2)]
-    assert [p.position for p in lead.places] == list(range(1, 49))
-    assert [p.chapter for p in lead.places] == [n for n in range(1, 25) for _ in (1, 2)]
+    assert refs == sorted([f"{n:02d}.{k:02d}" for n in range(1, 25) for k in (1, 2)] + ADDED)
+    assert [p.position for p in lead.places] == list(range(1, LESSONS + 1))
+    assert [p.chapter for p in lead.places] == [int(ref[:2]) for ref in refs]
+    # The airline's story ends on "Next: one headline, one job".
+    airline = course.find("airline-sentence")
+    assert airline is not None
+    assert lead.places[airline[1].position].lesson.id == "headline-with-a-goal"
     for p in lead.places:
         book = p.lesson.workbook
         assert book is not None
@@ -301,10 +322,12 @@ async def test_the_academy_lists_courses_chapters_and_lessons_with_their_videos(
     lead, channels = body["courses"]
     assert [ch["id"] for ch in lead["chapters"]] == [m.id for m in course.courses()[0].modules]
     assert [ch["number"] for ch in lead["chapters"]] == list(range(1, 25))
-    # Every lesson knows its place: "lesson 7 of 48" is chapter 4's first.
-    assert [x["position"] for ch in lead["chapters"] for x in ch["lessons"]] == list(range(1, 49))
+    # Every lesson knows its place: "lesson 7 of 49" is chapter 4's first.
+    assert [x["position"] for ch in lead["chapters"] for x in ch["lessons"]] == list(
+        range(1, LESSONS + 1)
+    )
     assert lead["chapters"][3]["lessons"][0]["position"] == 7
-    assert (lead["finished"], lead["total"]) == (0, 48)
+    assert (lead["finished"], lead["total"]) == (0, LESSONS)
     assert (channels["finished"], channels["total"]) == (0, 28)
     assert all(x["has_workbook"] for ch in lead["chapters"] for x in ch["lessons"])
     assert not any(x["has_workbook"] for ch in channels["chapters"] for x in ch["lessons"])
@@ -363,7 +386,7 @@ async def test_a_lesson_is_a_class_in_the_readers_language_with_its_place_and_ne
         "id": "ai-director",
         "title": lead.title,
         "finished": 0,
-        "total": 48,
+        "total": LESSONS,
         "chapters": 24,
     }
     assert body["chapter"] == {
@@ -438,6 +461,12 @@ async def test_a_video_gives_short_lived_links_per_language(t: Team) -> None:
         tracks["hi"]["video_url"]
     )
     assert r.json()["chapters"][0]["title"]["hi"] == "एक"
+    # The copy for a phone held upright, only in the language whose copy is really there; its
+    # poster was never uploaded, so the player falls back to the wide one.
+    assert f"academy-{LESSON}/abc123/en.tall.mp4" in tracks["en"]["tall"]["video_url"]
+    assert "X-Amz-Signature" in tracks["en"]["tall"]["video_url"]
+    assert tracks["en"]["tall"]["poster_url"] is None
+    assert tracks["hi"]["tall"] is None
     missing = await t.call("viewer", "GET", "/academy/videos/academy-brand-voice")
     assert missing.status_code == 404
     # In the manifest, but its film was never uploaded: not offered as playable.
@@ -482,7 +511,7 @@ async def test_each_person_marks_their_own_progress_and_it_is_audited(
     for lesson in (FIRST, THIRD):
         assert (await t.call("viewer", "PUT", f"/academy/finished/{lesson}")).status_code == 200
     lead = (await t.call("viewer", "GET", "/academy")).json()["courses"][0]
-    assert (lead["finished"], lead["total"]) == (2, 48)
+    assert (lead["finished"], lead["total"]) == (2, LESSONS)
     assert (lead["next_lesson"]["id"], lead["next_lesson"]["position"]) == (SECOND, 2)
     page = (await t.call("viewer", "GET", f"/academy/lessons/{FIRST}")).json()
     assert page["lesson"]["finished_at"] is not None

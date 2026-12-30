@@ -493,7 +493,12 @@ def ask(p: Passage) -> dict[str, Any]:
         if turn == 0 and p.file.exists():
             x = np.asarray(sf.read(p.file, dtype="float32")[0], np.float32)
         else:
-            answer = patient(lambda: gemini.post(MODEL, gemini.request(MODEL, p.voice, p.parts())))
+            try:
+                answer = patient(lambda: gemini.post(MODEL, gemini.request(MODEL, p.voice, p.parts())))
+            except Spent:
+                if best is None:
+                    raise
+                break  # no more takes today: the best one so far is kept, with what is wrong in it
             tokens += int(answer.get("usageMetadata", {}).get("candidatesTokenCount", 0))
             x, rate = gemini.heard(answer)
             if rate != RATE:

@@ -210,7 +210,7 @@ async def _plan_month(
         kit.id,
         f"calendar/month-plan/{kit.id}",
         "Your AI team is planning the month. The ideas, the strategy and the calendar wait "
-        "for your one approval on Plan my month; then ask me to make the month's posts.",
+        "for your one approval on Plan my month; approving it starts the month's posts.",
     )
 
 
@@ -221,8 +221,9 @@ MAX_MONTH_POSTS: Final = 31
 async def _month_posts(
     session: AsyncSession, ctx: OrgContext, brand_id: UUID, args: MonthPostsArgs, today: date
 ) -> Done:
-    """A post for each entry of the month that has no brief yet, as team.make_post makes one;
-    an entry that cannot start (another person started it meanwhile) is left out."""
+    """A post written ahead (``mos.creative.ahead``: the AI picks its pictures) for each entry
+    of the month that has no brief yet; an entry that cannot start (another person started it
+    meanwhile) is left out."""
     start = monthly.first_of(args.month)
     found = await calendar.entries(
         session,
@@ -236,9 +237,8 @@ async def _month_posts(
     for entry in found:
         try:
             async with session.begin_nested():
-                await auto_posts.start(
-                    session, ctx, brand_id, auto_posts.StartIn(calendar_entry_id=entry.id)
-                )
+                start_in = auto_posts.StartIn(calendar_entry_id=entry.id, ahead=True)
+                await auto_posts.start(session, ctx, brand_id, start_in)
         except ProblemError:
             continue
         started += 1
@@ -251,10 +251,10 @@ async def _month_posts(
     return Done(
         "auto_post",
         None,
-        "studio",
-        f"Your AI team started {posts} for {month}. Each brief waits for your team's "
-        "approval in the Studio, under Made by your AI team; you pick the pictures, and each "
-        "next step starts once the one before is approved.",
+        f"calendar/month-review/{start:%Y-%m}",
+        f"Your AI team started {posts} for {month}, each written ahead with pictures the AI "
+        "picks. You see them on the month's review page and approve one, several or the "
+        "whole month.",
     )
 
 

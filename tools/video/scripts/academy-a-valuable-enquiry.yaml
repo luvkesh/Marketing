@@ -338,9 +338,9 @@ chapters:
             shade:
               - { side: right, amt: 0.45, reach: 66, tall: { side: top, reach: 58 } }
         say:
-          - en: Now put the AI to work. On Ask, for example, ask what your enquiry form should ask, using that fact.
-            speak: { hi: "अब ए आई को काम पर लगाइए। जैसे आस्क पर पूछिए कि उस तथ्य के हिसाब से आपके पूछताछ फ़ॉर्म में क्या पूछा जाए।" }
-            hi: अब AI को काम पर लगाइए। जैसे Ask पर पूछिए कि उस तथ्य के हिसाब से आपके पूछताछ फ़ॉर्म में क्या पूछा जाए।
+          - en: Now put the AI to work. Ask Chief MO, for example, what your enquiry form should ask, using that fact.
+            speak: { en: "Now put the AI to work. Ask Chief [Mo](/mˈO/), for example, what your enquiry form should ask, using that fact.", hi: "अब ए आई को काम पर लगाइए। जैसे चीफ़ मो से पूछिए कि उस तथ्य के हिसाब से आपके पूछताछ फ़ॉर्म में क्या पूछा जाए।" }
+            hi: अब AI को काम पर लगाइए। जैसे Chief MO से पूछिए कि उस तथ्य के हिसाब से आपके पूछताछ फ़ॉर्म में क्या पूछा जाए।
           - en: A good answer starts from your fact, and turns each part into one simple question.
             hi: अच्छा जवाब आपके तथ्य से शुरू होता है, और उसके हर हिस्से को एक आसान सवाल बना देता है।
           - en: Notice what is missing. No date of birth, no home address.

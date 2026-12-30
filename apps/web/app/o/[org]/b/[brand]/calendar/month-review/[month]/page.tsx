@@ -1,13 +1,15 @@
-import { Badge, buttonVariants, Card, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
+import { Badge, buttonVariants, Card, Disclosure, EmptyState, InlineAlert, PageHeader } from "@mos/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ActionForm } from "@/components/action-form";
+import { ChannelIcon } from "@/components/channel-icon";
 import { PostPreview } from "@/components/post-preview";
 import { api, data } from "@/lib/api";
 import { autoStage } from "@/lib/inspirations";
 import { approveMonthLabel, postKind, postWhen, reviewMonth, splitMonth } from "@/lib/month-review";
 import { monthLabel } from "@/lib/monthly-plans";
+import { type Copy, previewParts } from "@/lib/post-preview";
 import { can, rightsIn } from "@/lib/roles";
 
 import { approvePosts } from "../actions";
@@ -33,15 +35,17 @@ export default async function MonthReview({ params }: { params: Promise<{ org: s
     client.GET("/api/v1/orgs/{org_id}/brands/{brand_id}/auto-posts", { params: { path } }).then((r) => data(r, returnTo)),
   ]);
   const { ready, approved, waiting } = splitMonth(posts, month);
-  const versions = await Promise.all(
-    ready.map((p) =>
-      client
-        .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}", {
-          params: { path: { ...path, adaptation_id: p.adaptation_id ?? "" } },
-        })
-        .then((r) => data(r, returnTo)),
-    ),
-  );
+  const versionOf = (p: { adaptation_id: string | null }) =>
+    client
+      .GET("/api/v1/orgs/{org_id}/brands/{brand_id}/adaptations/{adaptation_id}", {
+        params: { path: { ...path, adaptation_id: p.adaptation_id ?? "" } },
+      })
+      .then((r) => data(r, returnTo));
+  // Approved posts show their first picture, so the list can be checked at a glance.
+  const [versions, approvedVersions] = await Promise.all([
+    Promise.all(ready.map(versionOf)),
+    Promise.all(approved.map((p) => (p.adaptation_id ? versionOf(p) : Promise.resolve(null)))),
+  ]);
   const canApprove = can(rightsIn(me, org), "content.approve");
   const mine = ready.some((p) => p.started_by === me.id);
   const action = approvePosts.bind(null, org, brand, month);
@@ -70,25 +74,101 @@ export default async function MonthReview({ params }: { params: Promise<{ org: s
           </EmptyState>
         ) : null}
 
-        {ready.length > 0 && canApprove ? (
-          <Card role="region" aria-label="Approve" className="flex flex-col gap-3">
-            <p className="text-sm">
-              {ready.length} {ready.length === 1 ? "post is" : "posts are"} ready. Untick a post to leave it out of
-              &quot;Approve selected&quot;.
+        {ready.length > 0 ? (
+          <Card role="region" aria-label="Ready to approve" className="flex flex-col gap-3">
+            <h2 className="font-medium">
+              Ready to approve: {ready.length} {ready.length === 1 ? "post" : "posts"}
+            </h2>
+            <p className="text-[0.8125rem] text-fg-muted">
+              Each post as it will go out. Open one to see it in full, or change its words or pictures.
             </p>
-            <ActionForm
-              id="approve-selected"
-              action={action}
-              submitLabel="Approve selected"
-              variant="secondary"
-              confirmOnSave={false}
-              also={[{ label: approveMonthLabel(ready.length), name: "whole", value: "month", variant: "primary" }]}
-              className="flex flex-col gap-3"
-            >
-              {ownTick}
-            </ActionForm>
+            <ul className="grid gap-x-6 sm:grid-cols-2">
+              {ready.map((p, i) => {
+                const version = versions[i];
+                if (!version) return null;
+                const media = version.asset_version_ids.map((id) => `${base}/assets/versions/${id}/file`);
+                const words = previewParts(version.copy as Copy);
+                return (
+                  <li key={p.id} className="flex flex-col border-b border-border pb-2">
+                    <div className="mos-thumb-row">
+                      <span className="mos-thumb" data-size="lg" data-channel={p.channel ?? undefined}>
+                        {media[0] ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- a signed file address, like the preview's
+                          <img src={media[0]} alt="" loading="lazy" />
+                        ) : (
+                          <ChannelIcon channel={p.channel ?? ""} />
+                        )}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="mos-thumb-title">{p.topic ?? "A post"}</span>
+                        <span className="mos-thumb-meta">
+                          {[p.planned_local ? postWhen(p.planned_local) : null, postKind(p.channel, p.format)]
+                            .filter(Boolean)
+                            .join(" · ")}
+                          {media.length > 1 ? ` · ${media.length} pictures` : ""}
+                        </span>
+                        <span className="mos-thumb-meta line-clamp-2">{words.body || words.title}</span>
+                      </span>
+                      {canApprove ? (
+                        <input
+                          type="checkbox"
+                          form="approve-selected"
+                          name="post"
+                          value={p.id}
+                          defaultChecked
+                          aria-label={`Include ${p.topic ?? "this post"} in Approve selected`}
+                          className="size-5"
+                        />
+                      ) : (
+                        <span />
+                      )}
+                    </div>
+                    <Disclosure label="See it in full" openLabel="Hide it" place={`post-${p.id}`}>
+                      <div className="flex flex-col gap-3 pt-2">
+                        <div className="flex flex-wrap gap-2">
+                          <Badge tone="success">Every check passed</Badge>
+                          {p.ahead ? <Badge tone="info">Pictures picked by your AI team</Badge> : null}
+                        </div>
+                        <PostPreview
+                          brandName={brandRow.name}
+                          channel={version.channel}
+                          format={version.format}
+                          copy={version.copy as Record<string, string | string[]>}
+                          media={media}
+                        />
+                        <Link
+                          href={`${base}/studio/adaptations/${version.id}`}
+                          className={buttonVariants({ variant: "secondary", size: "sm" }) + " self-start"}
+                        >
+                          Change words or pictures
+                        </Link>
+                      </div>
+                    </Disclosure>
+                  </li>
+                );
+              })}
+            </ul>
+            {canApprove ? (
+              <div className="flex flex-col gap-3 pt-2">
+                <p className="text-sm">
+                  Untick a post above to leave it out of &quot;Approve selected&quot;.
+                </p>
+                <ActionForm
+                  id="approve-selected"
+                  action={action}
+                  submitLabel="Approve selected"
+                  variant="secondary"
+                  confirmOnSave={false}
+                  also={[{ label: approveMonthLabel(ready.length), name: "whole", value: "month", variant: "primary" }]}
+                  className="flex flex-col gap-3"
+                >
+                  {ownTick}
+                </ActionForm>
+              </div>
+            ) : null}
           </Card>
         ) : null}
+
         {ready.length > 0 && !canApprove ? (
           <InlineAlert tone="info" title="Someone whose role can approve content decides these posts." />
         ) : null}
@@ -102,18 +182,37 @@ export default async function MonthReview({ params }: { params: Promise<{ org: s
               These wait to be scheduled. Publishing follows your AI permission level.
             </p>
             <ul className="flex flex-col gap-2">
-              {approved.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center gap-2 border-b border-border pb-2 last:border-0">
-                  <span className="font-medium">{p.topic ?? "A post"}</span>
-                  <Badge tone={autoStage(p.stage).tone}>{autoStage(p.stage).label}</Badge>
-                  {p.planned_local ? <span className="text-[0.8125rem] text-fg-muted">{postWhen(p.planned_local)}</span> : null}
-                  {p.adaptation_id ? (
-                    <Link href={`${base}/studio/adaptations/${p.adaptation_id}`} className="text-[0.8125rem] underline">
-                      Open it
-                    </Link>
-                  ) : null}
-                </li>
-              ))}
+              {approved.map((p, i) => {
+                const picture = approvedVersions[i]?.asset_version_ids[0];
+                return (
+                  <li key={p.id} className="mos-thumb-row">
+                    <span className="mos-thumb" data-channel={p.channel ?? undefined}>
+                      {picture ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- a signed file address, like the preview's
+                        <img src={`${base}/assets/versions/${picture}/file`} alt="" loading="lazy" />
+                      ) : (
+                        <ChannelIcon channel={p.channel ?? ""} />
+                      )}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="mos-thumb-title">{p.topic ?? "A post"}</span>
+                      <span className="mos-thumb-meta">
+                        {[p.planned_local ? postWhen(p.planned_local) : null, postKind(p.channel, p.format)]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </span>
+                    <span className="flex flex-wrap items-center justify-end gap-2">
+                      <Badge tone={autoStage(p.stage).tone}>{autoStage(p.stage).label}</Badge>
+                      {p.adaptation_id ? (
+                        <Link href={`${base}/studio/adaptations/${p.adaptation_id}`} className="underline">
+                          Open it
+                        </Link>
+                      ) : null}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </Card>
         ) : null}
@@ -141,71 +240,7 @@ export default async function MonthReview({ params }: { params: Promise<{ org: s
           </Card>
         ) : null}
 
-        {ready.length > 0 ? (
-          <ol className="flex flex-col gap-4" aria-label="Ready posts">
-            {ready.map((p, i) => {
-              const version = versions[i];
-              if (!version) return null;
-              const media = version.asset_version_ids.map((id) => `${base}/assets/versions/${id}/file`);
-              return (
-                <li key={p.id}>
-                  <Card className="flex flex-col gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {canApprove ? (
-                        <input
-                          type="checkbox"
-                          form="approve-selected"
-                          name="post"
-                          value={p.id}
-                          defaultChecked
-                          aria-label={`Include ${p.topic ?? "this post"} in Approve selected`}
-                          className="size-4"
-                        />
-                      ) : null}
-                      <h2 className="font-medium">{p.topic ?? "A post"}</h2>
-                      {p.planned_local ? <Badge tone="neutral">{postWhen(p.planned_local)}</Badge> : null}
-                      <Badge tone="neutral">{postKind(p.channel, p.format)}</Badge>
-                      <Badge tone="success">Every check passed</Badge>
-                      {p.ahead ? <Badge tone="info">Pictures picked by your AI team</Badge> : null}
-                    </div>
-                    <PostPreview
-                      brandName={brandRow.name}
-                      channel={version.channel}
-                      format={version.format}
-                      copy={version.copy as Record<string, string | string[]>}
-                      media={media}
-                    />
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Link
-                        href={`${base}/studio/adaptations/${version.id}`}
-                        className={buttonVariants({ variant: "secondary", size: "sm" })}
-                      >
-                        Change words or pictures
-                      </Link>
-                      {canApprove ? (
-                        <ActionForm
-                          action={action}
-                          submitLabel="Approve this post"
-                          variant="secondary"
-                          confirmOnSave={false}
-                          className="flex items-center gap-2"
-                        >
-                          <input type="hidden" name="only" value={p.id} />
-                          {p.started_by === me.id ? (
-                            <label className="flex items-center gap-2 text-sm">
-                              <input type="checkbox" name="self_approve" value="yes" className="size-4" />I asked for
-                              this post: I approve it myself
-                            </label>
-                          ) : null}
-                        </ActionForm>
-                      ) : null}
-                    </div>
-                  </Card>
-                </li>
-              );
-            })}
-          </ol>
-        ) : null}
+
       </div>
     </>
   );

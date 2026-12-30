@@ -6786,6 +6786,12 @@
       },
       "AutoPostIn": {
         "properties": {
+          "ahead": {
+            "default": false,
+            "description": "Write it to the end before anyone is asked: each next version is written while the one before waits for its yes, and the AI picks the pictures. Every version is still checked and approved by a person, in order.",
+            "title": "Ahead",
+            "type": "boolean"
+          },
           "calendar_entry_id": {
             "format": "uuid",
             "title": "Calendar Entry Id",
@@ -6844,6 +6850,12 @@
               }
             ],
             "title": "Adaptation Status"
+          },
+          "ahead": {
+            "default": false,
+            "description": "Written ahead (see AutoPostIn.ahead).",
+            "title": "Ahead",
+            "type": "boolean"
           },
           "brief_id": {
             "anyOf": [

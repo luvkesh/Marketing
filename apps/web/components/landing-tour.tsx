@@ -16,7 +16,8 @@ function sectionInView(): number {
   let at = 0;
   TOUR.forEach((step, i) => {
     const el = document.getElementById(step.target);
-    if (el && el.getBoundingClientRect().top <= line) at = i;
+    // A part hidden at this screen size (phones skip some) has no box and is passed over.
+    if (el && el.getClientRects().length > 0 && el.getBoundingClientRect().top <= line) at = i;
   });
   return at;
 }

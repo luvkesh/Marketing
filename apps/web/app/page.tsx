@@ -227,7 +227,11 @@ export default async function Landing({
         <div className="sgt-stack">
           <ProblemSection />
 
-          <ProofSection />
+          {/* Phones get a shorter page (owner, 2026-12-31: "the mobile experience feels long,
+              boring"): parts marked sgt-wide-only show from 48rem up. */}
+          <div className="sgt-wide-only">
+            <ProofSection />
+          </div>
 
           <HubSection />
 
@@ -242,76 +246,79 @@ export default async function Landing({
             <p className="sgm-head sgt-sub">Four steps. Each example plays by itself. Touch one to try it.</p>
           </section>
 
-          <section id="step-setup" data-step="setup" className="sgt sgt-soft">
-            <Explainer tile label="Example: setting up a business" beats={EXPLAIN.setup} head={<StepHead step={JOURNEY[0]!} />}>
-              <StoryDemo which="setup" />
-            </Explainer>
-          </section>
+{/* The four steps: one after another on wide screens, a row to swipe on phones. */}
+          <div className="sgt-stack sgt-swipe sgt-steps">
+            <section id="step-setup" data-step="setup" className="sgt sgt-soft">
+              <Explainer tile label="Example: setting up a business" beats={EXPLAIN.setup} head={<StepHead step={JOURNEY[0]!} />}>
+                <StoryDemo which="setup" />
+              </Explainer>
+            </section>
 
-          <section id="step-control" data-step="control" aria-labelledby="step-control-title" className="sgt sgt-dark">
-            <Explainer tile dark label="Example: the AI controls" beats={EXPLAIN.control} head={<StepHead step={JOURNEY[1]!} />}>
-              <ControlDemo />
-            </Explainer>
-          </section>
+            <section id="step-control" data-step="control" aria-labelledby="step-control-title" className="sgt sgt-dark">
+              <Explainer tile dark label="Example: the AI controls" beats={EXPLAIN.control} head={<StepHead step={JOURNEY[1]!} />}>
+                <ControlDemo />
+              </Explainer>
+            </section>
 
-          <section id="step-daily" data-step="daily" aria-labelledby="step-daily-title">
-            <div className="sgt-lead">
-              <StepHead step={JOURNEY[2]!} />
-            </div>
-            <div className="sgt-stack">
-              <div className="sgt-pair">
-                <article className="sg-chapter sgt sgt-art-create" data-art="create">
+            <section id="step-daily" data-step="daily" aria-labelledby="step-daily-title">
+              <div className="sgt-lead">
+                <StepHead step={JOURNEY[2]!} />
+              </div>
+              <div className="sgt-stack">
+                <div className="sgt-pair">
+                  <article className="sg-chapter sgt sgt-art-create sgt-wide-only" data-art="create">
+                    <Explainer
+                      tile
+                      label="Example: a post written in your voice"
+                      beats={EXPLAIN.create}
+                      head={<TileHead id="feature-create" eyebrow="First" title="It writes in your voice." />}
+                    >
+                      <FeatureDemo art="create" />
+                    </Explainer>
+                  </article>
+                  <div className="sgt sgt-soft">
+                    <Explainer
+                      tile
+                      label="Example: approving a post from Home"
+                      beats={EXPLAIN.daily}
+                      head={<TileHead id="step-daily-approve" eyebrow="Then" title="You approve it in one click." />}
+                    >
+                      <StoryDemo which="daily" />
+                    </Explainer>
+                  </div>
+                </div>
+                <article className="sg-chapter sgt sgt-art-publish sgt-wide-only" data-art="publish">
                   <Explainer
                     tile
-                    label="Example: a post written in your voice"
-                    beats={EXPLAIN.create}
-                    head={<TileHead id="feature-create" eyebrow="First" title="It writes in your voice." />}
+                    label="Example: one post going out on every channel"
+                    beats={EXPLAIN.publish}
+                    head={<TileHead id="feature-publish" eyebrow="And on time" title="Out on every channel." />}
                   >
-                    <FeatureDemo art="create" />
+                    <FeatureDemo art="publish" />
                   </Explainer>
                 </article>
-                <div className="sgt sgt-soft">
-                  <Explainer
-                    tile
-                    label="Example: approving a post from Home"
-                    beats={EXPLAIN.daily}
-                    head={<TileHead id="step-daily-approve" eyebrow="Then" title="You approve it in one click." />}
-                  >
-                    <StoryDemo which="daily" />
-                  </Explainer>
-                </div>
               </div>
-              <article className="sg-chapter sgt sgt-art-publish" data-art="publish">
+            </section>
+
+            <section id="step-weekly" data-step="weekly" aria-labelledby="step-weekly-title" className="sgt sgt-art-results">
+              <article className="sg-chapter w-full" data-art="results">
                 <Explainer
                   tile
-                  label="Example: one post going out on every channel"
-                  beats={EXPLAIN.publish}
-                  head={<TileHead id="feature-publish" eyebrow="And on time" title="Out on every channel." />}
+                  label="Example: your numbers and where they came from"
+                  beats={EXPLAIN.results}
+                  head={
+                    <>
+                      <StepHead step={JOURNEY[3]!} />
+                      {/* The tour and the tests find the numbers example by this id. */}
+                      <span id="feature-results" className="block scroll-mt-28" />
+                    </>
+                  }
                 >
-                  <FeatureDemo art="publish" />
+                  <FeatureDemo art="results" />
                 </Explainer>
               </article>
-            </div>
-          </section>
-
-          <section id="step-weekly" data-step="weekly" aria-labelledby="step-weekly-title" className="sgt sgt-art-results">
-            <article className="sg-chapter w-full" data-art="results">
-              <Explainer
-                tile
-                label="Example: your numbers and where they came from"
-                beats={EXPLAIN.results}
-                head={
-                  <>
-                    <StepHead step={JOURNEY[3]!} />
-                    {/* The tour and the tests find the numbers example by this id. */}
-                    <span id="feature-results" className="block scroll-mt-28" />
-                  </>
-                }
-              >
-                <FeatureDemo art="results" />
-              </Explainer>
-            </article>
-          </section>
+            </section>
+          </div>
 
           <section id="result" aria-labelledby="result-title">
             <div className="sgt-lead">
@@ -328,7 +335,7 @@ export default async function Landing({
               ))}
             </ul>
             <div className="sgt-stack">
-              <article className="sg-chapter sgt sgt-art-plan" data-art="plan">
+              <article className="sg-chapter sgt sgt-art-plan sgt-wide-only" data-art="plan">
                 <Explainer
                   tile
                   label="Example: a month planned for a business and its goal"
@@ -338,7 +345,7 @@ export default async function Landing({
                   <FeatureDemo art="plan" />
                 </Explainer>
               </article>
-              <div className="sgt-pair">
+              <div className="sgt-pair sgt-wide-only">
                 <article className="sg-chapter sgt sgt-art-ads" data-art="ads">
                   <Explainer
                     tile
@@ -374,7 +381,9 @@ export default async function Landing({
             </div>
           </section>
 
-          <PowersGrid />
+          <div className="sgt-wide-only">
+            <PowersGrid />
+          </div>
         </div>
 
         <PricingSection />

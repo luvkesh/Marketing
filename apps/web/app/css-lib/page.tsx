@@ -2292,7 +2292,7 @@ export default function CssLibrary() {
               </div>
               {/* Mission control: the hero's black stage and orbit, the team band, the day row. */}
               <div className="sgt-mc sgt px-5 py-12">
-                <p className="sgt-eyebrow">sgt-mc · sgt-mc-bar · sgt-mc-gold · sgt-mc .sg-btn-ghost (the tour button on the stage) · sgt-mc-orbit · sgt-mc-core · sgt-mc-ring · sgt-mc-spot</p>
+                <p className="sgt-eyebrow">sgt-wide-only · sgt-swipe · sgt-mc · sgt-mc-bar · sgt-mc-gold · sgt-mc .sg-btn-ghost (the tour button on the stage) · sgt-mc-orbit · sgt-mc-core · sgt-mc-ring · sgt-mc-spot</p>
                 <TeamOrbit />
               </div>
               <TeamBand />

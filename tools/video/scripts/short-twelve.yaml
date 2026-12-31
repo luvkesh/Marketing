@@ -1,0 +1,120 @@
+format: 1
+id: short-twelve
+kind: explainer
+title:
+  en: The twelve missing words
+summary:
+  en: 'An Academy lesson as a Short: its words, for the voice (owner''s yes, 30 Dec 2026).'
+languages:
+- en
+fixture: none
+music: upbeat
+icon: rocket
+chapters:
+- id: film
+  title:
+    en: The twelve missing words
+  scenes:
+  - id: hook
+    type: card
+    card:
+      title:
+        en: Hook
+      points:
+      - en: Hook
+        line: 0
+    say:
+    - en: Same AI. Same job. One person gets rubbish, the other gets GOLD.
+    - en: The difference? About twelve words. Let's find them.
+  - id: google
+    type: card
+    card:
+      title:
+        en: Google
+      points:
+      - en: Google
+        line: 0
+    say:
+    - en: Google looked at how people write to its AI. The requests that work best are about twenty-one words long.
+    - en: And what do most of us type? Fewer than nine. Then we say the AI is no good.
+  - id: goa
+    type: card
+    card:
+      title:
+        en: Goa
+      points:
+      - en: Goa
+        line: 0
+    say:
+    - en: Watch. "Why aren't parents booking Goa?" Five words.
+    - en: 'Back comes: families love beaches. Well… thanks.'
+  - id: missing
+    type: card
+    card:
+      title:
+        en: Missing
+      points:
+      - en: Missing
+        line: 0
+    say:
+    - en: The missing words aren't clever ones. They're the things only YOU know.
+    - en: Who you are. What it may use. What you want. How many. And proof, so you can check.
+      say_as:
+        use: verb
+  - id: second
+    type: card
+    card:
+      title:
+        en: Second
+      points:
+      - en: Second
+        line: 0
+    say:
+    - en: Now again.
+    - en: '"We''re a family travel agency in Pune. Using only customer messages, name three things that worry Goa parents most. Quote each."'
+    - en: Count them. Twenty-one words.
+  - id: worries
+    type: card
+    card:
+      title:
+        en: Worries
+      points:
+      - en: Worries
+        line: 0
+    say:
+    - en: And back come three real worries, in your customers' own words.
+    - en: The heat in May. Is the hotel safe for children? And what will it cost, all in?
+    - en: Now you know what your next three posts are about.
+  - id: turn
+    type: card
+    card:
+      title:
+        en: Turn
+      points:
+      - en: Turn
+        line: 0
+    say:
+    - en: Your turn. "Write a post about our sale." What's missing?
+    - en: Who it's for. When it ends. And what you can't promise.
+  - id: app
+    type: card
+    card:
+      title:
+        en: App
+      points:
+      - en: App
+        line: 0
+    say:
+    - en: In AutoGrow X, tell Chief Mo all of it, the way you'd tell a person.
+    - en: Before any work starts, she shows you what she'll ask the team to do.
+    - en: Something missing? Press Not now, and say what.
+  - id: next
+    type: card
+    card:
+      title:
+        en: Next
+      points:
+      - en: Next
+        line: 0
+    say:
+    - en: 'Next: a bank''s staff hit their targets. It cost the bank a hundred and eighty-five million dollars.'

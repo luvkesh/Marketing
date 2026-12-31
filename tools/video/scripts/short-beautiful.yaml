@@ -1,0 +1,119 @@
+format: 1
+id: short-beautiful
+kind: explainer
+title:
+  en: Beautiful. Send it back
+summary:
+  en: 'An Academy lesson as a Short: its words, for the voice (owner''s yes, 30 Dec 2026).'
+languages:
+- en
+fixture: none
+music: upbeat
+icon: rocket
+chapters:
+- id: film
+  title:
+    en: Beautiful. Send it back
+  scenes:
+  - id: hook
+    type: card
+    card:
+      title:
+        en: Hook
+      points:
+      - en: Hook
+        line: 0
+    say:
+    - en: '"Your cool weekend is closer than you think."'
+    - en: Your AI wrote this headline. It's beautiful. It passed every check.
+    - en: And you should send it straight back. Why?
+  - id: doors
+    type: card
+    card:
+      title:
+        en: Doors
+      points:
+      - en: Doors
+        line: 0
+    say:
+    - en: Because a headline can do ONE job.
+    - en: Help people remember you. Get them talking. Or get them to book. Pick one.
+  - id: three
+    type: card
+    card:
+      title:
+        en: Three
+      points:
+      - en: Three
+        line: 0
+    say:
+    - en: 'Same trip, three jobs. To be remembered: "The hills your parents still talk about."'
+    - en: 'To get replies: "Which view would your kids pick?"'
+    - en: 'To get bookings: "Cool hill weekends for four, this May. Friday to Sunday."'
+  - id: test
+    type: card
+    card:
+      title:
+        en: Test
+      points:
+      - en: Test
+        line: 0
+    say:
+    - en: So before you say yes, take ten seconds. What's this post for? Bookings.
+    - en: Now look again. Does it say May? Does it say family? Does it say book?
+    - en: No, no, and NO.
+  - id: twist
+    type: card
+    card:
+      title:
+        en: Twist
+      points:
+      - en: Twist
+        line: 0
+    say:
+    - en: But don't blame the AI. Look at what it was told.
+    - en: '"Hill stations for the summer." That''s all! A vague brief gets a vague headline.'
+  - id: four
+    type: card
+    card:
+      title:
+        en: Four
+      points:
+      - en: Four
+        line: 0
+    say:
+    - en: Give it four things. The goal. The reader. The message. And the one next step.
+    - en: Now it knows what the headline is for.
+  - id: turn
+    type: card
+    card:
+      title:
+        en: Turn
+      points:
+      - en: Turn
+        line: 0
+    say:
+    - en: Your turn. "Big sale! Don't miss it!" What's its job?
+    - en: You can't tell. Neither can your customer. A sale on what, for whom, until when?
+  - id: app
+    type: card
+    card:
+      title:
+        en: App
+      points:
+      - en: App
+        line: 0
+    say:
+    - en: In AutoGrow X, don't rewrite it yourself. Send it back, and say why in one line.
+    - en: '"Say who it''s for, and when." Your AI team sees the reason.'
+  - id: next
+    type: card
+    card:
+      title:
+        en: Next
+      points:
+      - en: Next
+        line: 0
+    say:
+    - en: 'Next: "five gigabytes", or "a thousand songs in your pocket"?'
+    - en: One is a fact. The other one SELLS.

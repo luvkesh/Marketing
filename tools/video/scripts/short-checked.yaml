@@ -1,0 +1,117 @@
+format: 1
+id: short-checked
+kind: explainer
+title:
+  en: He checked. It still cost five thousand dollars
+summary:
+  en: 'An Academy lesson as a Short: its words, for the voice (owner''s yes, 30 Dec 2026).'
+languages:
+- en
+fixture: none
+music: upbeat
+icon: rocket
+chapters:
+- id: film
+  title:
+    en: He checked. It still cost five thousand dollars
+  scenes:
+  - id: hook
+    type: card
+    card:
+      title:
+        en: Hook
+      points:
+      - en: Hook
+        line: 0
+    say:
+    - en: A lawyer used AI in a real court case. The AI made things up.
+      say_as:
+        used: verb
+    - en: And he DID check! It still cost five thousand dollars.
+    - en: So what did he do wrong?
+  - id: cases
+    type: card
+    card:
+      title:
+        en: Cases
+      points:
+      - en: Cases
+        line: 0
+    say:
+    - en: He needed older cases like his. The AI found six. Names, courts, dates. Perfect!
+      say_as:
+        perfect: adjective
+    - en: 'So he asked it: are these real? Yes, it said.'
+    - en: Then the court went looking. Not one of them existed.
+  - id: mirror
+    type: card
+    card:
+      title:
+        en: Mirror
+      points:
+      - en: Mirror
+        line: 0
+    say:
+    - en: See it? He asked the AI to check ITSELF.
+    - en: And an AI would often rather sound sure than say, I don't know.
+  - id: tips
+    type: card
+    card:
+      title:
+        en: Tips
+      points:
+      - en: Tips
+        line: 0
+    say:
+    - en: You do something close to it every week.
+      say_as:
+        close: near
+    - en: You ask, how do I get more customers? And back come ten confident tips.
+    - en: Post more! Try reels! Run a discount!
+    - en: Not one tells you what to do on Monday.
+  - id: ask
+    type: card
+    card:
+      title:
+        en: Ask
+      points:
+      - en: Ask
+        line: 0
+    say:
+    - en: So don't ask for tips. Ask for a DECISION.
+    - en: Say what happened, with a number. Ask for one thing to do, not ten.
+    - en: Ask where to do it. And ask how you'll know it worked.
+  - id: turn
+    type: card
+    card:
+      title:
+        en: Turn
+      points:
+      - en: Turn
+        line: 0
+    say:
+    - en: Your turn. "Why isn't our marketing working?" Would you send that?
+    - en: Try this. "Enquiries fell from forty-two to twenty-seven this month. What's the one thing to fix first, and where?"
+    - en: Same worry. Now it can be answered.
+  - id: app
+    type: card
+    card:
+      title:
+        en: App
+      points:
+      - en: App
+        line: 0
+    say:
+    - en: In AutoGrow X, ask Chief Mo.
+    - en: If her answer has a number she can't find in your own data, she holds it back and tells you.
+    - en: And nothing starts until you press Confirm.
+  - id: next
+    type: card
+    card:
+      title:
+        en: Next
+      points:
+      - en: Next
+        line: 0
+    say:
+    - en: 'Next: nine words get you rubbish. Twenty-one get you GOLD. Which words are missing?'

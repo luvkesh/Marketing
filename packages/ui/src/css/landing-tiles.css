@@ -901,3 +901,31 @@
     }
   }
 }
+
+/* ---------- A shorter page on phones (owner, 2026-12-31: "the mobile experience feels long, boring") ---------- */
+/* sgt-wide-only: a part that shows from 48rem up and is left out on phones.
+   sgt-swipe: a list or pair that stacks on wide screens and is a row to swipe on phones. */
+@media (max-width: 47.99rem) {
+  .sgt-wide-only {
+    display: none !important;
+  }
+  .sgt-swipe {
+    display: flex;
+    flex-direction: row;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: -1.25rem;
+    padding: 0.75rem 1.25rem 1rem;
+  }
+  .sgt-swipe::-webkit-scrollbar {
+    display: none;
+  }
+  .sgt-swipe > * {
+    flex: 0 0 86%;
+    min-width: 0;
+    scroll-snap-align: center;
+  }
+}

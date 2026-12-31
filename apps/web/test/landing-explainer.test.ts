@@ -44,8 +44,13 @@ describe("landing page examples explain themselves (owner, 2026-12-27: interacti
     }
   });
 
-  it("puts every example on the page beside its sentences, and every demo follows its script", () => {
-    for (const id of Object.keys(EXPLAIN)) expect(PAGE, id).toContain(`beats={EXPLAIN.${id}}`);
+  // Owner, 2026-12-31 ("still to wordy"): the home page keeps three examples. The other six stay
+  // in the code, off the page, each still following its script.
+  const ON_HOME = ["plan", "daily", "results"];
+
+  it("puts the home page's examples beside their sentences, and every demo follows its script", () => {
+    const used = [...PAGE.matchAll(/beats=\{EXPLAIN\.(\w+)\}/g)].map((m) => m[1]);
+    expect(used.sort()).toEqual([...ON_HOME].sort());
     expect(DEMOS.match(/useBeat\(/g)?.length).toBe(Object.keys(EXPLAIN).length);
   });
 
@@ -79,7 +84,7 @@ describe("landing page examples explain themselves (owner, 2026-12-27: interacti
   it("draws every example as an Apple-style tile: headline on top, one line under it (owner, 2026-12-29)", () => {
     const explainers = PAGE.match(/<Explainer\b/g)?.length ?? 0;
     const tiles = PAGE.match(/<Explainer\s+tile\b/g)?.length ?? 0;
-    expect(explainers).toBe(Object.keys(EXPLAIN).length);
+    expect(explainers).toBe(ON_HOME.length);
     expect(tiles).toBe(explainers);
     expect(PAGE).toContain('import "@mos/ui/css/landing-tiles.css";');
     // Every tile's sentences stay in the page for screen readers; only the lit one shows.

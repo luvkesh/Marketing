@@ -81,14 +81,14 @@ test("landing page video: plays by itself once on screen, stops when scrolled aw
   expect(await hasControls(page)).toBe(true);
 
   // Out of sight it stops, and it picks up again when it is back.
-  await page.getByRole("heading", { name: "Questions, answered", exact: true }).scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Questions?", exact: true }).scrollIntoViewIfNeeded();
   await expect.poll(() => paused(page)).toBe(true);
   await video(page).scrollIntoViewIfNeeded();
   await expect.poll(() => paused(page)).toBe(false);
 
   // The visitor's own pause is kept: scrolling away and back does not start it again.
   await playerPause(page);
-  await page.getByRole("heading", { name: "Questions, answered", exact: true }).scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Questions?", exact: true }).scrollIntoViewIfNeeded();
   await video(page).scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
   expect(await paused(page)).toBe(true);
@@ -96,7 +96,7 @@ test("landing page video: plays by itself once on screen, stops when scrolled aw
   // Their own play ends that: from then on the page stops and starts it with the scroll again.
   await playerPlay(page);
   await expect.poll(() => paused(page)).toBe(false);
-  await page.getByRole("heading", { name: "Questions, answered", exact: true }).scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Questions?", exact: true }).scrollIntoViewIfNeeded();
   await expect.poll(() => paused(page)).toBe(true);
   await video(page).scrollIntoViewIfNeeded();
   await expect.poll(() => paused(page)).toBe(false);
@@ -171,7 +171,7 @@ test("landing page video: goes by where it is now when a busy browser reports tw
   await page.waitForLoadState("load");
   await video(page).scrollIntoViewIfNeeded();
   await expect.poll(() => paused(page)).toBe(false);
-  await page.getByRole("heading", { name: "Questions, answered", exact: true }).scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Questions?", exact: true }).scrollIntoViewIfNeeded();
   await expect.poll(() => paused(page)).toBe(true);
 });
 
@@ -209,7 +209,7 @@ test("landing page video: silent until the visitor turns the sound on, heard onc
   // Scrolled away with the sound on, it goes quiet, and it does not talk again when it is back.
   await soundOn(page).click();
   await expect(soundOff(page)).toBeVisible();
-  await page.getByRole("heading", { name: "Questions, answered", exact: true }).scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Questions?", exact: true }).scrollIntoViewIfNeeded();
   await expect.poll(() => paused(page)).toBe(true);
   expect(await muted(page)).toBe(true);
   await video(page).scrollIntoViewIfNeeded();

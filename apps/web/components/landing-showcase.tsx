@@ -45,7 +45,6 @@ export function TeamBand() {
   const specialists = AGENT_COUNT - 1;
   return (
     <section id="team" aria-labelledby="team-title" className="sgt sgt-dark sgt-mc-team">
-      <p className="sgt-eyebrow">Your AI team</p>
       <p className="sgt-mc-count" aria-hidden="true" style={{ "--to": AGENT_COUNT } as React.CSSProperties}>
         <span className="sgt-mc-num">{AGENT_COUNT}</span>
       </p>
@@ -101,11 +100,10 @@ export function TeamBand() {
 export function DayBand() {
   return (
     <section id="day" aria-labelledby="day-title" className="sgt sgt-dark sgt-day">
-      <p className="sgt-eyebrow">One day</p>
       <h2 id="day-title" className="sgm-head sgt-title">
-        While you run your business.
+        Morning to midnight.
       </h2>
-      <p className="sgt-sub">A day with your AI team. You only step in to say yes.</p>
+      <p className="sgt-sub">You only step in to say yes.</p>
       <Carousel className="mos-carousel-on-dark sgt-day-row" label="A day with your AI team" previousLabel="Earlier" nextLabel="Later">
         {DAY.map((d) => (
           <li key={d.time} className="mos-carousel-slide">
@@ -305,5 +303,60 @@ export function ChapterNav() {
         ))}
       </ol>
     </nav>
+  );
+}
+
+/**
+ * The four steps as one scene: a giant number and two or three words each (owner, 2026-12-31:
+ * "better titles. Like Apple.com"). Each step keeps its id and title id, which the audio tour
+ * and the step timelines use.
+ */
+export function FourSteps() {
+  return (
+    <section id="product" aria-labelledby="step-setup-title" className="sgt sgt-four-scene">
+      {/* The tour's first step reads this title; the other three read the scenes that follow. */}
+      <h2 id="step-setup-title" className="sgm-zoom sgt-title">
+        Four steps.
+        <br />
+        <span className="sgt-quiet">Then it runs.</span>
+      </h2>
+      <ol className="sgt-four sgm-stagger">
+        {JOURNEY.map((s, i) => (
+          <li key={s.id} data-step={s.id} className="sg-rise">
+            <span className="sgt-four-n" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3>{s.title}</h3>
+            <p>{s.lead}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/**
+ * How much it does alone, as one big dial whose knob slides from "Suggest only" to "Runs
+ * routine work" as the scene scrolls by (one moving part, so phones stay smooth). Without
+ * scroll timelines, or with reduced motion, the knob rests on the middle stop.
+ */
+export function DialScene() {
+  return (
+    <section id="step-control" aria-labelledby="step-control-title" className="sgt sgt-dark sgt-dial">
+      <h2 id="step-control-title" className="sgm-head sgt-title">
+        You hold the dial.
+      </h2>
+      <p className="sgt-sub">Start careful. Hand over more when you trust it.</p>
+      <div className="sgt-dial-track" aria-hidden="true">
+        <span className="sgt-dial-fill" />
+        <span className="sgt-dial-knob" />
+      </div>
+      <ol className="sgt-dial-stops" aria-label="Three ways to work">
+        <li>Suggest only</li>
+        <li>Ask me first</li>
+        <li>Runs routine work</li>
+      </ol>
+      <p className="sgt-note mx-auto">Budgets are hard limits. It never spends past them.</p>
+    </section>
   );
 }

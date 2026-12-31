@@ -147,25 +147,25 @@ export const JOURNEY: JourneyStep[] = [
   {
     id: "setup",
     label: "Step one",
-    title: "Set it up, once.",
-    lead: "About three minutes. You give it two addresses, and your AI team does the reading.",
+    title: "Tell it about you.",
+    lead: "Two links. About three minutes.",
   },
   {
     id: "control",
     label: "Step two",
-    title: "Decide how much it does on its own.",
-    lead: "Every kind of work has its own switch. Start careful, and hand over more as you come to trust it, always inside your rules and budgets.",
+    title: "Set the limits.",
+    lead: "You choose what it does alone.",
   },
   {
     id: "daily",
     label: "Step three",
-    title: "Your daily check-in.",
-    lead: "Your AI team plans, writes and checks the work before you look. Your part takes a minute.",
+    title: "Say yes.",
+    lead: "A minute a day.",
   },
   {
     id: "weekly",
     label: "Every week",
-    title: "Look at the numbers.",
-    lead: "See what's growing and what isn't, straight from your own accounts. Every number shows how it was worked out.",
+    title: "Watch it grow.",
+    lead: "Real numbers, from your own accounts.",
   },
 ];

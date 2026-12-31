@@ -901,3 +901,174 @@
     }
   }
 }
+
+/* ---------- Apple-size titles (owner, 2026-12-31: "Needs a lot more oomph. Also needs better titles. Like Apple.com") ---------- */
+/* Every scene's title is a few words, set big; the hero's is bigger still. */
+.sgt-title {
+  font-size: clamp(2.75rem, 7vw, 5.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.sgt-hero-title {
+  font-size: clamp(3.5rem, 11vw, 8.5rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+/* The second, quieter half of a two-line title. */
+.sgt-quiet {
+  color: var(--sg-dim);
+}
+
+/* ---------- Four steps: a giant number and a few words each ---------- */
+.sgt-four {
+  display: grid;
+  gap: 2.5rem 1.5rem;
+  width: 100%;
+  max-width: 72rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 4rem auto 0;
+  text-align: left;
+}
+@media (min-width: 64rem) {
+  .sgt-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.sgt-four li {
+  scroll-margin-top: 7rem;
+}
+.sgt-four-n {
+  display: block;
+  font-size: clamp(5.5rem, 12vw, 9rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  background: var(--sg-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sgt-four h3 {
+  margin-top: 1rem;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.sgt-four p {
+  margin-top: 0.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--sg-muted);
+}
+
+/* ---------- The dial: how much it does alone ---------- */
+.sgt-dial-track {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 56rem;
+  height: 4.5rem;
+  margin: 4.5rem auto 0;
+  border-radius: 999px;
+  background: #1c1c1f;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  overflow: hidden;
+}
+.sgt-dial-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8a6420, #e8b04b 70%, #f5d38a);
+  transform-origin: left center;
+  transform: scaleX(0.5);
+}
+.sgt-dial-knob {
+  position: absolute;
+  top: 0.375rem;
+  left: 0.375rem;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+  transform: translateX(calc(50cqi - 50% - 0.375rem));
+}
+.sgt-dial-stops {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 56rem;
+  margin: 1.25rem auto 0;
+  font-size: clamp(0.9375rem, 1.8vw, 1.25rem);
+  font-weight: 600;
+  color: #f5f5f7;
+}
+.sgt-dial-stops li:first-child {
+  text-align: left;
+}
+.sgt-dial-stops li:last-child {
+  text-align: right;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sgt-dial-track {
+      view-timeline: --sgt-dial block;
+    }
+    .sgt-dial-fill {
+      animation: sgt-dial-fill linear both;
+      animation-timeline: --sgt-dial;
+      animation-range: cover 20% cover 65%;
+    }
+    .sgt-dial-knob {
+      animation: sgt-dial-knob linear both;
+      animation-timeline: --sgt-dial;
+      animation-range: cover 20% cover 65%;
+    }
+    @keyframes sgt-dial-fill {
+      from {
+        transform: scaleX(0.08);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    @keyframes sgt-dial-knob {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(calc(100cqi - 100% - 0.75rem));
+      }
+    }
+  }
+}
+
+/* ---------- A shorter page on phones (owner, 2026-12-31: "the mobile experience feels long, boring") ---------- */
+/* sgt-wide-only: a part that shows from 48rem up and is left out on phones.
+   sgt-swipe: a list or pair that stacks on wide screens and is a row to swipe on phones. */
+@media (max-width: 47.99rem) {
+  .sgt-wide-only {
+    display: none !important;
+  }
+  .sgt-swipe {
+    display: flex;
+    flex-direction: row;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: -1.25rem;
+    padding: 0.75rem 1.25rem 1rem;
+  }
+  .sgt-swipe::-webkit-scrollbar {
+    display: none;
+  }
+  .sgt-swipe > * {
+    flex: 0 0 86%;
+    min-width: 0;
+    scroll-snap-align: center;
+  }
+}

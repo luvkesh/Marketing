@@ -30,11 +30,10 @@ function Mark({ c, size }: { c: StoryChannel; size: number }) {
 export function ProblemSection() {
   return (
     <section id="problem" aria-labelledby="pain-title" className="sgt sgt-soft">
-      <p className="sgm-head sgt-eyebrow">The problem</p>
       <h2 id="pain-title" className="sgm-zoom sgt-title">
-        Marketing never stops.
+        It never stops.
       </h2>
-      <p className="sgm-head sgt-sub">Every channel wants something, every day. And when the month ends, what actually worked?</p>
+      <p className="sgm-head sgt-sub">Every channel. Every day.</p>
       <figure className="sgs-monday sgt-visual" aria-labelledby="monday-title">
         <figcaption className="sgs-monday-head">
           <span id="monday-title">A normal Monday</span>
@@ -117,11 +116,12 @@ export function ProofSection() {
 export function HubSection() {
   return (
     <section id="fix" aria-labelledby="hub-title" className="sgt">
-      <p className="sgt-eyebrow">There&apos;s a calmer way</p>
       <h2 id="hub-title" className="sgm-reveal sgt-title">
-        Meet {SITE_NAME}.
+        Every channel.
+        <br />
+        One place.
       </h2>
-      <p className="sgm-head sgt-sub">One AI team for every channel you use. You run the business. It runs the marketing.</p>
+      <p className="sgm-head sgt-sub">Meet {SITE_NAME}.</p>
       <div className="sgs-hub sgm-hub sgt-visual">
         <div className="sgs-hub-ring sgm-ring">
           <ul aria-label="Works today" className="sgs-hub-live">

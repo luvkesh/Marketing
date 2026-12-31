@@ -63,9 +63,8 @@ export function PricingSection() {
     <section id="pricing" aria-labelledby="pricing-title" className="mx-auto max-w-6xl px-5 pt-24 md:pt-32">
       <div className="mx-auto max-w-3xl text-center">
         <Icon3D name="coins" size={96} className="sg-float mx-auto" />
-        <p className="sg-eyebrow mt-4">Pricing</p>
-        <h2 id="pricing-title" className="sgm-head sg-title mt-3 text-4xl font-semibold sm:text-5xl md:text-6xl">
-          A whole marketing team, for less than <span className="sg-gradient">one hire.</span>
+        <h2 id="pricing-title" className="sgm-head sgt-title mx-auto mt-4">
+          Less than <span className="sg-gradient">one hire.</span>
         </h2>
         <p className="sg-muted mt-5 text-lg leading-relaxed">
           Pay monthly, or only for what you use. Prices are in rupees, before {gstPercent()} GST.

@@ -12,14 +12,12 @@ import { redirect } from "next/navigation";
 
 import { BrandGlyph, BrandLogo } from "@/components/brand-mark";
 import { Icon3D } from "@/components/landing-art";
-import { ControlDemo, FeatureDemo, MarketsDemo, StoryDemo } from "@/components/landing-demos";
+import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { Explainer } from "@/components/landing-explainer";
 import { PricingSection } from "@/components/landing-pricing";
-import { DayBand, PowersGrid, TeamBand, TeamOrbit } from "@/components/landing-showcase";
+import { DayBand, DialScene, FourSteps, TeamBand, TeamOrbit } from "@/components/landing-showcase";
 import { HubSection, ProblemSection, ProofSection } from "@/components/landing-story";
 import { EXPLAIN } from "@/lib/site-explainers";
-import { OUTCOMES } from "@/lib/site-showcase";
-import { JOURNEY, type JourneyStep } from "@/lib/site-story";
 import { LandingMenu } from "@/components/landing-menu";
 import { LandingTheme } from "@/components/landing-theme";
 import { LandingTour } from "@/components/landing-tour";
@@ -58,51 +56,6 @@ function Logo({ id }: { id: string }) {
       </span>
       <BrandLogo id={id} className="mos-logo hidden sm:block" />
     </Link>
-  );
-}
-
-/** Three facts under the hero's buttons, each true of the app today. */
-const PROMISES = [
-  { icon: "alarm-clock", say: "Set up in about three minutes" },
-  { icon: "badge-check", say: "You approve with one click" },
-  { icon: "wallet", say: "Never spends past your limit" },
-];
-
-/** A tile's words: a small label, one headline and, for a step, one short line. */
-function TileHead({
-  id,
-  eyebrow,
-  title,
-  sub,
-  note,
-}: {
-  id: string;
-  eyebrow: string;
-  title: string;
-  sub?: string;
-  /** Small print the tile must carry to stay honest, such as "coming soon". */
-  note?: string;
-}) {
-  return (
-    <header id={id} className="scroll-mt-28">
-      <p className="sgm-head sgt-eyebrow">{eyebrow}</p>
-      <h3 className="sgm-zoom sgt-title mx-auto">{title}</h3>
-      {sub ? <p className="sgt-sub">{sub}</p> : null}
-      {note ? <p className="sgt-note mx-auto">{note}</p> : null}
-    </header>
-  );
-}
-
-/** One of the four steps' heading, by its id (step-<id>-title, which the audio tour reads). */
-function StepHead({ step }: { step: JourneyStep }) {
-  return (
-    <div>
-      <p className="sgm-head sgt-eyebrow">{step.label}</p>
-      <h2 id={`step-${step.id}-title`} className="sgm-zoom sgt-title mx-auto">
-        {step.title}
-      </h2>
-      <p className="sgt-sub">{step.lead}</p>
-    </div>
   );
 }
 
@@ -177,18 +130,17 @@ export default async function Landing({
             themselves, and show only the moment on screen in one line under them. */}
         {/* Mission control (owner, 2026-12-30: "Primarily Missions Control with some parts taken
             from One Day"): a black stage with Chief MO in the middle and the team circling it. */}
+        {/* Apple-style titles (owner, 2026-12-31: "still to wordy. No memorable presentation
+            except for the circular AI Team. Needs a lot more oomph. Also needs better titles.
+            Like Apple.com"): each scene is a few big words and one moment. */}
         <section aria-labelledby="hero-title" className="sgt-mc relative isolate px-5 pb-16 pt-20 text-center md:pb-24 md:pt-28">
-          <p className="sgm-intro sgt-eyebrow">{SITE_NAME}</p>
-          <h1
-            id="hero-title"
-            className="sgm-intro-title sg-title mx-auto mt-5 max-w-5xl text-5xl font-semibold sm:text-6xl md:text-[5.5rem]"
-          >
-            Your entire marketing department.
+          <h1 id="hero-title" className="sgm-intro-title sgt-hero-title mx-auto">
+            Marketing.
             <br />
             <span className="sgt-mc-gold">On autopilot.</span>
           </h1>
           <p className="sgm-intro sgt-sub" style={{ "--d": "250ms" } as React.CSSProperties}>
-            Set the goal and the budget. Your AI team does the rest.
+            Your own AI marketing team. You&apos;re the boss.
           </p>
           <div
             className="sgm-intro mt-9 flex flex-wrap items-center justify-center gap-3"
@@ -199,18 +151,6 @@ export default async function Landing({
             </SignInLink>
             <LandingTour />
           </div>
-          <ul
-            className="sgm-intro sg-promises mx-auto mt-9"
-            style={{ "--d": "480ms" } as React.CSSProperties}
-            aria-label="In short"
-          >
-            {PROMISES.map((p) => (
-              <li key={p.say}>
-                <Icon3D name={p.icon} size={30} />
-                {p.say}
-              </li>
-            ))}
-          </ul>
 
           <div className="sgm-intro" style={{ "--d": "520ms" } as React.CSSProperties}>
             <TeamOrbit />
@@ -239,151 +179,67 @@ export default async function Landing({
 
           <DayBand />
 
-          <section id="product" aria-labelledby="product-title" className="sgt-lead">
-            <h2 id="product-title" className="sgm-zoom sgt-title">
-              Here&apos;s how it works.
-            </h2>
-            <p className="sgm-head sgt-sub">Four steps. Each example plays by itself. Touch one to try it.</p>
+          <FourSteps />
+
+          <DialScene />
+
+          <section id="step-daily" aria-labelledby="step-daily-title" className="sgt sgt-soft">
+            <Explainer
+              tile
+              label="Example: approving a post from Home"
+              beats={EXPLAIN.daily}
+              head={
+                <header id="step-daily-approve" className="scroll-mt-28">
+                  <h2 id="step-daily-title" className="sgm-zoom sgt-title mx-auto">
+                    Yes, in one tap.
+                  </h2>
+                </header>
+              }
+            >
+              <StoryDemo which="daily" />
+            </Explainer>
           </section>
 
-{/* The four steps: one after another on wide screens, a row to swipe on phones. */}
-          <div className="sgt-stack sgt-swipe sgt-steps">
-            <section id="step-setup" data-step="setup" className="sgt sgt-soft">
-              <Explainer tile label="Example: setting up a business" beats={EXPLAIN.setup} head={<StepHead step={JOURNEY[0]!} />}>
-                <StoryDemo which="setup" />
+          <section id="step-weekly" aria-labelledby="step-weekly-title" className="sgt sgt-art-results">
+            <article className="sg-chapter w-full" data-art="results">
+              <Explainer
+                tile
+                label="Example: your numbers and where they came from"
+                beats={EXPLAIN.results}
+                head={
+                  <header id="feature-results" className="scroll-mt-28">
+                    <h2 id="step-weekly-title" className="sgm-zoom sgt-title mx-auto">
+                      Numbers you can trust.
+                    </h2>
+                    <p className="sgt-sub">Straight from your own accounts.</p>
+                  </header>
+                }
+              >
+                <FeatureDemo art="results" />
               </Explainer>
-            </section>
-
-            <section id="step-control" data-step="control" aria-labelledby="step-control-title" className="sgt sgt-dark">
-              <Explainer tile dark label="Example: the AI controls" beats={EXPLAIN.control} head={<StepHead step={JOURNEY[1]!} />}>
-                <ControlDemo />
-              </Explainer>
-            </section>
-
-            <section id="step-daily" data-step="daily" aria-labelledby="step-daily-title">
-              <div className="sgt-lead">
-                <StepHead step={JOURNEY[2]!} />
-              </div>
-              <div className="sgt-stack">
-                <div className="sgt-pair">
-                  <article className="sg-chapter sgt sgt-art-create sgt-wide-only" data-art="create">
-                    <Explainer
-                      tile
-                      label="Example: a post written in your voice"
-                      beats={EXPLAIN.create}
-                      head={<TileHead id="feature-create" eyebrow="First" title="It writes in your voice." />}
-                    >
-                      <FeatureDemo art="create" />
-                    </Explainer>
-                  </article>
-                  <div className="sgt sgt-soft">
-                    <Explainer
-                      tile
-                      label="Example: approving a post from Home"
-                      beats={EXPLAIN.daily}
-                      head={<TileHead id="step-daily-approve" eyebrow="Then" title="You approve it in one click." />}
-                    >
-                      <StoryDemo which="daily" />
-                    </Explainer>
-                  </div>
-                </div>
-                <article className="sg-chapter sgt sgt-art-publish sgt-wide-only" data-art="publish">
-                  <Explainer
-                    tile
-                    label="Example: one post going out on every channel"
-                    beats={EXPLAIN.publish}
-                    head={<TileHead id="feature-publish" eyebrow="And on time" title="Out on every channel." />}
-                  >
-                    <FeatureDemo art="publish" />
-                  </Explainer>
-                </article>
-              </div>
-            </section>
-
-            <section id="step-weekly" data-step="weekly" aria-labelledby="step-weekly-title" className="sgt sgt-art-results">
-              <article className="sg-chapter w-full" data-art="results">
-                <Explainer
-                  tile
-                  label="Example: your numbers and where they came from"
-                  beats={EXPLAIN.results}
-                  head={
-                    <>
-                      <StepHead step={JOURNEY[3]!} />
-                      {/* The tour and the tests find the numbers example by this id. */}
-                      <span id="feature-results" className="block scroll-mt-28" />
-                    </>
-                  }
-                >
-                  <FeatureDemo art="results" />
-                </Explainer>
-              </article>
-            </section>
-          </div>
-
-          <section id="result" aria-labelledby="result-title">
-            <div className="sgt-lead">
-              <h2 id="result-title" className="sgm-zoom sgt-title">
-                So, what do you get?
-              </h2>
-            </div>
-            <ul className="sgt-gets sgm-stagger">
-              {OUTCOMES.map((o) => (
-                <li key={o.title} className="sg-rise">
-                  <Icon3D name={o.icon} size={88} className="sg-float" />
-                  {o.title}
-                </li>
-              ))}
-            </ul>
-            <div className="sgt-stack">
-              <article className="sg-chapter sgt sgt-art-plan sgt-wide-only" data-art="plan">
-                <Explainer
-                  tile
-                  label="Example: a month planned for a business and its goal"
-                  beats={EXPLAIN.plan}
-                  head={<TileHead id="feature-plan" eyebrow="A whole month" title="Planned for your business and your goal." />}
-                >
-                  <FeatureDemo art="plan" />
-                </Explainer>
-              </article>
-              <div className="sgt-pair sgt-wide-only">
-                <article className="sg-chapter sgt sgt-art-ads" data-art="ads">
-                  <Explainer
-                    tile
-                    label="Example: a month of ad spend against a limit"
-                    beats={EXPLAIN.ads}
-                    head={
-                      <TileHead
-                        id="feature-ads"
-                        eyebrow="Your money"
-                        title="Ads that never spend past your limit."
-                        note="Coming soon on your own Google and Meta ad accounts. Today it plans the ads and practises on a test account."
-                      />
-                    }
-                  >
-                    <FeatureDemo art="ads" />
-                  </Explainer>
-                </article>
-                {/* Owner, 2026-12-20: multi-lingual, multi-currency, regional Indian content,
-                    promoted in chosen places. */}
-                <article className="sg-chapter sgt sgt-soft" data-art="markets">
-                  <Explainer
-                    tile
-                    label="Example: one post in the language and currency of each market"
-                    beats={EXPLAIN.markets}
-                    head={<TileHead id="feature-markets" eyebrow="Every language, every place" title="Their language. Their city. Their currency." />}
-                  >
-                    <div className="sg-stage sg-stage-publish sgd-stage">
-                      <MarketsDemo />
-                    </div>
-                  </Explainer>
-                </article>
-              </div>
-            </div>
+            </article>
           </section>
 
-          <div className="sgt-wide-only">
-            <PowersGrid />
-          </div>
+          <section id="result" aria-labelledby="result-title" className="sgt sgt-art-plan">
+            <article className="sg-chapter w-full" data-art="plan">
+              <Explainer
+                tile
+                label="Example: a month planned for a business and its goal"
+                beats={EXPLAIN.plan}
+                head={
+                  <header id="feature-plan" className="scroll-mt-28">
+                    <h2 id="result-title" className="sgm-zoom sgt-title mx-auto">
+                      A month, planned.
+                    </h2>
+                    <p className="sgt-sub">Every post checked before it goes out.</p>
+                  </header>
+                }
+              >
+                <FeatureDemo art="plan" />
+              </Explainer>
+            </article>
+          </section>
+
         </div>
 
         <PricingSection />
@@ -391,7 +247,7 @@ export default async function Landing({
         <section id="faq" aria-labelledby="faq-title" className="px-5 pb-24 md:pb-32">
           <div className="sgt-lead">
             <h2 id="faq-title" className="sgm-head sgt-title">
-              Questions, answered
+              Questions?
             </h2>
           </div>
           {/* One line per question; open one to read its answer (2026-12-29, Apple-style redo). */}

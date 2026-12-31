@@ -61,7 +61,7 @@ import { LibraryRange } from "@/components/library-range";
 import { SignInLink, SignInPanel } from "@/components/sign-in";
 import { FeatureDemo, StoryDemo } from "@/components/landing-demos";
 import { Explainer } from "@/components/landing-explainer";
-import { DayBand, StoryStepHead, TeamBand, TeamOrbit } from "@/components/landing-showcase";
+import { DayBand, DialScene, FourSteps, StoryStepHead, TeamBand, TeamOrbit } from "@/components/landing-showcase";
 import { HubSection, ProblemSection, ProofSection } from "@/components/landing-story";
 import { EXPLAIN } from "@/lib/site-explainers";
 import { JOURNEY } from "@/lib/site-story";
@@ -2299,6 +2299,10 @@ export default function CssLibrary() {
               <p className="sgt-note mx-auto">sgt-mc-team · sgt-mc-count · sgt-mc-you · sgt-mc-flow · sgt-mc-flow-chief · sgt-mc-faces · sgt-mc-names · sgt-mc-num</p>
               <DayBand />
               <p className="sgt-note mx-auto">sgt-day · sgt-day-row · sgt-day-card · sgt-day-time · sgt-day-line · sgt-day-dawn · sgt-day-morning · sgt-day-noon · sgt-day-day · sgt-day-evening · sgt-day-night</p>
+              <FourSteps />
+              <p className="sgt-note mx-auto">sgt-hero-title · sgt-quiet · sgt-four · sgt-four-n</p>
+              <DialScene />
+              <p className="sgt-note mx-auto">sgt-dial · sgt-dial-track · sgt-dial-fill · sgt-dial-knob · sgt-dial-stops</p>
               <div className="sgt-faq">
                 <details>
                   <summary>A question in one line (sgt-faq)</summary>

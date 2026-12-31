@@ -393,7 +393,7 @@
    wordmark take the dark colours. */
 .sgt-mc-bar {
   /* Nearly solid: at the very top a white page sits behind the bar, not the stage. */
-  --sg-header: rgb(0 0 0 / 0.9);
+  --sg-header: rgb(0 0 0 / 0.96);
   --sg-fg: #f5f5f7;
   --sg-fg-strong: #ffffff;
   --sg-on-fg: #000000;
@@ -406,6 +406,8 @@
   --mos-logo-ink: #3ccf8e;
   --mos-logo-gold: #f0b545;
   color: #f5f5f7;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .sgt-mc .sgt-eyebrow,
 .sgt-mc-team .sgt-eyebrow,
@@ -461,6 +463,7 @@
 .sgt-mc-ring {
   position: absolute;
   inset: 0;
+  z-index: 1;
 }
 .sgt-mc-spot {
   position: absolute;
@@ -674,6 +677,7 @@
   border-top-color: rgb(232 176 75 / 0.75);
   border-radius: 999px;
   pointer-events: none;
+  z-index: 0;
 }
 .sgt-mc-gold {
   background: linear-gradient(100deg, #e8b04b 0%, #e8b04b 40%, #fff1c9 50%, #e8b04b 60%, #e8b04b 100%);
@@ -689,20 +693,36 @@
 .sgt-day::before {
   content: "";
   position: absolute;
-  inset: 20% -10% 0;
+  inset: 20% auto 0 0;
+  width: 300%;
   z-index: -1;
-  background: linear-gradient(90deg, #f6b89a, #ffe08a, #9fd3f5, #c9b6f2, #2a2f5a, #f6b89a);
-  background-size: 300% 100%;
+  background: linear-gradient(90deg, #f6b89a, #ffe08a, #9fd3f5, #c9b6f2, #2a2f5a, #f6b89a, #ffe08a, #9fd3f5);
   filter: blur(80px);
   opacity: 0.22;
   pointer-events: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sgt-mc-spot {
-    animation: sgt-mc-spin 60s linear infinite;
+  /* Flicker fix (owner, 2026-12-31: "This is flickering in scrolling", iPhone): the ring turns
+     as ONE layer and each picture turns back by the same amount, so the browser only moves
+     ready-drawn layers. Nothing on the stage repaints while it moves: no moving backgrounds,
+     no animated text fill, and no blur behind the bar. */
+  .sgt-mc-ring,
+  .sgt-mc-spot img,
+  .sgt-mc-orbit::after,
+  .sgt-mc-ring::before,
+  .sgt-mc-core img,
+  .sgt-mc::before {
+    will-change: transform, opacity;
   }
-  .sgt-mc-orbit:hover .sgt-mc-spot {
+  .sgt-mc-ring {
+    animation: sgt-mc-turn 60s linear infinite;
+  }
+  .sgt-mc-spot img {
+    animation: sgt-mc-turn 60s linear infinite reverse;
+  }
+  .sgt-mc-orbit:hover .sgt-mc-ring,
+  .sgt-mc-orbit:hover .sgt-mc-spot img {
     animation-play-state: paused;
   }
   .sgt-mc-core::before {
@@ -719,9 +739,7 @@
      the other way, Chief MO floats, each agent bobs a little as it goes round, and a light
      runs across "On autopilot." now and then. */
   .sgt-mc::before {
-    animation:
-      sgt-mc-twinkle 6s ease-in-out infinite,
-      sgt-mc-drift 120s linear infinite;
+    animation: sgt-mc-twinkle 6s ease-in-out infinite;
   }
   .sgt-mc-orbit::after {
     animation: sgt-mc-sweep 9s linear infinite;
@@ -733,33 +751,31 @@
   .sgt-mc-core img {
     animation: sgt-mc-float 6s ease-in-out infinite;
   }
-  .sgt-mc-spot img {
-    animation: sgt-mc-bob 4s ease-in-out infinite;
-  }
-  .sgt-mc-spot:nth-child(even) img {
-    animation-delay: -2s;
-  }
-  .sgt-mc-spot:nth-child(3n) img {
-    animation-delay: -1s;
-  }
-  .sgt-mc-gold {
-    animation: sgt-mc-shine 7s ease-in-out 1.2s infinite;
+  /* The light across "On autopilot." and along the names repaints text, so it plays only
+     where there is a mouse (a computer), never while a finger scrolls. */
+  @media (hover: hover) and (pointer: fine) {
+    .sgt-mc-gold {
+      animation: sgt-mc-shine 7s ease-in-out 1.2s infinite;
+    }
   }
   /* The team: the gold lines between the steps flow, and a soft light runs along the names. */
   .sgt-mc-flow li + li::before {
     background-size: 200% 100%;
     animation: sgt-mc-flowline 2.4s linear infinite;
   }
-  .sgt-mc-names li {
-    background-image: linear-gradient(100deg, rgb(255 255 255 / 0) 40%, rgb(232 176 75 / 0.22) 50%, rgb(255 255 255 / 0) 60%);
-    background-size: 300% 100%;
-    background-position: 100% 0;
-    animation: sgt-mc-gleam 9s ease-in-out infinite;
-    animation-delay: calc(var(--i, 0) * 0.18s);
+  @media (hover: hover) and (pointer: fine) {
+    .sgt-mc-names li {
+      background-image: linear-gradient(100deg, rgb(255 255 255 / 0) 40%, rgb(232 176 75 / 0.22) 50%, rgb(255 255 255 / 0) 60%);
+      background-size: 300% 100%;
+      background-position: 100% 0;
+      animation: sgt-mc-gleam 9s ease-in-out infinite;
+      animation-delay: calc(var(--i, 0) * 0.18s);
+    }
   }
   /* The day: the sky behind the cards slowly turns from dawn to night, the characters bob. */
   .sgt-day::before {
-    animation: sgt-mc-sky 40s linear infinite;
+    will-change: transform;
+    animation: sgt-mc-sky 40s linear infinite alternate;
   }
   .sgt-day-card img {
     animation: sgt-mc-bob 4.5s ease-in-out infinite;
@@ -781,16 +797,18 @@
     }
     /* Each name lights up as it comes on screen, row by row. */
     .sgt-mc-names li {
-      animation:
-        sgt-mc-gleam 9s ease-in-out infinite calc(var(--i, 0) * 0.18s),
-        sgt-mc-chip linear both;
-      animation-timeline: auto, view();
-      animation-range: normal, entry 0% cover 25%;
+      animation: sgt-mc-chip linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
     }
-  }
-  @keyframes sgt-mc-spin {
-    to {
-      transform: rotate(calc(var(--a) + 360deg)) translateX(var(--r)) rotate(calc(-1 * var(--a) - 360deg));
+    @media (hover: hover) and (pointer: fine) {
+      .sgt-mc-names li {
+        animation:
+          sgt-mc-gleam 9s ease-in-out infinite calc(var(--i, 0) * 0.18s),
+          sgt-mc-chip linear both;
+        animation-timeline: auto, view();
+        animation-range: normal, entry 0% cover 25%;
+      }
     }
   }
   @keyframes sgt-mc-pulse {
@@ -808,11 +826,6 @@
   @keyframes sgt-mc-twinkle {
     50% {
       opacity: 0.35;
-    }
-  }
-  @keyframes sgt-mc-drift {
-    to {
-      background-position: 640px -640px;
     }
   }
   @keyframes sgt-mc-sweep {
@@ -863,7 +876,7 @@
   }
   @keyframes sgt-mc-sky {
     to {
-      background-position: 300% 0;
+      transform: translateX(-62.5%);
     }
   }
   @keyframes sgt-mc-count {
